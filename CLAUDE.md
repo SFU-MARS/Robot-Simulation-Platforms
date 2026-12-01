@@ -8,7 +8,7 @@ The robot navigates an **unknown** map with a nominal controller (pursuit or MPP
 
 Robots:
 - TurtleBot3 Burger: Dubins3D, constant speed; this one is ready.
-- QBot (Quanser QBot Platform): Dubins4D (x, y, θ, v), control (a, w); offline V0 and the ROS-free closed loop are done (docs/15), corner correction and ROS not yet.
+- QBot (Quanser QBot Platform): Dubins4D (x, y, θ, v), control (a, w); offline V0, the ROS-free closed loop and the 4D corner correction (numba optional) are done (docs/15). The corner correction is too slow online for now, so it is off by default for 4D (docs/16). ROS not yet.
 - Crazyflie: 6D; placeholder.
 
 ## Where code goes
@@ -58,8 +58,8 @@ Robots:
 cd nav_core
 python scripts/fetch_v0.py                                             # download the V0 files (GitHub release)
 PYTHONPATH=. python -m pytest -q tests                                  # nav_core tests (closed-loop filter tests skip without the V0 file; NAV_CORE_REQUIRE_V0=1 makes them fail)
-PYTHONPATH=. python scripts/run_sim.py --nominal mppi                   # ROS-free closed loop
-PYTHONPATH=. python scripts/run_sim.py --nominal mppi --filter backup
+PYTHONPATH=. python scripts/run_sim.py                                  # default: MPPI + HJ-backup
+PYTHONPATH=. python scripts/run_sim.py --filter backup                  # backup-only baseline
 
 cd fast-brt
 python -m pytest -q tests                                               # quick tests; -m slow needs HeteroCL

@@ -32,7 +32,8 @@ def fake_v0():
     xs = np.linspace(-6.0, 6.0, n)
     value = np.broadcast_to(kernel(xs[:, None], xs[None, :], 20.0, "linear")[..., None], (n, n, nt))
     return PrimitiveV0(value.astype(np.float32), [-6.0, -6.0, -math.pi], [6.0, 6.0, math.pi], [n, n, nt], [2],
-                       20.0, "linear", 2.0, "dubins_3d", {"v": 1, "wMax": 1, "uMode": "max"})
+                       20.0, "linear", 2.0, "dubins_3d", {"v": 1, "wMax": 1, "uMode": "max"},
+                       meta={"target_set_mode": "brt", "accuracy": "low"})
 
 
 @pytest.fixture(scope="session")

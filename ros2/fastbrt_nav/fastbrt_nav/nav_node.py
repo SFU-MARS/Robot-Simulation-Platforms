@@ -14,7 +14,12 @@ the turn rates for the period from the newest pose, and publishes
 them on a sub-period timer (the filters return zero-order-hold rates for their
 sub-steps; the timer picks the rate by the time since the period started, so
 the order in which the two timers fire does not matter).  Linear speed is the profile's constant v while driving and 0
-before the start, at the goal, and after a filter failure.
+before the start, at the goal, after a filter failure, and while a sensor is
+silent: when no scan or no odometry has arrived for ``sensor_timeout`` seconds
+(node clock, time of receipt) the robot stops and the rates are dropped until
+both come again; then the backup filter commits a new witness from where the
+robot stopped.  Dubins 3D robots only (the Burger): a constant speed and a turn
+rate; the QBot (Dubins 4D) runs in nav_core's ROS-free loop for now.
 
 Needs ``nav_core`` on PYTHONPATH; the filters also need fast-brt's
 ``fast_brt.query`` and ``fast_brt.corner`` (numpy only; on PYTHONPATH, or the
@@ -72,7 +77,7 @@ class FastBrtNav(Node):
         P("goal_radius", 0.1)
         P("spawn", [-0.8, -0.8, 0.2])             # spawn pose (x, y, yaw) = odom origin in the world
         P("nominal", "mppi")                      # pursuit | mppi
-        P("filter", "backup")                     # none | backup | hj | hj_backup | hj_cbf
+        P("filter", "hj_backup")                  # none | backup | hj | hj_backup | hj_cbf
         P("unknown", "occupied")                  # backup filter mode: occupied | free
         P("primitives", "faces")                  # backup filter primitives: faces | rings
         P("v0", "")                               # filter V0 file; "": the profile's base_value
@@ -83,9 +88,15 @@ class FastBrtNav(Node):
         P("map_size", [0.0, 0.0])
         P("world_frame", "odom")                  # frame of the published map / markers (the odom frame)
         P("log_path", "")
+        P("sensor_timeout", 0.5)                  # s without a scan or odometry before the robot stops
         g = lambda name: self.get_parameter(name).value
 
         self.profile = load_profile(g("robot")).require_ready()
+        if self.profile.dynamics != "dubins3d":
+            raise ValueError(f"fastbrt_nav drives Dubins 3D robots only (constant speed, turn rate); "
+                             f"{self.profile.name} is {self.profile.dynamics}: run it in nav_core's ROS-free loop "
+                             "(nav_core/scripts/run_sim.py --robot " + self.profile.name + ")")
+        self.sensor_timeout = float(g("sensor_timeout"))
         self.goal = np.array(g("goal"), float)
         self.goal_radius = float(g("goal_radius"))
         self.spawn = np.array(g("spawn"), float)
@@ -112,7 +123,8 @@ class FastBrtNav(Node):
         self.history = PoseHistory()              # recent poses with their time stamps
         self.scans = []                           # scans not integrated yet: (time stamp, angles, ranges)
         self.scan_time = None                     # time stamp of the newest integrated scan
-        self.state = "waiting"                    # waiting | driving | reached | stopped
+        self.state = "waiting"                    # waiting | driving | silent (a sensor timed out) | reached | stopped
+        self.scan_rx = self.odom_rx = None        # node clock (s) when the last scan / odometry arrived
         self.queue = []                           # turn rates of this period, one per sub-step
         self.period_start = 0.0                   # time (s) the rates of this period start
         self.log = []
@@ -143,12 +155,14 @@ class FastBrtNav(Node):
         q = msg.pose.pose.orientation
         p = msg.pose.pose.position
         self.pose = odom_to_world((p.x, p.y, yaw_from_quaternion(q.x, q.y, q.z, q.w)), self.spawn)
+        self.odom_rx = self.now()
         self.history.add(stamp_seconds(msg.header.stamp.sec, msg.header.stamp.nanosec), self.pose)
 
     def on_scan(self, msg: LaserScan):
         angles, ranges = scan_arrays(msg.angle_min, msg.angle_increment, msg.ranges, msg.range_min, msg.range_max,
                                      self.profile.sensor.range)
         self.scans.append((stamp_seconds(msg.header.stamp.sec, msg.header.stamp.nanosec), angles, ranges))
+        self.scan_rx = self.now()
         del self.scans[:-10]                      # at most 10 pending (2 s at 5 Hz)
 
     # -- control
@@ -157,6 +171,21 @@ class FastBrtNav(Node):
             return
         if self.pose is None or (self.scan_time is None and not self.scans):
             return
+        now = self.now()
+        silent = [name for name, t in (("scan", self.scan_rx), ("odometry", self.odom_rx))
+                  if t is not None and now - t > self.sensor_timeout]
+        if silent:
+            if self.state != "silent":
+                self.state, self.queue = "silent", []
+                self.cmd_pub.publish(Twist())
+                self.get_logger().error(f"no {' or '.join(silent)} for more than {self.sensor_timeout} s: stopped "
+                                        "until it comes again")
+            return
+        if self.state == "silent":
+            self.get_logger().info("scan and odometry again: driving on")
+            if hasattr(self.safety, "restart"):   # the robot left the backup plan: a new witness from here
+                self.safety.restart()
+            self.state = "driving"
         x = self.pose.copy()
         s = self.profile.sensor
         for stamp, angles, ranges in self.scans:  # each scan at the LiDAR pose at its own time
@@ -194,6 +223,9 @@ class FastBrtNav(Node):
                          len(getattr(model, "corners", []) or []), getattr(f, "corner_solves", 0),
                          round(getattr(f, "corner_seconds", 0.0), 3)))
         self.publish_viz()
+
+    def now(self) -> float:
+        return self.get_clock().now().nanoseconds * 1e-9
 
     def elapsed(self) -> float:
         """Seconds since the first control period with odometry and a scan."""

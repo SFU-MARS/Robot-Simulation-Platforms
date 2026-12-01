@@ -44,6 +44,7 @@ def nav_node(context):
         "map_origin": floats(a("map_origin")),
         "map_size": floats(a("map_size")),
         "log_path": a("log_path"),
+        "sensor_timeout": float(a("sensor_timeout")),
         "use_sim_time": a("use_sim_time").lower() == "true",
     }
     return [Node(package="fastbrt_nav", executable="nav_node", name="fastbrt_nav", output="screen",
@@ -70,10 +71,10 @@ def generate_launch_description():
         ("world", os.path.join(controls_share, "worlds", "hj_reach_target.world")),
         ("x_pose", "-0.8"), ("y_pose", "-0.8"), ("yaw_pose", "0.2"),
         ("robot", "burger"), ("goal", "[0.7, 0.2]"),
-        ("nominal", "mppi"), ("filter", "backup"), ("unknown", "occupied"), ("primitives", "faces"), ("v0", ""),
+        ("nominal", "mppi"), ("filter", "hj_backup"), ("unknown", "occupied"), ("primitives", "faces"), ("v0", ""),
         ("corners", "auto"), ("corner_mode", "thread"), ("margin", "-1.0"),
         ("map_origin", "[0.0, 0.0]"), ("map_size", "[0.0, 0.0]"),       # [0, 0]: the profile's map
-        ("log_path", ""), ("use_sim_time", "true"),
+        ("log_path", ""), ("sensor_timeout", "0.5"), ("use_sim_time", "true"),
     ]
     return LaunchDescription([DeclareLaunchArgument(k, default_value=v) for k, v in args]
                              + [OpaqueFunction(function=world_launch), OpaqueFunction(function=nav_node)])

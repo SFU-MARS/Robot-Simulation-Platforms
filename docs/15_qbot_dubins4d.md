@@ -2,6 +2,8 @@
 
 2026-11-23 开始。Burger（恒速 Dubins 3D）的整条链路跑通以后，把同一套方法搬到 QBot：车能加速、刹车、倒车，状态多了速度 v 这一维。
 
+先看结论：QBot 已经支持 offline 4D `V₀`、4D MPPI、four filter modes 和刹停 witness。`backup` / `hj_backup` 在记录的 batches 中没有 collision。4D corner correction 已实现；按代价合并 windows 以后（[16 §16.9](16_safety_conditions.md)），每个 control period 的 solve time 已低于 0.1 s，但能刹车时收益小，因此仍默认关闭；QBot ROS adapter 尚未完成。
+
 ## 15.1 机器人和单位
 
 **QBot = Quanser QBot Platform**（hj_nav 论文的实验平台）。
@@ -73,7 +75,7 @@ odp 的 `DubinsCar4D` 对 v 没有任何限制。有两种做法：
 | MPPI | 采样 ω | 采样 (a, ω)；软障碍代价的衰减距离放宽到 filter 的 clearance + 2 cm（见下） |
 | 后路（witness） | 进入一个空闲的 loiter circle 绕圈 | **刹停**：每个子步 a = clip(−v/dt, ±a_max)，速度恰好停在 0；候选之间只是转向不同（HJ 的闭环转向，再试 ±1、0、±0.5）。停下就永远安全（障碍不动、地图只会多出空地） |
 | `hj` / `hj_backup` | HJ 逃逸 ω = sign(∂V/∂θ) | (a, ω) = (a_max sign(∂V/∂v), sign(∂V/∂θ)) |
-| 拐角修正 | 有（[13](13_online_local_update.md)） | **还没有**：`hj` 默认关，要开会报错 |
+| 拐角修正 | 有（[13](13_online_local_update.md)） | 已实现；需要 numba。默认关（收益小）；要开的话用 `corner_grouping="cost"`（[16 §16.9](16_safety_conditions.md)） |
 
 **后路的建模障碍只用可行区域**（`rect_margin`，4D 默认 False）。backup filter 检查后路时，原来的建模障碍是"可行区域之外 ∪ primitive 矩形"。可行区域是地图做距离变换得到的（离任何非空闲格都超过机器人半径的点），本身就是圆角的真实 C 空间，单独用已经安全；矩形只是更保守。对半径 0.285 m 的 QBot，矩形太保守了：
 
@@ -89,8 +91,12 @@ odp 的 `DubinsCar4D` 对 v 没有任何限制。有两种做法：
 
 `nav_core/scripts/make_qbot_worlds.py` 生成，放在 `turtlebot3/turtlebot3_controls/worlds/`：
 
-- **`qbot_arena.world`**：照 Quanser 的 3.6 m × 3.6 m 场地。中间一个 L 形（凹角朝左上），西北角附近一根柱子。
-- **`qbot_occluded.world`**：6 m × 6 m。三面挡墙，每面一端背后藏一个箱子；两根柱子。
+| world | batch 里的名字 | 布局 | 起点、局数 | 主要测什么 |
+| --- | --- | --- | --- | --- |
+| **`qbot_arena.world`**（竞技场） | `arena` | 照 Quanser 的 3.6 m × 3.6 m 场地。中间一个 L 形（凹角朝左上），西北角附近一根柱子 | 西北角 (−1.4, 1.4)；5 个目标（另外三个角、L 形凹角里、北墙边）× 8 = 40 局 | **凹角**：L 形内角是 primitive union 漏得最多的地方，corner repair 主要修这里 |
+| **`qbot_occluded.world`**（遮挡） | `occluded6` | 6 m × 6 m。三面挡墙，每面一端背后藏一个箱子；两根柱子 | (−2.6, 2.6)；6 个目标，35 局 | **late detection**：箱子要绕过挡墙端点才看得到，repair 必须及时算好；拐角多，queue 最长 |
+
+障碍都是 0.4 m 高的 box，LiDAR 扫描平面在 0.207 m。另有窄通道 `gap0.7`–`gap1.2`（一堵墙中间一个缺口），由 `filter_batch.py` 生成。
 
 QBot 宽 0.57 m，障碍又按方角膨胀，所以通道要么约 1 m 宽，要么彻底堵死（小于 0.75 m 的只出现在挡墙背后的口袋和柱子与墙角之间）。最早一版用了 0.75–0.8 m 的通道，扣掉车宽和两侧 clearance 只剩约 6 cm 的活动余量，filter 几乎一直在拦。
 
@@ -105,7 +111,7 @@ QBot 宽 0.57 m，障碍又按方角膨胀，所以通道要么约 1 m 宽，要
 | 遮挡 6 × 6（35 次） | pursuit | 8 / **27** / 0 | 11 / 0 / 24（0.67） | 14 / **2** / 19（0.36） | 9 / 0 / 26（0.66） |
 | | MPPI | 35 / 0 / 0 | 35 / 0 / 0（0.0） | 32 / 0 / 3（0.043） | 24 / 0 / 11（0.15） |
 
-- **`backup` 和 `hj_backup` 都没有碰撞**；`hj` 跟着 pursuit 会撞（凹角处漏，4D 还没有拐角修正）。
+- **`backup` 和 `hj_backup` 都没有碰撞**；`hj` 跟着 pursuit 会撞。这批 runs 没有启用 4D corner correction；该功能后来实现，但默认仍关闭，见 §15.8。
 - **MPPI 本身就不撞**，filter 几乎不介入（`backup` 介入率 0），到达数和不加 filter 一样；竞技场剩下的 6 次超时不加 filter 也有，是 MPPI 停在目标附近（障碍软惩罚和到目标的代价平衡住了），不是 filter 造成的。
 - **`hj_backup` 超时更多**（MPPI：竞技场 11、遮挡 11）：HJ 在离 BRT 2 cm 时就开始逃逸（刹车加转向），这和 3D 时一样（[05](05_safety_filter.md) §5.8）。
 - **pursuit 加 filter 超时很多**：见 15.7 第一条。
@@ -113,12 +119,12 @@ QBot 宽 0.57 m，障碍又按方角膨胀，所以通道要么约 1 m 宽，要
 
 第一轮批量用的是 Burger 的到达半径 0.1 m，终点之一离北墙只有 0.4 m：MPPI 有 17 次停在离目标 0.13–0.31 m 处被算成超时。改成 0.2 m、终点挪到 (−0.4, 1.2) 后重跑，就是上表。
 
-单次（`run_sim.py --robot qbot`，竞技场，MPPI）：`backup`、`hj`、`hj_backup` 都到达、不撞；没有 filter 时 pursuit 冲进 L 形。`hj` 加 pursuit 从 L 形凹角里出发会撞：和 3D 一样，经典 `hj` 在凹角处漏，4D 还没有拐角修正。
+单次（`run_sim.py --robot qbot`，竞技场，MPPI）：`backup`、`hj`、`hj_backup` 都到达、不撞；没有 filter 时 pursuit 冲进 L 形。`hj` 加 pursuit 从 L 形凹角里出发会撞：和 3D 一样，经典 `hj` 在凹角处漏；这一 run 使用默认设置，没有开启 4D corner correction。
 
 ## 15.7 已知问题和下一步
 
 - **pursuit 容易僵住**：pursuit 不看地图，一直朝障碍冲；4D 的后路是停下，停下以后 pursuit 还是同一个方向，于是一直停着（超时）。3D 不会这样，因为后路是绕圈，车一直在动。这是名义控制器的问题。
-- **4D 拐角修正太慢**：能用、能补上漏，但一个窗口要 1–6 s，见 15.8。
+- **4D 拐角修正的 latency**：一个 window 0.6–1.2 s（numba），见 15.8；按代价合并 windows 以后，等待少了 8–10 倍，每周期 solve time 0.06–0.08 s（[16 §16.9](16_safety_conditions.md)）。
 - **ROS 节点**：`fastbrt_nav` 还只支持 3D。4D 要从 `/odom` 读速度，把 (a, ω) 积分成 `cmd_vel` 的 (v, ω)，还需要一个 QBot 的 Gazebo 模型。
 
 ## 15.8 4D 拐角修正（2026-11-23）
@@ -159,5 +165,6 @@ QBot 宽 0.57 m，障碍又按方角膨胀，所以通道要么约 1 m 宽，要
 
 `hj` 的默认仍是 3D 开、4D 关。
 
-重算规则改了以后（frontier 面不进窗口、只比较窗口里的几何、容差 1.5 个格子）的批量和量程 / 速度 / 延迟的分析，见 [16](16_safety_conditions.md)。
+2026-12-01：第 2 个问题（排队和延迟）主要靠按代价合并 windows 解决：一个障碍一个较大的 window，比好几个标准 window 便宜，等待少了 8–10 倍，见 [16 §16.9](16_safety_conditions.md)。
 
+重算规则改了以后（frontier 面不进窗口、只比较窗口里的几何、容差 1.5 个格子）的批量和量程 / 速度 / 延迟的分析，见 [16](16_safety_conditions.md)。

@@ -1,7 +1,19 @@
 # 13 在线修 leaking corner：稳态 local update
 
-> 日期：2026-11-22 / 23。状态：**已接进 Robot-Sim**（`SceneFilter(corners=True)`，sync / delayed / thread 三种模式）；`hj` 的拐角碰撞在批量里消失；ROS 实跑和默认值待定。
+> 日期：2026-11-22 / 23，2026-11-29 更新。状态：**已接进 Robot-Sim**（`SceneFilter(corners=True)`，sync / delayed / thread 三种模式）；corner leakage 大幅减少，但 Burger 扩大 footprint 后仍观察到毫米级 residual leakage，ROS 实跑待完成。
 > 代码：fast-brt `fast_brt/corner.py`（`robot-sim` 分支）。动力学：恒速 Dubins 3D，模型单位（v = ω_max = 1，R = 1）。
+
+建议先读 §13.1、§13.4 和 §13.7：它们分别回答“为什么换方法”“stationary update 在算什么”“怎样接进 navigation”。§13.2–13.6 是数值证据，§13.8–13.9 是进度和决策记录。
+
+最重要的 claim boundary：local update 修的是 `min_i V_i` 在 corner 附近的组合误差。修正值相对 primitive union 更保守，但这不自动解决 sensing delay、突然出现的障碍、sampled-time control 或 stale windows。纯 `hj` 仍没有 backup certificate。
+
+```text
+independent face BRTs
+        ↓  take min
+primitive union U               corner 处可能过于乐观
+        ↓  stationary HJ update in a local window
+corrected corner value          只替换窗口内更低的部分
+```
 
 ## 13.0 名词
 
@@ -20,7 +32,7 @@
 2. 直接求解（窗口里所有点、推进固定时间）保留成**参考解**，用来验证稳态 local update 的精度、比较耗时。
 3. 前提是**单个 primitive 的 BRT 在 V₀ 的 horizon（T = 2）已经收敛**（已验证，见 13.3）。修正后得到的是**收敛后（无限 horizon）的联合 BRT**：单个面和 T = 2 没有区别；凹角处会比 T = 2 的联合 BRT 更大（更保守），这才符合"永远不撞"。
 4. 共用的核 —— 向量化的一阶步进 —— 已经写好，和 HJ_local_update 的 `value_change_numpy`（也就是 odp `low`）**逐位相同**。
-5. 风险：在线的 U 是插值出来的，不是窗口格式的严格不动点（13.5）。**不影响安全**（迭代只会让值变小），但可能增加计算量，需要实测。
+5. 风险：在线的 U 是插值出来的，不是窗口格式的严格不动点（13.5）。迭代只会把 value 调低，因此不会比原 primitive union 更乐观；但这只是 correction 的单调性，不是整个 navigation system 的 safety proof。
 
 ## 13.2 为什么改：HJ_local_update 需要整段时间历史
 
@@ -128,7 +140,7 @@ V_BRT = max_u min_t ℓ(x(t))  ≤  min_t max_u ℓ(x(t)) = min_t V_BRS(t)
 - **修正**：窗口内 U = 这些面从 V₀ 查出来的值取 min，ℓ = 它们的矩形取 min；从拐角附近、两个面的切换带（HJ_local_update 的 leaking set）出发做稳态更新。
 - **只修自由侧**：矩形内部（ℓ ≤ 0）固定不动，相当于把面前、面后隔开。凸角障碍的两个薄矩形背面会围出一个"凹口"，那里在真实世界里是障碍内部，不需要修。
 - **永不调高**：每次更新取 `min(旧值, 新值)`。理论上 U 已经满足 F(U) ≤ U，但插值出来的 U、或者没完全收敛的单面值，个别点会 F(U) > U，调高是不安全的方向。加上以后凹角、60° 拐角的精度和速度都更好（下表）。
-- **使用**：`Scene.value`、`hj_margin`、`hj_control` 在窗口可用部分内取 `min(并集, 修正值)`；修正值更低的地方，u* 用窗口的 ∂V/∂θ。三种 filter 都受益（backup 的 HJ 候选、hj、hj_backup）。
+- **使用**：`Scene.value`、`hj_margin`、`hj_control` 在窗口可用部分内取 `min(并集, 修正值)`；修正值更低的地方，u* 用窗口的 ∂V/∂θ。四种 filter 都能读取修正值，但收益不同：`hj` / `hj_cbf` 直接依赖它，`backup` / `hj_backup` 仍由 witness certificate 决定最终放行。
 - **只修机器人附近的拐角**（离机器人不超过 reach + 窗口半宽），**按容差复用**（窗口中心和每条面的端点都在 `corner_reuse` = 0.2 R = 2 cm 以内就用旧解，小于 clearance），**热启动**（几何变了时从 `min(U, 上一个窗口的解)` 开始；地图只会累积，旧解只会偏保守）。
 
 自由侧精度（和 dx = 0.05 直接求解比，最差的差换成距离）：
@@ -228,6 +240,8 @@ Burger 的位姿在轮轴中心，底盘后角离轴心 0.1237 m，`footprint_ra
 
 ## 13.9 决策记录
 
+- 2026-12-01：拐角窗口新增四个可选项（默认行为不变）：按代价合并窗口、凸 / 凹判断（只修凹角或凸角排后）、按到达先后排队、`delayed` 用模型化的求解时间。QBot 上按代价合并让等待少了 8–10 倍；详见 [16 §16.9](16_safety_conditions.md)。同一天修了闭合轮廓的起点问题（[18 §18.5](18_obstacle_detection.md)），16.6、16.8 的 Burger 实验用模型化求解时间重跑：结论不变，pursuit 下修正后的碰撞更少（`hj_cbf` 48 → 12，`hj` 35 → 15）；`hj_backup` 在遮挡场景的拒绝率仍降一半，但不再显著（p = 0.12）。下一条记的 11-29 数字已被这次取代。
+- 2026-11-29：**修了拐角检测的一个漏洞**（code review 发现）。`find_corners` 原来只算"一条线段的端点到另一条线段"的距离，两个面在线段内部交叉时（X 形，或者 T 形里一条穿过另一条）返回的是端点距离，不是 0，超过 `gap = 0.3` 就不算拐角。面按车半径外推、两端还会延长，所以凹角处两个面常常互相穿过 0.1–0.2 m：例如 pillar 场景房间的内角，两面的端点距离是 1–2 个模型单位，**这个凹角原来一直没修**。现在先判断两条线段是否相交（交点即拐角点），不相交再算端点距离；测试 `test_corners_of_crossing_faces`。用 `backup` 跑的 Burger 局里统计（每个场景 6 局）：原来漏掉的拐角对 hj 场景每周期 0.04 个（4% 的周期有），pillar 0.70（66%），遮挡 1.14（70%），窄通道 0.04–0.14；QBot 只有遮挡场景有（45% 的周期），而且都只比 `gap` 大一点（0.31），4D 默认也不修拐角。[16](16_safety_conditions.md) 16.6、16.8 里 Burger 开修正的局已经重跑（不开修正的局逐局复现）：结论都不变，数字小幅变化，多数朝好的方向。`hj_cbf` + MPPI 仍是 18 → 0；pursuit 的碰撞 `hj_cbf` 48 → 16（原来 21）、`hj` 35 → 20（原来 22）；`hj_cbf` + MPPI 到达 81（原来 82）；`hj_backup` 的拒绝率在遮挡场景降得更多（0.067 → 0.023，原来 0.029），到达率仍然没有提高。文末重算规则的批量比较的是新旧两种复用规则，是修复前的结果，没有重跑。
 - 2026-11-23：拐角窗口的 θ 默认 30 个点（仿真先用 30：最差误差约 4 mm，在 clearance 以内，比 60 快一倍）；`corner_theta=None` 用 V₀ 的 60。frontier 参与的拐角修不修，见下一条。
 - 2026-11-23：`hj` 默认开拐角修正（它的安全全靠这个），`hj_backup` 默认不开（安全不变，只会更多介入）；ROS 节点默认 `corner_mode="thread"`。
 - 2026-11-23：Burger 半径改成 0.124 m 后，`hj` + 拐角修正在 hj 场景有 2 次碰撞（修正后的值只漏 5–12 mm）。试过 margin 1 / 2 cm：hj 场景不撞了，但遮挡场景超时和碰撞变多，所以 `hj` 的默认 margin 保持 0，把它记成经典 `hj` 的局限；要安全保证用 `hj_backup`。

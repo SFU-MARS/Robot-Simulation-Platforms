@@ -86,3 +86,17 @@ def test_noise_does_not_fragment_walls():
     assert len(om.faces) <= 16
     assert 4 <= sum(c.convex for c in om.corners) <= 6
     assert TRUTH.distance(face_points(om)).min() > -0.01        # within the noise
+
+
+def test_closed_outline_does_not_split_a_side_at_its_seam():
+    """A fully seen obstacle (a closed contour, 1 cm range noise, tests/data/closed_outline_grid.npz): the contour
+    used to start in the middle of the 0.5 m bottom side, and Douglas-Peucker kept that point, splitting the side
+    into 0.38 + 0.18 m. Starting the loop at a convex corner gives one face of about 0.5 m (docs/18 18.5)."""
+    from pathlib import Path
+    data = np.load(Path(__file__).parent / "data" / "closed_outline_grid.npz")
+    grid = OccupancyGrid(data["origin"], data["size"], float(data["res"]))
+    grid.hits[:], grid.passes[:] = data["hits"], data["passes"]
+    om = extract_obstacles(grid)
+    bottom = [f for f in om.faces if f.normal[1] < -0.9 and np.mean([f.a[1], f.b[1]]) < -0.1]
+    assert len(bottom) == 1, [round(f.length, 3) for f in bottom]
+    assert abs(bottom[0].length - 0.5) < 0.05

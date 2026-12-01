@@ -17,10 +17,10 @@ Each control period:
                                                   safety filter (2D primitives, BRT) ──► /cmd_vel
 ```
 
-- **Nominal controller.** It drives towards the goal and carries no safety guarantee. Two are available: pure pursuit, which ignores the map, and MPPI on the accumulated map, which is optimistic about unknown space.
+- **Nominal controller.** It drives towards the goal and carries no safety guarantee. Two are available: pure pursuit, which ignores the map, and MPPI on the accumulated map, which is optimistic about unknown space. The default is `mppi`.
 - **Safety filter.** There is one 2D line primitive per obstacle face, transported from a single precomputed BRT value function. The filter overrides the nominal control only when needed. By default unknown space is treated as occupied.
   - Where two primitives meet at a corner, their union can leak. An online local update ([HJ_local_update](https://github.com/SFU-MARS/HJ_local_update)) is planned to fix this.
-  - Three filter modes: `hj` (classic HJ filter, not safe at leaking corners), `backup` (backup filter) and `hj_backup` (HJ first, backup as the safety net); see [docs/05](docs/05_safety_filter.md) §5.8.
+  - The default is `hj_backup`: HJ proposes the control and the backup witness is the safety net. `hj`, `hj_cbf`, `backup` and `none` remain available for experiments; see [docs/05](docs/05_safety_filter.md) §5.8.
 - **Map.** It accumulates over the whole run. The environment is static, so the known free space only grows. In simulation the pose is known (odometry / ground truth), so no SLAM is needed.
 
 ### Division of work
@@ -115,11 +115,12 @@ safe_edges = boundary_edges(grid, footprint_radius=profile.footprint_radius)   #
 
 ```
 cd nav_core
-PYTHONPATH=. python scripts/run_sim.py                   # burger, hj_reach_target.world, (-0.8, -0.8, 0.2) -> (0.7, 0.2)
+PYTHONPATH=. python scripts/run_sim.py                   # burger, MPPI + HJ-backup, hj_reach_target.world
 PYTHONPATH=. python scripts/run_sim.py --noise 0.01      # 1 cm range noise
+PYTHONPATH=. python scripts/run_sim.py --nominal pursuit --filter none  # nominal-only collision baseline
 ```
 
-With the nominal controller only, the Burger grazes the corner of obstacle 2 and collides at t ≈ 7.3 s. This is the case the safety filter has to handle. Figures are written to `nav_core/outputs/`.
+With the explicit pursuit-only baseline, the Burger grazes the corner of obstacle 2 and collides at t ≈ 7.3 s. This is the case the safety filter has to handle. Figures are written to `nav_core/outputs/`.
 
 **Backup filter (formerly "witness gatekeeper").** `nav_core.safety.BackupFilter` is the safety hook (`--filter backup`); the witness search is in `nav_core.safety.witness`. Each period it does three things:
 1. It takes the region the robot may use from the accumulated map, shrunk by the footprint (`free_region`). The region is an outer boundary plus one closed ring around every obstacle inside it.
@@ -256,12 +257,12 @@ Switching the default did not change the batch results of that time except the o
 `ros2/fastbrt_nav` runs the same loop as `nav_core.sim` against Gazebo (or a real robot):
 
 ```
-/scan, /odom → accumulated map → nominal (pursuit | mppi) → safety filter (backup | hj | hj_backup) → /cmd_vel
+/scan, /odom → accumulated map → nominal (pursuit | mppi) → safety filter (backup | hj | hj_backup | hj_cbf) → /cmd_vel
 ```
 
 Behaviour:
 - It integrates the newest scan at the newest pose, once per control period (the profile's `ctrl_dt`).
-- It publishes the backup filter's zero-order-hold turn rates on a sub-period timer.
+- It publishes the selected filter's zero-order-hold turn rates on a sub-period timer.
 - It drives at the profile's constant speed. It stops (zero `cmd_vel`) before the first scan, at the goal, and if the filter cannot certify the start or fails.
 - It uses only `LaserScan`, `Odometry` and `Twist`, so the same code runs on Humble and Jazzy.
 
@@ -282,7 +283,7 @@ ros2 launch fastbrt_nav fastbrt_nav.launch.py \
 
 Launch arguments:
 - `robot` (profile, default `burger`), `goal`;
-- `nominal` (`mppi` | `pursuit`), `filter` (`backup` | `hj` | `hj_backup` | `none`), `unknown` (`occupied` | `free`), `primitives` (`faces` | `rings`), `v0` (V₀ file; default the profile's `base_value`);
+- `nominal` (`mppi` by default | `pursuit`), `filter` (`hj_backup` by default | `backup` | `hj` | `hj_cbf` | `none`), `unknown` (`occupied` | `free`), `primitives` (`faces` | `rings`), `v0` (V₀ file; default the profile's `base_value`);
 - `corners` (`auto`: on for `hj` | `true` | `false`), `corner_mode` (`thread`, the corner windows solved on a background thread), `margin` (`hj` / `hj_backup` distance margin in m; < 0: the filter's default);
 - `map_origin` / `map_size` (default: the profile's map);
 - `log_path` (CSV per period: t, pose, w_nom, w, decision time, intervened, interventions, corner windows in use, corner solves and their time).

@@ -1,14 +1,15 @@
 """
 ROS-free closed-loop run of one robot profile in a Gazebo SDF world, with the
-nominal controller alone or behind a safety filter (backup, hj or hj_backup).  Prints the outcome
+nominal controller alone or behind a safety filter (backup, hj, hj_backup or hj_cbf).  Prints the outcome
 and the estimated obstacle sides, and plots map snapshots (with the free
 polygon the filter uses).  The filters read the profile's V0
 (``base_value``) with fast-brt's ``fast_brt.query`` (the fast-brt submodule is
 found without PYTHONPATH).
 
     cd nav_core
-    PYTHONPATH=. python scripts/run_sim.py                                   # nominal only
-    PYTHONPATH=. python scripts/run_sim.py --filter backup
+    PYTHONPATH=. python scripts/run_sim.py                                   # MPPI + HJ-backup (defaults)
+    PYTHONPATH=. python scripts/run_sim.py --nominal pursuit --filter none   # nominal-only baseline
+    PYTHONPATH=. python scripts/run_sim.py --filter backup                   # backup-only safety baseline
     PYTHONPATH=. python scripts/run_sim.py --nominal mppi --filter hj                # classic HJ filter
     PYTHONPATH=. python scripts/run_sim.py --goal 0.7 0.2 --x0 -0.8 -0.8 0.2 --out outputs/sim_burger.png
     PYTHONPATH=. python scripts/run_sim.py --nominal mppi --filter backup \
@@ -86,9 +87,9 @@ def main():
     ap.add_argument("--goal", type=float, nargs=2, default=[0.7, 0.2])
     ap.add_argument("--t-max", type=float, default=30.0)
     ap.add_argument("--noise", type=float, default=0.0, help="range noise std (m)")
-    ap.add_argument("--nominal", default="pursuit", choices=["pursuit", "mppi"])
+    ap.add_argument("--nominal", default="mppi", choices=["pursuit", "mppi"])
     ap.add_argument("--sensing-range", type=float, default=None, help="override the profile's LiDAR range (m)")
-    ap.add_argument("--filter", default="none", choices=["none", "backup", "hj", "hj_backup", "hj_cbf"],
+    ap.add_argument("--filter", default="hj_backup", choices=["none", "backup", "hj", "hj_backup", "hj_cbf"],
                     help="backup: the backup filter; hj: the classic HJ filter; hj_backup: HJ, with the backup filter "
                          "as a safety net (all need the profile's V0 file)")
     ap.add_argument("--unknown", default="occupied", choices=["occupied", "free"],

@@ -1,12 +1,19 @@
 # 08 实验结果
 
-所有实验都在 `nav_core` 的 ROS-free 仿真里跑，可在 laptop 上复现。
+这篇记录早期 ROS-free experiments，主要用于解释 nominal、unknown policy、primitive source 和 mapping model 分别带来什么影响。表中的配置来自不同开发阶段，不应直接当作当前默认 `MPPI + hj_backup` 的最终 benchmark。
+
+当前与论文 claim 更直接相关的 paired experiments 见 [16 §16.6–16.8](16_safety_conditions.md) 和 `docs/figures/*paired*.md`。阅读本篇时，先抓四个稳定结论：
+
+1. MPPI 的 task completion 明显好于 pursuit，但 nominal 本身不是 safety mechanism；
+2. `unknown=occupied` 会 fail closed，量程不足时可能拒绝启动；
+3. `unknown=free` 需要额外 sensing assumption；
+4. safety 评估必须同时报告 collision、reached、timeout 和 `init_failed`。
 
 ## 8.1 nominal controller 对比
 
 场景：随机起点 × 多个 goal。
 
-| 场景 | nominal | 只用 nominal | 加 gatekeeper |
+| 场景 | nominal | 只用 nominal | 加早期 backup gatekeeper |
 | --- | --- | --- | --- |
 | `hj_reach_target`（26 次） | pursuit | 10 到达，**16 撞** | 13 到达，**0 撞**，13 超时，介入率 0.26 |
 | | MPPI | 19 到达，**7 撞** | 13 到达，**0 撞**，13 超时，介入率 **0.09** |
@@ -15,7 +22,7 @@
 
 结论：
 
-- **gatekeeper 在所有配置下都是 0 碰撞**；
+- 这批 runs 中 **backup gatekeeper 为 0 碰撞**；
 - MPPI 是更好的 nominal：不加 filter 时碰撞大减，加上后几乎不用 filter 出手；
 - 但 MPPI 自己仍会撞，filter 仍然必要；
 - 计算开销：pursuit 约 2–3 ms/step，MPPI 约 5 ms/step，加 gatekeeper 后 18–35 ms/step，都远小于 `ctrl_dt = 200 ms`。
@@ -101,10 +108,10 @@ t=10.4s  obstacle 4 updated: 0.23 / 0.20 m   ← 真实 0.2 × 0.2 m
 cd nav_core
 
 # 单次运行 + 出图 + 打印事件
-PYTHONPATH=.:<FaST-BRT 路径> python scripts/run_sim.py --nominal mppi --filter gatekeeper --events
+PYTHONPATH=. python scripts/run_sim.py --nominal mppi --filter backup --events
 
-# 全部测试（43 个）
+# 当前 nav_core tests
 PYTHONPATH=. python -m pytest -q tests
 ```
 
-batch 实验的脚本没有进 repo（都是几十行的一次性脚本），需要时按 §8.1 的配置重写即可：固定随机种子生成起点，对每种配置跑 `run_episode`，统计 `status`、最小距离、介入率。
+当前 batch runner 已在 [`experiments/filter_batch.py`](../nav_core/experiments/filter_batch.py)。用 `--episodes-out` 保存逐局结果，再用 [`experiments/paired_compare.py`](../nav_core/experiments/paired_compare.py) 做 paired comparison。不要只汇总 collision；至少同时统计 `reached`、`collision`、`timeout`、`init_failed`、minimum clearance、intervention rate 和 decision time。

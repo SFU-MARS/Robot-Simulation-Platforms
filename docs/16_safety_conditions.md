@@ -2,6 +2,15 @@
 
 2026-11-23。讨论稿：机器人在未知地图里边走边建图时，"不撞"除了要求 filter 正确，还要求 LiDAR 量程、最大速度和在线计算的延迟之间满足一定关系。这里把这些关系写下来，配上 Burger（Dubins 3D）和 QBot（Dubins 4D）的实际数字，再列出可以调的旋钮和要讨论的问题。第 16.5 节记录了 4D 拐角修正做到了哪里、为什么还太慢。
 
+如果只需要决策结论，可以先读下面四条，再看对应章节：
+
+1. backup certificate 首先要求 sensing range 足够容纳 safe continuation（§16.2）；
+2. 纯 HJ mode 还要求 corner repair 在机器人进入 leakage region 前完成（§16.3）；
+3. 相同 backup certificate 下，local update 目前没有提高 task completion（§16.6）；
+4. local update 对停不下来的 Burger 作用明显，对能刹停的 QBot 作用小（§16.7–16.8）。
+
+因此当前默认选择 `MPPI + hj_backup`，并把 local update 是否开启视为独立实验变量，而不是默认把“修过 corner”写成 end-to-end safety guarantee。
+
 ## 16.1 两种保证，靠的东西不同
 
 | filter | 保证从哪来 | 需要满足 |
@@ -87,16 +96,16 @@ Burger：R ≳ 0.2 + 0.1 m/s × 0.4 s ≈ 0.24 m，远小于 0.8 m 的量程，�
 
 问题：在完全相同的后路证书下（同一个 backup filter 检查后路），加上 local update（拐角修正），能不能降低 backup 的拒绝和搜索代价、提高到达率、提高过窄通道的能力、让轨迹更有效率，而且不破坏 deadline？
 
-**实验**（2026-11-24）：成对比较，同一张地图上起点、终点、随机种子完全相同，只改 local update。MPPI；Burger：`backup`、`hj_backup` × 关 / `delayed` / `sync` × hj、遮挡、4 档窄通道（每组 97 局）；QBot：`backup`、`hj_backup` × 关 / `delayed` × 竞技场、遮挡、4 档窄通道（每组 123 局）。窄通道是一堵墙中间一个缺口，起点在一侧、终点在另一侧（Burger 0.35 / 0.45 / 0.55 / 0.65 m，QBot 0.7 / 0.85 / 1.0 / 1.2 m）。`filter_batch.py --episodes-out` 记录每一局，`experiments/paired_compare.py` 逐局配对：到达率用精确符号检验（只看结果不同的局），连续指标用 Wilcoxon 符号秩检验。每步耗时不含拐角求解（在线时它在后台线程）。全部数字：[`figures/paired_local_update.md`](figures/paired_local_update.md)，逐局数据：[`figures/paired_local_update_episodes.csv`](figures/paired_local_update_episodes.csv)。
+**实验**（2026-11-24）：成对比较，同一张地图上起点、终点、随机种子完全相同，只改 local update。MPPI；Burger：`backup`、`hj_backup` × 关 / `delayed` / `sync` × hj、遮挡、4 档窄通道（每组 97 局）；QBot：`backup`、`hj_backup` × 关 / `delayed` × 竞技场、遮挡、4 档窄通道（每组 123 局）。窄通道是一堵墙中间一个缺口，起点在一侧、终点在另一侧（Burger 0.35 / 0.45 / 0.55 / 0.65 m，QBot 0.7 / 0.85 / 1.0 / 1.2 m）。`filter_batch.py --episodes-out` 记录每一局，`experiments/paired_compare.py` 逐局配对：到达率用精确符号检验（只看结果不同的局），连续指标用 Wilcoxon 符号秩检验。每步耗时不含拐角求解（在线时它在后台线程）。全部数字：[`figures/paired_local_update.md`](figures/paired_local_update.md)，逐局数据：[`figures/paired_local_update_episodes.csv`](figures/paired_local_update_episodes.csv)。Burger 开修正的局重跑过两次：2026-11-29 修了拐角检测漏掉交叉面的问题（[13](13_online_local_update.md) §13.9）之后；2026-12-01 修了闭合轮廓的起点问题（[18](18_obstacle_detection.md) §18.5）、并把 `delayed` 改成模型化的求解时间（16.9，结果不再受机器负载影响）之后。不开修正和 `sync` 的局两次逐局相同（起点修复只改了 1 局的轨迹，没有改变任何结果），下表是 2026-12-01 的数字。
 
 | 问题 | `backup` | `hj_backup` |
 | --- | --- | --- |
-| backup 拒绝率 | 不变（local update 只影响第一个候选） | **Burger 显著下降**：hj 场景 0.064 → 0.037（p < 0.001），遮挡 0.067 → 0.029（p = 0.03），窄通道 0.35 / 0.45 m 降 50–65%（p ≤ 0.03）；QBot 本来就约 0（刹停的后路几乎不拒绝） |
+| backup 拒绝率 | 不变（local update 只影响第一个候选） | **Burger 下降**：hj 场景 0.064 → 0.038–0.041（p < 0.001），窄通道 0.35 m 0.028 → 0.012（降 57%，p = 0.001），0.45 m `sync` 降 41%（p = 0.03）；遮挡 0.067 → 0.034–0.035，降了一半但不显著（p = 0.11–0.12）；QBot 本来就约 0（刹停的后路几乎不拒绝） |
 | 搜索代价 | HJ 候选成功的比例上升（Burger hj 0.69 → 0.78，窄通道最高 0.84 → 0.98；QBot 一直 1.00），但每步搜索时间多 2–6 ms（查拐角窗口） | 同左 |
-| 到达率 | 所有地图逐局完全相同 | **没有提高**；Burger 遮挡 15 → 10（`delayed`，6 / 1 局不同，p = 0.12）、15 → 13（`sync`），窄通道 0.65 m 12 → 8（p = 0.12）；QBot ±1 |
+| 到达率 | 所有地图逐局完全相同 | **没有提高**；Burger 遮挡 15 → 11（`delayed`，6 / 2 局不同，p = 0.29）、15 → 12（`sync`，p = 0.45），窄通道 0.55 m 8 → 10 / 9，0.65 m 12 → 8（p = 0.12）；QBot ±1 |
 | 窄通道 | 由证书决定：Burger 0.35、0.45 m 任何设置都过不去（绕圈要约 0.49 m），0.55、0.65 m 都过；QBot 0.85 m 以上都过，0.7 m 1 / 12 | QBot 0.85 m 只过 1 / 12（限制它的是 HJ 的 2 cm 余量，不是证书），开不开都一样；Burger 0.65 m 开了反而少 4 局 |
-| 轨迹效率 | 路径和时间逐局完全相同 | Burger 窄通道 0.65 m 变差：到达时间 +2.6 s（`delayed`，p = 0.03）、+7.4 s（`sync`，p = 0.008）；其余无显著差别 |
-| deadline（控制回路本身） | 变慢：每步 95 分位 Burger 遮挡 54 → 163 ms（0.5% 的周期超过 200 ms），QBot 遮挡 42 → 113 ms（**4.0%** 超过 100 ms） | QBot 遮挡 40 → 100 ms（0.8% 超过） |
+| 轨迹效率 | 路径和时间逐局完全相同 | Burger 窄通道 0.65 m 变差：到达时间 +2.8 s（`delayed`，p = 0.02）、+7.4 s（`sync`，p = 0.008）；其余无显著差别 |
+| deadline（控制回路本身） | 变慢：每步 95 分位 Burger 遮挡 57 → 176 ms（0.13% 的周期超过 200 ms），QBot 遮挡 42 → 113 ms（**4.0%** 超过 100 ms） | QBot 遮挡 40 → 100 ms（0.8% 超过） |
 
 不开 local update 时只有每批第一步超时（QBot 1–3 s 的一次性预热，可能是第一次查询时现算 V₀ 的梯度表，未核实），约 0.01%；实车上出发前预热一次即可。开了以后变慢，是因为每步都要查拐角窗口的值（`hj_margin`、`hj_control` 对每个子步、每个候选都查），大地图上窗口多。
 
@@ -147,37 +156,112 @@ Burger：R ≳ 0.2 + 0.1 m/s × 0.4 s ≈ 0.24 m，远小于 0.8 m 的量程，�
 
 γ 越小越安全、越保守。γ = 1 只要求"下一步还在外面"，名义控制会贴着边界走，一阶格式的漂移一累积就越界，比经典 `hj` 还差；小 γ 提前减速、提前拐，给漂移留了余量。QBot 的值随速度变低，加速本身就让 h 下降，γ 太小时车加速太慢，超时多。取 Burger γ = 0.05、QBot γ = 0.1。
 
-**配对实验**（同一张地图上起点、终点、随机种子完全相同；Burger：`hj_cbf`、经典 `hj` 各自拐角修正开 / 关，加 `backup`；QBot：`hj_cbf`、`hj`、`backup`，不开拐角修正；MPPI 和 pursuit；hj、遮挡、4 档窄通道。逐局数据 [`figures/cbf_paired_episodes.csv`](figures/cbf_paired_episodes.csv)，配对表 [`figures/cbf_paired.md`](figures/cbf_paired.md)）。
+**配对实验**（同一张地图上起点、终点、随机种子完全相同；Burger：`hj_cbf`、经典 `hj` 各自拐角修正开 / 关，加 `backup`；QBot：`hj_cbf`、`hj`、`backup`，不开拐角修正；MPPI 和 pursuit；hj、遮挡、4 档窄通道。逐局数据 [`figures/cbf_paired_episodes.csv`](figures/cbf_paired_episodes.csv)，配对表 [`figures/cbf_paired.md`](figures/cbf_paired.md)）。Burger 开修正的局同 16.6 重跑过（最近一次 2026-12-01：拐角检测和闭合轮廓起点修复之后，`delayed` 用模型化的求解时间），下面是最近一次的数字。
 
 **local update 对只靠值函数的 filter**（Burger，碰撞次数，逐局配对，精确符号检验）：
 
 | filter + nominal（97 局） | 不修正 → 修正 | 只有一边撞的局（关 / 开） | p |
 | --- | --- | --- | --- |
 | `hj_cbf` + MPPI | **18 → 0** | 18 / 0 | 7.6 × 10⁻⁶ |
-| `hj_cbf` + pursuit | **48 → 21** | 30 / 3 | 1.4 × 10⁻⁶ |
+| `hj_cbf` + pursuit | **48 → 12** | 39 / 3 | 5.6 × 10⁻⁹ |
 | `hj` + MPPI | 10 → 11 | 5 / 6 | 1 |
-| `hj` + pursuit | 35 → 22 | 17 / 4 | 0.007 |
+| `hj` + pursuit | 35 → 15 | 22 / 2 | 3.6 × 10⁻⁵ |
 
 **和有证书的 `backup` 比**（MPPI）：
 
 | | 到达 / 碰撞 / 超时 | 窄通道 0.35 / 0.45 / 0.55 / 0.65 m（12 局，到达 / 碰撞） | 每步 95 分位 | 到达局的中位用时、路径比 |
 | --- | --- | --- | --- | --- |
-| Burger `backup` | 55 / 0 / 42 | 0/0、0/0、12/0、12/0 | 52 ms | 15.4 s、1.12 |
-| Burger `hj_cbf` + local update | **82 / 0 / 15** | 0/0、**11/0**、12/0、12/0 | 79 ms（最长 172 ms，周期 200 ms） | 20.3 s、1.36 |
-| Burger `hj` + local update | 85 / **11** / 1 | 4/8、12/0、12/0、12/0 | 92 ms | 15.9 s、1.17 |
+| Burger `backup` | 55 / 0 / 42 | 0/0、0/0、12/0、12/0 | 53 ms | 15.4 s、1.12 |
+| Burger `hj_cbf` + local update | **81 / 0 / 16** | 0/0、**10/0**、12/0、12/0 | 95 ms（最长 176 ms，周期 200 ms） | 20.4 s、1.34 |
+| Burger `hj` + local update | 83 / **11** / 3 | 4/8、12/0、12/0、12/0 | 99 ms | 15.9 s、1.17 |
 | QBot `backup` | **106 / 0 / 17** | 0.7 / 0.85 / 1.0 / 1.2 m：1/0、12/0、12/0、12/0 | 41 ms | 11.7 s、1.09 |
 | QBot `hj_cbf`（γ 0.1） | 89 / 0 / 34 | 0/0、6/0、10/0、11/0 | 22 ms | 12.9 s、1.09 |
 | QBot `hj` | 101 / 0 / 22 | 0/0、10/0、12/0、12/0 | 20 ms | 11.8 s、1.09 |
 
 **结论**：
 
-1. **停不下来的车（Burger）**：`hj_cbf` + local update 和有证书的 `backup` 一样没有碰撞，到达多了 27 局（82 对 55），能过 `backup` 过不去的 0.45 m 缺口（11/12）；每步都在周期以内。local update 在这里是决定性的：同一个 `hj_cbf`，不修正时撞 18 次，修正后 0 次（p < 10⁻⁵）。这是"我们的方法 + online update"的主要证据：只靠值函数的 filter 达到证书方法的安全，同时保留它的通过能力。代价是到达的局里绕得更远（中位用时 20.3 s 对 15.4 s，不过两组到达的不是同一批局）。
+1. **停不下来的车（Burger）**：`hj_cbf` + local update 和有证书的 `backup` 一样没有碰撞，到达多了 26 局（81 对 55），能过 `backup` 过不去的 0.45 m 缺口（10/12）；每步都在周期以内。local update 在这里是决定性的：同一个 `hj_cbf`，不修正时撞 18 次，修正后 0 次（p < 10⁻⁵）。这是"我们的方法 + online update"的主要证据：只靠值函数的 filter 达到证书方法的安全，同时保留它的通过能力。代价是到达的局里绕得更远（中位用时 20.4 s 对 15.4 s，不过两组到达的不是同一批局）。
 2. **能刹车的车（QBot）**：刹停的后路简单又有效，`backup` 安全且到达最多；`hj_cbf` 也没有碰撞，但更保守。和 16.7 一致：拐角修正和 HJ 的优势在能刹车的车上小。
-3. **pursuit 还会撞**：`hj_cbf` + local update 在窄通道里撞 19 次（0.35 m 8 次、0.45 m 6 次）。pursuit 不看地图，正对缺口冲，问题还要诊断。0.35 m 的缺口（扣掉车宽只剩约 10 cm）是极限：`hj_cbf` 一局也过不去，经典 `hj` 加修正后撞 8 次。
+3. **pursuit 还会撞**：`hj_cbf` + local update 在窄通道里撞 11 次（0.35 m 5 次、0.45 m 4 次）。pursuit 不看地图，正对缺口冲，问题还要诊断。0.35 m 的缺口（扣掉车宽只剩约 10 cm）是极限：`hj_cbf` 一局也过不去，经典 `hj` 加修正后撞 8 次。
 
 **局限**：每格 12–40 局；Burger 的拐角修正用 `delayed`（如实算入求解时间）；`hj_cbf` 没有形式上的保证（离散条件只在采样时刻成立，候选控制是有限集合，值有一阶格式的误差），零碰撞是这些地图上的实验结果。
 
-## 16.9 要讨论的问题
+## 16.9 Corner windows：分组、排队和模型化的 solve time（2026-12-01）
+
+先看结论：
+
+- **按代价合并 windows 是关键**。QBot 上等待中的 windows 少了 8–10 倍，每个 control period 的 solve time 降到 0.06–0.08 s，第一次低于 0.1 s 的控制周期。
+- **合并 window 的上限不要调小**。少数大 windows 胜过多数小 windows：上限调小以后排队更长，等待反而多 2–3 倍。
+- **priority queue、凸角排后、跳过凸角在现有两张图上没有额外效果**，先作为选项保留。
+- **`delayed` 改用模型化的 solve time**，结果不再受机器负载影响；16.6、16.8 的 Burger 数字已经用它重跑。
+
+### 问题
+
+QBot 一个 corner window 0.6–1.2 s（numba），一个障碍要 4–8 个 windows，开局排队 4–9 s，不满足 16.3 的条件 2。
+
+### 加了什么
+
+都是可选参数，默认行为不变：
+
+| 选项 | 位置 | 作用 |
+| --- | --- | --- |
+| `corner_grouping="cost"` | fast-brt [`corner_windows`](../fast-brt/fast_brt/corner.py)（`grouping`）、`SceneFilter` | 一个 window 的代价 ≈ 它的 x-y 网格点数（solve time 大致和点数成正比）；合成一个大 window 比分开便宜就合并。每个 corner 到可用区边缘的距离不少于原来的分组；合并 window 的半宽最多为标准的 `corner_max_scale` 倍（默认 2） |
+| `corner_convex` | fast-brt `corner_concave`、`SceneFilter` | `"all"`（默认）、`"skip"`（只修凹角）、`"last"`（凸角排在凹角后面）。凸 / 凹相对障碍而言，见 [18](18_obstacle_detection.md) |
+| `corner_queue="priority"` | `SceneFilter` | 一个 solve worker 每次取车最先到达的 window（离车最近的 corner），不再按发现的先后 |
+| `corner_delay="model"` | `SceneFilter`（只用于 `delayed`） | solve time 不用实测值，而用 a·point updates + b·window grid points + c，再乘 `corner_delay_scale` |
+
+### 为什么要模型化的 solve time
+
+`delayed` 按实测的 solve time 决定 repair 何时可用，所以结果依赖机器当时的负载。2026-12-01 有一批实验就因为 Spotlight 索引占了一个核、任务被排到 efficiency cores 上，每步慢 1.2–2.2 倍，结果和前一天的不可比。
+
+模型的常数在开发笔记本上（12 核，numba 0.56.4，12 线程）用短闭环里的 solves 拟合：
+
+| | solves | 实测范围 | R² | 相对误差：中位数 / 90% 分位 |
+| --- | --- | --- | --- | --- |
+| Burger | 563 | 0.03–4.4 s | 0.995 | 3% / 11% |
+| QBot | 1083 | 0.4–2.3 s | 0.941 | 5% / 12% |
+
+面数加进去不再改善。`corner_delay_scale` 可以模拟更慢的车载电脑。
+
+### 离线：单个障碍，看全
+
+- QBot：每个物体一个放大的 window，比原来的分组快 2.7–5.3 倍。和 4D 直接求解比，"值说安全、其实不安全"的采样状态 34 / 20 / 50 → 23 / 15 / 34（三种形状；只用 union 是 75 / 44 / 82），不比原来差。
+- Burger：两种分组和直接求解的误差一样（剩下的都在边界以内约 1 cm），快 0.7–2.6 倍。
+
+### 闭环：QBot
+
+`hj` + MPPI，repair 开，`delayed` + 模型化 solve time，同样的起点、终点和随机种子。两张图（详见 [15 §15.5](15_qbot_dubins4d.md)）：
+
+- **竞技场**（`arena`，40 局）：3.6 m 场地，中间一个 L 形，测凹角；
+- **遮挡**（`occluded6`，35 局）：6 m 场地，挡墙背后藏着箱子，测 late detection，拐角多、queue 最长。
+
+逐局数据 [`figures/qbot_corner_settings_episodes.csv`](figures/qbot_corner_settings_episodes.csv)，配对表 [`figures/qbot_corner_settings.md`](figures/qbot_corner_settings.md)。每格是"竞技场；遮挡"：
+
+| 设置 | 到达 / 碰撞 / 超时 | 每周期等待中的 windows | solves | 每周期 solve time（模型） |
+| --- | --- | --- | --- | --- |
+| 原来（`cover`，`fifo`） | 34 / 0 / 6；32 / 0 / 3 | 4.26；7.59 | 802；1354 | 0.128 s；0.180 s |
+| `cost` | 33 / 0 / 7；30 / 0 / 5 | **0.55；0.74** | **295；313** | **0.056 s；0.076 s** |
+| `cost` + `priority` | 33 / 0 / 7；30 / 0 / 5 | 0.55；0.74 | 295；298 | 0.056 s；0.074 s |
+| `cost` + `priority` + 凸角排后 | 33 / 0 / 7；30 / 0 / 5 | 0.55；0.74 | 295；298 | 0.056 s；0.074 s |
+| `cost` + `priority` + 跳过凸角 | 33 / 0 / 7；30 / 0 / 5 | 0.54；0.78 | 289；290 | 0.055 s；0.074 s |
+| `cost` + `priority`，上限 1.5 倍 | 33 / 0 / 7；28 / 0 / 7 | 0.55；1.49 | 295；413 | 0.056 s；0.067 s |
+| `cost` + `priority`，上限 1.25 倍 | 34 / 0 / 6；27 / 0 / 8 | 1.47；2.31 | 372；544 | 0.061 s；0.063 s |
+
+怎么读：
+
+1. **等待和 solve time**：`cost` 一项就拿到了几乎全部收益。
+2. **上限**：调小以后单个 window 快了，但 windows 变多、排队变长；保持 2 倍。
+3. **queue 和凸角选项**：分组以后几乎不需要排队；这两张图里几乎每个 window 都含凹角。拐角更多、更分散的地图上可能不同。
+4. **到达和碰撞**：都没有 collision（QBot + MPPI 本来就很少撞）。repair 越及时，到达略少（遮挡 32 → 30，上限 1.25 倍时 27，p = 0.06）：修正后的值更保守，和 16.6 一致；原来的设置等待多，HJ 常常还没用上 repair。
+5. **代价**：control step 本身（不算 solve）变慢一些，遮挡里平均 47 → 57 ms，95 分位 125 → 204 ms，因为大 window 覆盖更多 states，每次查值都要插值。
+
+### 建议和局限
+
+- QBot 开 corner repair 时用 `corner_grouping="cost"`（上限 2 倍）。默认值暂时不改，等讨论。
+- Burger 只做了离线比较（快 0.7–2.6 倍，精度一样），闭环还没测。
+- 模型的常数来自开发笔记本的 12 线程，车上的 Jetson Orin Nano 会慢几倍（用 `corner_delay_scale` 模拟）；只测了 `hj` + MPPI 和两张图。
+
+## 16.10 要讨论的问题
 
 1. **车载电脑**：QBot 是 Jetson Orin Nano（6 核 Arm），这里的 0.6–1.2 s 是在 12 线程的笔记本上测的，车上的 T_solve 可能大好几倍。
 2. **d_leak 有多普遍**：1.0 m 是一个 90° 凹角上量的。不同角度、不同速度上限下 d_leak 会变，需要扫一遍。
@@ -185,7 +269,7 @@ Burger：R ≳ 0.2 + 0.1 m/s × 0.4 s ≈ 0.24 m，远小于 0.8 m 的量程，�
 4. **经典 `hj` 还要不要在 4D 上追求不撞**：如果车上用的是 `hj_backup`，拐角修正只影响 HJ 介入得准不准，不影响安全；那么 4D 拐角修正的优先级可以降低。
 5. **frontier 拐角**：3D 批量里修不修安全上没有差别（[13](13_online_local_update.md)），默认不修；量程更短、遮挡更多时可能需要，要在那种场景里再比一次。
 
-**批量**（2026-11-23，重算规则改了以后，`delayed`，numba；原始数据 [`figures/batch_corners_reuse.csv`](figures/batch_corners_reuse.csv)、[`figures/batch_qbot_corners.csv`](figures/batch_qbot_corners.csv)），到达 / 碰撞 / 超时：
+**批量**（2026-11-23，重算规则改了以后；这组在 2026-11-29 修拐角检测之前跑的，没有重跑：它比较新旧两种复用规则，旧规则已经不在代码里，只重跑一边就不可比了；`delayed`，numba；原始数据 [`figures/batch_corners_reuse.csv`](figures/batch_corners_reuse.csv)、[`figures/batch_qbot_corners.csv`](figures/batch_qbot_corners.csv)），到达 / 碰撞 / 超时：
 
 | 机器人、场景 | filter / nominal | 改前（或不修正） | 改后 | 窗口求解次数 |
 | --- | --- | --- | --- | --- |

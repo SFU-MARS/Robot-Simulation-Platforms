@@ -31,6 +31,7 @@ def test_mppi_reaches_the_goal_where_pursuit_collides():
     ep = run_episode(p, w, (-0.8, -0.8, 0.2), (0.7, 0.2), make_nominal(p, "mppi"), t_max=40)
     assert ep.status == "reached"
     assert isinstance(make_nominal(p, "mppi"), MPPI)
+    assert isinstance(make_nominal(p), MPPI)                         # repository default
 
 
 def test_occluded_world():

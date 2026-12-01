@@ -4,6 +4,15 @@
 
 > 2026-11-22 从 Hu-Hanyang/FaST-BRT 迁过来（roadmap 第 4 步），原名 witness gatekeeper / `FastBrtGatekeeper`。旧仓库不再使用。
 
+先给出当前选择：默认运行 **`MPPI + hj_backup`**。这里的 HJ 部分负责根据 reusable primitives 提出避障控制，backup 部分负责检查执行后是否仍有一条可承诺的 safe continuation。`hj` 和 `hj_cbf` 是重要的研究对照，但没有同等的 backup certificate。
+
+| mode | 主要作用 | 当前 claim |
+| --- | --- | --- |
+| `backup` | 只用 witness gate 检查 nominal | 有几何 backup certificate，但可能过于保守 |
+| `hj` | 用 HJ value 做经典 switch | 无完整保证；对 corner leakage 和数值误差敏感 |
+| `hj_cbf` | 用离散 HJ-CBF 条件尽量少改 nominal | 实验性；没有完整形式保证 |
+| `hj_backup` | HJ 提议，backup 最终验收 | 当前默认；certificate 来自 backup，而不是 local repair 本身 |
+
 ## 5.1 安全是怎么定义的
 
 机器人恒速前进、**停不下来**。所以"安全"不能定义成"来得及刹车"，只能定义成：
@@ -17,7 +26,7 @@
 >
 > 找不到就拒绝，改为执行上一周期已经验证过的 witness。
 
-这保证了 **recursive feasibility**：只要出发时有一条 witness，之后每一步要么接受新命令（同时有了新 witness），要么退回旧 witness。旧 witness 是在旧地图上验证的，而地图只会越来越多自由空间（静态环境），所以旧 witness 始终有效。
+在静态环境、conservative mapping 和 robot 没有偏离 committed plan 的假设下，这形成 **recursive feasibility**：只要出发时有一条 witness，之后每一步要么接受新命令并提交新 witness，要么继续执行旧 witness。Sensor interruption 导致 robot 停车后，ROS node 会丢弃旧 commitment，并从恢复位置重新认证。
 
 **安全不依赖 HJ value 算得准不准。** value 只用来提供候选控制、加速搜索；最终放行与否由 witness 的几何验证决定。
 
@@ -86,7 +95,7 @@ L 只以常数 `L/2` 出现，所以 `V_L = V₀ − L/2`（`V₀` 是 L = 0 的
 对面 `(a, b, n)`（n 指向自由空间），矩形朝向自由空间的那条边和面重合，厚度全在障碍内：`c = (a+b)/2 − n·L/(2√α)`。BRT 朝自由空间一侧的范围只由 L 决定，长面不用切段（[10 §10.2](10_primitive_alpha_accuracy.md)）。`fast_brt.query.PrimitiveV0.place` 还做两件事：
 
 - **短面延长**：短于 `l_min = 2·dx·√α`（0.45 R，Burger 上 4.5 cm）的面对称延长到 `l_min`；
-- **长面厚度封顶**：长于 `l_ref`（V₀ 网格可靠区能放下的最长面，4 R = 0.4 m）的面长度不变，厚度封顶为 `l_ref/√α`，面中段取长度 `l_ref` 的面中心处的值。对封顶后的矩形这是精确的，实测 L = 8、16 R 的前沿误差和 L = 4 R 相同（[11](11_roadmap.md) §11.3）。二次编码用 `ℓ_q = ℓ_l(ℓ_l + L)`（严格递增）从参考面换算，连续意义下同样精确；但二次编码的数值误差随 L 变（面越长越准），换算只能沿用 L = 4 R 参考面的误差，所以长面会比直接求解多低估约 0.04–0.06 R（81 网格一阶格式的测试）。线性编码没有这个问题。
+- **长面厚度封顶**：长于 `l_ref`（V₀ 网格可靠区能放下的最长面，4 R = 0.4 m）的面长度不变，厚度封顶为 `l_ref/√α`，面中段取长度 `l_ref` 的面中心处的值。对封顶后的矩形这是精确的，实测 L = 8、16 R 的前沿误差和 L = 4 R 相同。二次编码用 `ℓ_q = ℓ_l(ℓ_l + L)`（严格递增）从参考面换算，连续意义下同样精确；但二次编码的数值误差随 L 变（面越长越准），换算只能沿用 L = 4 R 参考面的误差，所以长面会比直接求解多低估约 0.04–0.06 R（81 网格一阶格式的测试）。线性编码没有这个问题。
 
 离网格边缘 vT 以内的值会被边界条件扭曲，落在这里的点返回下界 `min_{可达范围} ℓ`（保守，且 ≥ 0）。
 
@@ -98,13 +107,13 @@ L 只以常数 `L/2` 出现，所以 `V_L = V₀ − L/2`（`V₀` 是 L = 0 的
 
 | 接口 | 来源 | 作用 |
 | --- | --- | --- |
-| `margin(xy)` | **region**：到 outer/inner ring 的 signed distance（区域内为正）；再和 primitive 矩形取 min | witness 的碰撞判据，**决定安全** |
+| `margin(xy)` | 到 region boundary 的 signed distance；3D 默认再和 primitive rectangles 取 min | witness 的 geometric clearance check |
 | `value(states)` | **primitive**：`V₀` 查询，各面取 min | HJ value（`hj` / `hj_backup` mode 用） |
 | `hj_control(states)` | 最近的 primitive 的 `∂V/∂θ` 符号 | HJ 候选 |
 | `frames` | primitive 矩形 (center, half_len, half_wid, β) | 画图、检查 |
 | `clearance`, `T` | profile 的 1.5 cell；horizon | 采样余量；rollout 长度 |
 
-**这就是 Design decision 1 在代码里的落点**：安全走 region，primitive 只管效率。
+Region 是 witness certificate 的基础几何。Burger 默认还把 primitive rectangles 加入 `margin`，只会进一步缩小可接受区域；QBot 默认 `rect_margin=False`，因为大 footprint 下 rectangles 过于保守。HJ values 则负责 proposal 和 search ordering。
 
 ## 5.5 关键参数
 
@@ -162,25 +171,26 @@ range ≳ footprint_radius + 2 × 转弯半径 + 余量 ≈ 0.36 m（Burger）
 | --- | --- | --- |
 | `init_failed` | 第一个周期在起点找不到 witness（`backup`、`hj_backup`） | 起点无法认证，机器人不出发 |
 | `filter_error` | 后续周期 filter 抛 `RuntimeError` | 例如机器人跑到 region 外面 |
-| `unsupported` | `NotImplementedError` | filter 不支持的情况（例如非 dubins3d 的 dynamics） |
+| `unsupported` | `NotImplementedError` | profile 使用了尚未接入的 dynamics（Dubins 3D / 4D 已支持） |
 
 这三种都**不会悄悄降级**，而是让 episode 停下来并记录原因，避免把"没检查"当成"安全"。
 
-## 5.8 三种 filter mode：`backup`、`hj`、`hj_backup`
+## 5.8 四种 filter mode
 
-代码：`backup` 在 [`backup_filter.py`](../nav_core/nav_core/safety/backup_filter.py)，`hj` 和 `hj_backup` 在 [`hj_filter.py`](../nav_core/nav_core/safety/hj_filter.py)，三者共用 [`scene.py`](../nav_core/nav_core/safety/scene.py)。按名字选：`make_filter(profile, "backup" | "hj" | "hj_backup")`，CLI 和 ROS 参数都是 `filter`。
+代码：`backup` 在 [`backup_filter.py`](../nav_core/nav_core/safety/backup_filter.py)，`hj` 和 `hj_backup` 在 [`hj_filter.py`](../nav_core/nav_core/safety/hj_filter.py)，`hj_cbf` 在 [`cbf_filter.py`](../nav_core/nav_core/safety/cbf_filter.py)。四者共用 [`scene.py`](../nav_core/nav_core/safety/scene.py)，通过 `make_filter(profile, kind)` 构造。
 
 | mode | 每个周期做什么 | 安全 |
 | --- | --- | --- |
 | `backup` | nominal 走完之后有 witness → 放行；否则执行已提交的 witness | 有保证（几何） |
 | `hj` | 预测 nominal 这一周期的 n_sub 个子步，**距离余量**都大于 `margin` → 放行；否则执行最近那个 primitive 的 `u* = w_max·sign(∂V/∂θ)`（每个子步重新查询） | **没有保证** |
 | `hj_backup` | 先按 `hj` 得到这一周期的候选控制（nominal 或 `u*`），再交给 backup：候选走完之后有 witness → 执行候选；否则执行已提交的 witness | 有保证（backup 兜底） |
+| `hj_cbf` | 每个 sub-step 在有限 control candidates 中，选择满足离散 barrier condition 且最接近 nominal 的控制 | 实验中更平滑，但没有完整 guarantee |
 
 **距离余量**（`Scene.hj_margin`，fast-brt 的 `PrimitiveV0.margin`）：每个面的值先换回线性编码（二次编码用 `z = (√(L²+4V) − L)/2`），再除以 `max(1, √α)`，单位是长度。线性编码的 ℓ 在位置上是 √α-Lipschitz 的；同一控制下，从两个只差一个平移的状态出发，轨迹也只差这个平移，所以 V 也是 √α-Lipschitz 的。于是余量 d 表示：同朝向、位置偏差 d 以内的状态都在 BRT 外。两种编码含义相同，`margin` 用米给。
 
 - `hj` 只看 primitive，**不构造 region**（离开 region 不会中止 run，一直走到真正碰撞）；`unknown="occupied"` 时 frontier 边也是 primitive。默认 `margin = 0`（经典 HJ filter）。
 - `robust=True`：余量再加上 clearance（1.5 格）和子步之间的采样间隙 `(v + v·T·ω_max)·dt/2`（`|∂V/∂θ| ≤ √α·v·T`：同一控制下转过 Δθ 的初始朝向给出转过 Δθ 的轨迹）。Burger 上是 3 cm + 7.5 mm。
-- `hj_backup` 的 `margin` 必须大于 0（默认 2 cm，约 0.2 R）：`U ≤ 0` 的状态一定没有 witness，backup 要求能放下 loiter circle，比 BRT 保守得多，所以 `margin = 0` 时总是 backup 先介入，`hj_backup` 和 `backup` 完全一样。
+- `hj_backup` 默认使用 2 cm margin（约 0.2 R）。在早期 Burger experiments 中，`margin = 0` 时 backup 总是先介入，行为与 `backup` 相同；正 margin 才能让 HJ proposal 更早产生可观察的作用。
 
 Burger 默认场景（pursuit，(−0.8, −0.8, 0.2) → (0.7, 0.2)）的余量扫描（`hj`：结果、介入次数、最小距离；`hj_backup`：结果、HJ 介入 / backup 介入、最小距离）：
 

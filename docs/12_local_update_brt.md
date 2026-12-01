@@ -3,13 +3,17 @@
 > 日期：2026-11-22。代码：HJ_local_update `robot-sim` 分支 `843950e`，fast-brt `robot-sim` 分支 `dddf771`（两个 `main` 都没动）。
 > 动力学：恒速 Dubins 3D。
 
+这篇回答一个很窄但关键的问题：为什么避障 local update 的每一步都必须使用 BRT recursion，而不能先算 BRS、最后再把时间层拼起来。它记录的是 stationary online update 之前的基础修正；当前 online architecture 见 [13](13_online_local_update.md)。
+
+最短解释：BRS 只问“恰好在终点时刻是否在障碍里”，BRT 问“在整个时间区间内是否曾经撞过”。薄墙可以在终点前被穿过去，所以 avoidance 必须使用 BRT。
+
 ## 12.1 结论
 
 1. **避障必须用 BRT**（t ∈ [0, T]），不能用 BRS（t = T）。BRS 会把"中途撞墙、到 T 时已经穿过去"的状态判为安全。精度复核里，BRS 在面正前方的高度是 **0**（[10 §10.1](10_primitive_alpha_accuracy.md)）。
 2. **BRS 算完以后，没办法事后补成 BRT**：把各时刻的 BRS 取并集，或者只替换最后一层，得到的集合都比 BRT **小**，误差方向是不安全的。`min(V, ℓ)` 必须放进**每一个时间步的递推里**（odp 的 `minVWithV0`）。
 3. 原来 fast-brt 的**整条流程都是 BRS**：primitive library、整体求解、HJ_local_update 都用 `TargetSetMode "None"`。流程本身是自洽的，但不能用来避障。
 4. 改成 BRT 时，primitive library 只要改 config。但 **local update 是在区域内自己一步步重算 HJ**，所以 kernel 本身也要改：每一步之后再取 `min(V, V(t=0))`。
-5. numpy 版已经验证，和整体 BRT 求解的**符号完全一致**：L 形两条线，并集判错 74 格，local update 之后 0 格。HeteroCL 版还要在 mars-14 上验证。
+5. numpy 版验证中，local update 和整体 BRT 求解的**符号完全一致**：L 形两条线，并集判错 74 格，local update 之后 0 格。
 6. 新行为默认关闭（`brt=False`、`target_set_mode="brs"`），师妹在 `main` 上的结果不受影响。
 
 ## 12.2 BRS 和 BRT 差在哪
@@ -91,7 +95,7 @@ config.local_update_impl = "numpy"      # 可选：不用 HeteroCL
 
 BRT 需要**重新预计算 library**。已有的 BRS library 在 BRT config 下加载时会报错，不会被悄悄用错。
 
-## 12.6 验证
+## 12.6 当时的验证
 
 **已完成（laptop，numpy 版）：** Dubins 3D，两条线组成 L 形，和"所有障碍放在一起直接求 BRT"（同样一阶、BRT）对比：
 
@@ -100,7 +104,7 @@ BRT 需要**重新预计算 library**。已有的 BRS library 在 BRT config 下
 | 只取 primitive BRT 的并集 | 74 | — |
 | 并集 + BRT local update | **0** | 2.7e-3 |
 
-**待做（mars-14，HeteroCL）：**
+当时还计划用下面的 commands 验证逐时间层 HeteroCL implementation：
 
 ```bash
 cd fast-brt
@@ -109,18 +113,22 @@ python experiments/local_update_timing.py                   # brs/brt × 2–4 �
 python experiments/local_update_timing.py --impl numpy --dims 3 --lines 2
 ```
 
-测试检查三件事：
+这组 historical test plan 检查三件事：
 - 判错格子比并集少；
 - 集合附近的误差在阈值内；
 - 总耗时不超过 look-back 时长的 25%。
 
 BRT 判错格子的阈值等第一批结果出来再定。`local_update_timing.py` 还会输出总耗时和 Burger 控制周期 0.2 s 的比值。
 
-## 12.7 还没解决的
+## 12.7 后续怎样解决
 
-- **只能用一阶格式。** local update 的 kernel 是一阶 ENO + forward Euler，所以它用的 library 必须是 `accuracy="low"`。但给 filter 推荐的离线 `V₀` 是二阶（`"medium"`，[10 §10.3](10_primitive_alpha_accuracy.md)），一阶在面前方平均低估约 0.22 R。可选的方向：
-  - 换更细的网格加线性编码，减小一阶的误差；
-  - 给 kernel 写二阶版本（ENO2 + TVD-RK2）；
-  - 混合：filter 用二阶的 `V₀`，再叠加一阶 local update 算出来的修正量，例如 `U_high + min(0, Δ_low)`。
-- **两套 library。** 在此之前，filter 和 local update 暂时各用一套 library。
-- **实时性。** HeteroCL 和 numpy 各有多快、是每个周期都跑还是按检测事件异步跑，要等 mars-14 的计时结果（[11 §11.6](11_roadmap.md)）。
+当时的主要问题是 filter 想用 `medium`，local-update kernel 却只有一阶格式。现在已经统一为 **linear encoding + `accuracy="low"` + 241 grid**：primitive query 与 local update 使用同一份 `V₀`，不再维护两套 libraries。
+
+Online pipeline 也没有继续使用这里的逐时间层 algorithm。当前做法是假设单面 `V₀` 已经收敛，在 corner window 内运行 stationary update；这样只需要 `V₀` 最后一层，并支持 arbitrary face angles。详见 [13](13_online_local_update.md)。
+
+仍然存在的限制：
+
+- 一阶 format 有 numerical diffusion 和 grid error；
+- stationary window 的结果是局部近似，不等价于 end-to-end certificate；
+- 4D window 仍有明显 latency；
+- sensing 与 compute deadline 必须另外满足 [16](16_safety_conditions.md) 的条件。

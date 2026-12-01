@@ -143,6 +143,18 @@ def _run_faces(pts: np.ndarray, closed: bool, free_at, res: float, tol: float, o
                min_turn: float):
     """Enclosing faces of one boundary run of one obstacle: list of
     (a, b, normal), and (convex, turn) between consecutive faces."""
+    if closed:
+        # Douglas-Peucker keeps the first point of a closed loop as a vertex, wherever the contour happens to start:
+        # in the middle of a side it splits the side in two faces (docs/18 18.5). Start instead at the vertex of a
+        # first pass that turns most, a real corner that Douglas-Peucker keeps anyway (not a point farthest from the
+        # centroid: at a sharp tip that lies on the chamfer of marching squares, which snap_corners then cannot undo)
+        first = simplify_polyline(np.vstack([pts, pts[:1]]), tol)[:-1]
+        if len(first) >= 3:
+            d_in, d_out = first - np.roll(first, 1, axis=0), np.roll(first, -1, axis=0) - first
+            cos = np.sum(d_in * d_out, 1) / np.maximum(np.linalg.norm(d_in, axis=1) * np.linalg.norm(d_out, axis=1),
+                                                       1e-12)
+            corner = first[int(np.argmin(cos))]
+            pts = np.roll(pts, -int(np.argmin(np.linalg.norm(pts - corner, axis=1))), axis=0)
     poly = snap_corners(simplify_polyline(np.vstack([pts, pts[:1]]) if closed else pts, tol), closed,
                         short=2.5 * res)
     V = poly[:-1] if closed else poly

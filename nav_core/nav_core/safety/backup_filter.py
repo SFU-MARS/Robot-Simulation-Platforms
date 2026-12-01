@@ -72,6 +72,11 @@ class BackupFilter(SceneFilter):
             plan = np.concatenate([plan, np.full(self.K - plan.size, self.loiter)])
         self.plan = plan
 
+    def restart(self) -> None:
+        """The robot left the committed plan (it was stopped, e.g. while a sensor was silent): the next call commits
+        a new witness from the state it is in, or raises RuntimeError if there is none, as at the start."""
+        self.started = False
+
     def _start(self, model, xm) -> None:
         """Commit a witness from the first state; RuntimeError if there is none (the robot does not start)."""
         if not self.started:

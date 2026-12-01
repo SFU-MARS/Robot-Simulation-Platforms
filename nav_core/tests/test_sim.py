@@ -59,21 +59,21 @@ def test_free_space_after_one_scan():
 
 def test_empty_world_reaches_goal():
     p = load_profile("burger")
-    ep = run_episode(p, World([]), (-0.8, -0.8, 0.2), (0.7, 0.2), make_nominal(p), t_max=30.0)
+    ep = run_episode(p, World([]), (-0.8, -0.8, 0.2), (0.7, 0.2), make_nominal(p, "pursuit"), t_max=30.0)
     assert ep.status == "reached"
 
 
 def test_nominal_only_collides_in_hj_world():
     """Pure pursuit grazes obstacle 2's corner: what the safety filter is for."""
     p, w = burger_world()
-    ep = run_episode(p, w, (-0.8, -0.8, 0.2), (0.7, 0.2), make_nominal(p), t_max=30.0)
+    ep = run_episode(p, w, (-0.8, -0.8, 0.2), (0.7, 0.2), make_nominal(p, "pursuit"), t_max=30.0)
     assert ep.status == "collision"
     assert w.distance(ep.traj[-1:, :2])[0] <= p.footprint_radius
 
 
 def test_safety_hook_overrides_nominal():
     p, w = burger_world()
-    ep = run_episode(p, World([]), (0.0, 0.0, 0.0), (0.9, 0.9), make_nominal(p),
+    ep = run_episode(p, World([]), (0.0, 0.0, 0.0), (0.9, 0.9), make_nominal(p, "pursuit"),
                      safety=lambda x, w_nom, grid: 5.0, t_max=4.0)
     assert ep.status == "timeout"
     assert np.all(ep.cmds[:, 1] == p.phys["w_max"])            # hook output, clipped to w_max

@@ -4,6 +4,7 @@ import pytest
 from nav_core.mapping import OccupancyGrid, free_region
 from nav_core.nominal import make_nominal
 from nav_core.robots import ROBOTS_DIR, load_profile
+from nav_core.safety.scene import import_query
 from nav_core.sim import Box, World, run_episode
 
 WORLD = ROBOTS_DIR.parent / "turtlebot3/turtlebot3_controls/hj_reach_target.world"
@@ -48,7 +49,7 @@ def test_backup_filter_avoids_the_collision(v0):
     p = load_profile("burger")
     w = World.from_sdf(WORLD, plane_z=p.sensor.height)
     gate = BackupFilter(p, v0)
-    ep = run_episode(p, w, (-0.8, -0.8, 0.2), (0.7, 0.2), make_nominal(p), safety=gate, t_max=30.0)
+    ep = run_episode(p, w, (-0.8, -0.8, 0.2), (0.7, 0.2), make_nominal(p, "pursuit"), safety=gate, t_max=30.0)
     assert ep.status == "reached"                              # nominal alone collides (test_sim)
     assert gate.interventions > 0
     assert w.distance(ep.traj[:, :2]).min() > p.footprint_radius
@@ -72,9 +73,29 @@ def test_backup_filter_rejects_a_missing_or_wrong_v0(tmp_path, fake_v0):
     with pytest.raises(ValueError, match="base_value"):
         BackupFilter(dataclasses.replace(p, base_value=None))
     reach = PrimitiveV0(fake_v0.data, [-6.0, -6.0, -np.pi], [6.0, 6.0, np.pi], [241, 241, 60], [2], 20.0, "linear",
-                        2.0, "dubins_3d", {"v": 1, "wMax": 1, "uMode": "min"})
+                        2.0, "dubins_3d", {"v": 1, "wMax": 1, "uMode": "min"}, meta=fake_v0.meta)
     with pytest.raises(ValueError, match="avoid"):
         BackupFilter(p, reach)
+
+
+def test_filters_reject_a_v0_that_breaks_the_contract(fake_v0):
+    """A set (BRS) V0 for every filter; medium or quadratic only without the corner correction (docs/11 11.2)"""
+    from nav_core.safety import BackupFilter, HJFilter
+    PrimitiveV0 = import_query().PrimitiveV0
+    p = load_profile("burger")
+
+    def v0(encoding="linear", **meta):
+        return PrimitiveV0(fake_v0.data, [-6.0, -6.0, -np.pi], [6.0, 6.0, np.pi], [241, 241, 60], [2], 20.0, encoding,
+                           2.0, "dubins_3d", {"v": 1, "wMax": 1, "uMode": "max"}, meta=dict(fake_v0.meta, **meta))
+    with pytest.raises(ValueError, match="tube"):
+        BackupFilter(p, v0(target_set_mode="brs"))
+    with pytest.raises(ValueError, match="tube"):
+        BackupFilter(p, v0(target_set_mode=None))
+    for bad in (v0(accuracy="medium"), v0("quadratic")):
+        with pytest.raises(ValueError, match="corner correction"):
+            HJFilter(p, bad)                                   # corners on by default for Dubins 3D
+        HJFilter(p, bad, corners=False)                        # point queries only: fine
+        BackupFilter(p, bad)
 
 
 @pytest.mark.parametrize("unknown", ["occupied", "free"])
@@ -99,7 +120,7 @@ def test_backup_filter_around_a_pillar(unknown, v0):
     from nav_core.safety import BackupFilter
     p = load_profile("burger")
     gate = BackupFilter(p, v0, unknown=unknown)
-    ep = run_episode(p, PILLAR, (-0.6, -0.6, 0.0), (0.6, 0.6), make_nominal(p), safety=gate, t_max=60.0)
+    ep = run_episode(p, PILLAR, (-0.6, -0.6, 0.0), (0.6, 0.6), make_nominal(p, "pursuit"), safety=gate, t_max=60.0)
     assert ep.status in ("reached", "timeout"), ep.error
     assert PILLAR.distance(ep.traj[:, :2]).min() > p.footprint_radius
 
@@ -163,7 +184,7 @@ def test_hj_filter_avoids_the_collision(v0):
     p = load_profile("burger")
     w = World.from_sdf(WORLD, plane_z=p.sensor.height)
     gate = HJFilter(p, v0)
-    ep = run_episode(p, w, (-0.8, -0.8, 0.2), (0.7, 0.2), make_nominal(p), safety=gate, t_max=30.0)
+    ep = run_episode(p, w, (-0.8, -0.8, 0.2), (0.7, 0.2), make_nominal(p, "pursuit"), safety=gate, t_max=30.0)
     assert ep.status == "reached"                              # pursuit alone collides (test_sim)
     assert gate.interventions > 0
     assert w.distance(ep.traj[:, :2]).min() > p.footprint_radius
@@ -189,7 +210,7 @@ def test_hj_backup_filter_avoids_the_collision(v0):
     p = load_profile("burger")
     w = World.from_sdf(WORLD, plane_z=p.sensor.height)
     gate = HJBackupFilter(p, v0)
-    ep = run_episode(p, w, (-0.8, -0.8, 0.2), (0.7, 0.2), make_nominal(p), safety=gate, t_max=30.0)
+    ep = run_episode(p, w, (-0.8, -0.8, 0.2), (0.7, 0.2), make_nominal(p, "pursuit"), safety=gate, t_max=30.0)
     assert ep.status == "reached"
     assert gate.hj_interventions > 0                            # the HJ evasion shaped the run (margin 2 cm)
     assert gate.interventions == gate.hj_interventions + gate.backup_interventions
@@ -289,18 +310,20 @@ def test_corner_correction_closes_the_leak(v0):
     assert gate.corner_windows(faces, np.array([20.0, 20.0])) == []  # far from the robot: not solved
 
 
+@pytest.mark.parametrize("queue", ["fifo", "priority"])
 @pytest.mark.parametrize("mode", ["delayed", "thread"])
-def test_corner_windows_arrive_later_when_asynchronous(v0, mode):
+def test_corner_windows_arrive_later_when_asynchronous(v0, mode, queue):
     """'delayed' lets the robot use a window only after its solve time has passed in simulated time; 'thread' once
-    the background solve is done. Until then the scene has no window (the union only)."""
+    the background solve is done. Until then the scene has no window (the union only). "fifo" hands both solves to
+    the worker at once, "priority" one at a time."""
     import time
     from nav_core.safety import HJFilter, place_faces
-    gate = HJFilter(load_profile("burger"), v0, corners=True, corner_theta=30, corner_mode=mode)
+    gate = HJFilter(load_profile("burger"), v0, corners=True, corner_theta=30, corner_mode=mode, corner_queue=queue)
     faces = place_faces(v0, [(np.array([0.0, 0.0]), np.array([3.0, 0.0]), np.array([0.0, 1.0])),
                              (np.array([0.0, 0.0]), np.array([0.0, 3.0]), np.array([1.0, 0.0])),
                              (np.array([3.0, 0.0]), np.array([3.0, 3.0]), np.array([-1.0, 0.0]))])   # two corners
     xy = np.array([1.5, 0.5])
-    assert gate.corner_windows(faces, xy) == [] and gate.corner_solves == 2
+    assert gate.corner_windows(faces, xy) == [] and gate.corner_solves == (2 if queue == "fifo" else 1)
     got, periods = [], 0
     while len(got) < 2 and periods < 400:
         if mode == "thread":
@@ -310,6 +333,83 @@ def test_corner_windows_arrive_later_when_asynchronous(v0, mode):
     assert len(got) == 2 and gate.corner_solves == 2               # one solve each, picked up when ready
     if mode == "delayed":
         assert periods * gate.profile.ctrl_dt >= gate.corner_seconds - 1e-9
+
+
+@pytest.mark.parametrize("queue", ["fifo", "priority"])
+def test_priority_queue_solves_the_window_the_robot_reaches_first(v0, queue):
+    """Two concave corners found in the order (0, 0), (3, 0), the robot next to the second: with one simulated
+    worker, "fifo" delivers the first one first, "priority" the one the robot reaches first"""
+    from nav_core.safety import HJFilter, place_faces
+    gate = HJFilter(load_profile("burger"), v0, corners=True, corner_theta=30, corner_mode="delayed",
+                    corner_queue=queue)
+    faces = place_faces(v0, [(np.array([0.0, 0.0]), np.array([3.0, 0.0]), np.array([0.0, 1.0])),
+                             (np.array([0.0, 0.0]), np.array([0.0, 3.0]), np.array([1.0, 0.0])),
+                             (np.array([3.0, 0.0]), np.array([3.0, 3.0]), np.array([-1.0, 0.0]))])
+    xy = np.array([2.6, 0.4])
+    first, periods = [], 0
+    while not first and periods < 400:
+        first = gate.corner_windows(faces, xy)
+        periods += 1
+    assert len(first) == 1 and gate.corner_solves >= 1
+    center = np.asarray(first[0].grid.center)
+    assert np.linalg.norm(center - ([3.0, 0.0] if queue == "priority" else [0.0, 0.0])) < 1.0
+    while len(gate.corner_windows(faces, xy)) < 2 and periods < 800:
+        periods += 1
+    assert gate.corner_solves == 2                                # each solved once
+
+
+def test_corner_grouping_and_convex_options(v0):
+    """"cost" puts the two corners of a U in one window; "skip" corrects no convex corner (a box)"""
+    from nav_core.safety import HJFilter, place_faces
+    p = load_profile("burger")
+    u = place_faces(v0, [(np.array([0.0, 0.0]), np.array([3.0, 0.0]), np.array([0.0, 1.0])),
+                         (np.array([0.0, 0.0]), np.array([0.0, 3.0]), np.array([1.0, 0.0])),
+                         (np.array([3.0, 0.0]), np.array([3.0, 3.0]), np.array([-1.0, 0.0]))])
+    xy = np.array([1.5, 0.5])
+    assert len(HJFilter(p, v0, corners=True, corner_theta=30).corner_windows(u, xy)) == 2
+    merged = HJFilter(p, v0, corners=True, corner_theta=30, corner_grouping="cost").corner_windows(u, xy)
+    assert len(merged) == 1 and merged[0].corners == 2
+    box = place_faces(v0, [(np.array([-1.0, 1.0]), np.array([1.0, 1.0]), np.array([0.0, 1.0])),
+                           (np.array([1.0, -1.0]), np.array([1.0, 1.0]), np.array([1.0, 0.0])),
+                           (np.array([-1.0, -1.0]), np.array([1.0, -1.0]), np.array([0.0, -1.0])),
+                           (np.array([-1.0, -1.0]), np.array([-1.0, 1.0]), np.array([-1.0, 0.0]))])
+    near = np.array([2.0, 2.0])
+    assert len(HJFilter(p, v0, corners=True, corner_theta=30).corner_windows(box, near)) > 0
+    skip = HJFilter(p, v0, corners=True, corner_theta=30, corner_convex="skip")
+    assert skip.corner_windows(box, near) == [] and skip.corner_solves == 0
+    for bad in (dict(corner_grouping="x"), dict(corner_convex="x"), dict(corner_queue="x")):
+        with pytest.raises(ValueError):
+            HJFilter(p, v0, corners=True, **bad)
+
+
+def test_modelled_solve_time_is_reproducible(v0):
+    """corner_delay="model": the "delayed" worker takes the modelled time of each window (SOLVE_TIME_MODEL from the
+    solver's work, times corner_delay_scale), so a window arrives after the same number of periods on every run;
+    only with corner_mode "delayed"."""
+    from nav_core.safety import HJFilter, place_faces
+    from nav_core.safety.scene import SOLVE_TIME_MODEL
+    p = load_profile("burger")
+    faces = place_faces(v0, [(np.array([0.0, 0.0]), np.array([3.0, 0.0]), np.array([0.0, 1.0])),
+                             (np.array([0.0, 0.0]), np.array([0.0, 3.0]), np.array([1.0, 0.0]))])
+    xy = np.array([0.5, 0.5])
+
+    def arrival(scale):
+        gate = HJFilter(p, v0, corners=True, corner_theta=30, corner_mode="delayed", corner_delay="model",
+                        corner_delay_scale=scale)
+        periods = 0
+        while not gate.corner_windows(faces, xy):
+            periods += 1
+        w = gate.corner_windows(faces, xy)[0]
+        a, b, c = SOLVE_TIME_MODEL["dubins3d"]
+        model = scale * (a * w.stats.point_updates + b * float(np.prod(w.grid.shape)) + c)
+        assert gate.corner_delay_seconds == pytest.approx(model)
+        return periods, model
+
+    (n1, m1), (n2, _), (n3, m3) = arrival(1.0), arrival(1.0), arrival(10.0)
+    assert n1 == n2 and m3 == pytest.approx(10 * m1)
+    assert n1 == int(np.ceil(m1 / p.ctrl_dt - 1e-9)) and n3 == int(np.ceil(m3 / p.ctrl_dt - 1e-9))
+    with pytest.raises(ValueError, match="delayed"):
+        HJFilter(p, v0, corners=True, corner_mode="sync", corner_delay="model")
 
 
 def test_corner_window_reuse_ignores_splits_and_far_ends():

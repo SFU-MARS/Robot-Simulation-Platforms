@@ -1,5 +1,7 @@
 # 06 仿真与 ROS 2 节点
 
+`nav_core.sim` 和 ROS 2 node 使用同一套 mapping、nominal 与 safety code。差别只在数据来源和执行接口：前者从 SDF raycast 并直接积分 dynamics，后者读取 `/scan`、`/odom` 并发布 `/cmd_vel`。
+
 ## 6.1 为什么要一个不依赖 ROS 的仿真
 
 [`nav_core/sim/`](../nav_core/nav_core/sim/) 是 Gazebo 的替身，但不是玩具：
@@ -54,7 +56,7 @@ ep = run_episode(profile, world, x0, goal, nominal,
 | `events` | ObstacleTracker 的检测事件 |
 | `error` | filter 停下来时的原因 |
 
-**现在接在 safety hook 上的是 `nav_core.safety.BackupFilter`**，但 hook 只要求是个可调用对象，所以换别的 filter 很容易。
+`safety` hook 可以接 `backup`、`hj`、`hj_backup` 或 `hj_cbf`；传 `None` 则运行 nominal-only baseline。
 
 ## 6.4 命令行 `run_sim.py`
 
@@ -96,7 +98,7 @@ PYTHONPATH=. python scripts/run_sim.py \
 **和 `run_episode` 跑的是同一套逻辑**，节点本身很薄：
 
 ```
-/scan, /odom → 累积地图 → nominal (pursuit | mppi) → safety filter (backup | hj | hj_backup) → /cmd_vel
+/scan, /odom → 累积地图 → nominal (pursuit | mppi) → safety filter → /cmd_vel
 ```
 
 - 每个 control period 把上个周期以来收到的每一帧 scan 积分一次，每帧都在**它自己时间戳那一刻的 LiDAR 位姿**上（`/odom` 历史插值 + profile 的 `sensor.offset`：Burger 的 LiDAR 在轮轴后方 3.2 cm），再用最新位姿算出这一周期的 turn rate；
@@ -135,7 +137,9 @@ export TURTLEBOT3_MODEL=burger
 ros2 launch fastbrt_nav fastbrt_nav.launch.py
 ```
 
-launch 参数：`robot goal nominal filter unknown primitives v0 corners corner_mode margin map_origin map_size log_path`，以及透传给 Gazebo 的 `world x_pose y_pose yaw_pose`。`corners`：`auto`（`hj` 开、其他关）/ `true` / `false`；`corner_mode` 默认 `thread`（拐角窗口在后台线程算，不卡控制回调）。日志 CSV 每个周期一行：t、位姿、w_nom、w、decide_s、intervened、interventions、corner_windows、corner_solves、corner_seconds。
+launch 参数：`robot goal nominal filter unknown primitives v0 corners corner_mode margin map_origin map_size log_path`，以及透传给 Gazebo 的 `world x_pose y_pose yaw_pose`。`corners=auto` 使用 filter class 的默认值：Burger 的 `hj` / `hj_cbf` 开，`backup` / `hj_backup` 关；QBot 默认都关。`corner_mode` 默认 `thread`（拐角窗口在后台线程算，不卡控制回调）。日志 CSV 每个周期一行：t、位姿、w_nom、w、decide_s、intervened、interventions、corner_windows、corner_solves、corner_seconds。
+
+当前 CLI 与 ROS 默认都使用 `nominal=mppi`、`filter=hj_backup`、`unknown=occupied`。`hj`、`hj_cbf` 和 `backup` 主要用于对照实验。
 
 不用 ROS 的端到端测试：`ros2/fastbrt_nav/test/test_node_without_ros.py` 用桩对象代替 rclpy，在仿真世界里把节点完整跑一遍（四种 filter）。上机步骤和测试表见 [14](14_ros2_desktop_test.md)。
 

@@ -2,6 +2,8 @@
 
 代码：[`nav_core/nominal/`](../nav_core/nav_core/nominal/)
 
+当前默认 nominal controller 是 `mppi`。`pursuit` 主要作为容易理解的 baseline 和 safety-filter stress test。两者都不提供 safety guarantee。
+
 ## 4.1 定位
 
 nominal controller 只负责**往 goal 走**，**不提供任何安全保证**。避障完全由 safety filter 负责。
@@ -105,7 +107,7 @@ CostMap 带缓存：只有 goal 或地图的 occupied 格子变化时才重算 D
 
 `hj_reach_target` 里 11 次超时，换成 MPPI 也没减少。原因已经查清：那个场景左上角只能通过 obstacle 1 和北墙之间一条 **0.4 m 宽**的缝进去，而 loiter circle 需要约 0.49 m，filter 永远不放机器人进去。26 次实验里恰好有 11 次需要过这条缝，数字完全对上。这是 constant-speed 模型的结构性限制，不是 nominal 的问题（见 [05](05_safety_filter.md) §5.6）。
 
-## 4.4 扩展到其它 dynamics
+## 4.4 其它 dynamics
 
 MPPI 的动力学只通过 `step` 进入：
 
@@ -114,6 +116,6 @@ MPPI(v, w_max, footprint_radius, step=my_step_fn)
 # step(z, u, dt) -> z_next，z 是 (N, state_dim) 的批量状态
 ```
 
-所以 QBot（4D）和 Crazyflie（6D）可以直接传各自的 forward model（建议从 FaST-BRT import，保证和 filter 用的是同一个模型）。代价函数里只用到了位置，其余部分不用改。
+QBot 的 Dubins 4D 已经接入：MPPI 同时采样 `(a, w)`，`Pursuit4D` 同时给期望加速度和转向率。两者都复用 profile 的 `model`，确保 nominal rollout 与 filter 使用同一套 dynamics。
 
-`make_nominal` 目前对非 `dubins3d` 的 dynamics 直接抛 `NotImplementedError`，等模型到位再放开。
+Crazyflie 的 6D 模型尚未接入；`make_nominal` 对未实现的 dynamics 会明确抛出 `NotImplementedError`。

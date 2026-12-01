@@ -217,6 +217,13 @@ def test_node_reaches_the_goal(node_class, params, tmp_path):
         assert int(rows[-1]["interventions"]) > 0
 
 
+def test_default_methods_are_mppi_and_hj_backup(node_class):
+    StubNode.preset = {}
+    node = node_class()
+    assert type(node.nominal).__name__ == "MPPI"
+    assert type(node.safety).__name__ == "HJBackupFilter"
+
+
 def test_corner_and_margin_parameters(node_class):
     StubNode.preset = dict(filter="hj_backup", corners="true", corner_mode="sync", margin=0.05)
     node = node_class()
@@ -238,3 +245,40 @@ def test_scans_are_integrated_at_their_own_time(node_class, monkeypatch):
     monkeypatch.setattr(conversions.PoseHistory, "at", lambda self, t: self.poses[-1].copy())
     _, _, newest = drive(node_class, params, t_max=8.0, scan_phase=0)
     assert aligned < 0.005 and newest > 0.03                       # several cm at 0.8 m when not aligned
+
+
+def test_node_stops_while_a_sensor_is_silent(node_class):
+    """No scan or no odometry for sensor_timeout: zero speed, no rates, until both come again; then the backup filter
+    commits a new witness from where the robot stopped"""
+    class Recording(node_class):
+        def on_odom(self, msg):
+            self.last_odom = msg
+            super().on_odom(msg)
+
+        def on_scan(self, msg):
+            self.last_scan = msg
+            super().on_scan(msg)
+
+    speed = lambda: node.published["cmd_vel"][-1].linear.__dict__.get("x", 0.0)
+    node, _, _ = drive(Recording, dict(filter="backup"), t_max=2.0)
+    assert node.state == "driving" and speed() > 0
+    node.sim_t += 1.0                                              # nothing arrives for 1 s (timeout 0.5 s)
+    node.on_control()
+    assert node.state == "silent" and speed() == 0.0 and not node.queue
+    node.on_sub_step()
+    assert speed() == 0.0
+    node.on_odom(node.last_odom)                                   # odometry only: still silent
+    node.on_control()
+    assert node.state == "silent"
+    node.on_scan(node.last_scan)
+    restarts, restart = [], node.safety.restart
+    node.safety.restart = lambda: (restarts.append(1), restart())
+    node.on_control()
+    assert node.state == "driving" and speed() == pytest.approx(node.profile.phys["v"])
+    assert restarts == [1] and node.safety.started                 # a new witness from where it stopped
+
+
+def test_node_rejects_a_robot_it_cannot_drive(node_class):
+    StubNode.preset = dict(robot="qbot")
+    with pytest.raises(ValueError, match="Dubins 3D robots only"):
+        node_class()

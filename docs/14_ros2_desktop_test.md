@@ -4,6 +4,8 @@
 > 这是这个节点**第一次在 Gazebo 里实跑**：主要目的是确认接口、时序和行为和仿真一致，发现问题就记下来，不需要调参。
 > 项目背景见 [01](01_overview.md) 和导读页面；safety filter 见 [05](05_safety_filter.md)；拐角修正见 [13](13_online_local_update.md)。
 
+快速流程：先保存环境版本 → 下载并校验 `V₀` → 跑两组 ROS-free tests → 编译两个 ROS packages → 先单独确认 Gazebo topics → 按 T1–T7 逐项运行并保存 evidence。不要在第一轮测试中边跑边调参数，否则 simulation 与 Gazebo 的差异无法定位。
+
 ## 14.1 要交回什么
 
 1. 14.3 第 0 步环境检查的输出；
@@ -61,10 +63,10 @@ cd nav_core && python3 scripts/fetch_v0.py && cd ..   # 下载离线 value funct
 
 ```bash
 cd nav_core
-PYTHONPATH=. python3 -m pytest -q tests                              # 期望 58 passed
-PYTHONPATH=. python3 scripts/run_sim.py --nominal mppi --filter backup   # 期望 reached at t ≈ 17.7 s
+PYTHONPATH=. python3 -m pytest -q tests                              # 期望全部通过；以当前 checkout 收集数为准
+PYTHONPATH=. python3 scripts/run_sim.py                                  # 默认 MPPI + HJ-backup
 cd ../ros2/fastbrt_nav
-PYTHONPATH=.:../../nav_core python3 -m pytest -q test               # 期望 13 passed
+PYTHONPATH=.:../../nav_core python3 -m pytest -q test               # 期望全部通过；以当前 checkout 收集数为准
 cd ../..
 ```
 
@@ -122,13 +124,14 @@ ros2 bag record /scan /odom /cmd_vel /map /fastbrt_markers /obstacle_events -o $
 | `world`, `x_pose`, `y_pose`, `yaw_pose` | hj_reach_target，(−0.8, −0.8, 0.2) | Gazebo world 和出生位姿（也传给节点：odometry 从出生点开始） |
 | `goal` | `[0.7, 0.2]` | 目标点（世界坐标，m） |
 | `nominal` | `mppi` | `mppi` / `pursuit` |
-| `filter` | `backup` | `none` / `backup` / `hj` / `hj_backup` |
+| `filter` | `hj_backup` | `none` / `backup` / `hj` / `hj_backup` / `hj_cbf` |
 | `unknown` | `occupied` | 未知区域当障碍（`occupied`）还是当空地（`free`） |
-| `corners` | `auto` | 拐角修正：`auto`（`hj` 开，其他关）/ `true` / `false` |
+| `corners` | `auto` | `auto` 使用 class default：Burger 的 `hj` / `hj_cbf` 开，`backup` / `hj_backup` 关；QBot 默认都关。也可显式设 `true` / `false` |
 | `corner_mode` | `thread` | 拐角窗口在后台线程计算（在线用这个） |
 | `margin` | `-1` | `hj` / `hj_backup` 的距离余量（m），< 0 用默认（`hj` 0，`hj_backup` 0.02） |
 | `map_origin`, `map_size` | profile 的 | 地图范围（遮挡场景要设） |
 | `log_path` | 空 | CSV 日志路径 |
+| `sensor_timeout` | `0.5` | 超过这么多秒（节点时钟，按收到的时间）没有新的 `/scan` 或 `/odom`，就停车（速度 0、丢掉这个周期剩下的转角速度），等两者都恢复再继续；`backup` / `hj_backup` 恢复时从停下的位置重新找后路 |
 
 ### LiDAR 接口（节点怎么用 `/scan`）
 
@@ -200,6 +203,8 @@ python3 -c "import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); t=[float(
 | `... does not match the sha256` | V₀ 文件被替换过：重新 `fetch_v0.py` |
 | 机器人不动，但 `/cmd_vel` 有数据 | Classic：`ros2 topic info /cmd_vel -v` 看 `gazebo_ros_diff_drive` 是否订阅了（类型 `geometry_msgs/msg/Twist`）；新版 Gazebo：bridge 里的类型（`Twist` / `TwistStamped`）不匹配，见 `turtlebot3_controls/params/turtlebot3_burger_bridge.yaml` |
 | 节点日志 `filter stopped the robot: no witness at the start` | `backup` / `hj_backup` 在起点找不到后路（第一帧扫到的空地放不下绕圈的圆）。检查 `/scan` 是否正常、出生点是否离墙太近 |
+| 节点日志 `no scan ...` / `no odometry ... stopped until it comes again` | 传感器断了 `sensor_timeout` 秒以上，机器人已停车；`ros2 topic hz /scan`、`ros2 topic hz /odom` 检查。恢复后日志 `scan and odometry again: driving on` |
+| 节点启动报 `fastbrt_nav drives Dubins 3D robots only` | ROS 节点目前只支持 Burger（恒速 + 转角速度）；QBot 先用 `nav_core/scripts/run_sim.py --robot qbot` |
 | 节点日志 `robot is outside the free region` | 机器人离地图上的障碍太近（擦边）；记下时间和位置 |
 | 地图和 Gazebo 错位 / 旋转 | 出生位姿 `x_pose y_pose yaw_pose` 和 world 不一致；odometry 是从出生点算起的 |
 | launch 找不到 `gazebo_ros` / `turtlebot3_gazebo` | `sudo apt install ros-humble-gazebo-ros-pkgs ros-humble-turtlebot3-gazebo` |

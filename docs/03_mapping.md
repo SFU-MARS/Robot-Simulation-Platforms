@@ -2,7 +2,7 @@
 
 代码：[`nav_core/mapping/`](../nav_core/nav_core/mapping/)
 
-这一层把 lidar 读数变成三样东西，依次是：
+这一层只做 known-pose mapping，不做 SLAM。输入是一帧 LiDAR 和对应位姿，输出是三类信息：grid state、可行区域和 obstacle geometry。
 
 ```
 scan ──► ① OccupancyGrid          每个格子：未知 / 自由 / 障碍
@@ -13,7 +13,9 @@ scan ──► ① OccupancyGrid          每个格子：未知 / 自由 / 障�
                      └──► ④ ObstacleTracker  稳定 ID + 变化事件
 ```
 
-## 3.0 数学表述（总览）
+如果只想理解代码数据流，可以先读 §3.1–3.4；下面的 §3.0 是同一过程的数学定义，适合核对公式时再看。
+
+## 3.0 数学表述（可选参考）
 
 后面 3.1–3.4 是各步的实现细节，这里先给出整个检测算法的数学形式。
 
@@ -107,7 +109,7 @@ $$
 
 3. **端点**：相邻两条平移后直线的交点（转角 $\ge \psi_{\min}$ 时；否则取中点），开放段的两端沿方向各延长 offset。
 
-得到 face $f = (a, b, n, i)$，长度 $L_f = \|b - a\|$。**包裹性**：对所有 $q \in Q$ 有 $(q - a)\cdot n \le s$，即该段所有 detected 边界点都在直线的障碍一侧。`offset = 0` 给出真实边长；`offset = r_fp` 给出 configuration-space 的面。
+得到 face $f = (a, b, n, i)$，长度 $L_f = \|b - a\|$。**包裹性**：对所有 $q \in Q$ 有 $(q - a)\cdot n \le s$，即该段所有 detected 边界点都在直线的障碍一侧。`offset = 0` 给出 detected physical boundary 的长度估计；`offset = r_fp` 给出 configuration-space face。前者不是 ground-truth object size，未观测到的表面不会凭空出现。
 
 ### (6) 拐角
 
@@ -119,7 +121,7 @@ $$
 \text{convex} \iff d_{k+1} \cdot n_k < 0
 $$
 
-convex corner 正是 primitive 组合会 leak 的地方。
+convex / concave 都相对障碍而言。primitive 的并集在**凹角**（内角，如 L 形墙的内角）漏得最多，约一个转弯半径；凸角（外角）只漏约 0.15 个转弯半径（[13](13_online_local_update.md)）。这里的 corner 只覆盖同一段边界上相邻的面；filter 的拐角修正另外找所有相近或交叉的面对，见 [18 §18.11](18_obstacle_detection.md)。
 
 ### (7) 跨周期追踪
 
@@ -147,7 +149,7 @@ $$
 
 中心沿法向**往障碍内侧挪半个厚度**，让矩形朝向自由空间的那条边正好落在 face 上：厚度 $L/\sqrt{\alpha}$ 全部在障碍内部，BRT 朝自由空间一侧的范围只由长度 L 决定。
 
-> **当前代码还不是这样**：现在用的是以 face 为中线的对称放置（$c = (a+b)/2$），靠把 face 切成 ≤ 0.179 m 的小段来限制往自由空间的伸出。这是需要修正的部署偏差，见 [05 §5.3](05_safety_filter.md)。
+> 2026-11-22 起默认就是这种内移放置（[10 §10.2](10_primitive_alpha_accuracy.md)）；以 face 为中线的对称放置（`placement="centered"`）只留作对比。长度和精度的实测见 [18](18_obstacle_detection.md)。
 
 ## 3.1 OccupancyGrid：累积地图
 
@@ -212,7 +214,7 @@ unknown   if  从未被观测过
 代码：[`boundary.py`](../nav_core/nav_core/mapping/boundary.py) 的 `free_region`
 
 ```python
-outer, holes = free_region(grid, xy, footprint_radius=0.105, unknown_free=False)
+outer, holes = free_region(grid, xy, footprint_radius=0.124, unknown_free=False)
 ```
 
 做三件事：
@@ -330,10 +332,10 @@ om, events = tracker.update(extract_obstacles(grid), t, grid.res)
 | 位置 | 用途 |
 | --- | --- |
 | `run_episode(..., tracker=...)` | 事件存进 `Episode.events`，`run_sim.py --events` 打印 |
-| `FastBrtGatekeeper` | 它用的 face 带稳定 ID，本周期事件在 `gate.events` |
+| `SceneFilter` | C-space faces 带稳定 ID，本周期事件在 `filter.events` |
 | ROS 节点 | 每条事件以 JSON 发到 `obstacle_events` topic |
 
-最后一条就是给师妹的接口：订阅 `obstacle_events`，只对有变化的障碍做 leaking-corner update，不用每周期全量重算。
+ROS topic 可以让外部模块知道 obstacle geometry 何时发生变化。当前 `SceneFilter` 的 local corner update 并不直接订阅这些 events；它每个 period 从 placed faces 找 corners，再按几何容差决定复用还是重算 window。
 
 ### 实际例子（遮挡场景）
 
@@ -346,4 +348,4 @@ t=8.6s   obstacle 4 new:     藏在墙后的箱子，先看到 0.10 m
 t=10.4s  obstacle 4 updated: 两面 0.23 / 0.20 m，1 个凸角   ← 真实 0.2 × 0.2 m
 ```
 
-这正是"检测到障碍 → 加进地图 → 快速估计长度"这条任务链，而且能看到估计随观测单调变准的过程。
+这体现了“检测到障碍 → 累积地图 → 更新长度估计”的任务链。总体上观测越完整，估计越接近完整 geometry；但 refitting 可能让单条 face 的数量和 endpoints 暂时变化，因此不保证逐周期单调。

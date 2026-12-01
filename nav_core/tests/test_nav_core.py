@@ -118,7 +118,7 @@ def test_simplify_polyline_keeps_corner():
 
 
 def test_pursuit():
-    nom = make_nominal(load_profile("burger"))
+    nom = make_nominal(load_profile("burger"), "pursuit")
     assert isinstance(nom, Pursuit)
     assert nom.control((0, 0, 0), (1, 0)) == pytest.approx(0.0)
     assert nom.control((0, 0, 0), (0, 1)) == pytest.approx(1.0)       # saturated at w_max

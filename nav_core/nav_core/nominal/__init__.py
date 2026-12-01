@@ -14,7 +14,7 @@ from .pursuit import Pursuit, Pursuit4D
 __all__ = ["Pursuit", "Pursuit4D", "MPPI", "CostMap", "make_nominal"]
 
 
-def make_nominal(profile, kind: str = "pursuit", **kw):
+def make_nominal(profile, kind: str = "mppi", **kw):
     profile.require_ready()
     if profile.dynamics == "dubins4d":
         p = profile.phys

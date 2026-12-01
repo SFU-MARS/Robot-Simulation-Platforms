@@ -1,17 +1,27 @@
-# 09 接入 SFU-MARS/fast-brt：现状、差距与方案（讨论稿）
+# 09 fast-brt 集成记录（历史设计稿）
 
 > 日期：2026-11-21。fast-brt 版本：`main@11ebc27`（"new structure"），已作为 submodule 加在 `fast-brt/`。
-> 这是一份**讨论稿**，用来和 fast-brt 的作者对齐接口。下面关于 fast-brt 的描述都来自代码本身，计算耗时还没有实测（laptop 上没有 odp 环境）。
+> 这是一份 2026-11-21 的**历史设计稿**，记录集成前看到的接口差距。很多事项后来已经实现，因此不要把 G1–G13 当成当前缺陷列表。当前调用链见 [17](17_code_review_guide.md)，当前进度见 [11](11_roadmap.md)。
 
-## 9.1 一句话结论
+## 9.1 先看当前结果
 
-fast-brt 和我们现在用的 FaST-BRT（`Hu-Hanyang/FaST-BRT`）**不是同一套代码，包名都叫 `fast_brt`，接口完全不同**。它的价值在 **leaking corner 的 local update** 和 **Dubins 4D 支持**，这两样我们都没有。
+当时需要在旧 `Hu-Hanyang/FaST-BRT` 与 SFU-MARS `fast-brt` 之间迁移。迁移已经完成，旧包不再是当前依赖。今天的边界是：
 
-接入的关键观察：**我们的安全保证不依赖 HJ value 的数值**（见 [05](05_safety_filter.md)：安全来自 region 的几何 + witness 验证），所以 fast-brt 的结果**可以慢、可以异步、可以偶尔过时**，只影响效率（介入次数、超时），不影响安全。因此最合适的架构是：**fast-brt 跑在一个独立进程里，按事件异步更新 value，在线 filter 读最新一份结果。**
+| 位置 | 当前职责 |
+| --- | --- |
+| `fast-brt` | 离线导出 3D / 4D `V₀`、在线 numpy query、primitive placement、stationary corner update |
+| `nav_core` | profile、mapping、nominal controllers、four filter modes、simulation |
+| `ros2/fastbrt_nav` | ROS messages、timestamp alignment、timers 和 visualization |
 
-要做到这一点，fast-brt 需要补几样东西，主要是：**轻量 import、任意长度、任意角度、随机器人移动的局部窗口、增量更新、点查询接口、服务模式**。下面逐条说明。
+已经实现的原设计项包括 lightweight import、arbitrary face length、point query、local windows、3D/4D corner correction 和 offline V₀ release。仍然需要继续验证的是 online deadline、ROS/Gazebo deployment，以及 local update 相对于相同 certificate 的独立收益。
 
-## 9.2 fast-brt 现在是什么
+### 当时的问题是什么
+
+原设计的关键观察是：对于带 backup certificate 的 `backup` / `hj_backup`，HJ result 可以作为 proposal 使用，最终放行仍由 witness validation 决定。因此 corner update 可以异步完成；结果未到时继续使用旧 window 或 primitive union，并由 backup fail closed。
+
+这条结论不能直接推广到纯 `hj` / `hj_cbf`：它们没有 backup continuation，stale 或 inaccurate HJ value 会直接影响 safety behavior。后面的差距表保留为历史记录，便于理解当前 API 为什么这样设计。
+
+## 9.2 fast-brt 在 2026-11-21 时是什么
 
 ### 做的事
 

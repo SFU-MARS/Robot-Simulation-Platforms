@@ -1,11 +1,12 @@
 """
-Closed-loop batches of the Burger in three worlds, for comparing nominal controllers, the filters (backup, hj, hj_backup)
+Closed-loop batches of the Burger in three worlds, for comparing nominal controllers and the filters
+(backup, hj, hj_backup, hj_cbf)
 and their modes, V0 files (encoding, scheme accuracy, alpha), placements and LiDAR ranges.  The worlds, starts,
 goals and metrics are those of docs/10 section 10.5 (experiments/alpha_study.py closedloop); every combination
 of the options below is run.
 
     cd nav_core
-    PYTHONPATH=. python experiments/filter_batch.py                                    # MPPI + backup, the profile's V0
+    PYTHONPATH=. python experiments/filter_batch.py                                 # MPPI + HJ-backup, the profile's V0
     PYTHONPATH=. python experiments/filter_batch.py --v0 ../fast-brt/results/v0/v0_dubins_3d_linear_alpha20_low.npz \\
         ../fast-brt/results/v0/v0_dubins_3d_quadratic_alpha20_low.npz
     PYTHONPATH=. python experiments/filter_batch.py --placements inward centered+cut --worlds hj
@@ -105,13 +106,13 @@ def cases(world, profile, seed=1):
     return [(x0, g) for x0 in starts for g in goals if np.linalg.norm(x0[:2] - g) > 0.4]
 
 
-def run(profile, world, v0, kw, unknown="occupied", nominal="mppi", kind="backup", t_max=100.0, corner_kw=None,
+def run(profile, world, v0, kw, unknown="occupied", nominal="mppi", kind="hj_backup", t_max=100.0, corner_kw=None,
         margin=None, goal_radius=0.1, label=None, extra_kw=None):
-    """One batch with filter ``kind`` (backup | hj | hj_backup | none); v0 and kw (placement) are ignored without a filter.
+    """One batch with filter ``kind`` (backup | hj | hj_backup | hj_cbf | none); v0 and kw (placement) are ignored without a filter.
     Every episode is also recorded in EPISODES (with ``label``), the same episode index for the same world in every
     batch: the same start, goal and seeds, so batches that differ in one setting compare episode by episode."""
     c, clr, interv, prims, t_goal, steps, t0 = collections.Counter(), np.inf, [], [], [], 0, time.perf_counter()
-    solves, corner_s = 0, 0.0
+    solves, corner_s, stale = 0, 0.0, 0
     agg = collections.Counter()
     step_all, path_ratio = [], []
     todo = cases(world, profile)
@@ -124,11 +125,16 @@ def run(profile, world, v0, kw, unknown="occupied", nominal="mppi", kind="backup
         step_ms = []
         safety = None
         if gate is not None:
+            inline = getattr(gate, "corner_mode", None) in ("sync", "delayed")
+
             def safety(x, u, g, _gate=gate):
-                # time of the control step itself: a corner solve ("sync" / "delayed") runs on a worker online
+                # time of the control step itself: a corner solve ("sync" / "delayed": inside the call) runs on a
+                # worker online, so it is left out; "thread" solves outside the call (corner_seconds counts them
+                # when they finish), and the step time is the call's time as it is
                 c0, s0 = getattr(_gate, "corner_seconds", 0.0), time.perf_counter()
                 out = _gate(x, u, g)
-                step_ms.append(1000 * (time.perf_counter() - s0 - (getattr(_gate, "corner_seconds", 0.0) - c0)))
+                solved = getattr(_gate, "corner_seconds", 0.0) - c0 if inline else 0.0
+                step_ms.append(1000 * (time.perf_counter() - s0 - solved))
                 return out
         ep = run_episode(profile, world["w"], x0, goal, nom, safety=safety, t_max=t_max, seed=i, grid=grid,
                          goal_radius=goal_radius)
@@ -151,6 +157,8 @@ def run(profile, world, v0, kw, unknown="occupied", nominal="mppi", kind="backup
                         "search_ms": round(1000 * getattr(gate, "search_seconds", 0.0), 1),
                         "corner_solves": getattr(gate, "corner_solves", 0),
                         "corner_s": round(getattr(gate, "corner_seconds", 0.0), 2),
+                        "corner_stale": getattr(gate, "corner_stale", 0),
+                        "corner_delay_s": round(getattr(gate, "corner_delay_seconds", 0.0), 2),
                         "step_ms_mean": round(float(np.mean(step_ms)), 2) if step_ms else 0.0,
                         "step_ms_p95": round(float(np.percentile(step_ms, 95)), 2) if step_ms else 0.0,
                         "step_ms_max": round(float(np.max(step_ms)), 2) if step_ms else 0.0,
@@ -176,6 +184,7 @@ def run(profile, world, v0, kw, unknown="occupied", nominal="mppi", kind="backup
         if gate is not None:
             solves += getattr(gate, "corner_solves", 0)
             corner_s += getattr(gate, "corner_seconds", 0.0)
+            stale += getattr(gate, "corner_stale", 0)
     return {"episodes": len(todo), "reached": c["reached"], "collision": c["collision"], "timeout": c["timeout"],
             "init_failed": c["init_failed"],
             "other": len(todo) - c["reached"] - c["collision"] - c["timeout"] - c["init_failed"],
@@ -184,6 +193,7 @@ def run(profile, world, v0, kw, unknown="occupied", nominal="mppi", kind="backup
             "primitives_last": round(float(np.mean(prims)) if prims else 0.0, 1),
             "ms_per_step": round(1000 * (time.perf_counter() - t0) / max(steps, 1), 1),
             "corner_solves": solves, "corner_ms_per_step": round(1000 * corner_s / max(steps, 1), 1),
+            "corner_stale_per_step": round(stale / max(steps, 1), 3),
             "backup_rejection_rate": round(agg["backup_rejections"] / max(steps, 1), 3),
             "hj_evasion_rate": round(agg["hj_evasions"] / max(steps, 1), 3),
             "search_ms_per_step": round(agg["search_ms"] / max(steps, 1), 2),
@@ -211,7 +221,7 @@ def main():
                     help="reached within this distance (m); default 0.1 (Burger), 0.2 (QBot, 0.57 m wide)")
     ap.add_argument("--unknowns", nargs="+", default=["occupied"], choices=["occupied", "free"])
     ap.add_argument("--nominals", nargs="+", default=["mppi"], choices=["mppi", "pursuit"])
-    ap.add_argument("--filters", nargs="+", default=["backup"], choices=["backup", "hj", "hj_backup", "hj_cbf", "none"])
+    ap.add_argument("--filters", nargs="+", default=["hj_backup"], choices=["backup", "hj", "hj_backup", "hj_cbf", "none"])
     ap.add_argument("--gamma", type=float, default=None, help="hj_cbf: alpha * dt per sub-step (default the filter's)")
     ap.add_argument("--ranges", nargs="+", type=float, default=[None],
                     help="LiDAR ranges (m) instead of the profile's")
@@ -223,6 +233,17 @@ def main():
     ap.add_argument("--corner-mode", default="sync", choices=["sync", "delayed", "thread"],
                     help="when the corrected corners can be used: at once, after their solve time (simulated), "
                          "or from a background thread")
+    ap.add_argument("--corner-grouping", default="cover", choices=["cover", "cost"],
+                    help="how corners share windows (cost: merge while one larger window is cheaper)")
+    ap.add_argument("--corner-convex", default="all", choices=["all", "skip", "last"],
+                    help="convex corners: correct them, skip them, or queue them after the concave ones")
+    ap.add_argument("--corner-max-scale", type=float, default=2.0,
+                    help="cost grouping: largest merged window, times the standard half width")
+    ap.add_argument("--corner-delay", default="measured", choices=["measured", "model"],
+                    help="delayed mode: a solve takes its measured time, or the modelled one (reproducible)")
+    ap.add_argument("--corner-delay-scale", type=float, default=1.0, help="modelled solve times times this")
+    ap.add_argument("--corner-queue", default="fifo", choices=["fifo", "priority"],
+                    help="order of the waiting solves: as found, or the window the robot reaches first")
     ap.add_argument("--margin", type=float, default=None,
                     help="HJ margin (m) of hj and hj_backup (default: the filter's, 0 for hj, 0.02 for hj_backup)")
     ap.add_argument("--out", default=str(Path(__file__).resolve().parents[1] / "outputs" / "filter_batch.csv"))
@@ -255,12 +276,23 @@ def main():
                "filter": "none" if v0 is None else f"{kind}, unknown {unknown}",
                "v0": "" if v0 is None else f"{v0.encoding}, {v0.meta.get('accuracy', '?')}, alpha {v0.alpha:g}",
                "placement": "" if v0 is None else placement,
-               "corners": ((args.corner_mode + (", with frontier" if args.corner_frontier else ""))
+               "corners": ((args.corner_mode + (", with frontier" if args.corner_frontier else "")
+                            + "".join(f", {k} {v}" for k, v, d in (("grouping", args.corner_grouping, "cover"),
+                                                                   ("convex", args.corner_convex, "all"),
+                                                                   ("queue", args.corner_queue, "fifo"),
+                                                                   ("max scale", args.corner_max_scale, 2.0),
+                                                                   ("delay", args.corner_delay, "measured"),
+                                                                   ("delay scale", args.corner_delay_scale, 1.0))
+                              if v != d))
                            if args.corners else "") if v0 is not None else "",
                "margin_m": "" if args.margin is None or kind not in ("hj", "hj_backup", "hj_cbf") else args.margin,
                **run(profile, all_worlds[wname], v0, PLACEMENTS.get(placement, {}), unknown or "occupied", nominal,
                      kind, t_max=args.t_max, goal_radius=args.goal_radius, label=args.label, corner_kw=dict(corners=True, corner_theta=args.corner_theta, corner_mode=args.corner_mode,
-                                    corner_frontier=args.corner_frontier)
+                                    corner_frontier=args.corner_frontier, corner_grouping=args.corner_grouping,
+                                    corner_convex=args.corner_convex, corner_queue=args.corner_queue,
+                                    corner_max_scale=args.corner_max_scale,
+                                    **({"corner_delay": args.corner_delay, "corner_delay_scale": args.corner_delay_scale}
+                                       if args.corner_mode == "delayed" else {}))
                      if args.corners else dict(corners=False), margin=args.margin if kind in ("hj", "hj_backup", "hj_cbf") else None,
                      extra_kw={"gamma": args.gamma} if kind == "hj_cbf" and args.gamma is not None else None)}
         rows.append(row)

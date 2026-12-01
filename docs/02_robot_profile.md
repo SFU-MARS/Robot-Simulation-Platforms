@@ -2,9 +2,11 @@
 
 代码：[`nav_core/robots/profile.py`](../nav_core/nav_core/robots/profile.py)，配置：[`robots/*.yaml`](../robots/)
 
+可以把 robot profile 理解为 simulation、nominal controller 和 safety filter 之间的共同 contract。机器人尺寸、动力学限制、sensor、control period 和 map resolution 都从这里读取，避免不同模块各自写一套参数。
+
 ## 2.1 profile 是什么
 
-每个机器人一个 YAML，是该机器人**所有参数的唯一来源**。代码里任何地方要知道"速度多大"、"lidar 看多远"、"地图多大"，都从 profile 读，不写死。
+每个机器人对应一个 YAML。凡是会改变运动能力、感知范围或地图尺度的参数，都应从 profile 读取，而不是散落在 controller 或 filter 里。
 
 ```yaml
 # robots/burger.yaml
@@ -64,9 +66,9 @@ U.pos_to_model([0.2, 0.4])       # -> [2.0, 4.0]
 U.rate_to_model(0.5)             # rad/s -> rad / 模型时间单位
 ```
 
-所有换算集中在 `Units` 里，`FastBrtGatekeeper` 是唯一调用它的地方（见 [05](05_safety_filter.md)）。其它 dynamics 暂时返回单位换算 `Units()`（1:1），等模型定下来再补。
+所有换算集中在 `Units` 里。`SceneFilter` 用它把 physical states / controls 转成 `V₀` 的 model units，再把 filter output 转回 physical units；Dubins 4D 还会换算 speed 和 acceleration（见 [15](15_qbot_dubins4d.md)）。
 
-**为什么要无量纲**：FaST-BRT 只需要解一次 value function，所有机器人、所有尺度共用。换个速度只是换个换算系数，不用重算 HJ。
+**为什么要无量纲**：同一套 normalized dynamics 可以复用同一个 `V₀`。但只有动力学参数按相同比例变化时才能直接复用；从 Dubins 3D 换成 Dubins 4D，或修改 normalized acceleration / speed bounds，仍然需要对应的 `V₀`。
 
 ## 2.3 运动能力检查 `check_limits()`
 
@@ -91,7 +93,7 @@ v + w_max × track_width / 2 ≤ wheel_v_max
 
 真正决定能不能在场地里避障的是**转弯半径 R = v / w_max**，不是 v 和 ω 各自的大小。Dubins 车的几何轨迹与时间尺度无关：速度减半，路径形状完全不变，只是走得慢一倍。所以 Burger 选 v=0.1 / ω=1，保持 R = 0.1 m，同时满足轮速约束。
 
-**为什么 R 不能是 0.2 m**：2 m 见方的场地里，R=0.2 m 时 loiter circle 加车身要约 0.65 m 的空地，起点处第一帧扫不出这么大的自由区域，gatekeeper 直接 `init_failed`，机器人不出发。
+**为什么 R 不能是 0.2 m**：2 m 见方的场地里，R=0.2 m 时 loiter circle 加车身要约 0.65 m 的空地，起点处第一帧扫不出这么大的自由区域，backup certificate 直接 `init_failed`，机器人不出发。
 
 ## 2.4 为不同机器人选参数
 

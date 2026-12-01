@@ -1,8 +1,13 @@
 # Robot-Simulation-Platforms 代码文档
 
-这个 repo 做的事情：**机器人在未知地图里用 lidar 边走边建图，同时用 FaST-BRT 的 HJ reachability safety filter 保证不撞。**
+这个 repo 研究未知环境中的安全导航。机器人事先不知道障碍位置；运行时，它反复执行下面四步：
 
-机器人事先不知道障碍在哪。每个 control period 它扫描一次、更新自己的地图、估计障碍的长度和拐角、让 nominal controller 提出一个转向命令，再由 safety filter 决定放行还是改用备用方案。
+1. 用 LiDAR 更新 `OccupancyGrid`；
+2. 从地图提取 obstacle faces、corners 和 frontier；
+3. 让 nominal controller 提出一个以完成任务为目标的控制；
+4. 让 safety filter 检查或修改这个控制。
+
+当前默认组合是 **`MPPI + hj_backup`**。`MPPI` 负责到达目标，HJ primitive 提供避障信息，backup certificate 在 HJ 判断不充分时 fail closed。需要注意：并非所有 filter mode 都提供相同强度的保证，具体边界见 [05](05_safety_filter.md) 和 [16](16_safety_conditions.md)。
 
 ## 阅读顺序
 
@@ -12,7 +17,7 @@
 | [02 Robot profile](02_robot_profile.md) | `robots/*.yaml`、单位换算、运动能力检查 |
 | [03 Mapping](03_mapping.md) | occupancy grid、free region、obstacle layer、obstacle tracking |
 | [04 Nominal controller](04_nominal.md) | pursuit、MPPI、cost-to-go |
-| [05 Safety filter](05_safety_filter.md) | gatekeeper、witness、**2D primitive**、RegionScene |
+| [05 Safety filter](05_safety_filter.md) | four filter modes、witness、**2D primitive**、`Scene` |
 | [06 仿真与 ROS 2](06_simulation_and_ros.md) | `nav_core.sim`、SDF world、`fastbrt_nav` node |
 | [07 MPPI 完整案例](07_mppi_walkthrough.md) | **从加载 map 到 controller 到 2D primitive，走完一个周期** |
 | [08 实验结果](08_results.md) | 各组 batch 实验的数字和结论 |
@@ -24,15 +29,22 @@
 | [14 ROS 2 上机测试指南](14_ros2_desktop_test.md) | 给同事：desktop + Gazebo 上第一次实跑 `fastbrt_nav` 的步骤、测试项和预期、要交回的数据 |
 | [15 QBot（Dubins 4D）](15_qbot_dubins4d.md) | 能刹车的车：单位、速度上下限（动力学限幅）、4D 离线 V₀、刹停的后路、新地图、结果 |
 | [16 安全条件](16_safety_conditions.md) | **讨论稿**：LiDAR 量程、最大速度、计算延迟之间要满足的两个条件，四个可调的旋钮；4D 拐角修正做了什么、为什么还太慢 |
+| [17 Code review 路线](17_code_review_guide.md) | 按运行顺序（离线 primitive → 在线导航）列出命令和经过的文件、函数 |
+| [18 障碍检测与边长估计](18_obstacle_detection.md) | 从扫描到面和长度、frontier 面、曲线表面、精度和误差来源、演示脚本 |
 
-只想快速上手：读 [01](01_overview.md) 和 [07](07_mppi_walkthrough.md) 就够。想知道现在做到哪了：读 [11 路线图](11_roadmap.md)。
+推荐按目的阅读：
+
+- **想先跑起来**：读 [01](01_overview.md)、[07](07_mppi_walkthrough.md) 和 [14](14_ros2_desktop_test.md)；
+- **想 review implementation**：读 [17](17_code_review_guide.md)，再按链接进入代码；
+- **想理解 safety claim**：读 [05](05_safety_filter.md)、[13](13_online_local_update.md) 和 [16](16_safety_conditions.md)；
+- **想看当前进度**：读 [11](11_roadmap.md)。
 
 ## 术语对照
 
 | 术语 | 含义 |
 | --- | --- |
 | **nominal controller** | 只管往 goal 走、不保证安全的控制器（pursuit 或 MPPI） |
-| **safety filter / gatekeeper** | 检查 nominal 命令，不安全就拒绝，改用已验证的备用方案 |
+| **safety filter** | 修改或拒绝 nominal 命令；是否带完整 certificate 取决于具体 mode |
 | **witness** | 一条已验证的"后路"：一段 rollout + 末端的 loiter circle，全程不碰障碍 |
 | **loiter circle** | 恒速机器人"原地等待"的唯一方式：方向打死绕最小圆 |
 | **刹停（4D 的后路）** | 能刹车的机器人（QBot）的"原地等待"：刹到 v = 0 停住，见 [15](15_qbot_dubins4d.md) |
@@ -47,11 +59,14 @@
 ```bash
 cd nav_core
 
-# 只用 nominal controller（会撞）
-PYTHONPATH=. python scripts/run_sim.py --nominal mppi
+# 默认：MPPI + HJ-backup
+PYTHONPATH=. python scripts/run_sim.py
 
-# 加上 safety filter（需要 fast_brt）
-PYTHONPATH=.:<FaST-BRT 路径> python scripts/run_sim.py --nominal mppi --filter gatekeeper --events
+# nominal-only baseline
+PYTHONPATH=. python scripts/run_sim.py --nominal mppi --filter none
+
+# backup-only baseline
+PYTHONPATH=. python scripts/run_sim.py --nominal mppi --filter backup --events
 
 # 测试
 PYTHONPATH=. python -m pytest -q tests
