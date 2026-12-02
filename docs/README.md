@@ -1,65 +1,65 @@
-# Robot-Simulation-Platforms 代码文档
+# Robot-Simulation-Platforms documentation
 
-这个 repo 研究未知环境中的安全导航。机器人事先不知道障碍位置；运行时，它反复执行下面四步：
+This repo studies safe navigation in unknown environments. The robot does not know where the obstacles are in advance; at run time it repeats four steps:
 
-1. 用 LiDAR 更新 `OccupancyGrid`；
-2. 从地图提取 obstacle faces、corners 和 frontier；
-3. 让 nominal controller 提出一个以完成任务为目标的控制；
-4. 让 safety filter 检查或修改这个控制。
+1. update an `OccupancyGrid` from LiDAR;
+2. extract obstacle faces, corners and frontier from the map;
+3. let a nominal controller propose a control that makes progress on the task;
+4. let a safety filter check or modify that control.
 
-当前默认组合是 **`MPPI + hj_backup`**。`MPPI` 负责到达目标，HJ primitive 提供避障信息，backup certificate 在 HJ 判断不充分时 fail closed。需要注意：并非所有 filter mode 都提供相同强度的保证，具体边界见 [05](05_safety_filter.md) 和 [16](16_safety_conditions.md)。
+The current default combination is **`MPPI + hj_backup`**. `MPPI` drives to the goal, the HJ primitives provide avoidance information, and the backup certificate fails closed when the HJ judgement is not enough. Note that not every filter mode gives the same strength of guarantee; see [05](05_safety_filter.md) and [16](16_safety_conditions.md) for the boundaries.
 
-## 阅读顺序
+## Reading order
 
-| 文档 | 内容 |
+| Document | Contents |
 | --- | --- |
-| [01 整体架构](01_overview.md) | 两个 repo 的分工、数据流、三条设计主线、目录结构 |
-| [02 Robot profile](02_robot_profile.md) | `robots/*.yaml`、单位换算、运动能力检查 |
-| [03 Mapping](03_mapping.md) | occupancy grid、free region、obstacle layer、obstacle tracking |
-| [04 Nominal controller](04_nominal.md) | pursuit、MPPI、cost-to-go |
-| [05 Safety filter](05_safety_filter.md) | four filter modes、witness、**2D primitive**、`Scene` |
-| [06 仿真与 ROS 2](06_simulation_and_ros.md) | `nav_core.sim`、SDF world、`fastbrt_nav` node |
-| [07 MPPI 完整案例](07_mppi_walkthrough.md) | **从加载 map 到 controller 到 2D primitive，走完一个周期** |
-| [08 实验结果](08_results.md) | 各组 batch 实验的数字和结论 |
-| [09 接入 fast-brt（讨论稿）](09_fast_brt_integration.md) | SFU-MARS/fast-brt 的现状、差距清单、复用方案、待讨论问题 |
-| [10 primitive 的放置、α 与精度](10_primitive_alpha_accuracy.md) | 内移放置、离线 `V₀` 精度复核（mars-14）、α 的选择、闭环对比 |
-| [11 路线图](11_roadmap.md) | **进度总表**：已定的决策、已完成、进行中、待办、待讨论的问题 |
-| [12 local update 的 BRT 版本](12_local_update_brt.md) | BRS 为什么不能避障、为什么不能事后补成 BRT、HJ_local_update 改了什么、验证结果 |
-| [13 在线修 leaking corner](13_online_local_update.md) | 稳态 local update（只用收敛的 V₀，不要时间历史）：为什么改计划、收敛证据、插值风险、进度 |
-| [14 ROS 2 上机测试指南](14_ros2_desktop_test.md) | 给同事：desktop + Gazebo 上第一次实跑 `fastbrt_nav` 的步骤、测试项和预期、要交回的数据 |
-| [15 QBot（Dubins 4D）](15_qbot_dubins4d.md) | 能刹车的车：单位、速度上下限（动力学限幅）、4D 离线 V₀、刹停的后路、新地图、结果 |
-| [16 安全条件](16_safety_conditions.md) | **讨论稿**：LiDAR 量程、最大速度、计算延迟之间要满足的两个条件，四个可调的旋钮；4D 拐角修正做了什么、为什么还太慢 |
-| [17 Code review 路线](17_code_review_guide.md) | 按运行顺序（离线 primitive → 在线导航）列出命令和经过的文件、函数 |
-| [18 障碍检测与边长估计](18_obstacle_detection.md) | 从扫描到面和长度、frontier 面、曲线表面、精度和误差来源、演示脚本 |
+| [01 Architecture](01_overview.md) | split between the two repos, data flow, three design threads, directory layout |
+| [02 Robot profile](02_robot_profile.md) | `robots/*.yaml`, unit conversion, motion capability checks |
+| [03 Mapping](03_mapping.md) | occupancy grid, free region, obstacle layer, obstacle tracking |
+| [04 Nominal controller](04_nominal.md) | pursuit, MPPI, cost-to-go |
+| [05 Safety filter](05_safety_filter.md) | four filter modes, witness, **2D primitive**, `Scene` |
+| [06 Simulation and ROS 2](06_simulation_and_ros.md) | `nav_core.sim`, SDF worlds, the `fastbrt_nav` node |
+| [07 MPPI walkthrough](07_mppi_walkthrough.md) | **one full period, from loading the map to the controller to the 2D primitives** |
+| [08 Results](08_results.md) | numbers and conclusions of the batch experiments |
+| [09 Integrating fast-brt (discussion draft)](09_fast_brt_integration.md) | state of SFU-MARS/fast-brt, gap list, reuse plan, open questions |
+| [10 Primitive placement, α and accuracy](10_primitive_alpha_accuracy.md) | inward placement, offline `V₀` accuracy check (mars-14), choice of α, closed-loop comparison |
+| [11 Roadmap](11_roadmap.md) | **progress overview**: decisions made, done, in progress, to do, open questions |
+| [12 BRT version of the local update](12_local_update_brt.md) | why a BRS cannot be used for avoidance, why it cannot be turned into a BRT afterwards, what changed in HJ_local_update, validation |
+| [13 Online leaking-corner repair](13_online_local_update.md) | stationary local update (only the converged V₀, no time history): why the plan changed, convergence evidence, interpolation risk, progress |
+| [14 ROS 2 desktop test guide](14_ros2_desktop_test.md) | for labmates: first run of `fastbrt_nav` on a desktop with Gazebo, steps, test items and expectations, what to send back |
+| [15 QBot (Dubins 4D)](15_qbot_dubins4d.md) | a robot that can brake: units, speed limits (dynamics saturation), 4D offline V₀, stop-as-backup, new maps, results |
+| [16 Safety conditions](16_safety_conditions.md) | **discussion draft**: the two conditions LiDAR range, maximum speed and compute latency must satisfy, four knobs; what the 4D corner repair does and its latency |
+| [17 Code review guide](17_code_review_guide.md) | commands and the files / functions they go through, in run order (offline primitives → online navigation) |
+| [18 Obstacle detection and side-length estimation](18_obstacle_detection.md) | from scans to faces and lengths, frontier edges, curved surfaces, accuracy and error sources, demo scripts |
 
-推荐按目的阅读：
+Read by purpose:
 
-- **想先跑起来**：读 [01](01_overview.md)、[07](07_mppi_walkthrough.md) 和 [14](14_ros2_desktop_test.md)；
-- **想 review implementation**：读 [17](17_code_review_guide.md)，再按链接进入代码；
-- **想理解 safety claim**：读 [05](05_safety_filter.md)、[13](13_online_local_update.md) 和 [16](16_safety_conditions.md)；
-- **想看当前进度**：读 [11](11_roadmap.md)。
+- **to get it running**: [01](01_overview.md), [07](07_mppi_walkthrough.md) and [14](14_ros2_desktop_test.md);
+- **to review the implementation**: [17](17_code_review_guide.md), then follow the links into the code;
+- **to understand the safety claims**: [05](05_safety_filter.md), [13](13_online_local_update.md) and [16](16_safety_conditions.md);
+- **to see the current progress**: [11](11_roadmap.md).
 
-## 术语对照
+## Glossary
 
-| 术语 | 含义 |
+| Term | Meaning |
 | --- | --- |
-| **nominal controller** | 只管往 goal 走、不保证安全的控制器（pursuit 或 MPPI） |
-| **safety filter** | 修改或拒绝 nominal 命令；是否带完整 certificate 取决于具体 mode |
-| **witness** | 一条已验证的"后路"：一段 rollout + 末端的 loiter circle，全程不碰障碍 |
-| **loiter circle** | 恒速机器人"原地等待"的唯一方式：方向打死绕最小圆 |
-| **刹停（4D 的后路）** | 能刹车的机器人（QBot）的"原地等待"：刹到 v = 0 停住，见 [15](15_qbot_dubins4d.md) |
-| **primitive** | FaST-BRT 的 facing-side primitive，一条障碍边对应一个，见 [05](05_safety_filter.md) |
-| **region** | 机器人可用的自由区域（outer ring + 孤立障碍的 inner rings） |
-| **face** | 障碍某一面的包裹直线，长度即该面的估计长度 |
-| **BRT** | Backward Reachable Tube，在 [0, T] 里**某个时刻**注定要撞的状态集合；避障用它 |
-| **BRS** | Backward Reachable Set，**恰好在时刻 T** 注定在障碍里的状态集合；不能用来避障，见 [12](12_local_update_brt.md) |
+| **nominal controller** | a controller that only drives to the goal and does not guarantee safety (pursuit or MPPI) |
+| **safety filter** | modifies or rejects the nominal command; whether it carries a full certificate depends on the mode |
+| **witness** | a verified "way out": a rollout plus a loiter circle at its end, collision-free all the way |
+| **loiter circle** | the only way a constant-speed robot can "wait in place": full turn on the smallest circle |
+| **stop (the 4D backup)** | how a robot that can brake (QBot) "waits in place": brake to v = 0 and stay; see [15](15_qbot_dubins4d.md) |
+| **primitive** | the facing-side primitive of FaST-BRT, one per obstacle face; see [05](05_safety_filter.md) |
+| **region** | the free region the robot may use (outer ring + inner rings of free-standing obstacles) |
+| **face** | an enclosing straight line along one side of an obstacle; its length is the estimated length of that side |
+| **BRT** | Backward Reachable Tube: the states that are bound to collide **at some time** in [0, T]; used for avoidance |
+| **BRS** | Backward Reachable Set: the states that are bound to be in the obstacle **exactly at time T**; cannot be used for avoidance, see [12](12_local_update_brt.md) |
 
-## 代码入口
+## Code entry points
 
 ```bash
 cd nav_core
 
-# 默认：MPPI + HJ-backup
+# default: MPPI + HJ-backup
 PYTHONPATH=. python scripts/run_sim.py
 
 # nominal-only baseline
@@ -68,6 +68,6 @@ PYTHONPATH=. python scripts/run_sim.py --nominal mppi --filter none
 # backup-only baseline
 PYTHONPATH=. python scripts/run_sim.py --nominal mppi --filter backup --events
 
-# 测试
+# tests
 PYTHONPATH=. python -m pytest -q tests
 ```

@@ -1,10 +1,10 @@
-# 17 Code review guide：按实际运行顺序检查
+# 17 Code review guide: checking in actual run order
 
-更新：2026-11-30。
+Updated: 2026-11-30.
 
-这篇不是算法推导，而是一张 implementation map。Review 时从 command-line entry 开始，沿实际调用链检查，避免只看某个 class 就误判整个系统行为。
+This is not an algorithm derivation but an implementation map. Start a review from the command-line entry and follow the actual call chain, so you do not misjudge the whole system's behaviour from one class alone.
 
-当前默认：
+Current defaults:
 
 ```text
 nominal = mppi
@@ -12,28 +12,28 @@ filter  = hj_backup
 unknown = occupied
 ```
 
-Review 的两个核心问题：
+The two core review questions:
 
-1. implementation 是否和计划一致；
-2. safety、task completion 和 online deadline 是否被分别验证。
+1. does the implementation match the plan;
+2. are safety, task completion and the online deadline each validated separately.
 
-## 17.1 先确认 review 的运行配置
+## 17.1 First fix the configuration under review
 
-不同 filter 的 claim 不同。开始 review 前先写清楚：
+Different filters make different claims. Before reviewing, write down:
 
-| 配置 | 主要用途 | Certificate boundary |
+| Configuration | Main use | Certificate boundary |
 | --- | --- | --- |
-| `none` | nominal baseline | 无 |
+| `none` | nominal baseline | none |
 | `backup` | witness-certificate baseline | geometric continuation |
-| `hj` | classic HJ / corner-repair experiment | 无 backup certificate |
-| `hj_cbf` | discrete HJ-CBF experiment | 无 backup certificate |
-| `hj_backup` | 当前默认 | witness validation |
+| `hj` | classic HJ / corner-repair experiments | no backup certificate |
+| `hj_cbf` | discrete HJ-CBF experiments | no backup certificate |
+| `hj_backup` | current default | witness validation |
 
-不要把 `hj` / `hj_cbf` 某批 runs 中的 zero collision 写成和 `hj_backup` 相同的 guarantee。
+Do not write zero collisions of `hj` / `hj_cbf` in some batch as the same guarantee as `hj_backup`.
 
-## 17.2 离线：生成 reusable `V₀`
+## 17.2 Offline: generating the reusable `V₀`
 
-### 命令
+### Commands
 
 ```bash
 cd fast-brt
@@ -44,33 +44,33 @@ python -m fast_brt export-v0 --config configs/v0_dubins_3d.json
 # QBot / Dubins 4D
 python -m fast_brt export-v0 --config configs/v0_dubins_4d.json
 
-# 本地小网格，不需要 odp
+# small local grid, no odp needed
 python -m fast_brt export-v0 \
     --config configs/v0_dubins_4d_coarse.json --solver numpy
 ```
 
-### 调用链
+### Call chain
 
-| 顺序 | 检查什么 | 代码 |
+| Order | What to check | Code |
 | --- | --- | --- |
-| 1 | config 是否为 BRT、linear、low，dynamics 参数是否正确 | [`config.py`](../fast-brt/fast_brt/config.py)、[`configs/`](../fast-brt/configs/) |
-| 2 | canonical initial value `l0` 是否表示 length-zero face | [`v0.py`](../fast-brt/fast_brt/v0.py)、[`primitive.py`](../fast-brt/fast_brt/core/primitive.py) |
-| 3 | solver 是否每步执行 BRT recursion | [`solve_v0`](../fast-brt/fast_brt/v0.py) |
-| 4 | output meta 是否记录 dynamics、alpha、encoding、accuracy 和 horizon | [`export_v0`](../fast-brt/fast_brt/v0.py) |
-| 5 | release hash 是否与 robot manifest 一致 | [`robots/v0_release.yaml`](../robots/v0_release.yaml) |
+| 1 | the config is BRT, linear, low, with correct dynamics parameters | [`config.py`](../fast-brt/fast_brt/config.py), [`configs/`](../fast-brt/configs/) |
+| 2 | the canonical initial value `l0` represents a length-zero face | [`v0.py`](../fast-brt/fast_brt/v0.py), [`primitive.py`](../fast-brt/fast_brt/core/primitive.py) |
+| 3 | the solver applies the BRT recursion at every step | [`solve_v0`](../fast-brt/fast_brt/v0.py) |
+| 4 | the output meta records dynamics, alpha, encoding, accuracy and horizon | [`export_v0`](../fast-brt/fast_brt/v0.py) |
+| 5 | the release hash matches the robot manifest | [`robots/v0_release.yaml`](../robots/v0_release.yaml) |
 
-这里求的是 full-state BRT：Burger 为 `(x, y, theta)`，QBot 为 `(x, y, v, theta)`。Online obstacle geometry 是 2D，不等于“2D BRT”。
+What is solved here is a full-state BRT: `(x, y, theta)` for the Burger, `(x, y, v, theta)` for the QBot. The online obstacle geometry is 2D, which is not the same as "a 2D BRT".
 
-### 快速测试
+### Quick tests
 
 ```bash
 cd fast-brt
 python -m pytest -q tests/test_v0.py tests/test_query.py tests/test_corner.py
 ```
 
-## 17.3 Online startup
+## 17.3 Online start-up
 
-### 默认命令
+### Default command
 
 ```bash
 cd nav_core
@@ -78,57 +78,57 @@ python scripts/fetch_v0.py --all
 PYTHONPATH=. python scripts/run_sim.py
 ```
 
-[`run_sim.main`](../nav_core/scripts/run_sim.py) 依次创建：
+[`run_sim.main`](../nav_core/scripts/run_sim.py) creates, in order:
 
-1. [`RobotProfile`](../nav_core/nav_core/robots/profile.py)：robot、sensor、map、units；
-2. [`World`](../nav_core/nav_core/sim/world.py)：只供 simulation raycast / collision ground truth；
-3. [`MPPI`](../nav_core/nav_core/nominal/mppi.py)：默认 nominal；
-4. [`HJBackupFilter`](../nav_core/nav_core/safety/hj_filter.py)：默认 safety filter；
-5. [`OccupancyGrid`](../nav_core/nav_core/mapping/occupancy.py)：robot 自己的 accumulated map。
+1. [`RobotProfile`](../nav_core/nav_core/robots/profile.py): robot, sensor, map, units;
+2. [`World`](../nav_core/nav_core/sim/world.py): only for simulation raycasts / ground-truth collisions;
+3. [`MPPI`](../nav_core/nav_core/nominal/mppi.py): the default nominal controller;
+4. [`HJBackupFilter`](../nav_core/nav_core/safety/hj_filter.py): the default safety filter;
+5. [`OccupancyGrid`](../nav_core/nav_core/mapping/occupancy.py): the robot's own accumulated map.
 
-Review checkpoint：`World` 不应泄露给 nominal 或 filter。它只能生成 scan、检查真实 collision 和画 ground truth。
+Review checkpoint: `World` must not leak into the nominal controller or the filter. It may only generate scans, check real collisions and draw the ground truth.
 
-## 17.4 每个 control period
+## 17.4 Each control period
 
-主循环：[`run_episode`](../nav_core/nav_core/sim/loop.py)。
+Main loop: [`run_episode`](../nav_core/nav_core/sim/loop.py).
 
-| 顺序 | 数据变化 | 关键代码 | Review 问题 |
+| Order | Data change | Key code | Review question |
 | --- | --- | --- | --- |
-| 1 | robot pose → sensor pose | [`RobotProfile.sensor_pose`](../nav_core/nav_core/robots/profile.py) | LiDAR offset 是否应用？ |
-| 2 | raycast / `/scan` → range data | [`World.raycast`](../nav_core/nav_core/sim/world.py) | `nan`、`inf`、`range_min` 是否符合 REP 117？ |
-| 3 | scan → accumulated grid | [`OccupancyGrid.integrate_scan`](../nav_core/nav_core/mapping/occupancy.py) | 当前默认是否为 counts `tau=0.2` + `graze=0.3`？ |
-| 4 | pose + goal + grid → `u_nom` | [`MPPI.control`](../nav_core/nav_core/nominal/mppi.py) | nominal 是否只优化 task，而不冒充 safety layer？ |
-| 5 | grid → `Scene` | [`SceneFilter.scene`](../nav_core/nav_core/safety/scene.py) | footprint、unknown policy、frontier 是否一致？ |
-| 6 | `u_nom` + Scene → executed controls | filter classes | 最终 gate 在哪里？ |
-| 7 | dynamics integration | [`run_episode`](../nav_core/nav_core/sim/loop.py) | 每个 sub-step 是否检查 collision / goal？ |
+| 1 | robot pose → sensor pose | [`RobotProfile.sensor_pose`](../nav_core/nav_core/robots/profile.py) | is the LiDAR offset applied? |
+| 2 | raycast / `/scan` → range data | [`World.raycast`](../nav_core/nav_core/sim/world.py) | do `nan`, `inf`, `range_min` follow REP 117? |
+| 3 | scan → accumulated grid | [`OccupancyGrid.integrate_scan`](../nav_core/nav_core/mapping/occupancy.py) | is the current default counts `tau=0.2` + `graze=0.3`? |
+| 4 | pose + goal + grid → `u_nom` | [`MPPI.control`](../nav_core/nav_core/nominal/mppi.py) | does the nominal controller only optimize the task, without posing as a safety layer? |
+| 5 | grid → `Scene` | [`SceneFilter.scene`](../nav_core/nav_core/safety/scene.py) | are footprint, unknown policy and frontier consistent? |
+| 6 | `u_nom` + Scene → executed controls | filter classes | where is the final gate? |
+| 7 | dynamics integration | [`run_episode`](../nav_core/nav_core/sim/loop.py) | is collision / goal checked at every sub-step? |
 
-Mapping 的完整几何过程见 [18](18_obstacle_detection.md)。
+The full geometric process of mapping is in [18](18_obstacle_detection.md).
 
-## 17.5 `Scene`：从 grid 到 HJ value
+## 17.5 `Scene`: from grid to HJ value
 
 ### A. Backup region
 
-[`free_region`](../nav_core/nav_core/mapping/boundary.py) 从 footprint-shrunk free cells 中取 robot 所在 connected component。
+[`free_region`](../nav_core/nav_core/mapping/boundary.py) takes the connected component containing the robot from the footprint-shrunk free cells.
 
-- `unknown=occupied`：unknown 在 region 外；
-- `unknown=free`：只有 detected occupied cells 在 region 外。
+- `unknown=occupied`: unknown space is outside the region;
+- `unknown=free`: only detected occupied cells are outside the region.
 
-Review checkpoint：`unknown=free` 需要额外 sensing assumption，不能只因为 simulation 没撞就称为 safe。
+Review checkpoint: `unknown=free` needs an extra sensing assumption; it cannot be called safe just because the simulation did not collide.
 
 ### B. C-space obstacle faces
 
-[`extract_obstacles(grid, offset=r)`](../nav_core/nav_core/mapping/obstacles.py) 每个 period 从当前 grid 重新拟合 C-space faces。[`ObstacleTracker`](../nav_core/nav_core/mapping/tracking.py) 只提供 stable IDs 和 events，不冻结 geometry。
+[`extract_obstacles(grid, offset=r)`](../nav_core/nav_core/mapping/obstacles.py) refits the C-space faces from the current grid every period. [`ObstacleTracker`](../nav_core/nav_core/mapping/tracking.py) only provides stable IDs and events; it does not freeze geometry.
 
-`unknown=occupied` 时，[`boundary_edges`](../nav_core/nav_core/mapping/boundary.py) 还会加入 frontier edges。
+With `unknown=occupied`, [`boundary_edges`](../nav_core/nav_core/mapping/boundary.py) also adds the frontier edges.
 
-Review checkpoint：physical faces、C-space faces 和 frontier 不能混用；见 [18 §18.1](18_obstacle_detection.md)。
+Review checkpoint: physical faces, C-space faces and the frontier must not be mixed up; see [18 §18.1](18_obstacle_detection.md).
 
 ### C. Primitive placement
 
-[`place_faces`](../nav_core/nav_core/safety/scene.py) 调用 [`PrimitiveV0.place`](../fast-brt/fast_brt/query.py)：
+[`place_faces`](../nav_core/nav_core/safety/scene.py) calls [`PrimitiveV0.place`](../fast-brt/fast_brt/query.py):
 
 ```text
-face endpoints + free normal
+face end points + free normal
         ↓
 inward rectangle placement
         ↓
@@ -137,31 +137,31 @@ transform query state into local frame
 interpolate the same offline V₀
 ```
 
-Review checkpoints：
+Review checkpoints:
 
-- short faces 是否延长到 `l_min`；
-- long faces 是否只 cap thickness、不截短 physical length；
-- free-space normal 是否朝向正确；
-- state order 是否在 QBot query 时从 `(x,y,theta,v)` 转为 `(x,y,v,theta)`。
+- short faces are extended to `l_min`;
+- long faces only have their thickness capped, their physical length is not shortened;
+- the free-space normal points the right way;
+- for QBot queries the state order is converted from `(x,y,theta,v)` to `(x,y,v,theta)`.
 
 ### D. Optional corner correction
 
-启用 `corners=true` 时：
+With `corners=true`:
 
-1. [`find_corners`](../fast-brt/fast_brt/corner.py) 找相近、相接或相交的 face pairs；
-2. [`corner_windows`](../fast-brt/fast_brt/corner.py) grouping nearby corners；
-3. [`solve_window`](../fast-brt/fast_brt/corner.py) 从 primitive union 开始做 stationary BRT update；
-4. `Scene.value`、`hj_margin`、`hj_control` 在 window 内取 corrected value。
+1. [`find_corners`](../fast-brt/fast_brt/corner.py) finds face pairs that are close, touching or crossing;
+2. [`corner_windows`](../fast-brt/fast_brt/corner.py) groups nearby corners;
+3. [`solve_window`](../fast-brt/fast_brt/corner.py) runs the stationary BRT update starting from the primitive union;
+4. `Scene.value`, `hj_margin`, `hj_control` take the corrected value inside a window.
 
-默认不修 frontier corners。`sync` 当场求解，`delayed` 在 simulation 中如实计入 solve latency，`thread` 用于 ROS background worker。
+Frontier corners are not corrected by default. `sync` solves on the spot, `delayed` counts the solve latency honestly in simulation, `thread` is for the ROS background worker.
 
-Review checkpoint：local update 只会降低 union value，但“更保守”不等于 end-to-end certificate；还要检查 repair arrival deadline 和 stale window。
+Review checkpoint: the local update only lowers the union value, but "more conservative" is not an end-to-end certificate; also check the repair arrival deadline and stale windows.
 
 ## 17.6 Filter decision
 
 ### `backup`
 
-[`BackupFilter`](../nav_core/nav_core/safety/backup_filter.py)：
+[`BackupFilter`](../nav_core/nav_core/safety/backup_filter.py):
 
 ```text
 simulate nominal for one period
@@ -171,44 +171,44 @@ trajectory has clearance and endpoint has a witness?
         └── no:  execute previously committed witness
 ```
 
-Burger witness 以 loiter circle 结束；QBot witness 以 `v=0` 刹停结束。
+The Burger's witness ends on a loiter circle; the QBot's ends braked to `v=0`.
 
 ### `hj`
 
-[`HJFilter`](../nav_core/nav_core/safety/hj_filter.py) 预测 nominal sub-steps；一旦进入 margin，就切换到 HJ optimal control。它没有 committed continuation。
+[`HJFilter`](../nav_core/nav_core/safety/hj_filter.py) predicts the nominal sub-steps; as soon as the margin is entered, it switches to the HJ optimal control. It has no committed continuation.
 
 ### `hj_cbf`
 
-[`HJCBFFilter`](../nav_core/nav_core/safety/cbf_filter.py) 每个 sub-step 在有限 candidates 中选满足 discrete barrier condition、且最接近 nominal 的 control。候选有限、time sampled、value approximate，因此当前仍是 empirical method。
+[`HJCBFFilter`](../nav_core/nav_core/safety/cbf_filter.py) at every sub-step picks, among a finite set of candidates, the control that meets the discrete barrier condition and is closest to the nominal. With finite candidates, sampled time and an approximate value, it is still an empirical method.
 
 ### `hj_backup`
 
-[`HJBackupFilter`](../nav_core/nav_core/safety/hj_filter.py) 先运行 HJ proposal，再把 proposal 交给与 `backup` 相同的 `_gate`。如果 proposal 没有 safe continuation，就执行 committed witness。
+[`HJBackupFilter`](../nav_core/nav_core/safety/hj_filter.py) first runs the HJ proposal, then hands it to the same `_gate` as `backup`. If the proposal has no safe continuation, the committed witness is executed.
 
-这是当前默认，也是 review safety boundary 时最重要的一条调用链。
+This is the current default, and the most important call chain when reviewing the safety boundary.
 
-## 17.7 Experiments 应怎样 review
+## 17.7 How to review experiments
 
-Runner：[`filter_batch.py`](../nav_core/experiments/filter_batch.py)。Paired statistics：[`paired_compare.py`](../nav_core/experiments/paired_compare.py)。
+Runner: [`filter_batch.py`](../nav_core/experiments/filter_batch.py). Paired statistics: [`paired_compare.py`](../nav_core/experiments/paired_compare.py).
 
-至少核对：
+Check at least:
 
-- same maps、starts、goals、random seeds；
-- same profile、V₀ release、unknown policy；
-- only one intended variable changes；
-- report `reached / collision / timeout / init_failed`，而不是只报 collision；
-- report minimum clearance、intervention / rejection rate、decision latency；
-- corner experiments report solve latency、queue wait 和 stale-window usage。
+- same maps, starts, goals, random seeds;
+- same profile, V₀ release, unknown policy;
+- only one intended variable changes;
+- report `reached / collision / timeout / init_failed`, not only collisions;
+- report minimum clearance, intervention / rejection rate, decision latency;
+- corner experiments report solve latency, queue wait and stale-window usage.
 
-当前最关键的 controlled comparisons：
+The most important controlled comparisons now:
 
-1. `hj_cbf + MPPI` with / without local update：验证 repair 是否改变 pure-HJ safety behavior；
-2. `hj_backup` with / without local update under the same witness certificate：验证 repair 是否真正改善 task completion 或 efficiency；
-3. current default `MPPI + hj_backup` vs baselines：验证 safety 与 completion 的整体 tradeoff。
+1. `hj_cbf + MPPI` with / without local update: does the repair change pure-HJ safety behaviour;
+2. `hj_backup` with / without local update under the same witness certificate: does the repair really improve task completion or efficiency;
+3. the current default `MPPI + hj_backup` vs baselines: the overall safety vs completion trade-off.
 
 ## 17.8 ROS 2 path
 
-入口：[`nav_node.py`](../ros2/fastbrt_nav/fastbrt_nav/nav_node.py)。
+Entry: [`nav_node.py`](../ros2/fastbrt_nav/fastbrt_nav/nav_node.py).
 
 ```text
 /odom history ─┐
@@ -222,22 +222,22 @@ nominal + filter
 sub-period timer publishes /cmd_vel
 ```
 
-Review checkpoints：
+Review checkpoints:
 
-- scan 使用其 timestamp 对应的 interpolated odometry，而不是 latest pose；
-- sensor timeout 时发送 zero velocity，并丢弃本周期剩余 commands；
--恢复后 backup filter 重新 commit witness；
-- `corner_mode=thread` 不阻塞 control callback；
-- launch defaults 与 CLI 一致：`mppi + hj_backup + unknown occupied`。
+- each scan uses the odometry interpolated at its timestamp, not the latest pose;
+- on a sensor timeout, zero velocity is sent and the rest of this period's commands are dropped;
+- after recovery the backup filter commits a new witness;
+- `corner_mode=thread` does not block the control callback;
+- the launch defaults match the CLI: `mppi + hj_backup + unknown occupied`.
 
-完整上机步骤见 [14](14_ros2_desktop_test.md)。
+Full desktop steps in [14](14_ros2_desktop_test.md).
 
-## 17.9 建议阅读顺序
+## 17.9 Suggested reading order
 
-1. `run_sim.py` 与 `run_episode`：先看整个 loop；
-2. `SceneFilter.scene`：理解 region、faces、frontier 和 primitives；
-3. `HJBackupFilter.__call__` → `BackupFilter._gate`：确认默认 decision boundary；
-4. `PrimitiveV0.place/value/query`：确认 reusable primitive；
-5. `find_corners` → `solve_window`：确认 online local update；
-6. `filter_batch.py`：确认 evaluation 没有只看 safety、忽略 task completion；
-7. `nav_node.py`：最后检查 ROS timing 与 frame conversion。
+1. `run_sim.py` and `run_episode`: the whole loop first;
+2. `SceneFilter.scene`: region, faces, frontier and primitives;
+3. `HJBackupFilter.__call__` → `BackupFilter._gate`: the default decision boundary;
+4. `PrimitiveV0.place/value/query`: the reusable primitive;
+5. `find_corners` → `solve_window`: the online local update;
+6. `filter_batch.py`: check that the evaluation does not look only at safety and ignore task completion;
+7. `nav_node.py`: finally check ROS timing and frame conversion.

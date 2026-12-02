@@ -1,134 +1,134 @@
-# 12 local update 的 BRT 版本：为什么要改 HJ_local_update
+# 12 The BRT version of the local update: why HJ_local_update had to change
 
-> 日期：2026-11-22。代码：HJ_local_update `robot-sim` 分支 `843950e`，fast-brt `robot-sim` 分支 `dddf771`（两个 `main` 都没动）。
-> 动力学：恒速 Dubins 3D。
+> Date: 2026-11-22. Code: HJ_local_update branch `robot-sim` at `843950e`, fast-brt branch `robot-sim` at `dddf771` (neither `main` touched).
+> Dynamics: constant-speed Dubins 3D.
 
-这篇回答一个很窄但关键的问题：为什么避障 local update 的每一步都必须使用 BRT recursion，而不能先算 BRS、最后再把时间层拼起来。它记录的是 stationary online update 之前的基础修正；当前 online architecture 见 [13](13_online_local_update.md)。
+This document answers a narrow but essential question: why every step of an avoidance local update must use the BRT recursion, instead of computing a BRS and stitching the time slices together afterwards. It records a basic fix made before the stationary online update; for the current online architecture see [13](13_online_local_update.md).
 
-最短解释：BRS 只问“恰好在终点时刻是否在障碍里”，BRT 问“在整个时间区间内是否曾经撞过”。薄墙可以在终点前被穿过去，所以 avoidance 必须使用 BRT。
+Shortest explanation: a BRS asks "is the state in the obstacle exactly at the final time", a BRT asks "did it ever hit the obstacle during the whole interval". A thin wall can be passed through before the final time, so avoidance must use the BRT.
 
-## 12.1 结论
+## 12.1 Conclusions
 
-1. **避障必须用 BRT**（t ∈ [0, T]），不能用 BRS（t = T）。BRS 会把"中途撞墙、到 T 时已经穿过去"的状态判为安全。精度复核里，BRS 在面正前方的高度是 **0**（[10 §10.1](10_primitive_alpha_accuracy.md)）。
-2. **BRS 算完以后，没办法事后补成 BRT**：把各时刻的 BRS 取并集，或者只替换最后一层，得到的集合都比 BRT **小**，误差方向是不安全的。`min(V, ℓ)` 必须放进**每一个时间步的递推里**（odp 的 `minVWithV0`）。
-3. 原来 fast-brt 的**整条流程都是 BRS**：primitive library、整体求解、HJ_local_update 都用 `TargetSetMode "None"`。流程本身是自洽的，但不能用来避障。
-4. 改成 BRT 时，primitive library 只要改 config。但 **local update 是在区域内自己一步步重算 HJ**，所以 kernel 本身也要改：每一步之后再取 `min(V, V(t=0))`。
-5. numpy 版验证中，local update 和整体 BRT 求解的**符号完全一致**：L 形两条线，并集判错 74 格，local update 之后 0 格。
-6. 新行为默认关闭（`brt=False`、`target_set_mode="brs"`），师妹在 `main` 上的结果不受影响。
+1. **Avoidance must use the BRT** (t ∈ [0, T]), not the BRS (t = T). A BRS counts as safe a state that "hits the wall on the way and has passed through it by T". In the accuracy check, the BRS has height **0** right in front of a face ([10 §10.1](10_primitive_alpha_accuracy.md)).
+2. **A finished BRS cannot be turned into a BRT afterwards**: the union of the BRSs over time, or replacing only the last slice, both give sets **smaller** than the BRT, an error in the unsafe direction. `min(V, ℓ)` must be part of **the recursion at every time step** (odp's `minVWithV0`).
+3. fast-brt's **whole pipeline used to be BRS**: the primitive library, the direct solve and HJ_local_update all used `TargetSetMode "None"`. The pipeline is self-consistent, but it cannot be used for avoidance.
+4. Switching to BRT only needs a config change for the primitive library. But **the local update re-solves HJ step by step inside its own region**, so the kernel itself has to change: after every step, take `min(V, V(t=0))`.
+5. In the numpy validation, the local update and the direct BRT solve **agree in sign everywhere**: for an L of two lines, the union misclassifies 74 cells, and 0 after the local update.
+6. The new behaviour is off by default (`brt=False`, `target_set_mode="brs"`), so the labmate's results on `main` are unaffected.
 
-## 12.2 BRS 和 BRT 差在哪
+## 12.2 How BRS and BRT differ
 
-记 `ℓ(x)` 为障碍的初始值（`ℓ < 0` 表示在障碍里），`ξ(t)` 为从 x 出发、控制为 u 的轨迹。
+Let `ℓ(x)` be the obstacle's initial value (`ℓ < 0` inside the obstacle), and `ξ(t)` the trajectory from x under control u.
 
-| | 定义 | value |
+| | Definition | Value |
 | --- | --- | --- |
-| BRS（t = T） | 不管怎么控制，**恰好在时刻 T** 处在障碍里 | `V_BRS(x, T) = max_u ℓ(ξ(T))` |
-| BRT（t ∈ [0, T]） | 不管怎么控制，**在 [0, T] 里某个时刻**会碰到障碍 | `V_BRT(x) = max_u min_{t ≤ T} ℓ(ξ(t))` |
+| BRS (t = T) | whatever the control, the state is in the obstacle **exactly at time T** | `V_BRS(x, T) = max_u ℓ(ξ(T))` |
+| BRT (t ∈ [0, T]) | whatever the control, the state hits the obstacle **at some time in [0, T]** | `V_BRT(x) = max_u min_{t ≤ T} ℓ(ξ(t))` |
 
-**例子：正对一面薄墙。** primitive 是长 L、厚 `L/√α` 的矩形；L = 1 R、α = 20 时，厚度约 0.22 R。恒速车正对着墙开过去：
-- 动力学里障碍不会让车停下，车约 0.22 个时间单位就"穿过"了墙；
-- 到 T（horizon ≥ π/2）时，车已经在墙背后，`ℓ(ξ(T)) > 0`；
-- 所以它**不在 BRS 里**，被判为安全，但它中途明明撞上了。BRT 会把它算进去。
+**Example: heading straight at a thin wall.** The primitive is a rectangle of length L and thickness `L/√α`; with L = 1 R and α = 20 the thickness is about 0.22 R. A constant-speed robot heads straight at the wall:
+- in the dynamics the obstacle does not stop the robot, so it "passes through" the wall in about 0.22 time units;
+- by T (horizon ≥ π/2) the robot is behind the wall, `ℓ(ξ(T)) > 0`;
+- so it is **not in the BRS** and is judged safe, although it clearly hit the wall on the way. The BRT counts it.
 
-这就是 BRS 在面正前方高度为 0 的原因。primitive 越薄，这个问题越明显。
+This is why the BRS has height 0 right in front of a face. The thinner the primitive, the worse this gets.
 
-## 12.3 为什么不能事后补救
+## 12.3 Why it cannot be fixed afterwards
 
-一个自然的想法是：已经有各时刻的 BRS，取并集（对时间取 min）就是 BRT；或者只把最后一层换掉。两个都不对，因为**量词顺序不同**：
+A natural idea: we already have the BRS at every time, so take their union (the min over time) to get the BRT; or replace only the last slice. Neither works, because **the quantifiers are in a different order**:
 
 $$
 V_{\text{BRT}}(x) = \max_{u}\ \min_{t \le T} \ell(\xi(t)), \qquad
 \min_{t \le T} V_{\text{BRS}}(x, t) = \min_{t \le T}\ \max_{u}\ \ell(\xi(t)) \ \ge\ V_{\text{BRT}}(x)
 $$
 
-- 左边要求**同一个控制**在所有时刻都避开障碍。
-- 右边允许**每个时刻各用一个控制**：只要求"对每个固定的 t，都存在某个控制让 t 时刻不在障碍里"。
+- The left side requires **one control** that avoids the obstacle at all times.
+- The right side allows **a different control for each time**: it only requires that "for each fixed t, some control keeps the state out of the obstacle at time t".
 
-所以右边更大，BRS 拼出来的集合只会比 BRT **小**。
+So the right side is larger, and the set stitched from BRSs can only be **smaller** than the BRT.
 
-正确做法是在 HJ 递推的**每一步**都和 `ℓ` 取 min，也就是 odp 的 `TargetSetMode "minVWithV0"`：
+The correct way is to take the min with `ℓ` at **every step** of the HJ recursion, i.e. odp's `TargetSetMode "minVWithV0"`:
 
 $$
 V^{k+1} = \min\big(\,V^{k} + \Delta t \cdot H(V^{k}),\ \ \ell\,\big), \qquad V^{0} = \ell
 $$
 
-这样每一步取 min 之后得到的值，都已经是"到这一步为止有没有碰过"的结果，后面的步再从这里往前推。
+Then the value after each step's min already says "has the state hit the obstacle up to this step", and later steps propagate from there.
 
-## 12.4 local update 是怎么工作的，为什么也得改
+## 12.4 How the local update works, and why it had to change too
 
-fast-brt 每次 `compute()` 的流程（[09 §9.2](09_fast_brt_integration.md)）：
+The pipeline of each fast-brt `compute()` ([09 §9.2](09_fast_brt_integration.md)):
 
-1. **place**：每个障碍放一个 primitive；value 从 library 里取，library 存了每个时间步。
-2. **union**：所有 primitive 的 value 取 min，得到 `result_decomp`（每个时间步一层）。它比真正的整体解偏"安全"：每个 primitive 单独都能躲开，合在一起躲不开的地方就是 leak，多半在拐角。
-3. **leaking set**：最小值和次小值相遇的点。
-4. **local update**：从 t = 0 开始逐步重算。
-   - 每一步只在一个区域里重算一步 HJ，这个区域是 leaking set 加上一步被修正过的点的邻居；
-   - 区域外直接用 `result_decomp` 的值。
+1. **place**: one primitive per obstacle; values come from the library, which stores every time step.
+2. **union**: the min over all primitive values gives `result_decomp` (one slice per time step). It is biased towards "safe" compared with the true joint solution: where each primitive alone can be avoided but not all together, it leaks, mostly at corners.
+3. **leaking set**: the points where the smallest and second-smallest values meet.
+4. **local update**: recompute step by step from t = 0.
+   - each step recomputes one HJ step only inside a region: the leaking set plus the neighbours of the points corrected in the previous step;
+   - outside the region, the values of `result_decomp` are used directly.
 
-第 4 步是 HJ_local_update **自己写的 HJ 时间步**（numpy 版和 HeteroCL kernel），不调用 odp 的 solver。所以：
+Step 4 is **HJ_local_update's own HJ time step** (numpy version and HeteroCL kernel); it does not call odp's solver. So:
 
-- 如果 library 是 BRT，而 local update 每一步还按 BRS 推进，**区域内算出来的是 BRS**，又回到 12.2 的问题。
-- 区域内外的值也对不上：外面是 BRT，里面是 BRS，接缝处会产生假的差异。区域按"差异 > threshold"来扩张，这些假差异会让它越扩越大。
+- if the library is a BRT but the local update still advances by BRS steps, **the region computes a BRS**, and we are back at the problem of 12.2;
+- values inside and outside the region also disagree: BRT outside, BRS inside, creating spurious differences at the seam. The region grows wherever "the difference > threshold", and these spurious differences make it grow further and further.
 
-这和"格式必须一致"是同一个道理：library 用一阶（`accuracy="low"`），local update 的 kernel 也是一阶。两边哪怕差一点，修正区域都会扩散到整张网格。**BRT/BRS 和数值格式，library、整体求解、local update 三者必须完全一样。**
+This is the same reason the schemes must match: the library uses first order (`accuracy="low"`), and so does the local-update kernel. Even a small difference between the two makes the corrected region spread over the whole grid. **BRT/BRS and the numerical scheme must be exactly the same for the library, the direct solve and the local update.**
 
-## 12.5 改动
+## 12.5 Changes
 
-只在每次单点更新之后加一行 `min`。`result_decomp[0]` 就是 t = 0 时所有 primitive 的初始值取 min，即合在一起的障碍 `ℓ`。
+Only one `min` line after each single-point update. `result_decomp[0]` is the min of all primitives' initial values at t = 0, i.e. the combined obstacle `ℓ`.
 
-| 位置 | 改动 |
+| Where | Change |
 | --- | --- |
-| [`numpy_impl/growing_region.py`](../fast-brt/HJ_local_update/numpy_impl/growing_region.py#L66) | `local_update_from_file(..., brt=False)`：`if brt: new_data[index] = min(new_data[index], result_decomp[0][index])` |
-| [`hcl_impl/growing_region.py`](../fast-brt/HJ_local_update/hcl_impl/growing_region.py#L159) | `build_local_update_kernel(..., brt=False)`：`if brt: with hcl.if_(V[(0,) + idx] < new[0]): new[0] = V[(0,) + idx]`；`brt` 加进 kernel 缓存的 key，BRS 和 BRT 的 kernel 分开缓存 |
-| [`compute/hj_solver_wrapper.py`](../fast-brt/HJ_local_update/compute/hj_solver_wrapper.py) | `solve_hj(..., target_set_mode="None")`：可以传 `"minVWithV0"`，用于 BRT 的 library 和整体求解 |
-| fast-brt [`config.py`](../fast-brt/fast_brt/config.py) | 新字段 `target_set_mode`（`"brs"` 默认 / `"brt"`）和 `local_update_impl`（`"hcl"` 默认 / `"numpy"`），以及 `solve_hj_options()` |
-| fast-brt [`library.py`](../fast-brt/fast_brt/library.py)、[`core/verify.py`](../fast-brt/fast_brt/core/verify.py) | 预计算 library 和整体求解都用同一个 `target_set_mode`；`target_set_mode` 记进 library 的 `config.json`，BRS 的 library 不能拿来做 BRT（会报错） |
-| fast-brt [`core/local_update.py`](../fast-brt/fast_brt/core/local_update.py#L48) | 只在 BRT 时传 `brt=True`，所以 fast-brt 也能配合没有这个参数的上游 HJ_local_update |
+| [`numpy_impl/growing_region.py`](../fast-brt/HJ_local_update/numpy_impl/growing_region.py#L66) | `local_update_from_file(..., brt=False)`: `if brt: new_data[index] = min(new_data[index], result_decomp[0][index])` |
+| [`hcl_impl/growing_region.py`](../fast-brt/HJ_local_update/hcl_impl/growing_region.py#L159) | `build_local_update_kernel(..., brt=False)`: `if brt: with hcl.if_(V[(0,) + idx] < new[0]): new[0] = V[(0,) + idx]`; `brt` is part of the kernel cache key, so BRS and BRT kernels are cached separately |
+| [`compute/hj_solver_wrapper.py`](../fast-brt/HJ_local_update/compute/hj_solver_wrapper.py) | `solve_hj(..., target_set_mode="None")`: can pass `"minVWithV0"`, for the BRT library and direct solve |
+| fast-brt [`config.py`](../fast-brt/fast_brt/config.py) | new fields `target_set_mode` (`"brs"` default / `"brt"`) and `local_update_impl` (`"hcl"` default / `"numpy"`), plus `solve_hj_options()` |
+| fast-brt [`library.py`](../fast-brt/fast_brt/library.py), [`core/verify.py`](../fast-brt/fast_brt/core/verify.py) | library precompute and direct solve use the same `target_set_mode`; it is recorded in the library's `config.json`, and a BRS library cannot be used as a BRT (raises) |
+| fast-brt [`core/local_update.py`](../fast-brt/fast_brt/core/local_update.py#L48) | passes `brt=True` only for BRT, so fast-brt also works with an upstream HJ_local_update without this parameter |
 
-**怎么打开：**
+**How to turn it on:**
 
 ```python
 config = Config.from_json("configs/dubins_3d.json")
-config.target_set_mode = "brt"          # library、整体求解、local update 都用 BRT
-config.local_update_impl = "numpy"      # 可选：不用 HeteroCL
+config.target_set_mode = "brt"          # BRT for the library, the direct solve and the local update
+config.local_update_impl = "numpy"      # optional: no HeteroCL
 ```
 
-BRT 需要**重新预计算 library**。已有的 BRS library 在 BRT config 下加载时会报错，不会被悄悄用错。
+A BRT needs **a re-precomputed library**. Loading an existing BRS library with a BRT config raises an error, so it cannot be misused silently.
 
-## 12.6 当时的验证
+## 12.6 Validation at the time
 
-**已完成（laptop，numpy 版）：** Dubins 3D，两条线组成 L 形，和"所有障碍放在一起直接求 BRT"（同样一阶、BRT）对比：
+**Done (laptop, numpy version):** Dubins 3D, an L of two lines, compared with "all obstacles together, BRT solved directly" (same first order, BRT):
 
-| | 判错的格子（符号和整体解不同） | 集合附近最大误差 |
+| | Misclassified cells (sign differs from the direct solution) | Maximum error near the set |
 | --- | --- | --- |
-| 只取 primitive BRT 的并集 | 74 | — |
-| 并集 + BRT local update | **0** | 2.7e-3 |
+| union of primitive BRTs only | 74 | — |
+| union + BRT local update | **0** | 2.7e-3 |
 
-当时还计划用下面的 commands 验证逐时间层 HeteroCL implementation：
+The plan at the time was to validate the per-time-slice HeteroCL implementation with these commands:
 
 ```bash
 cd fast-brt
 pytest -m slow -s -k tube                                   # test_avoid_local_update_matches_direct_tube
-python experiments/local_update_timing.py                   # brs/brt × 2–4 条线 × 3D/4D，计时 + 和整体解对比
+python experiments/local_update_timing.py                   # brs/brt × 2–4 lines × 3D/4D, timing + comparison with the direct solve
 python experiments/local_update_timing.py --impl numpy --dims 3 --lines 2
 ```
 
-这组 historical test plan 检查三件事：
-- 判错格子比并集少；
-- 集合附近的误差在阈值内；
-- 总耗时不超过 look-back 时长的 25%。
+This historical test plan checks three things:
+- fewer misclassified cells than the union;
+- errors near the set within a threshold;
+- total time at most 25 % of the look-back length.
 
-BRT 判错格子的阈值等第一批结果出来再定。`local_update_timing.py` 还会输出总耗时和 Burger 控制周期 0.2 s 的比值。
+The threshold for BRT misclassified cells was to be set once the first results came in. `local_update_timing.py` also prints the total time relative to the Burger's 0.2 s control period.
 
-## 12.7 后续怎样解决
+## 12.7 How it was resolved later
 
-当时的主要问题是 filter 想用 `medium`，local-update kernel 却只有一阶格式。现在已经统一为 **linear encoding + `accuracy="low"` + 241 grid**：primitive query 与 local update 使用同一份 `V₀`，不再维护两套 libraries。
+The main problem then was that the filter wanted `medium` while the local-update kernel was first order only. Now everything uses **linear encoding + `accuracy="low"` + 241 grid**: primitive queries and the local update use the same `V₀`, with no second library to maintain.
 
-Online pipeline 也没有继续使用这里的逐时间层 algorithm。当前做法是假设单面 `V₀` 已经收敛，在 corner window 内运行 stationary update；这样只需要 `V₀` 最后一层，并支持 arbitrary face angles。详见 [13](13_online_local_update.md)。
+The online pipeline did not keep this per-time-slice algorithm either. The current approach assumes the single-face `V₀` has converged and runs a stationary update inside a corner window; this needs only the last slice of `V₀` and supports arbitrary face angles. Details in [13](13_online_local_update.md).
 
-仍然存在的限制：
+Remaining limits:
 
-- 一阶 format 有 numerical diffusion 和 grid error；
-- stationary window 的结果是局部近似，不等价于 end-to-end certificate；
-- 4D window 仍有明显 latency；
-- sensing 与 compute deadline 必须另外满足 [16](16_safety_conditions.md) 的条件。
+- the first-order scheme has numerical diffusion and grid error;
+- the stationary window's result is a local approximation, not an end-to-end certificate;
+- 4D windows still have noticeable latency;
+- sensing and compute deadlines must separately satisfy the conditions in [16](16_safety_conditions.md).

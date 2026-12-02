@@ -1,170 +1,170 @@
-# 15 QBot（Dubins 4D）：从离线 V₀ 到在线导航
+# 15 QBot (Dubins 4D): from offline V₀ to online navigation
 
-2026-11-23 开始。Burger（恒速 Dubins 3D）的整条链路跑通以后，把同一套方法搬到 QBot：车能加速、刹车、倒车，状态多了速度 v 这一维。
+Started 2026-11-23. Once the whole pipeline worked for the Burger (constant-speed Dubins 3D), the same method was carried over to the QBot: a robot that can accelerate, brake and reverse, with speed v as an extra state dimension.
 
-先看结论：QBot 已经支持 offline 4D `V₀`、4D MPPI、four filter modes 和刹停 witness。`backup` / `hj_backup` 在记录的 batches 中没有 collision。4D corner correction 已实现；按代价合并 windows 以后（[16 §16.9](16_safety_conditions.md)），每个 control period 的 solve time 已低于 0.1 s，但能刹车时收益小，因此仍默认关闭；QBot ROS adapter 尚未完成。
+The conclusion first: the QBot supports the offline 4D `V₀`, 4D MPPI, four filter modes and the stop witness. `backup` / `hj_backup` had no collisions in the recorded batches. 4D corner correction is implemented; with cost-based window merging ([16 §16.9](16_safety_conditions.md)) the solve time per control period is below 0.1 s, but the benefit is small for a robot that can brake, so it stays off by default; the QBot ROS adapter is not done yet.
 
-## 15.1 机器人和单位
+## 15.1 Robot and units
 
-**QBot = Quanser QBot Platform**（hj_nav 论文的实验平台）。
+**QBot = Quanser QBot Platform** (the experimental platform of the hj_nav paper).
 
-| 项 | 值 | 来源 |
+| Item | Value | Source |
 | --- | --- | --- |
-| 底盘 | 六边形，对边 570 mm，高 227 mm；两轮差速 + 万向轮 | Quanser 规格表 |
-| 机器人半径 `footprint_radius` | 0.285 m（以两驱动轮中点为圆心） | 同上；QLabs：底盘坐标系在两驱动轮中间 |
-| 轮距 | 0.390 m | QLabs QBot Platform 文档 |
-| LiDAR | 在底盘坐标系前方 0.221 m、离地 0.207 m；每秒 16,800 点 | QLabs、规格表 |
-| 加速度 a | [−0.5, 0.5] m/s² | hj_nav 论文 `sections/Simulation.tex` |
-| 转向率 ω | [−0.5, 0.5] rad/s | 同上 |
-| 速度 v | [−0.2, 0.8] m/s | 同上 |
+| base | hexagonal, 570 mm across flats, 227 mm high; differential drive + caster | Quanser datasheet |
+| robot radius `footprint_radius` | 0.285 m (centred between the two drive wheels) | same; QLabs: the base frame is between the two drive wheels |
+| wheel track | 0.390 m | QLabs QBot Platform documentation |
+| LiDAR | 0.221 m in front of the base frame, 0.207 m above the floor; 16,800 points per second | QLabs, datasheet |
+| acceleration a | [−0.5, 0.5] m/s² | hj_nav paper `sections/Simulation.tex` |
+| turn rate ω | [−0.5, 0.5] rad/s | same |
+| speed v | [−0.2, 0.8] m/s | same |
 
-profile 在 `robots/qbot.yaml`：软件截断量程 2.0 m，控制周期 0.1 s（10 Hz），地图分辨率 4 cm。
+The profile is `robots/qbot.yaml`: software range cut-off 2.0 m, control period 0.1 s (10 Hz), map resolution 4 cm.
 
-**模型单位**（fast-brt 解 V₀ 用的无量纲单位）：时间单位 1/ω_max = 2 s，长度单位 v_max/ω_max = 1.6 m。于是 ω_max = 1、v_max = 1、v_min = −0.25、a_max = 1.25。速度的单位是 1.6 m / 2 s = 0.8 m/s，所以 −0.2 m/s 在模型里是 −0.25（第一版配置误写成 −0.125，已改正）。
+**Model units** (the dimensionless units fast-brt solves V₀ in): time unit 1/ω_max = 2 s, length unit v_max/ω_max = 1.6 m. Then ω_max = 1, v_max = 1, v_min = −0.25, a_max = 1.25. The speed unit is 1.6 m / 2 s = 0.8 m/s, so −0.2 m/s is −0.25 in the model (the first configuration had −0.125 by mistake; fixed).
 
-**状态顺序**：nav_core 里 4D 的状态是 (x, y, θ, v)，前三维仍是位姿，建图、LiDAR、ROS 的代码都不用改；fast-brt 的 V₀ 是 (x, y, v, θ)，只在查询 V₀ 时换顺序（`Scene._v0_states`）。控制是 (a, ω)。
+**State order**: in nav_core the 4D state is (x, y, θ, v), so the first three dimensions are still the pose and mapping, LiDAR and ROS code need no changes; fast-brt's V₀ is (x, y, v, θ), and the order is swapped only when querying V₀ (`Scene._v0_states`). The control is (a, ω).
 
-## 15.2 速度上下限怎么进 HJ
+## 15.2 How the speed limits enter HJ
 
-odp 的 `DubinsCar4D` 对 v 没有任何限制。有两种做法：
+odp's `DubinsCar4D` has no limits on v at all. Two options:
 
-| 做法 | 怎么做 | 问题 |
+| Option | How | Problem |
 | --- | --- | --- |
-| **动力学限幅**（采用） | v 到了 v_min 就不能再减速、到了 v_max 就不能再加速（HJ_local_update 的 `dubins_4d`）；v 轴正好是 [v_min, v_max] | 疑点只有 v 边界上外推的虚拟格点，已验证没影响 |
-| hj_nav 的速度带 | v 轴取宽，把 v < v_min − 0.05 和 v > v_max + 0.05 两条带子当障碍并进 avoid set，再乘 λ = 10⁴ | 单位混用（m/s 和 m² 取 min），λ = 1 时不安全集被数值误差撑大约 1 m（`~/Codes/hj_nav/BRT_payoff_fix_record.md`）；还允许用到 0.85 m/s |
+| **dynamics saturation** (adopted) | at v_min the robot cannot decelerate further, at v_max it cannot accelerate further (HJ_local_update's `dubins_4d`); the v axis is exactly [v_min, v_max] | the only doubt is the extrapolated ghost points at the v boundary; checked, no effect |
+| hj_nav's speed bands | widen the v axis, add the bands v < v_min − 0.05 and v > v_max + 0.05 as obstacles to the avoid set, multiplied by λ = 10⁴ | mixed units (taking the min of m/s and m²); with λ = 1 numerical error inflates the unsafe set by about 1 m (`~/Codes/hj_nav/BRT_payoff_fix_record.md`); also allows up to 0.85 m/s |
 
-`fast-brt/experiments/speed_limits_4d.py` 在半平面墙和一个 primitive 线段上比了三种设置（限幅、限幅且 v 轴加宽、λ 速度带），以 rollout（枚举一大批 bang-bang 控制序列模拟出的最好结果）为真值：**三者的值相差 < 10⁻⁴**。限幅最简单，V 一直是长度单位，所以用它。
+`fast-brt/experiments/speed_limits_4d.py` compares three settings (saturation, saturation with a widened v axis, λ speed bands) on a half-plane wall and a primitive segment, with rollouts (the best of a large set of simulated bang-bang control sequences) as ground truth: **the three values differ by < 10⁻⁴**. Saturation is the simplest, and V stays a length, so it is used.
 
-同一实验发现一阶格式（odp 的 `low`）在粗网格上对少数状态**偏乐观**，集中在 v = v_max、加速冲过线段端点的那类逃法上：
+The same experiment found that the first-order scheme (odp's `low`) is **optimistic** for a few states on coarse grids, concentrated on escapes at v = v_max that accelerate past the segment's end point:
 
-| 网格（模型单位） | 误判为安全的比例 | v_max 处偏差的中位数 |
+| Grid (model units) | Share misjudged as safe | Median bias at v_max |
 | --- | --- | --- |
-| dx 0.05，θ 36，v 11 | 0.10% | +0.0073 |
-| dx 0.05，θ 72，v 21 | 0.17% | +0.0075 |
-| dx 0.025，θ 36，v 11 | 0.03% | +0.0017 |
+| dx 0.05, θ 36, v 11 | 0.10% | +0.0073 |
+| dx 0.05, θ 72, v 21 | 0.17% | +0.0075 |
+| dx 0.025, θ 36, v 11 | 0.03% | +0.0017 |
 
-误差主要随 x、y 的网格收敛，θ、v 加密几乎没用。α 越大误差越大（α 5 / 10 / 20 / 40：误判 0.03 / 0.00 / 0.10 / 0.23%），差别不大，**4D 也用 α = 20**，和 3D 一致。
+The error mainly converges with the x, y grid; refining θ and v barely helps. Larger α gives larger error (α 5 / 10 / 20 / 40: misjudged 0.03 / 0.00 / 0.10 / 0.23 %), but the differences are small, so **4D also uses α = 20**, consistent with 3D.
 
-## 15.3 离线 V₀
+## 15.3 Offline V₀
 
-`fast-brt/configs/v0_dubins_4d.json`：
+`fast-brt/configs/v0_dubins_4d.json`:
 
-- **时域 T = 1.6**（3.2 s）：numpy 实测，t = 1.6 时值的变化 < 10⁻⁵，1.81 以后不再变化（3D 是 2）。能刹车，所以收敛得快。
-- **网格** 385 × 385 × 11 × 36：x、y ∈ [−4.8, 4.8]，取 3T 宽，使长面截断长度 l_ref ≥ 2vT（长面中间段的值才精确）；dx = 0.025（4 cm）；短于 l_min = 0.224（36 cm）的面延长到 l_min。
-- mars-14 上解 143 s、192 步，文件 235 MB，在 release `v0-2026-11-23`（`robots/v0_release.yaml`，`python scripts/fetch_v0.py --all`）。
+- **horizon T = 1.6** (3.2 s): measured in numpy, the value changes by < 10⁻⁵ at t = 1.6 and stops changing after 1.81 (2 in 3D). The robot can brake, so it converges quickly.
+- **grid** 385 × 385 × 11 × 36: x, y ∈ [−4.8, 4.8], 3T wide, so that the long-face cap l_ref ≥ 2vT (only then is the value along the middle of a long face exact); dx = 0.025 (4 cm); faces shorter than l_min = 0.224 (36 cm) are extended to l_min.
+- solved on mars-14 in 143 s, 192 steps, 235 MB file, in release `v0-2026-11-23` (`robots/v0_release.yaml`, `python scripts/fetch_v0.py --all`).
 
-**两项核对**：
+**Two checks**:
 
-1. **odp 和 numpy 一致**：97 × 97 的小配置（`v0_dubins_4d_coarse.json`），odp 解的和 `export-v0 --solver numpy`（`fast_brt.corner.Stepper4D`，逐位等于 HJ_local_update 的 `value_change_numpy`）解的，最大差 1.9 × 10⁻⁶（float32 舍入），零水平集附近没有一个点符号不同。
-2. **物理上合理**：正对一面墙全速冲过去，能躲开的最近距离：
+1. **odp and numpy agree**: on a small 97 × 97 configuration (`v0_dubins_4d_coarse.json`), the odp solve and `export-v0 --solver numpy` (`fast_brt.corner.Stepper4D`, bit-identical to HJ_local_update's `value_change_numpy`) differ by at most 1.9 × 10⁻⁶ (float32 rounding), and no point near the zero level set has a different sign.
+2. **physically plausible**: heading straight at a wall at full speed, the closest distance from which the robot can still avoid it:
 
-| 速度 | V₀ | 只直线刹车需要 |
+| Speed | V₀ | braking straight only needs |
 | --- | --- | --- |
 | 0.8 m/s | 0.636 m | 0.640 m |
 | 0.6 m/s | 0.388 m | 0.360 m |
 | 0.4 m/s | 0.192 m | 0.160 m |
 
-全速时边刹边转能多躲一点；低速时多出的 2–3 cm 是一阶格式往安全一侧的误差。最优控制 u* 是全力刹车加转向。
+At full speed, braking while turning avoids a little more; the extra 2–3 cm at low speed is the first-order scheme's error on the safe side. The optimal control u* is full braking plus turning.
 
-## 15.4 在线：nav_core 改了什么
+## 15.4 Online: what changed in nav_core
 
-| 部分 | 3D（Burger） | 4D（QBot） |
+| Part | 3D (Burger) | 4D (QBot) |
 | --- | --- | --- |
-| 车（`robots/dynamics.py`） | 恒速圆弧 | 精确解：v 线性变化到上下限为止，位置是 v(cos θ, sin θ) 的解析积分 |
-| pursuit | 转向对准目标 | 同上，期望速度 v_max·cos(航向误差)，近目标减速，加速度去追 |
-| MPPI | 采样 ω | 采样 (a, ω)；软障碍代价的衰减距离放宽到 filter 的 clearance + 2 cm（见下） |
-| 后路（witness） | 进入一个空闲的 loiter circle 绕圈 | **刹停**：每个子步 a = clip(−v/dt, ±a_max)，速度恰好停在 0；候选之间只是转向不同（HJ 的闭环转向，再试 ±1、0、±0.5）。停下就永远安全（障碍不动、地图只会多出空地） |
-| `hj` / `hj_backup` | HJ 逃逸 ω = sign(∂V/∂θ) | (a, ω) = (a_max sign(∂V/∂v), sign(∂V/∂θ)) |
-| 拐角修正 | 有（[13](13_online_local_update.md)） | 已实现；需要 numba。默认关（收益小）；要开的话用 `corner_grouping="cost"`（[16 §16.9](16_safety_conditions.md)） |
+| robot model (`robots/dynamics.py`) | constant-speed arcs | exact solution: v changes linearly up to the limits, position is the analytic integral of v(cos θ, sin θ) |
+| pursuit | steer towards the goal | same, desired speed v_max·cos(heading error), slowing near the goal, acceleration tracks it |
+| MPPI | samples ω | samples (a, ω); the decay distance of the soft obstacle cost widened to the filter's clearance + 2 cm (see below) |
+| way out (witness) | enter a free loiter circle and circle | **brake to a stop**: each sub-step a = clip(−v/dt, ±a_max), so the speed reaches exactly 0; candidates differ only in steering (the HJ closed-loop turn rate, then ±1, 0, ±0.5). Stopped is safe forever (obstacles do not move, and the map only gains free space) |
+| `hj` / `hj_backup` | HJ escape ω = sign(∂V/∂θ) | (a, ω) = (a_max sign(∂V/∂v), sign(∂V/∂θ)) |
+| corner correction | yes ([13](13_online_local_update.md)) | implemented; needs numba. Off by default (small benefit); if turned on, use `corner_grouping="cost"` ([16 §16.9](16_safety_conditions.md)) |
 
-**后路的建模障碍只用可行区域**（`rect_margin`，4D 默认 False）。backup filter 检查后路时，原来的建模障碍是"可行区域之外 ∪ primitive 矩形"。可行区域是地图做距离变换得到的（离任何非空闲格都超过机器人半径的点），本身就是圆角的真实 C 空间，单独用已经安全；矩形只是更保守。对半径 0.285 m 的 QBot，矩形太保守了：
+**The way-out check models obstacles with the free region only** (`rect_margin`, False by default in 4D). When the backup filter checks a way out, the modelled obstacle used to be "outside the free region ∪ the primitive rectangles". The free region comes from a distance transform of the map (points farther than the robot radius from any non-free cell), which is already the true C-space with round corners and safe on its own; the rectangles only add conservatism. For the QBot, with a radius of 0.285 m, the rectangles are far too conservative:
 
-- face 两端各延长一个车半径（方角）；
-- 一段边界挨着未知区时，它断开的一端也延长一个车半径；
-- 矩形的厚度在面端点之外伸进了空地。
+- each face is extended by one robot radius at both ends (square corners);
+- where a boundary run meets unknown space, its broken end is also extended by one robot radius;
+- the rectangle's thickness reaches into free space beyond the face's end points.
 
-实测：车在离真实障碍 9.7 cm 的地方停下，地图更新后 L 形底边的矩形长到了车身上（建模余量 −0.02 m），从此再也找不到后路，永远停着。只用可行区域以后，MPPI + backup 在竞技场里基本不再介入。3D 的默认值不变。
+Measured: the robot stopped 9.7 cm from a real obstacle; after a map update, the rectangle of the L's bottom side grew onto the robot (modelled margin −0.02 m), and it never found a way out again and stayed stopped forever. With the free region only, MPPI + backup barely intervenes in the arena. The 3D default is unchanged.
 
-**MPPI 和 filter 要对得上**：MPPI 原来只对离障碍 3 cm 以内重罚，会规划一条贴边的路，而 filter 要求留 6 cm（1.5 个栅格）的 clearance；4D 的后路是停下，停下后 MPPI 还提同一条路，就僵住了。所以 QBot 的 MPPI 软惩罚衰减距离改成 clearance + 2 cm。
+**MPPI and the filter must agree**: MPPI used to penalize heavily only within 3 cm of obstacles and planned paths hugging the edges, while the filter requires a clearance of 6 cm (1.5 cells); the 4D way out is to stop, and after stopping MPPI proposes the same path again, so the robot freezes. So the QBot's MPPI soft-penalty decay distance is clearance + 2 cm.
 
-## 15.5 地图
+## 15.5 Maps
 
-`nav_core/scripts/make_qbot_worlds.py` 生成，放在 `turtlebot3/turtlebot3_controls/worlds/`：
+Generated by `nav_core/scripts/make_qbot_worlds.py` into `turtlebot3/turtlebot3_controls/worlds/`:
 
-| world | batch 里的名字 | 布局 | 起点、局数 | 主要测什么 |
+| world | Name in batches | Layout | Start, episodes | What it mainly tests |
 | --- | --- | --- | --- | --- |
-| **`qbot_arena.world`**（竞技场） | `arena` | 照 Quanser 的 3.6 m × 3.6 m 场地。中间一个 L 形（凹角朝左上），西北角附近一根柱子 | 西北角 (−1.4, 1.4)；5 个目标（另外三个角、L 形凹角里、北墙边）× 8 = 40 局 | **凹角**：L 形内角是 primitive union 漏得最多的地方，corner repair 主要修这里 |
-| **`qbot_occluded.world`**（遮挡） | `occluded6` | 6 m × 6 m。三面挡墙，每面一端背后藏一个箱子；两根柱子 | (−2.6, 2.6)；6 个目标，35 局 | **late detection**：箱子要绕过挡墙端点才看得到，repair 必须及时算好；拐角多，queue 最长 |
+| **`qbot_arena.world`** (arena) | `arena` | modelled on Quanser's 3.6 m × 3.6 m arena. An L-shaped obstacle in the middle (concave corner facing the top left), a pillar near the north-west corner | north-west corner (−1.4, 1.4); 5 goals (the other three corners, inside the L's concave corner, along the north wall) × 8 = 40 episodes | **concave corners**: the inside corner of the L is where the primitive union leaks most, and what the corner repair mainly fixes |
+| **`qbot_occluded.world`** (occluded) | `occluded6` | 6 m × 6 m. Three screens, a box hidden behind one end of each; two pillars | (−2.6, 2.6); 6 goals, 35 episodes | **late detection**: a box only becomes visible after rounding the end of a screen, so the repair must be ready in time; many corners, the longest queue |
 
-障碍都是 0.4 m 高的 box，LiDAR 扫描平面在 0.207 m。另有窄通道 `gap0.7`–`gap1.2`（一堵墙中间一个缺口），由 `filter_batch.py` 生成。
+All obstacles are 0.4 m high boxes; the LiDAR scan plane is at 0.207 m. There are also gap worlds `gap0.7`–`gap1.2` (a wall with an opening in the middle), generated by `filter_batch.py`.
 
-QBot 宽 0.57 m，障碍又按方角膨胀，所以通道要么约 1 m 宽，要么彻底堵死（小于 0.75 m 的只出现在挡墙背后的口袋和柱子与墙角之间）。最早一版用了 0.75–0.8 m 的通道，扣掉车宽和两侧 clearance 只剩约 6 cm 的活动余量，filter 几乎一直在拦。
+The QBot is 0.57 m wide and obstacles are grown with square corners, so passages are either about 1 m wide or closed (below 0.75 m only in the pockets behind the screens and between a pillar and the walls of a corner). The first version used 0.75–0.8 m passages, which leaves only about 6 cm of room after the robot width and the clearance on both sides, and the filter blocked almost all the time.
 
-## 15.6 结果
+## 15.6 Results
 
-批量（`filter_batch.py --robot qbot --filters none backup hj hj_backup --nominals pursuit mppi --t-max 60`，unknown occupied，到达半径 0.2 m，2026-11-23），到达 / 碰撞 / 超时，括号里是介入率；原始数据 [`figures/batch_qbot.csv`](figures/batch_qbot.csv)：
+Batch (`filter_batch.py --robot qbot --filters none backup hj hj_backup --nominals pursuit mppi --t-max 60`, unknown occupied, goal radius 0.2 m, 2026-11-23); reached / collisions / timeouts, intervention rate in brackets; raw data [`figures/batch_qbot.csv`](figures/batch_qbot.csv):
 
-| 场景 | nominal | 不加 filter | `backup` | `hj` | `hj_backup` |
+| World | nominal | no filter | `backup` | `hj` | `hj_backup` |
 | --- | --- | --- | --- | --- | --- |
-| 竞技场（40 次） | pursuit | 14 / **26** / 0 | 20 / 0 / 20（0.52） | 28 / **2** / 10（0.24） | 14 / 0 / 26（0.60） |
-| | MPPI | 34 / 0 / 6 | 34 / 0 / 6（0.0） | 34 / 0 / 6（0.019） | 29 / 0 / 11（0.099） |
-| 遮挡 6 × 6（35 次） | pursuit | 8 / **27** / 0 | 11 / 0 / 24（0.67） | 14 / **2** / 19（0.36） | 9 / 0 / 26（0.66） |
-| | MPPI | 35 / 0 / 0 | 35 / 0 / 0（0.0） | 32 / 0 / 3（0.043） | 24 / 0 / 11（0.15） |
+| arena (40 runs) | pursuit | 14 / **26** / 0 | 20 / 0 / 20 (0.52) | 28 / **2** / 10 (0.24) | 14 / 0 / 26 (0.60) |
+| | MPPI | 34 / 0 / 6 | 34 / 0 / 6 (0.0) | 34 / 0 / 6 (0.019) | 29 / 0 / 11 (0.099) |
+| occluded 6 × 6 (35 runs) | pursuit | 8 / **27** / 0 | 11 / 0 / 24 (0.67) | 14 / **2** / 19 (0.36) | 9 / 0 / 26 (0.66) |
+| | MPPI | 35 / 0 / 0 | 35 / 0 / 0 (0.0) | 32 / 0 / 3 (0.043) | 24 / 0 / 11 (0.15) |
 
-- **`backup` 和 `hj_backup` 都没有碰撞**；`hj` 跟着 pursuit 会撞。这批 runs 没有启用 4D corner correction；该功能后来实现，但默认仍关闭，见 §15.8。
-- **MPPI 本身就不撞**，filter 几乎不介入（`backup` 介入率 0），到达数和不加 filter 一样；竞技场剩下的 6 次超时不加 filter 也有，是 MPPI 停在目标附近（障碍软惩罚和到目标的代价平衡住了），不是 filter 造成的。
-- **`hj_backup` 超时更多**（MPPI：竞技场 11、遮挡 11）：HJ 在离 BRT 2 cm 时就开始逃逸（刹车加转向），这和 3D 时一样（[05](05_safety_filter.md) §5.8）。
-- **pursuit 加 filter 超时很多**：见 15.7 第一条。
-- 计算：每步 10–25 ms（不含拐角修正），控制周期 100 ms。
+- **Neither `backup` nor `hj_backup` collides**; `hj` collides with pursuit. These runs did not enable the 4D corner correction; it was implemented later and is still off by default, see §15.8.
+- **MPPI does not collide on its own**, the filters barely intervene (`backup` intervention rate 0), and the arrivals equal those without a filter; the remaining 6 timeouts in the arena also happen without a filter: MPPI stops near the goal (the obstacle soft penalty balances the cost to the goal), not caused by the filter.
+- **`hj_backup` times out more** (MPPI: 11 in the arena, 11 in the occluded world): HJ starts escaping (braking and turning) 2 cm from the BRT, as in 3D ([05](05_safety_filter.md) §5.8).
+- **pursuit with a filter times out a lot**: see the first item of 15.7.
+- Compute: 10–25 ms per step (without corner correction), control period 100 ms.
 
-第一轮批量用的是 Burger 的到达半径 0.1 m，终点之一离北墙只有 0.4 m：MPPI 有 17 次停在离目标 0.13–0.31 m 处被算成超时。改成 0.2 m、终点挪到 (−0.4, 1.2) 后重跑，就是上表。
+The first batch used the Burger's goal radius of 0.1 m, with one goal only 0.4 m from the north wall: MPPI stopped 0.13–0.31 m from the goal 17 times and was counted as a timeout. The table is the rerun with a 0.2 m radius and that goal moved to (−0.4, 1.2).
 
-单次（`run_sim.py --robot qbot`，竞技场，MPPI）：`backup`、`hj`、`hj_backup` 都到达、不撞；没有 filter 时 pursuit 冲进 L 形。`hj` 加 pursuit 从 L 形凹角里出发会撞：和 3D 一样，经典 `hj` 在凹角处漏；这一 run 使用默认设置，没有开启 4D corner correction。
+Single runs (`run_sim.py --robot qbot`, arena, MPPI): `backup`, `hj`, `hj_backup` all reach the goal without collision; without a filter, pursuit drives into the L. `hj` with pursuit starting inside the L's concave corner collides: as in 3D, classic `hj` leaks at concave corners; this run used the default settings, without the 4D corner correction.
 
-## 15.7 已知问题和下一步
+## 15.7 Known issues and next steps
 
-- **pursuit 容易僵住**：pursuit 不看地图，一直朝障碍冲；4D 的后路是停下，停下以后 pursuit 还是同一个方向，于是一直停着（超时）。3D 不会这样，因为后路是绕圈，车一直在动。这是名义控制器的问题。
-- **4D 拐角修正的 latency**：一个 window 0.6–1.2 s（numba），见 15.8；按代价合并 windows 以后，等待少了 8–10 倍，每周期 solve time 0.06–0.08 s（[16 §16.9](16_safety_conditions.md)）。
-- **ROS 节点**：`fastbrt_nav` 还只支持 3D。4D 要从 `/odom` 读速度，把 (a, ω) 积分成 `cmd_vel` 的 (v, ω)，还需要一个 QBot 的 Gazebo 模型。
+- **pursuit freezes easily**: pursuit does not look at the map and keeps heading at obstacles; the 4D way out is to stop, and after stopping pursuit still points the same way, so the robot stays stopped (timeout). 3D does not have this, because its way out is circling and the robot keeps moving. This is a problem of the nominal controller.
+- **latency of the 4D corner correction**: one window takes 0.6–1.2 s (numba), see 15.8; with cost-based window merging, waiting drops 8–10× and the solve time per period is 0.06–0.08 s ([16 §16.9](16_safety_conditions.md)).
+- **ROS node**: `fastbrt_nav` supports only 3D so far. 4D needs the speed from `/odom`, integration of (a, ω) into the (v, ω) of `cmd_vel`, and a Gazebo model of the QBot.
 
-## 15.8 4D 拐角修正（2026-11-23）
+## 15.8 4D corner correction (2026-11-23)
 
-**和同事的 4D local update 的关系**：HJ_local_update 里同事（2026-11-16）做完了 4D 的"逐时间步" local update（`numpy_impl/local_update_4d.py`、`hcl_impl/local_update_4d.py`、`compute/direct_4d.py`）。它要每个面每个时间步、和网格严格对齐的值，在线不用（[13](13_online_local_update.md) 的决定）。我们复用的是它的数值格式：`fast_brt.corner.Stepper4D` 逐位等于它的 `value_change_numpy`（`dubins_4d`）。在线用的仍是拐角窗口里的稳态 local update，现在推广到了 4D。
+**Relation to the labmate's 4D local update**: in HJ_local_update, the labmate finished (2026-11-16) a 4D "per-time-step" local update (`numpy_impl/local_update_4d.py`, `hcl_impl/local_update_4d.py`, `compute/direct_4d.py`). It needs each face's values at every time step, aligned exactly with the grid, so it is not used online (the decision of [13](13_online_local_update.md)). What we reuse is its numerical scheme: `fast_brt.corner.Stepper4D` is bit-identical to its `value_change_numpy` (`dubins_4d`). Online we still use the stationary local update in corner windows, now extended to 4D.
 
-**窗口**：3D 的窗口半宽 = reach（v·T）+ 1.5。4D 若照搬，reach = v_max·T = 1.6 个单位（2.6 m），太大；而且车能刹车，单个面的 BRT 只伸出约 0.4 个单位（刹车距离）。所以 4D 的窗口按刹车距离定（`fast_brt.corner.window_defaults`）：影响范围 1.5·v_max²/(2a_max) = 0.6，半宽 0.6 + 0.8 = 1.4，边缘冻结带 0.6，dx 0.05（8 cm），v 和 θ 用 V₀ 的 11 和 30 个点：每个窗口约 107 万个点。dV/dv 的上下界（决定 v 方向的耗散）在一次求解里只从 U 算一次。
+**Windows**: in 3D the window half width = reach (v·T) + 1.5. Copied to 4D, reach = v_max·T = 1.6 units (2.6 m), too large; and since the robot can brake, a single face's BRT reaches out only about 0.4 units (the braking distance). So 4D windows are sized by the braking distance (`fast_brt.corner.window_defaults`): range of influence 1.5·v_max²/(2a_max) = 0.6, half width 0.6 + 0.8 = 1.4, frozen edge band 0.6, dx 0.05 (8 cm), v and θ with V₀'s 11 and 30 points: about 1.07 million points per window. The bounds of dV/dv (which set the dissipation in v) are computed from U only once per solve.
 
-**L 形凹角**（两面 3.2 m 长的墙，真实 V₀，和同一窗口上推进到收敛的直接求解比）：
+**L-shaped concave corner** (two 3.2 m walls, real V₀, against a direct solve advanced to convergence on the same window):
 
-| 窗口（θ、v、dx） | 点数 | 稳态更新 | 并集漏的状态 | 修正后 | 零水平集附近 \|V − 联合\| 平均 / 最大 |
+| Window (θ, v, dx) | Points | Stationary update | States the union leaks | After correction | Mean / maximum \|V − joint\| near the zero level set |
 | --- | --- | --- | --- | --- | --- |
-| 30、11、0.05（默认） | 107 万 | 1.1 s（直接求解 11.5 s） | 493（0.19%），U 最大 0.17 | 3 | 0.0032 / 0.069 |
-| 20、6、0.05 | 39 万 | 0.7 s | 320 | 8 | 0.0038 / 0.087 |
-| 20、6、0.0625 | 27 万 | 0.5 s | 182 | 4 | 0.0053 / 0.113 |
+| 30, 11, 0.05 (default) | 1.07 M | 1.1 s (direct solve 11.5 s) | 493 (0.19%), U at most 0.17 | 3 | 0.0032 / 0.069 |
+| 20, 6, 0.05 | 0.39 M | 0.7 s | 320 | 8 | 0.0038 / 0.087 |
+| 20, 6, 0.0625 | 0.27 M | 0.5 s | 182 | 4 | 0.0053 / 0.113 |
 
-漏只在 30–80 cm/s 的速度上出现，全部在拐角 0.65 个单位（1 m）以内，在可用区里面。修正后 V ≤ U 处处成立；剩下的几个点只差 0.0002–0.006。粗窗口快不到一倍，误差也变大，不划算。
+Leaks occur only at speeds of 30–80 cm/s, all within 0.65 units (1 m) of the corner, inside the usable region. After correction V ≤ U holds everywhere; the few remaining points differ by only 0.0002–0.006. Coarser windows are less than twice as fast with larger error, not worth it.
 
-**问题是速度**：真实地图上的窗口要 5–6 s（竞技场里一个窗口包进了 24 个面、37 对拐角，并集 U 的插值和 1271 轮更新各占一半）。为此加了 `PrimitiveV0.min_value`：面按由近到远处理，一个面在某点不可能低于当前最小值（V₀ ≥ ℓ₀ − drop，drop = 网格上 ℓ₀ − V₀ 的最大值）就不插值，结果和 `value()` 逐位相同，U 从 11.1 s 降到 2.9 s。QBot 的控制周期 0.1 s、全速 0.8 m/s，5 s 的求解即使放到后台线程也赶不上。
+**The problem is speed**: windows on real maps took 5–6 s (one arena window contained 24 faces and 37 corner pairs; interpolating the union U and the 1271 update sweeps took half each). `PrimitiveV0.min_value` was added for this: faces are processed from near to far, and a face is not interpolated at a point where it cannot go below the current minimum (V₀ ≥ ℓ₀ − drop, drop = the maximum of ℓ₀ − V₀ on the grid); the result is bit-identical to `value()`, and U went from 11.1 s to 2.9 s. With the QBot's 0.1 s control period and 0.8 m/s top speed, a 5 s solve cannot keep up even on a background thread.
 
-**闭环**（`hj` + pursuit，从 L 形凹角出发到 (−1.3, 0.2)）：不修正时到达，最近 2.0 cm；修正、`delayed`（如实算入求解时间）时到达，最近 4.7 cm，17 次求解共 142 s；修正、`sync` 时 276 次求解共 1800 s，而且超时。
+**Closed loop** (`hj` + pursuit, from the L's concave corner to (−1.3, 0.2)): without correction it reaches the goal, minimum 2.0 cm; with correction in `delayed` (solve time counted honestly) it reaches the goal, minimum 4.7 cm, 17 solves totalling 142 s; with `sync`, 276 solves totalling 1800 s, and it times out.
 
-**numba 编译**（2026-11-23，用户选的方向：方法不变、任意角度都能用）：`fast_brt/corner_numba.py` 把稳态更新的循环（同样的 Jacobi 轮次、同样的 32 位算术）和窗口初值 U 的剪枝插值编译成多线程代码，和 numpy 版**逐位相同**（测试 `test_numba_backend_is_bit_for_bit_numpy`，3D 和 4D）。numba 是可选依赖：装了就自动用（`backend="auto"`），没装照旧走 numpy。另外起始区域的矩形代价改成只在 x-y 平面上算。在 Humble 的 Python（3.10、numpy 1.21.5）上装 `numba==0.56.4`，12 线程：
+**numba compilation** (2026-11-23, the direction the user chose: same method, any angle): `fast_brt/corner_numba.py` compiles the stationary update's loop (the same Jacobi sweeps, the same 32-bit arithmetic) and the pruned interpolation of the window's initial U into multithreaded code, **bit-identical** to the numpy version (test `test_numba_backend_is_bit_for_bit_numpy`, 3D and 4D). numba is an optional dependency: used automatically when installed (`backend="auto"`), numpy otherwise. The rectangle cost of the initial region is also now computed only on the x-y plane. With `numba==0.56.4` on Humble's Python (3.10, numpy 1.21.5), 12 threads:
 
-| 竞技场里最大的窗口（24 个面、37 对拐角） | numpy | numba |
+| Largest window in the arena (24 faces, 37 corner pairs) | numpy | numba |
 | --- | --- | --- |
-| 整个窗口 | 12.9 s | **0.95 s** |
-| 其中稳态更新（1271 轮） | 9.2 s | 0.77 s |
-| 其中初值 U 等其余部分 | 3.6 s | 单线程 1.0 s；并行后整个窗口减去更新只剩 0.18 s |
-| 竞技场全部 12 个窗口 | — | 14.1 s |
+| whole window | 12.9 s | **0.95 s** |
+| of which the stationary update (1271 sweeps) | 9.2 s | 0.77 s |
+| of which the initial U and the rest | 3.6 s | 1.0 s single-threaded; parallel, the whole window minus the update is only 0.18 s |
+| all 12 windows of the arena | — | 14.1 s |
 
-闭环（`hj` + pursuit，从凹角出发）：`delayed` 24 次求解、平均 1.24 s，到达，最近 4.7 cm（numpy 版 145 s，现在 34 s）；`sync` 276 次求解、平均 0.59 s。
+Closed loop (`hj` + pursuit, from the concave corner): `delayed` 24 solves, mean 1.24 s, reaches the goal, minimum 4.7 cm (numpy version 145 s, now 34 s); `sync` 276 solves, mean 0.59 s.
 
-**还剩两个问题**：
+**Two problems remained**:
 
-1. **重算太频繁**：`sync` 时 300 个周期重算了 276 次。地图提取出的面每个周期都在抖，超过 `corner_reuse`（4D 是 0.02 个单位 = 3.2 cm）就重算。
-2. **延迟约 1 s**：QBot 全速 0.8 m/s 时，一次求解期间车走 0.8 m，后台线程拿到的窗口总是旧的（`delayed` 时 1118 个"拐角 × 周期"用的是过时的窗口）。
+1. **re-solves too frequent**: with `sync`, 276 re-solves in 300 periods. The faces extracted from the map jitter every period, and any change beyond `corner_reuse` (0.02 units = 3.2 cm in 4D) triggers a re-solve.
+2. **about 1 s latency**: at the QBot's top speed of 0.8 m/s the robot moves 0.8 m during one solve, so the window the background thread delivers is always stale (with `delayed`, 1118 "corner × period" pairs used a stale window).
 
-`hj` 的默认仍是 3D 开、4D 关。
+`hj`'s default stays on in 3D, off in 4D.
 
-2026-12-01：第 2 个问题（排队和延迟）主要靠按代价合并 windows 解决：一个障碍一个较大的 window，比好几个标准 window 便宜，等待少了 8–10 倍，见 [16 §16.9](16_safety_conditions.md)。
+2026-12-01: the second problem (queueing and latency) is largely solved by cost-based window merging: one larger window per obstacle is cheaper than several standard windows, and waiting drops 8–10×; see [16 §16.9](16_safety_conditions.md).
 
-重算规则改了以后（frontier 面不进窗口、只比较窗口里的几何、容差 1.5 个格子）的批量和量程 / 速度 / 延迟的分析，见 [16](16_safety_conditions.md)。
+For the batches after the re-solve rules changed (frontier faces kept out of windows, only the geometry inside the window compared, a tolerance of 1.5 cells) and the range / speed / latency analysis, see [16](16_safety_conditions.md).

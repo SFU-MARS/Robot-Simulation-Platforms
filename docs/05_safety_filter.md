@@ -1,237 +1,237 @@
-# 05 Safety filter：backup filter、witness 与 2D primitive
+# 05 Safety filter: backup filter, witness and 2D primitives
 
-代码：[`nav_core/safety/backup_filter.py`](../nav_core/nav_core/safety/backup_filter.py)（`BackupFilter`、`Scene`、从地图到面）+ [`nav_core/safety/witness.py`](../nav_core/nav_core/safety/witness.py)（后路搜索）。primitive 的 value 来自离线导出的 `V₀`，由 fast-brt 的 [`fast_brt/query.py`](../fast-brt/fast_brt/query.py) 查询（纯 numpy）。
+Code: [`nav_core/safety/backup_filter.py`](../nav_core/nav_core/safety/backup_filter.py) (`BackupFilter`, `Scene`, from map to faces) + [`nav_core/safety/witness.py`](../nav_core/nav_core/safety/witness.py) (way-out search). Primitive values come from the offline `V₀`, queried with fast-brt's [`fast_brt/query.py`](../fast-brt/fast_brt/query.py) (pure numpy).
 
-> 2026-11-22 从 Hu-Hanyang/FaST-BRT 迁过来（roadmap 第 4 步），原名 witness gatekeeper / `FastBrtGatekeeper`。旧仓库不再使用。
+> Moved over from Hu-Hanyang/FaST-BRT on 2026-11-22 (roadmap step 4); formerly called the witness gatekeeper / `FastBrtGatekeeper`. The old repo is no longer used.
 
-先给出当前选择：默认运行 **`MPPI + hj_backup`**。这里的 HJ 部分负责根据 reusable primitives 提出避障控制，backup 部分负责检查执行后是否仍有一条可承诺的 safe continuation。`hj` 和 `hj_cbf` 是重要的研究对照，但没有同等的 backup certificate。
+The current choice first: the default runs **`MPPI + hj_backup`**. Its HJ part proposes avoidance controls from the reusable primitives; its backup part checks that a committable safe continuation still exists after executing the proposal. `hj` and `hj_cbf` are important research comparisons, but they do not have an equivalent backup certificate.
 
-| mode | 主要作用 | 当前 claim |
+| mode | Main role | Current claim |
 | --- | --- | --- |
-| `backup` | 只用 witness gate 检查 nominal | 有几何 backup certificate，但可能过于保守 |
-| `hj` | 用 HJ value 做经典 switch | 无完整保证；对 corner leakage 和数值误差敏感 |
-| `hj_cbf` | 用离散 HJ-CBF 条件尽量少改 nominal | 实验性；没有完整形式保证 |
-| `hj_backup` | HJ 提议，backup 最终验收 | 当前默认；certificate 来自 backup，而不是 local repair 本身 |
+| `backup` | checks the nominal command with the witness gate only | geometric backup certificate, but may be too conservative |
+| `hj` | classic switch on the HJ value | no full guarantee; sensitive to corner leakage and numerical error |
+| `hj_cbf` | discrete HJ-CBF condition, changes the nominal command as little as possible | experimental; no full formal guarantee |
+| `hj_backup` | HJ proposes, backup has the final say | current default; the certificate comes from the backup, not from the local repair |
 
-## 5.1 安全是怎么定义的
+## 5.1 How safety is defined
 
-机器人恒速前进、**停不下来**。所以"安全"不能定义成"来得及刹车"，只能定义成：
+The robot drives at constant speed and **cannot stop**. So "safe" cannot mean "can still brake in time"; it can only mean:
 
-> **永远存在一条可以一直走下去而不碰障碍的路。**
+> **There always exists a path the robot can keep driving forever without hitting an obstacle.**
 
-最简单的"一直走下去"是**绕最小圆**（loiter circle）：方向打死，绕半径 R 的圆一直转。于是得到 backup filter 的规则：
+The simplest "keep driving forever" is **circling on the smallest circle** (loiter circle): full turn, circling with radius R. That gives the backup filter's rule:
 
-> 接受 nominal 的命令，当且仅当执行完之后，能找到一条 **witness**：
-> 一段 rollout 轨迹，全程保持 clearance，**末端停在一个完全自由的 loiter circle 上**。
+> Accept the nominal command if and only if, after executing it, a **witness** can be found:
+> a rollout that keeps the clearance all the way and **ends on a completely free loiter circle**.
 >
-> 找不到就拒绝，改为执行上一周期已经验证过的 witness。
+> If none is found, reject the command and execute the witness verified in the previous period.
 
-在静态环境、conservative mapping 和 robot 没有偏离 committed plan 的假设下，这形成 **recursive feasibility**：只要出发时有一条 witness，之后每一步要么接受新命令并提交新 witness，要么继续执行旧 witness。Sensor interruption 导致 robot 停车后，ROS node 会丢弃旧 commitment，并从恢复位置重新认证。
+Under a static environment, conservative mapping and a robot that does not deviate from its committed plan, this gives **recursive feasibility**: as long as a witness exists at the start, every later step either accepts a new command and commits a new witness, or keeps executing the old one. When a sensor interruption makes the robot stop, the ROS node drops the old commitment and re-certifies from the position where it resumes.
 
-**安全不依赖 HJ value 算得准不准。** value 只用来提供候选控制、加速搜索；最终放行与否由 witness 的几何验证决定。
+**Safety does not depend on how accurate the HJ value is.** The value only provides candidate controls and speeds up the search; whether a command passes is decided by the geometric check of the witness.
 
-## 5.2 一个周期里 backup filter 做什么
+## 5.2 What the backup filter does in one period
 
-`BackupFilter.__call__(x, w_nom, grid)`：
+`BackupFilter.__call__(x, w_nom, grid)`:
 
 ```
-1. scene(x, grid)              构造这一帧的 Scene（region + primitive）
-2. 首次调用：在起点先找一条 witness；找不到 → RuntimeError（机器人不出发）
-3. 模拟 nominal 的这 0.2 秒    arc_step 走 n_sub 个 sub-step，记录最低 margin
-4. 从终点找新 witness
-      找到 → 放行 w_nom，存下新 witness
-      没找到 → 拒绝，返回上一周期存的 witness 的前 n_sub 步（之后接着绕 loiter circle）
-5. 返回 n_sub 个 turn rate（物理单位）
+1. scene(x, grid)              build this frame's Scene (region + primitives)
+2. first call: find a witness at the start; none → RuntimeError (the robot does not start)
+3. simulate the nominal 0.2 s   arc_step over n_sub sub-steps, recording the lowest margin
+4. find a new witness from the end state
+      found     → pass w_nom, store the new witness
+      not found → reject, return the first n_sub steps of the stored witness (then keep circling)
+5. return n_sub turn rates (physical units)
 ```
 
-`n_sub = ctrl_dt / sub_dt`，Burger 是 `0.2 / 0.05 = 4`。所以每个控制周期输出 4 个 zero-order-hold 的 turn rate。
+`n_sub = ctrl_dt / sub_dt`, which is `0.2 / 0.05 = 4` for the Burger. So every control period outputs 4 zero-order-hold turn rates.
 
-### witness 搜索（`witness.find_witness`）
+### Witness search (`witness.find_witness`)
 
-从给定状态出发，按优先级把一批候选控制序列**一次性批量 rollout**（`arc_step` 是精确的圆弧积分）：
+From a given state, a batch of candidate control sequences is **rolled out together**, in priority order (`arc_step` integrates circular arcs exactly):
 
-1. **HJ 控制**：最近的那个 primitive 的 `ω = w_max · sign(∂V/∂θ)`（`Scene.hj_control`，闭环，每步重新查询）；
-2. 恒定左转 `+1`、恒定右转 `−1`、直行 `0`；
-3. "先直行 k 步再打死"的组合（k = 5, 10, 15, …）。
+1. **HJ control**: `ω = w_max · sign(∂V/∂θ)` of the nearest primitive (`Scene.hj_control`, closed loop, re-queried every step);
+2. constant left turn `+1`, constant right turn `−1`, straight `0`;
+3. "straight for k steps, then full turn" (k = 5, 10, 15, …).
 
-Burger 的配置下 horizon = 2.0 模型时间、`sub_dt = 0.05`，所以 K = 40 步，一共 **17 条几何候选 + 1 条 HJ 候选**。
+With the Burger configuration the horizon is 2.0 model time and `sub_dt = 0.05`, so K = 40 steps: **17 geometric candidates + 1 HJ candidate** in all.
 
-对每条 rollout：
+Each rollout must satisfy:
 
-- 全程 `margin > clearance`（margin 来自 scene，见 §5.4）；
-- 终点状态的 **loiter circle**（左右各试一次，72 个采样点）整圈都 `margin > clearance`。
+- `margin > clearance` all the way (the margin comes from the scene, see §5.4);
+- the **loiter circle** of the end state (tried left and right, 72 sample points) has `margin > clearance` all round.
 
-第一条同时满足的就是 witness。都不满足则返回 `None`。clearance 必须盖住采样间隙（`witness_slack`：圆弧上 `dt/2`，圆上 `2R·sin(π/144)`），否则直接报错。
+The first candidate that satisfies both is the witness. If none does, the search returns `None`. The clearance must cover the sampling gaps (`witness_slack`: `dt/2` along an arc, `2R·sin(π/144)` on the circle), otherwise an error is raised.
 
-旧仓库里的 B&B 搜索、prefix witness、deadline 等选项没有迁过来（实验里一直用的是 dive）。
+The B&B search, prefix witnesses and deadline options of the old repo were not carried over (the experiments always used the dive).
 
-## 5.3 2D primitive：一条边一个，value 从同一个 V₀ 查出来
+## 5.3 2D primitives: one per face, values looked up in the same V₀
 
-### 为什么需要它
+### Why they are needed
 
-直接对整个场景解一次 HJ value function 是很贵的，而且地图每个周期都在变。做法是：
+Solving the HJ value function for the whole scene directly is expensive, and the map changes every period. Instead:
 
-> 把障碍拆成一条条**面（face）**，每个面对应一个 primitive；
-> 所有 primitive 的 value **由同一个离线 `V₀` 平移旋转得到，不用重新求解**。
+> split the obstacles into **faces**, one primitive per face;
+> the value of every primitive is **obtained from the same offline `V₀` by translation and rotation, without re-solving**.
 
-### 标准 primitive 和长度平移
+### Standard primitive and length shift
 
-长度为 L 的 primitive 是一个沿局部 x 轴、很薄的矩形 `|p_x| ≤ L/2, |p_y| ≤ L/(2√α)`，**线性编码**：
+A primitive of length L is a thin rectangle along the local x axis, `|p_x| ≤ L/2, |p_y| ≤ L/(2√α)`, with the **linear encoding**:
 
 ```
 ℓ_L(p) = max(|p_x|, √α |p_y|) − L/2
 ```
 
-L 只以常数 `L/2` 出现，所以 `V_L = V₀ − L/2`（`V₀` 是 L = 0 的核），对任意 L 精确成立；位姿平移 `V(x) = V₀(g⁻¹x) − L/2`，`g = (c, β)`。二次编码（`max(p_x², α p_y²) − L²/4`）保留成选项（导出时 `--encoding quadratic`，filter 用 `v0=` 指定文件），用来比较两种编码的差距；它的数值误差大，见 [10 §10.3](10_primitive_alpha_accuracy.md)。
+L appears only as the constant `L/2`, so `V_L = V₀ − L/2` (`V₀` is the kernel for L = 0) holds exactly for any L; with the pose, `V(x) = V₀(g⁻¹x) − L/2`, `g = (c, β)`. The quadratic encoding (`max(p_x², α p_y²) − L²/4`) is kept as an option (`--encoding quadratic` when exporting, and `v0=` to pick the file in the filter) to compare the two encodings; its numerical error is large, see [10 §10.3](10_primitive_alpha_accuracy.md).
 
-### 离线 V₀
+### Offline V₀
 
-**精度规则**：要进 local update 的 primitive 必须用 `accuracy="low"`（local update 的 kernel 是一阶格式，两边格式不一致时修正区域会扩张到整张网格）。`medium` 的 `V₀` 更准（线性编码前沿平均误差 0.036 R，low 是 0.088 R），只用于点查询，暂时不能用于 local update。backup filter 的安全不依赖 `V₀` 的精度，两种都能用。
+**Accuracy rule**: primitives that go into the local update must use `accuracy="low"` (the local-update kernel is a first-order scheme; if the two schemes differ, the corrected region spreads over the whole grid). The `medium` `V₀` is more accurate (mean front error 0.036 R in the linear encoding, vs 0.088 R for low) and is used only for point queries, not yet for the local update. The backup filter's safety does not depend on the accuracy of `V₀`; either works.
 
-`V₀` 在 mars-14 上用 odp 解一次（fast-brt：`python -m fast_brt export-v0 --config configs/v0_dubins_3d.json`），只存最后一层：线性编码、`accuracy="low"`（默认）、241×241×60 网格、[−6, 6]²、α = 20、BRT、T = 2。文件约 14 MB，路径写在 `robots/burger.yaml` 的 `base_value`（`fast-brt/results/v0/…npz`，不进 git）。α 由 `V₀` 决定。在线只做插值，40 个面 × 2000 个状态约 7 ms。
+`V₀` is solved once with odp on mars-14 (fast-brt: `python -m fast_brt export-v0 --config configs/v0_dubins_3d.json`), keeping only the last time slice: linear encoding, `accuracy="low"` (default), 241 × 241 × 60 grid, [−6, 6]², α = 20, BRT, T = 2. The file is about 14 MB; its path is `base_value` in `robots/burger.yaml` (`fast-brt/results/v0/…npz`, not in git). α is fixed by `V₀`. Online there is only interpolation: 40 faces × 2000 states take about 7 ms.
 
-### 内移放置（默认）
+### Inward placement (default)
 
-对面 `(a, b, n)`（n 指向自由空间），矩形朝向自由空间的那条边和面重合，厚度全在障碍内：`c = (a+b)/2 − n·L/(2√α)`。BRT 朝自由空间一侧的范围只由 L 决定，长面不用切段（[10 §10.2](10_primitive_alpha_accuracy.md)）。`fast_brt.query.PrimitiveV0.place` 还做两件事：
+For a face `(a, b, n)` (n pointing into free space), the rectangle's free-facing side coincides with the face and its thickness is entirely inside the obstacle: `c = (a+b)/2 − n·L/(2√α)`. How far the BRT reaches into free space is set by L alone, and long faces need no cutting ([10 §10.2](10_primitive_alpha_accuracy.md)). `fast_brt.query.PrimitiveV0.place` also does two things:
 
-- **短面延长**：短于 `l_min = 2·dx·√α`（0.45 R，Burger 上 4.5 cm）的面对称延长到 `l_min`；
-- **长面厚度封顶**：长于 `l_ref`（V₀ 网格可靠区能放下的最长面，4 R = 0.4 m）的面长度不变，厚度封顶为 `l_ref/√α`，面中段取长度 `l_ref` 的面中心处的值。对封顶后的矩形这是精确的，实测 L = 8、16 R 的前沿误差和 L = 4 R 相同。二次编码用 `ℓ_q = ℓ_l(ℓ_l + L)`（严格递增）从参考面换算，连续意义下同样精确；但二次编码的数值误差随 L 变（面越长越准），换算只能沿用 L = 4 R 参考面的误差，所以长面会比直接求解多低估约 0.04–0.06 R（81 网格一阶格式的测试）。线性编码没有这个问题。
+- **short-face extension**: faces shorter than `l_min = 2·dx·√α` (0.45 R, 4.5 cm on the Burger) are extended symmetrically to `l_min`;
+- **long-face thickness cap**: faces longer than `l_ref` (the longest face the reliable part of the V₀ grid can hold, 4 R = 0.4 m) keep their length, but their thickness is capped at `l_ref/√α`, and the middle of the face takes the value at the centre of a face of length `l_ref`. This is exact for the capped rectangle; measured front errors for L = 8 and 16 R equal those for L = 4 R. The quadratic encoding converts from the reference face with `ℓ_q = ℓ_l(ℓ_l + L)` (strictly increasing), which is equally exact in the continuous sense; but its numerical error changes with L (longer faces are more accurate), and the conversion can only inherit the error of the L = 4 R reference face, so long faces are underestimated by about 0.04–0.06 R more than a direct solve (test on an 81 grid, first-order scheme). The linear encoding does not have this problem.
 
-离网格边缘 vT 以内的值会被边界条件扭曲，落在这里的点返回下界 `min_{可达范围} ℓ`（保守，且 ≥ 0）。
+Values within vT of the grid edge are distorted by the boundary condition; points there return the lower bound `min_{reachable range} ℓ` (conservative, and ≥ 0).
 
-旧的放法（`placement="centered"`，以面为中线，配合 `cut=True` 把面切成 ≤ `2 h_max √α` 的小段）仍然保留成选项，用来对比。
+The old placement (`placement="centered"`, centred on the face, with `cut=True` cutting faces into pieces of at most `2 h_max √α`) is kept as an option for comparison.
 
-## 5.4 Scene：把 region 和 primitive 粘起来
+## 5.4 Scene: gluing region and primitives together
 
-累积地图里自由区域可能带洞（孤立的柱子），所以 `Scene` 同时带着 region 的 ring 和 primitive：
+The free region of the accumulated map can have holes (free-standing pillars), so `Scene` carries both the region's rings and the primitives:
 
-| 接口 | 来源 | 作用 |
+| Interface | Source | Role |
 | --- | --- | --- |
-| `margin(xy)` | 到 region boundary 的 signed distance；3D 默认再和 primitive rectangles 取 min | witness 的 geometric clearance check |
-| `value(states)` | **primitive**：`V₀` 查询，各面取 min | HJ value（`hj` / `hj_backup` mode 用） |
-| `hj_control(states)` | 最近的 primitive 的 `∂V/∂θ` 符号 | HJ 候选 |
-| `frames` | primitive 矩形 (center, half_len, half_wid, β) | 画图、检查 |
-| `clearance`, `T` | profile 的 1.5 cell；horizon | 采样余量；rollout 长度 |
+| `margin(xy)` | signed distance to the region boundary; in 3D by default also min'ed with the primitive rectangles | the witness's geometric clearance check |
+| `value(states)` | **primitives**: `V₀` queries, min over faces | HJ value (used by the `hj` / `hj_backup` modes) |
+| `hj_control(states)` | sign of `∂V/∂θ` of the nearest primitive | HJ candidate |
+| `frames` | primitive rectangles (center, half_len, half_wid, β) | plotting, checks |
+| `clearance`, `T` | 1.5 cells from the profile; horizon | sampling margin; rollout length |
 
-Region 是 witness certificate 的基础几何。Burger 默认还把 primitive rectangles 加入 `margin`，只会进一步缩小可接受区域；QBot 默认 `rect_margin=False`，因为大 footprint 下 rectangles 过于保守。HJ values 则负责 proposal 和 search ordering。
+The region is the basic geometry of the witness certificate. The Burger by default also adds the primitive rectangles to `margin`, which only shrinks the accepted area further; the QBot defaults to `rect_margin=False`, because with a large footprint the rectangles are too conservative. The HJ values drive the proposals and the search order.
 
-## 5.5 关键参数
+## 5.5 Key parameters
 
 ```python
 BackupFilter(profile,
-             v0=None,               # PrimitiveV0 或 V₀ 文件；None：profile 的 base_value
+             v0=None,               # PrimitiveV0 or V₀ file; None: the profile's base_value
              unknown="occupied",    # occupied | free
              primitives="faces",    # faces | rings
              placement="inward",    # inward | centered
-             cut=False,             # 只配合 centered 用
-             horizon=2.0,           # 模型时间单位
+             cut=False,             # only with centered
+             horizon=2.0,           # model time units
              sub_dt=0.05,
-             clearance=None,        # 默认 1.5 cell
-             h_max=None,            # cut 时每段伸出的上限，默认 1 cell
-             use_hj=True)           # HJ 候选放在最前面
+             clearance=None,        # default 1.5 cells
+             h_max=None,            # with cut: how far each piece may reach out, default 1 cell
+             use_hj=True)           # HJ candidate first
 ```
 
-| 参数 | Burger 实际值 | 说明 |
+| Parameter | Burger value | Meaning |
 | --- | --- | --- |
-| `clearance` | 1.5 cell = 3 cm = 0.3 模型单位 | 覆盖栅格分辨率带来的误差：marching squares 的等值线和格心距离可能比真实自由空间多出约 1 个 cell |
-| `horizon` | 2.0 模型单位 = 2.0 s | witness 的 rollout 长度，K = 40 步 |
-| loiter 半径 R | 1 模型单位 = 0.1 m | 等于转弯半径 |
+| `clearance` | 1.5 cells = 3 cm = 0.3 model units | covers the grid-resolution error: the marching-squares level set can lie about 1 cell beyond the true free space |
+| `horizon` | 2.0 model units = 2.0 s | witness rollout length, K = 40 steps |
+| loiter radius R | 1 model unit = 0.1 m | equal to the turning radius |
 
-`primitives` 的两个取值：
+The two values of `primitives`:
 
-- **`"faces"`（默认）**：primitive 来自障碍层的 face（已按 footprint 外推），`unknown="occupied"` 时再加上 frontier 边。同时 `filter.obstacles` / `filter.events` 带稳定 ID，给 leaking-corner 用。
-- **`"rings"`**：primitive 直接取 region 每条 ring 的边（早期做法，保留做对比）。
+- **`"faces"` (default)**: primitives come from the faces of the obstacle layer (already pushed out by the footprint), plus the frontier edges with `unknown="occupied"`. `filter.obstacles` / `filter.events` carry stable IDs for the leaking-corner work.
+- **`"rings"`**: primitives taken directly from the edges of every region ring (the early approach, kept for comparison).
 
-## 5.6 结构性限制：窄通道进不去
+## 5.6 Structural limit: narrow passages are off limits
 
-loiter circle 需要的自由空间：
-
-```
-   圆直径              2R = 0.2 m
- + 车身两侧            2 × 0.124 m
- + clearance 余量      ≈ 0.04 m
- ≈ 0.49 m 宽
-```
-
-`hj_reach_target` 里 obstacle 1 和北墙之间只有 **0.4 m**。机器人（半径 0.124 m 的圆）只要 0.25 m 宽，物理上过得去，但进去之后放不下 loiter circle，后路断了，**backup filter 永远不放行**。于是机器人在入口外绕圈直到超时。
-
-这不是 bug，是 constant-speed 模型加 loiter 终端集合的固有保守性。**能刹车的 Dubins4D（QBot）没有这个问题**：它的后路可以是"直接停下"，不需要一块能绕圈的空地。
-
-同理，`unknown="occupied"` 要求**第一帧扫出的自由空间就能放下 loiter circle**，于是 lidar 量程有下限：
+Free space a loiter circle needs:
 
 ```
-range ≳ footprint_radius + 2 × 转弯半径 + 余量 ≈ 0.36 m（Burger）
+   circle diameter         2R = 0.2 m
+ + body on both sides      2 × 0.124 m
+ + clearance margin        ≈ 0.04 m
+ ≈ 0.49 m wide
 ```
 
-量程 0.3 m 时遮挡场景 23 次实验全部 `init_failed`（机器人不出发，这是安全的失败方式）。
+In `hj_reach_target`, the gap between obstacle 1 and the north wall is only **0.4 m**. The robot (a circle of radius 0.124 m) needs only 0.25 m, so it would physically fit, but inside there is no room for a loiter circle, the way out is lost, and **the backup filter never lets it in**. The robot then circles outside the entrance until it times out.
 
-## 5.7 失败状态
+This is not a bug; it is the inherent conservatism of the constant-speed model with a loiter terminal set. **The Dubins 4D QBot, which can brake, does not have this problem**: its way out can be "just stop", which needs no room to circle.
 
-| 状态 | 触发 | 含义 |
+Likewise, `unknown="occupied"` needs **the free space of the first scan to hold a loiter circle**, which puts a lower bound on the LiDAR range:
+
+```
+range ≳ footprint_radius + 2 × turning radius + margin ≈ 0.36 m (Burger)
+```
+
+With a 0.3 m range, all 23 runs of the occluded world end in `init_failed` (the robot does not start, which is a safe way to fail).
+
+## 5.7 Failure states
+
+| State | Trigger | Meaning |
 | --- | --- | --- |
-| `init_failed` | 第一个周期在起点找不到 witness（`backup`、`hj_backup`） | 起点无法认证，机器人不出发 |
-| `filter_error` | 后续周期 filter 抛 `RuntimeError` | 例如机器人跑到 region 外面 |
-| `unsupported` | `NotImplementedError` | profile 使用了尚未接入的 dynamics（Dubins 3D / 4D 已支持） |
+| `init_failed` | no witness at the start in the first period (`backup`, `hj_backup`) | the start cannot be certified; the robot does not start |
+| `filter_error` | the filter raises `RuntimeError` in a later period | e.g. the robot ended up outside the region |
+| `unsupported` | `NotImplementedError` | the profile uses dynamics not yet wired in (Dubins 3D / 4D are supported) |
 
-这三种都**不会悄悄降级**，而是让 episode 停下来并记录原因，避免把"没检查"当成"安全"。
+None of these **degrades silently**; the episode stops and records the reason, so "not checked" is never mistaken for "safe".
 
-## 5.8 四种 filter mode
+## 5.8 Four filter modes
 
-代码：`backup` 在 [`backup_filter.py`](../nav_core/nav_core/safety/backup_filter.py)，`hj` 和 `hj_backup` 在 [`hj_filter.py`](../nav_core/nav_core/safety/hj_filter.py)，`hj_cbf` 在 [`cbf_filter.py`](../nav_core/nav_core/safety/cbf_filter.py)。四者共用 [`scene.py`](../nav_core/nav_core/safety/scene.py)，通过 `make_filter(profile, kind)` 构造。
+Code: `backup` in [`backup_filter.py`](../nav_core/nav_core/safety/backup_filter.py), `hj` and `hj_backup` in [`hj_filter.py`](../nav_core/nav_core/safety/hj_filter.py), `hj_cbf` in [`cbf_filter.py`](../nav_core/nav_core/safety/cbf_filter.py). All four share [`scene.py`](../nav_core/nav_core/safety/scene.py) and are built by `make_filter(profile, kind)`.
 
-| mode | 每个周期做什么 | 安全 |
+| mode | What it does each period | Safety |
 | --- | --- | --- |
-| `backup` | nominal 走完之后有 witness → 放行；否则执行已提交的 witness | 有保证（几何） |
-| `hj` | 预测 nominal 这一周期的 n_sub 个子步，**距离余量**都大于 `margin` → 放行；否则执行最近那个 primitive 的 `u* = w_max·sign(∂V/∂θ)`（每个子步重新查询） | **没有保证** |
-| `hj_backup` | 先按 `hj` 得到这一周期的候选控制（nominal 或 `u*`），再交给 backup：候选走完之后有 witness → 执行候选；否则执行已提交的 witness | 有保证（backup 兜底） |
-| `hj_cbf` | 每个 sub-step 在有限 control candidates 中，选择满足离散 barrier condition 且最接近 nominal 的控制 | 实验中更平滑，但没有完整 guarantee |
+| `backup` | a witness exists after the nominal step → pass; otherwise execute the committed witness | guaranteed (geometric) |
+| `hj` | predict the n_sub sub-steps of the nominal period; all **distance margins** above `margin` → pass; otherwise execute `u* = w_max·sign(∂V/∂θ)` of the nearest primitive (re-queried every sub-step) | **not guaranteed** |
+| `hj_backup` | first get this period's candidate from `hj` (nominal or `u*`), then hand it to backup: a witness exists after the candidate → execute it; otherwise execute the committed witness | guaranteed (backup as safety net) |
+| `hj_cbf` | at every sub-step, among a finite set of control candidates, pick the one that meets the discrete barrier condition and is closest to the nominal | smoother in experiments, but no full guarantee |
 
-**距离余量**（`Scene.hj_margin`，fast-brt 的 `PrimitiveV0.margin`）：每个面的值先换回线性编码（二次编码用 `z = (√(L²+4V) − L)/2`），再除以 `max(1, √α)`，单位是长度。线性编码的 ℓ 在位置上是 √α-Lipschitz 的；同一控制下，从两个只差一个平移的状态出发，轨迹也只差这个平移，所以 V 也是 √α-Lipschitz 的。于是余量 d 表示：同朝向、位置偏差 d 以内的状态都在 BRT 外。两种编码含义相同，`margin` 用米给。
+**Distance margin** (`Scene.hj_margin`, fast-brt's `PrimitiveV0.margin`): each face's value is first converted back to the linear encoding (quadratic: `z = (√(L²+4V) − L)/2`) and divided by `max(1, √α)`, giving a length. The linear ℓ is √α-Lipschitz in position; under the same control, trajectories from two states that differ only by a translation differ by the same translation, so V is √α-Lipschitz too. A margin d therefore means: every state with the same heading within distance d is outside the BRT. Both encodings mean the same, and `margin` is given in metres.
 
-- `hj` 只看 primitive，**不构造 region**（离开 region 不会中止 run，一直走到真正碰撞）；`unknown="occupied"` 时 frontier 边也是 primitive。默认 `margin = 0`（经典 HJ filter）。
-- `robust=True`：余量再加上 clearance（1.5 格）和子步之间的采样间隙 `(v + v·T·ω_max)·dt/2`（`|∂V/∂θ| ≤ √α·v·T`：同一控制下转过 Δθ 的初始朝向给出转过 Δθ 的轨迹）。Burger 上是 3 cm + 7.5 mm。
-- `hj_backup` 默认使用 2 cm margin（约 0.2 R）。在早期 Burger experiments 中，`margin = 0` 时 backup 总是先介入，行为与 `backup` 相同；正 margin 才能让 HJ proposal 更早产生可观察的作用。
+- `hj` uses only the primitives and **builds no region** (leaving the region does not stop the run; it goes on until a real collision); with `unknown="occupied"` the frontier edges are primitives too. The default `margin = 0` (classic HJ filter).
+- `robust=True`: the margin also adds the clearance (1.5 cells) and the sampling gap between sub-steps `(v + v·T·ω_max)·dt/2` (`|∂V/∂θ| ≤ √α·v·T`: under the same control, an initial heading rotated by Δθ gives a trajectory rotated by Δθ). On the Burger that is 3 cm + 7.5 mm.
+- `hj_backup` uses a 2 cm margin by default (about 0.2 R). In early Burger experiments, with `margin = 0` the backup always stepped in first and the behaviour was the same as `backup`; only a positive margin lets the HJ proposal act early enough to be noticeable.
 
-Burger 默认场景（pursuit，(−0.8, −0.8, 0.2) → (0.7, 0.2)）的余量扫描（`hj`：结果、介入次数、最小距离；`hj_backup`：结果、HJ 介入 / backup 介入、最小距离）：
+Margin sweep in the default Burger world (pursuit, (−0.8, −0.8, 0.2) → (0.7, 0.2)) (`hj`: outcome, interventions, minimum clearance; `hj_backup`: outcome, HJ interventions / backup interventions, minimum clearance):
 
 | margin | `hj` | `hj` + robust | `hj_backup` | `hj_backup` + robust |
 | --- | --- | --- | --- | --- |
-| 0 | 到达，8，1.3 cm | **碰撞**，55 | 到达，0 / 10，4.3 cm（= `backup`） | 到达，53 / 14 |
-| 1 cm | 到达，33，1.4 cm | 超时，117 | 到达，20 / 16 | 超时，105 / 12 |
-| 2 cm | 到达，48，1.3 cm | 超时，123 | 到达，24 / 17（默认） | 到达，98 / 7 |
-| 5 cm | 超时，115 | 超时，137 | 到达，83 / 19 | 到达，106 / 10 |
-| 10 cm | 超时，139 | 超时，142 | 到达，109 / 9 | 超时，132 / 10 |
+| 0 | reached, 8, 1.3 cm | **collision**, 55 | reached, 0 / 10, 4.3 cm (= `backup`) | reached, 53 / 14 |
+| 1 cm | reached, 33, 1.4 cm | timeout, 117 | reached, 20 / 16 | timeout, 105 / 12 |
+| 2 cm | reached, 48, 1.3 cm | timeout, 123 | reached, 24 / 17 (default) | reached, 98 / 7 |
+| 5 cm | timeout, 115 | timeout, 137 | reached, 83 / 19 | reached, 106 / 10 |
+| 10 cm | timeout, 139 | timeout, 142 | reached, 109 / 9 | timeout, 132 / 10 |
 
-`hj_backup` 在所有设置下都没有碰撞，余量越大 HJ 越早介入，太大时会超时。`hj` 的余量加大**不会变安全**：它一直处在逃逸模式里，`u*` 只顾最近的面，在拐角处被困住（下面的诊断）。
+`hj_backup` never collides in any setting; a larger margin makes HJ step in earlier, and too large a margin causes timeouts. A larger margin **does not make `hj` safe**: it stays in escape mode, and `u*` only avoids the nearest face and gets trapped at corners (diagnosis below).
 
-批量对比（`experiments/filter_batch.py --filters backup hj hj_backup --nominals pursuit mppi`，unknown occupied，默认 `V₀`，默认 margin，**不加拐角修正**，机器人半径 0.124 m，2026-11-23），到达 / 碰撞 / 超时，括号里是介入率；原始数据 [`figures/batch_filter_modes.csv`](figures/batch_filter_modes.csv)：
+Batch comparison (`experiments/filter_batch.py --filters backup hj hj_backup --nominals pursuit mppi`, unknown occupied, default `V₀`, default margins, **no corner correction**, robot radius 0.124 m, 2026-11-23); reached / collisions / timeouts, intervention rate in brackets; raw data [`figures/batch_filter_modes.csv`](figures/batch_filter_modes.csv):
 
-| 场景 | nominal | `backup` | `hj` | `hj_backup`（margin 2 cm） |
+| World | nominal | `backup` | `hj` | `hj_backup` (margin 2 cm) |
 | --- | --- | --- | --- | --- |
-| hj（26 次） | pursuit | 15 / 0 / 11（0.26） | 17 / **9** / 0（0.20） | 15 / 0 / 11（0.45） |
-| | MPPI | 15 / 0 / 11（0.080） | 19 / **7** / 0（0.029） | 15 / 0 / 11（0.34） |
-| 柱子（28 次） | pursuit | 28 / 0 / 0（0.072） | 27 / **1** / 0（0.069） | 28 / 0 / 0（0.22） |
-| | MPPI | 28 / 0 / 0（0.015） | 28 / 0 / 0（0.003） | 28 / 0 / 0（0.19） |
-| 遮挡（23 次） | pursuit | 19 / 0 / 4（0.19） | 20 / **3** / 0（0.16） | 13 / 0 / 10（0.46） |
-| | MPPI | 17 / 0 / 6（0.048） | 22 / **1** / 0（0.019） | 15 / 0 / 8（0.34） |
+| hj (26 runs) | pursuit | 15 / 0 / 11 (0.26) | 17 / **9** / 0 (0.20) | 15 / 0 / 11 (0.45) |
+| | MPPI | 15 / 0 / 11 (0.080) | 19 / **7** / 0 (0.029) | 15 / 0 / 11 (0.34) |
+| pillar (28 runs) | pursuit | 28 / 0 / 0 (0.072) | 27 / **1** / 0 (0.069) | 28 / 0 / 0 (0.22) |
+| | MPPI | 28 / 0 / 0 (0.015) | 28 / 0 / 0 (0.003) | 28 / 0 / 0 (0.19) |
+| occluded (23 runs) | pursuit | 19 / 0 / 4 (0.19) | 20 / **3** / 0 (0.16) | 13 / 0 / 10 (0.46) |
+| | MPPI | 17 / 0 / 6 (0.048) | 22 / **1** / 0 (0.019) | 15 / 0 / 8 (0.34) |
 
-- **`hj` 会撞**：hj 和遮挡场景都有碰撞，柱子场景（只有一个孤立障碍）pursuit 也撞了 1 次。它从不超时，也最快（6–20 ms/step，backup 19–35 ms）。这就是 local update 要修的情况。
-- **`hj_backup` 和 `backup` 一样安全**：三个场景都没有碰撞，到达数和 `backup` 接近（遮挡场景少 2–6 次）。介入率高（0.19–0.46），因为 HJ 在 BRT 外 2 cm 就开始避让，每次 HJ 逃逸都算一次介入。
-- 加上拐角修正（local update）以后的对比见 [13](13_online_local_update.md) §13.7。
+- **`hj` collides**: in the hj and occluded worlds, and pursuit collides once even in the pillar world (a single free-standing obstacle). It never times out and is the fastest (6–20 ms/step, vs 19–35 ms for backup). This is the case the local update has to fix.
+- **`hj_backup` is as safe as `backup`**: no collisions in any of the three worlds, and about as many arrivals as `backup` (2–6 fewer in the occluded world). Its intervention rate is high (0.19–0.46) because HJ starts avoiding 2 cm outside the BRT, and every HJ escape counts as an intervention.
+- For the comparison with corner correction (local update), see [13](13_online_local_update.md) §13.7.
 
-### `hj` 为什么会撞（`experiments/hj_failures.py`）
+### Why `hj` collides (`experiments/hj_failures.py`)
 
-对 MPPI + `hj` 在 hj 和遮挡场景里的每次碰撞，找出机器人**进入真实 BRT** 的那个周期（从那以后，任何控制在 T = 2 内都会撞；用 315 条 rollout 检查：先保持 w₁ 走 k 步再换 w₂，精确圆弧），在那个状态上看：
+For each collision of MPPI + `hj` in the hj and occluded worlds, find the period in which the robot **enters the true BRT** (from then on every control collides within T = 2; checked with 315 rollouts: keep w₁ for k steps, then switch to w₂, exact arcs), and look at that state:
 
-| 分类 | 判据 | margin 0 | margin 0 + robust |
+| Class | Criterion | margin 0 | margin 0 + robust |
 | --- | --- | --- | --- |
-| **leaking corner** | `U > 0`，而且**每个面单独**（只有它的矩形）都还能逃，但合在一起逃不掉 | **9** | **27** |
-| 单个面（`V₀` 算小了） | `U > 0`，但某一个面单独就已经逃不掉 | 1（`U = +0.051`） | 0 |
-| filter 已经知道 | `U ≤ 0`，逃逸来得太晚 | 1 | 1 |
+| **leaking corner** | `U > 0`, and **every face alone** (only its rectangle) still allows an escape, but together they do not | **9** | **27** |
+| single face (`V₀` too small) | `U > 0`, but one face alone already allows no escape | 1 (`U = +0.051`) | 0 |
+| filter already knew | `U ≤ 0`, the escape came too late | 1 | 1 |
 
-- 进入真实 BRT 的时候，`U` 大多在 +0.05 到 +1.8 之间（robust 时 +0.2 到 +2.8），filter 认为安全；之后 4–12 个周期（0.8–2.4 s）才撞上；
-- 进入之后"最近的面"在 2–6 个面之间切换：机器人卡在拐角里，`u*` 每次只躲最近的那个面；
-- robust 让 `hj` 更早、更久地处在逃逸模式里，失败从 11 次变成 28 次，几乎全是拐角；
-- 所以 `hj` 碰撞的主因是**并集 `min_i V_i` 在拐角处漏，加上只躲最近的面**，不是 `V₀` 的精度，也不是余量不够。这正是 local update 要修的：在拐角附近重算 value，让 `U` 在进入真实 BRT 之前就变成负的。
+- When the robot enters the true BRT, `U` is mostly between +0.05 and +1.8 (+0.2 to +2.8 with robust), so the filter thinks it is safe; the collision comes 4–12 periods (0.8–2.4 s) later;
+- after entering, "the nearest face" switches between 2–6 faces: the robot is stuck in a corner, and `u*` only avoids the nearest face each time;
+- robust keeps `hj` in escape mode earlier and longer, and the failures go from 11 to 28, almost all at corners;
+- so the main cause of `hj`'s collisions is **the union `min_i V_i` leaking at corners, plus avoiding only the nearest face**, not the accuracy of `V₀` and not the margin. This is exactly what the local update fixes: re-solve the value near corners, so that `U` becomes negative before the robot enters the true BRT.
 
-"逃不掉"用的是有限条 rollout，是下界（漏掉的逃路会算成逃不掉），但每个面单独"能逃"是找到了具体的逃路，所以"每个面单独都能逃"这一条是可靠的。
+"No escape" is checked with a finite set of rollouts, so it is a lower bound (a missed escape counts as no escape); but "every face alone allows an escape" means a concrete escape was found, so that part is reliable.

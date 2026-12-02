@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Shared conventions for working in this repository with Claude Code. The detailed record is in [`docs/`](docs/), written in Chinese. Read [`docs/11_roadmap.md`](docs/11_roadmap.md) first: it has the decisions made so far, what is done, and the next steps.
+Shared conventions for working in this repository with Claude Code. The detailed record is in [`docs/`](docs/), written in English. Read [`docs/11_roadmap.md`](docs/11_roadmap.md) first: it has the decisions made so far, what is done, and the next steps.
 
 ## What this repository is
 
@@ -8,7 +8,7 @@ The robot navigates an **unknown** map with a nominal controller (pursuit or MPP
 
 Robots:
 - TurtleBot3 Burger: Dubins3D, constant speed; this one is ready.
-- QBot (Quanser QBot Platform): Dubins4D (x, y, θ, v), control (a, w); offline V0, the ROS-free closed loop and the 4D corner correction (numba optional) are done (docs/15). The corner correction is too slow online for now, so it is off by default for 4D (docs/16). ROS not yet.
+- QBot (Quanser QBot Platform): Dubins4D (x, y, θ, v), control (a, w); offline V0, the ROS-free closed loop and the 4D corner correction (numba optional) are done (docs/15). It is off by default for 4D (small benefit for a robot that can brake); with `corner_grouping="cost"` it fits the control period (docs/16 §16.9). ROS not yet.
 - Crazyflie: 6D; placeholder.
 
 ## Where code goes
@@ -78,6 +78,6 @@ python -m pytest -q tests                                               # quick 
 - **Obstacles.** Touching obstacles count as one obstacle.
 - **Filter modes.** Three are kept as options: `hj`, `backup` and `hj_backup`. The "witness gatekeeper" is called the **backup filter** in new code and docs.
 - **Docs:**
-  - `docs/` is Chinese prose with English technical terms and variable names;
+  - `docs/` is written in English (translated from Chinese on 2026-12-01); `docs_zh/` is a local, git-ignored Chinese copy of that snapshot and is not kept in sync;
   - keep the module docs (01–11) up to date when behaviour changes;
   - don't reintroduce the old sandwich certificate / B&B material.
