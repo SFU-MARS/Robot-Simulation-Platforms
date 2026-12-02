@@ -3,6 +3,7 @@
 > Date: 2026-11-23. For labmates running `fastbrt_nav` on the desktop for the first time.
 > This is the **first time the node runs in Gazebo**: the main goal is to confirm that the interfaces, timing and behaviour match the simulation; when something goes wrong, write it down; no parameter tuning is needed.
 > Project background in [01](01_overview.md); safety filters in [05](05_safety_filter.md); corner correction in [13](13_online_local_update.md).
+> 2026-12-01: the QBot (Dubins 4D) also runs in Gazebo Classic, see [14.8](#148-qbot-dubins-4d-in-gazebo-classic). Run the Burger tests T1–T7 first.
 
 Quick flow: save the environment versions → download and verify `V₀` → run the two ROS-free test suites → build the two ROS packages → first check the Gazebo topics on their own → run T1–T7 one by one and save the evidence. Do not tune parameters during the first round of tests, otherwise differences between simulation and Gazebo cannot be traced.
 
@@ -93,6 +94,8 @@ ros2 launch turtlebot3_controls hj_launch_world_classic.launch.py x_pose:=-0.8 y
 
 The world files are written for the new Gazebo, and Classic cannot load the three `gz-sim-*` plugins at their top; the Classic launch file removes them, saves the result to `/tmp/classic_<world>` and loads that; everything else (walls, boxes, floor) is unchanged.
 
+**Odometry origin**: the node expects `/odom` to start at zero at the spawn pose (as on the real robot and in the new Gazebo). The TurtleBot3 models of `turtlebot3_gazebo` publish the Gazebo world pose instead (`gazebo_ros_diff_drive`'s default `odometry_source` 1), which the node would move by the spawn pose a second time. The Classic launch file therefore spawns the Burger from a copy of its `model.sdf` with `odometry_source` 0 (wheel encoders), saved to `/tmp/encoder_odom_turtlebot3_burger.sdf`. Check: right after the start, `ros2 topic echo /odom --once` shows a position near (0, 0).
+
 ## 14.4 Running
 
 One terminal per run (with `source install/setup.bash`, `PYTHONPATH` and `TURTLEBOT3_MODEL` set):
@@ -122,8 +125,9 @@ ros2 bag record /scan /odom /cmd_vel /map /fastbrt_markers /obstacle_events -o $
 
 | Argument | Default | Meaning |
 | --- | --- | --- |
-| `world`, `x_pose`, `y_pose`, `yaw_pose` | hj_reach_target, (−0.8, −0.8, 0.2) | Gazebo world and spawn pose (also passed to the node: odometry starts at the spawn pose) |
-| `goal` | `[0.7, 0.2]` | goal (world coordinates, m) |
+| `robot` | `burger` | `burger` / `qbot` (14.8); picks the robot's world launch and the defaults below |
+| `world`, `x_pose`, `y_pose`, `yaw_pose` | Burger: hj_reach_target, (−0.8, −0.8, 0.2); QBot: qbot_arena, (−1.2, 0, 0) | Gazebo world and spawn pose (also passed to the node: odometry starts at the spawn pose) |
+| `goal`, `goal_radius` | Burger: `[0.7, 0.2]`, 0.1; QBot: `[1.2, -1.2]`, 0.2 | goal (world coordinates, m) and the distance at which it counts as reached |
 | `nominal` | `mppi` | `mppi` / `pursuit` |
 | `filter` | `hj_backup` | `none` / `backup` / `hj` / `hj_backup` / `hj_cbf` |
 | `unknown` | `occupied` | treat unknown space as obstacle (`occupied`) or as free (`free`) |
@@ -205,11 +209,72 @@ python3 -c "import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); t=[float(
 | the robot does not move although `/cmd_vel` has data | Classic: check with `ros2 topic info /cmd_vel -v` that `gazebo_ros_diff_drive` subscribes (type `geometry_msgs/msg/Twist`); new Gazebo: the bridge type (`Twist` / `TwistStamped`) does not match, see `turtlebot3_controls/params/turtlebot3_burger_bridge.yaml` |
 | node log `filter stopped the robot: no witness at the start` | `backup` / `hj_backup` found no way out at the start (the free space of the first scan cannot hold the circling circle). Check that `/scan` is fine and that the spawn point is not too close to a wall |
 | node log `no scan ...` / `no odometry ... stopped until it comes again` | a sensor has been silent for more than `sensor_timeout` seconds and the robot has stopped; check with `ros2 topic hz /scan` and `ros2 topic hz /odom`. After recovery the log says `scan and odometry again: driving on` |
-| the node fails at start with `fastbrt_nav drives Dubins 3D robots only` | the ROS node supports only the Burger for now (constant speed + turn rate); use `nav_core/scripts/run_sim.py --robot qbot` for the QBot |
+| launch fails with `robot 'qbot' has no model for gazebo:=gz` | the QBot model is for Gazebo Classic only: add `gazebo:=classic` |
 | node log `robot is outside the free region` | the robot is too close to an obstacle in the map (grazing); note the time and position |
-| map and Gazebo misaligned / rotated | the spawn pose `x_pose y_pose yaw_pose` does not match the world; odometry counts from the spawn pose |
+| map and Gazebo misaligned / rotated | the spawn pose `x_pose y_pose yaw_pose` does not match the world; odometry counts from the spawn pose. If `/odom` starts at the spawn pose instead of near (0, 0), the model publishes the world pose (`odometry_source` 1): see "Odometry origin" in 14.3 step 3 |
 | launch cannot find `gazebo_ros` / `turtlebot3_gazebo` | `sudo apt install ros-humble-gazebo-ros-pkgs ros-humble-turtlebot3-gazebo` |
 | launch reports `ros_gz_sim` not found | the new-Gazebo launch is being used: add `gazebo:=classic` on Humble (the default when `ROS_DISTRO=humble`) |
 | Gazebo takes a long time on the first start | Classic downloads the model database over the network the first time; `export GAZEBO_MODEL_DATABASE_URI=""` before starting avoids this |
 | `gzserver` does not start / port in use | the previous process did not exit: `pkill -f gzserver; pkill -f gzclient` |
 | `ModuleNotFoundError: contourpy` | `pip3 install --user "contourpy<1.1"` |
+
+## 14.8 QBot (Dubins 4D) in Gazebo Classic
+
+> Added 2026-12-01. Not yet run in Gazebo: the expectations below come from the ROS-free emulation. QBot background in [15](15_qbot_dubins4d.md).
+
+The QBot can accelerate, brake and reverse: the state has the speed v, and the filter returns (a, ω) per 0.05 s sub-step. The node reads v from the `/odom` twist and turns each (a, ω) into the (v, ω) of `/cmd_vel`:
+
+- **command** = the sub-step's mean speed under constant a (clipped at v_min = −0.2 and v_max = 0.8 m/s), so the robot covers the model's distance;
+- **speed fed back** = the odometry speed + (model end speed − commanded mean speed) of the sub-step being driven. The odometry reports the mean speed, not the model's speed at the end of the sub-step; without this correction the filter takes an accelerating robot to be up to a_max·h/2 = 1.25 cm/s slower, underestimates its braking distance by about 2 cm, and in the emulation `pursuit + hj_backup` touched the L (−0.5 cm).
+
+Control period 0.1 s (10 Hz), LiDAR 10 Hz, `/cmd_vel` 20 Hz.
+
+### The Gazebo model
+
+`turtlebot3_controls/models/qbot/model.sdf`: a simplified QBot Platform for Gazebo Classic, launched by `turtlebot3_controls/qbot_launch_world_classic.launch.py`.
+
+| Item | Model | Source |
+| --- | --- | --- |
+| base | cylinder r 0.285 m, 0.192 m high, 14.6 kg; two frictionless casters at x ±0.20 m | footprint radius of `robots/qbot.yaml`; mass and size from the hj_nav_ws URDF |
+| drive | `gazebo_ros_diff_drive`: track 0.390 m, wheel radius 0.04445 m, wheel acceleration limit 2 m/s² (well above a_max = 0.5), `odometry_source` 0 (odometry from zero at the spawn pose) | `robots/qbot.yaml`; hj_nav_ws URDF |
+| LiDAR | `gazebo_ros_ray_sensor`: 360 beams, 10 Hz, 0.15–12 m, σ = 1 cm, frame `base_scan`, **0.221 m ahead of the axle, 0.207 m high, facing forward** | `sensor` of `robots/qbot.yaml` (QLabs frames) |
+| tf | odom → base_footprint (diff drive), base_footprint → base_scan (static, from the launch file) | |
+
+Differences from the real QBot, on purpose: the hexagonal base is a cylinder; the real LiDAR is turned 90° (`laser_joint` yaw 1.5708 in hj_nav_ws) and gives about 1680 points per turn. The node assumes scan angle 0 = robot heading, so the real robot needs that yaw (a TODO for the real-robot adapter, see [15.7](15_qbot_dubins4d.md#157-known-issues-and-next-steps)).
+
+### Running
+
+Same build as 14.3 step 3 (`TURTLEBOT3_MODEL` is not needed for the QBot). First check Gazebo on its own: a 3.6 × 3.6 m arena with an L-shaped obstacle, `ros2 topic hz /scan` about 10 Hz, `ros2 topic echo /odom --once` near (0, 0):
+
+```bash
+ros2 launch turtlebot3_controls qbot_launch_world_classic.launch.py
+ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.2}}"   # drives forward until the next command
+ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist "{}"                     # stops
+```
+
+Then the node (defaults: qbot_arena, spawn (−1.2, 0, 0), goal (1.2, −1.2), radius 0.2 m):
+
+```bash
+ros2 launch fastbrt_nav fastbrt_nav.launch.py robot:=qbot <arguments> log_path:=$HOME/fbn_<number>.csv
+```
+
+The CSV has extra columns: `v` (speed fed to the filter), `a_nom`, `a` (nominal and executed acceleration of the first sub-step), `v_cmd` (its commanded speed).
+
+### Test items and expectations
+
+From the ROS-free emulation (`test/test_node_without_ros.py`, `drive`: odometry every 0.05 s, the plant follows the commanded speed as the diff drive does, scans at 10 Hz, 2026-12-01). Corner correction is off for every QBot filter (`corners:=auto`).
+
+| # | Arguments | Expected in simulation |
+| --- | --- | --- |
+| Q1 | `nominal:=pursuit filter:=none` | **hits** the L at about 1.9 s (Ctrl-C after the hit) |
+| Q2 | `filter:=none` (MPPI) | reaches, about 5.0 s, minimum 5.9 cm, top speed 0.8 m/s |
+| Q3 | `filter:=backup` (MPPI) | reaches, about 5.0 s, about 1 intervention, minimum 6.9 cm |
+| Q4 | `filter:=hj_backup` (MPPI, the default) | reaches, about 7.2 s, about 21 interventions, minimum 8.3 cm, top speed about 0.6 m/s |
+| Q5 | `nominal:=pursuit filter:=hj_backup` | **no collision, but stuck**: stops in front of the L and does not reach in 40 s (about 370 interventions, minimum 7.6 cm). Expected: pursuit keeps pointing at the obstacle after the stop ([15.7](15_qbot_dubins4d.md#157-known-issues-and-next-steps)) |
+
+Use the table of 14.6 with rows Q1–Q5. In each run also check:
+
+- `/cmd_vel` speeds stay within [−0.2, 0.8] m/s, and the `v` column follows `v_cmd` (the diff drive tracks the command within one sub-step);
+- `decide_s` well below 0.1 s (one control period); the emulation has about 10–25 ms;
+- the robot really stops when the filter brakes (`v` near 0), without sliding into the obstacle.
+

@@ -4,7 +4,7 @@ fastbrt_nav: LiDAR navigation in an unknown map with the FaST-BRT safety filter.
 The same loop as ``nav_core.sim.run_episode``, wired to ROS 2 (Humble or Jazzy):
 
   /scan, /odom --> accumulated occupancy grid --> nominal (pursuit | MPPI)
-               --> safety filter (optional: backup | hj | hj_backup) --> /cmd_vel
+               --> safety filter (optional: backup | hj | hj_backup | hj_cbf) --> /cmd_vel
 
 Every control period (the profile's ctrl_dt) the node integrates every scan
 received since the last period, each at the LiDAR's pose at the scan's time
@@ -13,13 +13,15 @@ stamp (the odometry history interpolated at that time, moved by the profile's
 the turn rates for the period from the newest pose, and publishes
 them on a sub-period timer (the filters return zero-order-hold rates for their
 sub-steps; the timer picks the rate by the time since the period started, so
-the order in which the two timers fire does not matter).  Linear speed is the profile's constant v while driving and 0
-before the start, at the goal, after a filter failure, and while a sensor is
+the order in which the two timers fire does not matter).  Dubins 3D (the Burger): linear speed is the profile's
+constant v while driving.  Dubins 4D (the QBot): the state includes the speed v, read from the odometry's twist; the
+filter returns an (a, w) per sub-step, and the node turns them into speeds from the measured v as the model does
+(the speed follows a until v_min or v_max), publishing each sub-step's mean speed (the distance of the model's
+sub-step) with its turn rate.  Speed 0 before the start, at the goal, after a filter failure, and while a sensor is
 silent: when no scan or no odometry has arrived for ``sensor_timeout`` seconds
 (node clock, time of receipt) the robot stops and the rates are dropped until
 both come again; then the backup filter commits a new witness from where the
-robot stopped.  Dubins 3D robots only (the Burger): a constant speed and a turn
-rate; the QBot (Dubins 4D) runs in nav_core's ROS-free loop for now.
+robot stopped.
 
 Needs ``nav_core`` on PYTHONPATH; the filters also need fast-brt's
 ``fast_brt.query`` and ``fast_brt.corner`` (numpy only; on PYTHONPATH, or the
@@ -37,9 +39,9 @@ and ``fastbrt_markers`` (obstacle faces, convex / concave corners, filter
 region).  ``obstacle_events`` (std_msgs/String, one JSON object per event):
 obstacle detection events with stable ids (new / updated / merged / split /
 removed), faces with lengths, and corners, in world coordinates.
-``log_path``: CSV per period: t, x, y, theta, w_nom, w, decide_s (seconds to
-decide), scan_age (seconds since the newest integrated scan), intervened, interventions, corner_windows (in use), corner_solves,
-corner_seconds (cumulative solve time). ``fastbrt_markers`` also shows the
+``log_path``: CSV per period: t, x, y, theta (and v for 4D), w_nom, w (and a_nom, a, v_cmd for 4D: the first
+sub-step), decide_s (seconds to decide), scan_age (seconds since the newest integrated scan), intervened,
+interventions, corner_windows (in use), corner_solves, corner_seconds (cumulative solve time). ``fastbrt_markers`` also shows the
 usable part of every corrected corner window (green squares).
 """
 
@@ -92,10 +94,10 @@ class FastBrtNav(Node):
         g = lambda name: self.get_parameter(name).value
 
         self.profile = load_profile(g("robot")).require_ready()
-        if self.profile.dynamics != "dubins3d":
-            raise ValueError(f"fastbrt_nav drives Dubins 3D robots only (constant speed, turn rate); "
-                             f"{self.profile.name} is {self.profile.dynamics}: run it in nav_core's ROS-free loop "
-                             "(nav_core/scripts/run_sim.py --robot " + self.profile.name + ")")
+        if self.profile.dynamics not in ("dubins3d", "dubins4d"):
+            raise ValueError(f"fastbrt_nav drives Dubins 3D and 4D robots; {self.profile.name} is "
+                             f"{self.profile.dynamics}")
+        self.four = self.profile.dynamics == "dubins4d"
         self.sensor_timeout = float(g("sensor_timeout"))
         self.goal = np.array(g("goal"), float)
         self.goal_radius = float(g("goal_radius"))
@@ -120,12 +122,14 @@ class FastBrtNav(Node):
             self.safety = make_filter(self.profile, g("filter"), g("v0") or None, **kw)
 
         self.pose = None                          # world frame (x, y, theta), newest
+        self.speed = 0.0                          # forward speed from the odometry's twist (Dubins 4D state)
         self.history = PoseHistory()              # recent poses with their time stamps
         self.scans = []                           # scans not integrated yet: (time stamp, angles, ranges)
         self.scan_time = None                     # time stamp of the newest integrated scan
         self.state = "waiting"                    # waiting | driving | silent (a sensor timed out) | reached | stopped
         self.scan_rx = self.odom_rx = None        # node clock (s) when the last scan / odometry arrived
-        self.queue = []                           # turn rates of this period, one per sub-step
+        self.queue = []                           # (speed, turn rate, model end speed) per sub-step of this period
+        self.speed_offset = 0.0                   # model end speed - commanded speed of the sub-step being driven
         self.period_start = 0.0                   # time (s) the rates of this period start
         self.log = []
         self.log_path = g("log_path")
@@ -144,8 +148,10 @@ class FastBrtNav(Node):
         self.sub_dt = dt / n_sub
         self.create_timer(dt, self.on_control)
         self.create_timer(self.sub_dt, self.on_sub_step)
+        ph = self.profile.phys
+        speed = (f"v [{ph['v_min']}, {ph['v_max']}] m/s, a_max {ph['a_max']} m/s^2" if self.four else f"v {ph['v']} m/s")
         self.get_logger().info(
-            f"robot {self.profile.name}: v {self.profile.phys['v']} m/s, w_max {self.profile.phys['w_max']} rad/s, "
+            f"robot {self.profile.name}: {speed}, w_max {ph['w_max']} rad/s, "
             f"sensing {self.profile.sensor.range} m, ctrl {dt} s; nominal {g('nominal')}, filter {g('filter')} "
             f"({g('unknown')}, {g('primitives')}, corners "
             f"{getattr(self.safety, 'corners', False)} {g('corner_mode')}); goal {self.goal.tolist()}")
@@ -155,6 +161,8 @@ class FastBrtNav(Node):
         q = msg.pose.pose.orientation
         p = msg.pose.pose.position
         self.pose = odom_to_world((p.x, p.y, yaw_from_quaternion(q.x, q.y, q.z, q.w)), self.spawn)
+        if self.four:                             # the twist is in the robot frame: forward speed
+            self.speed = float(msg.twist.twist.linear.x)
         self.odom_rx = self.now()
         self.history.add(stamp_seconds(msg.header.stamp.sec, msg.header.stamp.nanosec), self.pose)
 
@@ -187,6 +195,9 @@ class FastBrtNav(Node):
                 self.safety.restart()
             self.state = "driving"
         x = self.pose.copy()
+        if self.four:                             # the model's speed: odometry follows the commanded mean speed
+            ph = self.profile.phys
+            x = np.r_[x, np.clip(self.speed + self.speed_offset, ph["v_min"], ph["v_max"])]
         s = self.profile.sensor
         for stamp, angles, ranges in self.scans:  # each scan at the LiDAR pose at its own time
             pose = self.history.at(stamp) if len(self.history) else x
@@ -201,15 +212,14 @@ class FastBrtNav(Node):
             self.finish("reached", f"goal reached at {x[:2].round(3).tolist()}")
             return
         t = time.perf_counter()
-        w_nom = self.nominal.control(x, self.goal, self.grid)
+        u_nom = self.nominal.control(x, self.goal, self.grid)
         before = getattr(self.safety, "interventions", 0)
         try:
-            ws = np.atleast_1d(w_nom if self.safety is None else self.safety(x, w_nom, self.grid))
+            us = u_nom if self.safety is None else self.safety(x, u_nom, self.grid)
         except RuntimeError as e:                 # no certificate at the start, unsupported case, filter failure
             self.finish("stopped", f"filter stopped the robot: {e}")
             return
-        w_max = self.profile.phys["w_max"]
-        self.queue = [float(np.clip(w, -w_max, w_max)) for w in ws]
+        self.queue = self.commands(np.asarray(us, float), x)
         self.period_start = self.get_clock().now().nanoseconds * 1e-9
         if self.state == "waiting":
             self.state = "driving"
@@ -217,12 +227,41 @@ class FastBrtNav(Node):
         f = self.safety
         model = getattr(f, "model", None)
         now = self.get_clock().now().nanoseconds * 1e-9
-        self.log.append((self.elapsed(), *x.tolist(), float(w_nom), self.queue[0], time.perf_counter() - t,
+        if self.four:
+            u0 = np.asarray(us, float).reshape(-1, 2)[0]
+            cmd = (float(u_nom[1]), self.queue[0][1], float(u_nom[0]), float(u0[0]), self.queue[0][0])
+        else:
+            cmd = (float(np.ravel(u_nom)[0]), self.queue[0][1])
+        self.log.append((self.elapsed(), *x.tolist(), *cmd, time.perf_counter() - t,
                          round(now - self.scan_time, 3),
                          int(getattr(f, "interventions", 0) > before), getattr(f, "interventions", 0),
                          len(getattr(model, "corners", []) or []), getattr(f, "corner_solves", 0),
                          round(getattr(f, "corner_seconds", 0.0), 3)))
         self.publish_viz()
+
+    def commands(self, us: np.ndarray, x: np.ndarray) -> list:
+        """(speed, turn rate, model end speed) per sub-step. Dubins 3D: the profile's constant speed and the filter's
+        turn rates. Dubins 4D: from the speed x[3], each (a, w) held over a sub-step moves the speed as the model does
+        (Dubins4D.step_batch: it follows a until v_min or v_max); the command is the sub-step's mean speed, so the
+        robot covers the model's distance, and the odometry then reports that mean speed, not the model's speed at
+        the end of the sub-step: the next period adds the difference (``speed_offset``, a_max·h/2 = 1.25 cm/s at
+        most), otherwise while speeding up the filter would take the robot to be slower than the model and
+        underestimate its braking distance (by about v·h/2 = 2 cm at 0.8 m/s)."""
+        ph = self.profile.phys
+        if not self.four:
+            return [(float(ph["v"]), float(np.clip(w, -ph["w_max"], ph["w_max"])), float(ph["v"]))
+                    for w in np.ravel(us)]
+        us = np.clip(us.reshape(-1, 2), [-ph["a_max"], -ph["w_max"]], [ph["a_max"], ph["w_max"]])
+        h = self.profile.ctrl_dt / len(us)
+        v = float(np.clip(x[3], ph["v_min"], ph["v_max"]))
+        out = []
+        for a, w in us:
+            limit = ph["v_max"] if a > 0 else ph["v_min"]
+            t1 = min(max((limit - v) / a, 0.0), h) if a != 0 else h
+            v1 = v + a * t1 if a != 0 else v
+            out.append(((0.5 * (v + v1) * t1 + v1 * (h - t1)) / h, float(w), v1))
+            v = v1
+        return out
 
     def now(self) -> float:
         return self.get_clock().now().nanoseconds * 1e-9
@@ -242,11 +281,13 @@ class FastBrtNav(Node):
         the two timers can fire in either order at a period boundary); after the last sub-step the last rate is
         held until the next period."""
         cmd = Twist()
+        self.speed_offset = 0.0
         if self.state == "driving" and self.queue:
             now = self.get_clock().now().nanoseconds * 1e-9
             k = int((now - self.period_start) / self.sub_dt + 1e-6)
-            cmd.linear.x = float(self.profile.phys["v"])
-            cmd.angular.z = self.queue[min(max(k, 0), len(self.queue) - 1)]
+            speed, rate, end = self.queue[min(max(k, 0), len(self.queue) - 1)]
+            cmd.linear.x, cmd.angular.z = float(speed), float(rate)
+            self.speed_offset = float(end - speed)
         self.cmd_pub.publish(cmd)
 
     def finish(self, state: str, message: str):
@@ -261,8 +302,10 @@ class FastBrtNav(Node):
             return
         with open(self.log_path, "w", newline="") as f:
             w = csv.writer(f)
-            w.writerow(["t", "x", "y", "theta", "w_nom", "w", "decide_s", "scan_age", "intervened", "interventions",
-                        "corner_windows", "corner_solves", "corner_seconds"])
+            w.writerow(["t", "x", "y", "theta"] + (["v"] if self.four else []) + ["w_nom", "w"]
+                       + (["a_nom", "a", "v_cmd"] if self.four else [])
+                       + ["decide_s", "scan_age", "intervened", "interventions", "corner_windows", "corner_solves",
+                          "corner_seconds"])
             w.writerows(self.log)
         self.get_logger().info(f"wrote {self.log_path}")
 

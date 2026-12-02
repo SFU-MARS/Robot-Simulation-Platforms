@@ -137,7 +137,8 @@ The QBot can brake to a stop, so the union of single-face BRTs is already close 
 
 ## 11.6 Platform work not yet done
 
-- [ ] QBot ROS / Gazebo adapter: read `v` from odometry and convert `(a, w)` into platform commands;
+- [x] QBot ROS / Gazebo adapter: read `v` from odometry and convert `(a, w)` into platform commands; Gazebo Classic model ([15.9](15_qbot_dubins4d.md#159-ros-node-and-gazebo-2026-12-01));
+- [ ] run the QBot in Gazebo on the desktop ([14.8](14_ros2_desktop_test.md#148-qbot-dubins-4d-in-gazebo-classic)); real QBot: LiDAR 90° mounting yaw, Quanser driver topics, Jetson timing;
 - [ ] measure 4D query and corner solve latency on the Jetson Orin Nano;
 - [ ] Crazyflie / 6D dynamics, sensor model and simulator integration;
 - [ ] height-band projection from 3D point clouds to 2D obstacle geometry;

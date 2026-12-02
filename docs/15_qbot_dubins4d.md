@@ -2,7 +2,7 @@
 
 Started 2026-11-23. Once the whole pipeline worked for the Burger (constant-speed Dubins 3D), the same method was carried over to the QBot: a robot that can accelerate, brake and reverse, with speed v as an extra state dimension.
 
-The conclusion first: the QBot supports the offline 4D `V₀`, 4D MPPI, four filter modes and the stop witness. `backup` / `hj_backup` had no collisions in the recorded batches. 4D corner correction is implemented; with cost-based window merging ([16 §16.9](16_safety_conditions.md)) the solve time per control period is below 0.1 s, but the benefit is small for a robot that can brake, so it stays off by default; the QBot ROS adapter is not done yet.
+The conclusion first: the QBot supports the offline 4D `V₀`, 4D MPPI, four filter modes and the stop witness. `backup` / `hj_backup` had no collisions in the recorded batches. 4D corner correction is implemented; with cost-based window merging ([16 §16.9](16_safety_conditions.md)) the solve time per control period is below 0.1 s, but the benefit is small for a robot that can brake, so it stays off by default. The ROS node drives the QBot too, with a simplified QBot model for Gazebo Classic (15.9); it has not run in Gazebo yet.
 
 ## 15.1 Robot and units
 
@@ -125,7 +125,11 @@ Single runs (`run_sim.py --robot qbot`, arena, MPPI): `backup`, `hj`, `hj_backup
 
 - **pursuit freezes easily**: pursuit does not look at the map and keeps heading at obstacles; the 4D way out is to stop, and after stopping pursuit still points the same way, so the robot stays stopped (timeout). 3D does not have this, because its way out is circling and the robot keeps moving. This is a problem of the nominal controller.
 - **latency of the 4D corner correction**: one window takes 0.6–1.2 s (numba), see 15.8; with cost-based window merging, waiting drops 8–10× and the solve time per period is 0.06–0.08 s ([16 §16.9](16_safety_conditions.md)).
-- **ROS node**: `fastbrt_nav` supports only 3D so far. 4D needs the speed from `/odom`, integration of (a, ω) into the (v, ω) of `cmd_vel`, and a Gazebo model of the QBot.
+- **ROS node**: 4D support and the Gazebo Classic model are done (15.9), to be run on the desktop ([14.8](14_ros2_desktop_test.md#148-qbot-dubins-4d-in-gazebo-classic)). Before the real robot:
+  - the real LiDAR is turned 90° (`laser_joint` yaw 1.5708 in hj_nav_ws), while the node assumes scan angle 0 = robot heading: add the mounting yaw to the profile / node;
+  - the Quanser ROS 2 driver: check that it takes `geometry_msgs/Twist` on `/cmd_vel` and publishes `/odom` from zero at the start, with the forward speed in the twist;
+  - timing on the QBot's Jetson (`decide_s` against the 0.1 s period);
+  - the real scan has about 1680 points per turn: check `decide_s` of the mapping step.
 
 ## 15.8 4D corner correction (2026-11-23)
 
@@ -168,3 +172,37 @@ Closed loop (`hj` + pursuit, from the concave corner): `delayed` 24 solves, mean
 2026-12-01: the second problem (queueing and latency) is largely solved by cost-based window merging: one larger window per obstacle is cheaper than several standard windows, and waiting drops 8–10×; see [16 §16.9](16_safety_conditions.md).
 
 For the batches after the re-solve rules changed (frontier faces kept out of windows, only the geometry inside the window compared, a tolerance of 1.5 cells) and the range / speed / latency analysis, see [16](16_safety_conditions.md).
+
+## 15.9 ROS node and Gazebo (2026-12-01)
+
+The conclusion first: `fastbrt_nav` drives the QBot with the same loop as the Burger; only the state (with v) and the conversion of the filter's (a, ω) into `/cmd_vel` are new. In the ROS-free emulation MPPI + `hj_backup` crosses the arena without collision; Gazebo runs are next ([14.8](14_ros2_desktop_test.md#148-qbot-dubins-4d-in-gazebo-classic)).
+
+**Node** ([`nav_node.py`](../ros2/fastbrt_nav/fastbrt_nav/nav_node.py)):
+
+| Step | Burger (3D) | QBot (4D) |
+| --- | --- | --- |
+| state | pose from `/odom` | pose + forward speed v from the `/odom` twist |
+| filter output per sub-step | ω | (a, ω) |
+| `/cmd_vel` per sub-step | (constant v, ω) | (mean speed of the sub-step under a, ω), speed clipped to [v_min, v_max] |
+| speed for the next period | — | odometry speed + (model end speed − commanded mean speed) |
+
+Why the last row: a robot driven by speed commands follows the mean speed, so its odometry reports the mean speed, while the model's state is the speed at the end of the sub-step. When accelerating, the measured speed is lower by a·h/2 (1.25 cm/s at most), and the filter underestimates the braking distance by about v·h/2 (2 cm at 0.8 m/s). In the emulation this was enough for `pursuit + hj_backup` to touch the L (−0.5 cm) and for `pursuit + hj` to go 2.4 cm in; with the correction the minimum clearances are 7.6 cm and 1.4 cm. Commanding the end speed instead also removes the touches, but then the robot runs ahead of the model and every run timed out.
+
+ROS-free emulation, arena, spawn (−1.2, 0, 0), goal (1.2, −1.2), radius 0.2 m, t_max 40 s:
+
+| nominal + filter | Outcome | Time (s) | Interventions | Minimum clearance (cm) |
+| --- | --- | --- | --- | --- |
+| pursuit + none | collision (first contact 1.9 s) | — | 0 | −15.1 |
+| MPPI + none | reached | 5.0 | 0 | 5.9 |
+| MPPI + backup | reached | 5.0 | 1 | 6.9 |
+| MPPI + hj | reached | 6.7 | 11 | 9.5 |
+| MPPI + hj_backup | reached | 7.2 | 21 | 8.3 |
+| pursuit + backup | timeout | — | 387 | 7.9 |
+| pursuit + hj_backup | timeout | — | 371 | 7.6 |
+
+The pursuit timeouts are the known freeze of 15.7 (pursuit keeps pointing at the obstacle after the stop), not a ROS problem.
+
+**Gazebo model** (`turtlebot3_controls/models/qbot/`, Gazebo Classic only): cylinder base with the profile's footprint radius 0.285 m, `gazebo_ros_diff_drive` (track 0.390 m, wheel radius 0.04445 m, odometry from the wheel encoders, so it starts at zero at the spawn pose), `gazebo_ros_ray_sensor` LiDAR at (0.221, 0, 0.207) m facing forward, 360 beams at 10 Hz. Dimensions from `robots/qbot.yaml` and the hand-measured URDF of hj_nav_ws (`src/robot_utils/description`), which has no Gazebo plugins (their Gazebo runs used a TurtleBot3 Waffle). Launch: `ros2 launch fastbrt_nav fastbrt_nav.launch.py robot:=qbot`.
+
+**Burger fix found on the way**: `gazebo_ros_diff_drive` publishes the Gazebo world pose as odometry by default (`odometry_source` 1); the TurtleBot3 models keep that default, so in Gazebo Classic the node moved the Burger's pose by the spawn pose twice. The Burger's Classic launch file now spawns it with `odometry_source` 0 ([14.3](14_ros2_desktop_test.md#step-3-build)).
+

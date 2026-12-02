@@ -1,0 +1,188 @@
+<?xml version="1.0"?>
+<!--
+  Quanser QBot Platform for Gazebo Classic (ROS 2 Humble): a simplified model with the gazebo_ros plugins the
+  fastbrt_nav node needs: /cmd_vel (geometry_msgs/Twist) and /odom (with the odom -> base_footprint tf) from the
+  diff-drive plugin, /scan (sensor_msgs/LaserScan, frame base_scan) from the ray sensor.
+
+  Dimensions: robots/qbot.yaml (footprint radius 0.285 m, wheel track 0.390 m, LiDAR 0.221 m ahead of the wheel axle
+  and 0.207 m high, from the QLabs QBot Platform docs) and the hand-measured URDF of hj_nav_ws
+  (src/robot_utils/description: chassis 0.575 x 0.500 x 0.192 m, 14.6 kg, wheel radius 0.04445 m, two casters).
+  The chassis collision is the profile's footprint circle (radius 0.285 m), so Gazebo's collisions match the
+  navigation's robot model. The model frame is the wheel-axle centre on the ground (the profile's base frame).
+
+  Differences from the real robot, on purpose: the LiDAR is mounted facing forward (the real one is turned 90 deg,
+  laser_joint rpy 0 0 1.5708 in hj_nav_ws; the node assumes scan angle 0 = robot heading), with 360 beams at 10 Hz
+  (the real scan has about 1680 points per turn); the hexagonal base is a cylinder.
+-->
+<sdf version="1.6">
+  <model name="qbot">
+    <pose>0 0 0 0 0 0</pose>
+
+    <link name="base_footprint"/>
+
+    <link name="base_link">
+      <inertial>
+        <pose>0 0 0.126 0 0 0</pose>
+        <mass>14.6</mass>
+        <inertia>
+          <ixx>0.3413</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.3413</iyy><iyz>0</iyz>
+          <izz>0.5929</izz>
+        </inertia>
+      </inertial>
+
+      <collision name="chassis_collision">
+        <pose>0 0 0.126 0 0 0</pose>
+        <geometry><cylinder><radius>0.285</radius><length>0.192</length></cylinder></geometry>
+      </collision>
+      <visual name="chassis_visual">
+        <pose>0 0 0.126 0 0 0</pose>
+        <geometry><cylinder><radius>0.285</radius><length>0.192</length></cylinder></geometry>
+        <material>
+          <ambient>0.15 0.15 0.15 1</ambient><diffuse>0.2 0.2 0.2 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- two passive casters, front and back, frictionless -->
+      <collision name="front_caster_collision">
+        <pose>0.20 0 0.03 0 0 0</pose>
+        <geometry><sphere><radius>0.03</radius></sphere></geometry>
+        <surface><friction><ode><mu>0.0</mu><mu2>0.0</mu2></ode></friction></surface>
+      </collision>
+      <collision name="back_caster_collision">
+        <pose>-0.20 0 0.03 0 0 0</pose>
+        <geometry><sphere><radius>0.03</radius></sphere></geometry>
+        <surface><friction><ode><mu>0.0</mu><mu2>0.0</mu2></ode></friction></surface>
+      </collision>
+
+      <!-- 2D LiDAR: 0.221 m ahead of the axle, 0.207 m high (robots/qbot.yaml sensor.offset, sensor.height) -->
+      <visual name="lidar_visual">
+        <pose>0.221 0 0.207 0 0 0</pose>
+        <geometry><cylinder><radius>0.03965</radius><length>0.039</length></cylinder></geometry>
+        <material>
+          <ambient>0.02 0.02 0.02 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse>
+        </material>
+      </visual>
+      <sensor name="qbot_lidar" type="ray">
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+        <pose>0.221 0 0.207 0 0 0</pose>
+        <update_rate>10</update_rate>
+        <ray>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1.000000</resolution>
+              <min_angle>0.000000</min_angle>
+              <max_angle>6.265732</max_angle>
+            </horizontal>
+          </scan>
+          <range>
+            <min>0.150000</min>
+            <max>12.0</max>
+            <resolution>0.010000</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.01</stddev>
+          </noise>
+        </ray>
+        <plugin name="qbot_laserscan" filename="libgazebo_ros_ray_sensor.so">
+          <ros>
+            <remapping>~/out:=scan</remapping>
+          </ros>
+          <output_type>sensor_msgs/LaserScan</output_type>
+          <frame_name>base_scan</frame_name>
+        </plugin>
+      </sensor>
+    </link>
+
+    <link name="wheel_left_link">
+      <pose>0 0.195 0.04445 -1.5708 0 0</pose>
+      <inertial>
+        <mass>0.5</mass>
+        <inertia>
+          <ixx>0.00028</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.00028</iyy><iyz>0</iyz>
+          <izz>0.00049</izz>
+        </inertia>
+      </inertial>
+      <collision name="wheel_left_collision">
+        <geometry><cylinder><radius>0.04445</radius><length>0.026</length></cylinder></geometry>
+        <surface>
+          <friction><ode><mu>1.0</mu><mu2>1.0</mu2><fdir1>0 0 1</fdir1></ode></friction>
+          <contact><ode><soft_cfm>0</soft_cfm><soft_erp>0.2</soft_erp><kp>1e7</kp><kd>1</kd><min_depth>0.001</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="wheel_left_visual">
+        <geometry><cylinder><radius>0.04445</radius><length>0.026</length></cylinder></geometry>
+        <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material>
+      </visual>
+    </link>
+
+    <link name="wheel_right_link">
+      <pose>0 -0.195 0.04445 -1.5708 0 0</pose>
+      <inertial>
+        <mass>0.5</mass>
+        <inertia>
+          <ixx>0.00028</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.00028</iyy><iyz>0</iyz>
+          <izz>0.00049</izz>
+        </inertia>
+      </inertial>
+      <collision name="wheel_right_collision">
+        <geometry><cylinder><radius>0.04445</radius><length>0.026</length></cylinder></geometry>
+        <surface>
+          <friction><ode><mu>1.0</mu><mu2>1.0</mu2><fdir1>0 0 1</fdir1></ode></friction>
+          <contact><ode><soft_cfm>0</soft_cfm><soft_erp>0.2</soft_erp><kp>1e7</kp><kd>1</kd><min_depth>0.001</min_depth></ode></contact>
+        </surface>
+      </collision>
+      <visual name="wheel_right_visual">
+        <geometry><cylinder><radius>0.04445</radius><length>0.026</length></cylinder></geometry>
+        <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material>
+      </visual>
+    </link>
+
+    <joint name="base_joint" type="fixed">
+      <parent>base_footprint</parent>
+      <child>base_link</child>
+    </joint>
+
+    <joint name="wheel_left_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>wheel_left_link</child>
+      <axis><xyz>0 0 1</xyz></axis>
+    </joint>
+
+    <joint name="wheel_right_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>wheel_right_link</child>
+      <axis><xyz>0 0 1</xyz></axis>
+    </joint>
+
+    <!-- /cmd_vel in, /odom and odom -> base_footprint out. Limits: robots/qbot.yaml (wheel_v_max 1.5 m/s);
+         max_wheel_acceleration (m/s^2 at the wheel) is well above a_max = 0.5 so the commanded speeds are followed.
+         odometry_source 0 (wheel encoders): odometry starts at zero at the spawn pose, as on the real robot and in
+         the new Gazebo; the plugin's default 1 publishes the Gazebo world pose instead, which the node would move
+         by the spawn pose a second time -->
+    <plugin name="qbot_diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <ros></ros>
+      <update_rate>50</update_rate>
+      <left_joint>wheel_left_joint</left_joint>
+      <right_joint>wheel_right_joint</right_joint>
+      <wheel_separation>0.390</wheel_separation>
+      <wheel_diameter>0.0889</wheel_diameter>
+      <max_wheel_torque>20</max_wheel_torque>
+      <max_wheel_acceleration>2.0</max_wheel_acceleration>
+      <command_topic>cmd_vel</command_topic>
+      <odometry_source>0</odometry_source>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>false</publish_wheel_tf>
+      <odometry_topic>odom</odometry_topic>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+    </plugin>
+  </model>
+</sdf>

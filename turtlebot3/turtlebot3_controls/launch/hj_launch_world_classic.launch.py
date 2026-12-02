@@ -4,6 +4,11 @@ Gazebo Classic (ROS 2 Humble, Ubuntu 22.04) version of hj_launch_world.launch.py
 TurtleBot3 at (x_pose, y_pose, yaw_pose), with the gazebo_ros plugins of the turtlebot3_gazebo models (humble
 branch): /scan, /odom (and the odom -> base_footprint tf), /cmd_vel (geometry_msgs/Twist), /imu, /joint_states.
 
+The TurtleBot3 models publish the Gazebo world pose as odometry (gazebo_ros_diff_drive's default odometry_source 1),
+while fastbrt_nav expects odometry that starts at zero at the spawn pose (as on the real robot and in the new
+Gazebo): the robot is spawned from a copy of its model.sdf with odometry_source 0 (wheel encoders) in the temporary
+folder.
+
 The worlds are written for the new Gazebo (gz sim) and name its world plugins (gz-sim-physics-system, ...), which
 Gazebo Classic cannot load: they are left out of a copy of the world in the temporary folder. Everything else in
 the worlds (boxes, ground, light, ODE physics) is plain SDF 1.6.
@@ -37,6 +42,18 @@ def classic_world(path: str) -> str:
     return out
 
 
+def encoder_odometry_model(path: str) -> str:
+    """A copy of the robot model whose diff drive integrates the wheel encoders, in the temporary folder."""
+    with open(path) as f:
+        text = f.read()
+    if "<odometry_source>" not in text:
+        text = text.replace("<publish_odom>", "<odometry_source>0</odometry_source>\n      <publish_odom>", 1)
+    out = os.path.join(tempfile.gettempdir(), "encoder_odom_" + os.path.basename(os.path.dirname(path)) + ".sdf")
+    with open(out, "w") as f:
+        f.write(text)
+    return out
+
+
 def launch_setup(context):
     a = lambda name: LaunchConfiguration(name).perform(context)
     gazebo_ros = get_package_share_directory("gazebo_ros")
@@ -52,7 +69,7 @@ def launch_setup(context):
             launch_arguments={"use_sim_time": use_sim_time}.items()),
         Node(package="gazebo_ros", executable="spawn_entity.py", output="screen",
              arguments=["-entity", os.environ["TURTLEBOT3_MODEL"],
-                        "-file", os.path.join(tb3_gazebo, "models", model, "model.sdf"),
+                        "-file", encoder_odometry_model(os.path.join(tb3_gazebo, "models", model, "model.sdf")),
                         "-x", a("x_pose"), "-y", a("y_pose"), "-z", "0.01", "-Y", a("yaw_pose")]),
     ]
     if a("gui").lower() == "true":

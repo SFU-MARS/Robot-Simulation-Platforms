@@ -8,7 +8,7 @@ The robot navigates an **unknown** map with a nominal controller (pursuit or MPP
 
 Robots:
 - TurtleBot3 Burger: Dubins3D, constant speed; this one is ready.
-- QBot (Quanser QBot Platform): Dubins4D (x, y, θ, v), control (a, w); offline V0, the ROS-free closed loop and the 4D corner correction (numba optional) are done (docs/15). It is off by default for 4D (small benefit for a robot that can brake); with `corner_grouping="cost"` it fits the control period (docs/16 §16.9). ROS not yet.
+- QBot (Quanser QBot Platform): Dubins4D (x, y, θ, v), control (a, w); offline V0, the ROS-free closed loop and the 4D corner correction (numba optional) are done (docs/15). It is off by default for 4D (small benefit for a robot that can brake); with `corner_grouping="cost"` it fits the control period (docs/16 §16.9). The ROS node drives it and a simplified Gazebo Classic model exists (`turtlebot3_controls/models/qbot`, docs/15 §15.9); not yet run in Gazebo.
 - Crazyflie: 6D; placeholder.
 
 ## Where code goes

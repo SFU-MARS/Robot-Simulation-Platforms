@@ -124,13 +124,14 @@ def drive(FastBrtNav, params, x0=(-0.8, -0.8, 0.2), goal=(0.7, 0.2), t_max=40.0,
     from nav_core.robots import ROBOTS_DIR
     from nav_core.sim import World
     from nav_core.sim.loop import unicycle_step
-    StubNode.preset = dict(params, spawn=list(x0), goal=list(goal))
+    StubNode.preset = dict(params, spawn=list(x0[:3]), goal=list(goal))
     node = FastBrtNav()
     p = node.profile
     world = World.from_sdf(ROBOTS_DIR.parent / p.world, plane_z=p.sensor.height)
     s = p.sensor
     angles = np.arange(s.n_rays) * s.fov / s.n_rays
-    x, worst = np.array(x0, float), np.inf
+    x, worst = np.array(x0[:3], float), np.inf
+    vel = 0.0                                                      # forward speed (the odometry twist)
     c, sn = math.cos(x0[2]), math.sin(x0[2])
     n_sub = 4
     h = p.ctrl_dt / n_sub
@@ -140,7 +141,8 @@ def drive(FastBrtNav, params, x0=(-0.8, -0.8, 0.2), goal=(0.7, 0.2), t_max=40.0,
         yaw = x[2] - x0[2]                                         # odometry starts at the spawn pose
         node.on_odom(Msg(header=Msg(stamp=stamp(t)),
                          pose=Msg(pose=Msg(position=Msg(x=c * d[0] + sn * d[1], y=-sn * d[0] + c * d[1]),
-                                           orientation=Msg(x=0.0, y=0.0, z=math.sin(yaw / 2), w=math.cos(yaw / 2))))))
+                                           orientation=Msg(x=0.0, y=0.0, z=math.sin(yaw / 2), w=math.cos(yaw / 2)))),
+                         twist=Msg(twist=Msg(linear=Msg(x=vel)))))
 
     def scan(t):
         xs = p.sensor_pose(x)
@@ -185,7 +187,8 @@ def drive(FastBrtNav, params, x0=(-0.8, -0.8, 0.2), goal=(0.7, 0.2), t_max=40.0,
             cmd = node.published["cmd_vel"][-1]
             v = cmd.linear.__dict__.get("x", 0.0)
             w = cmd.angular.__dict__.get("z", 0.0)
-            x = unicycle_step(x, v if isinstance(v, float) else 0.0, w if isinstance(w, float) else 0.0, h)
+            vel = v if isinstance(v, float) else 0.0               # the plant follows the commanded speed
+            x = unicycle_step(x, vel, w if isinstance(w, float) else 0.0, h)
             worst = min(worst, world.distance(x[None, :2])[0] - p.footprint_radius)
             node.sim_t += h
             publish(node.sim_t)
@@ -279,6 +282,43 @@ def test_node_stops_while_a_sensor_is_silent(node_class):
 
 
 def test_node_rejects_a_robot_it_cannot_drive(node_class):
-    StubNode.preset = dict(robot="qbot")
-    with pytest.raises(ValueError, match="Dubins 3D robots only"):
+    StubNode.preset = dict(robot="crazyflie")                  # a placeholder profile (6D, no dynamics yet)
+    with pytest.raises(RuntimeError, match="placeholder"):
         node_class()
+
+
+@pytest.mark.parametrize("filt", ["backup", "hj_backup"])
+def test_qbot_node_reaches_the_goal(node_class, filt, tmp_path):
+    """Dubins 4D through the node: speed from the odometry twist, (a, w) from the filter turned into speeds; the
+    QBot crosses its arena without collision, within its speed limits"""
+    from nav_core.robots import load_profile
+    from nav_core.safety.scene import REPO_ROOT
+    if not (REPO_ROOT / load_profile("qbot").base_value).is_file():
+        pytest.skip("no QBot V0 file (python scripts/fetch_v0.py --all in nav_core)")
+    log = tmp_path / "qbot.csv"
+    node, worst, _ = drive(node_class, dict(robot="qbot", filter=filt, goal_radius=0.2, log_path=str(log)),
+                           x0=(-1.2, 0.0, 0.0), goal=(1.2, -1.2), t_max=30.0)
+    assert node.state == "reached", node.state
+    assert worst > 0.0
+    speeds = [c.linear.__dict__.get("x", 0.0) for c in node.published["cmd_vel"]]
+    assert -0.2 - 1e-9 <= min(speeds) and max(speeds) <= 0.8 + 1e-9 and max(speeds) > 0.3
+    rows = list(csv.DictReader(open(log)))
+    assert rows and {"v", "a_nom", "a", "v_cmd"} <= set(rows[0])
+
+
+def test_qbot_commands_follow_the_speed_limits(node_class):
+    """(a, w) per sub-step -> mean speed per sub-step: the speed follows a and stops at v_max / v_min; the model's end
+    speed rides along (the next period's speed is the odometry's mean speed plus end - mean)"""
+    StubNode.preset = dict(robot="qbot", filter="none")
+    node = node_class()
+    h = node.profile.ctrl_dt / 2
+    cmds = node.commands(np.array([[0.5, 0.1], [0.5, -0.2]]), np.array([0.0, 0.0, 0.0, 0.78]))
+    t1 = (0.8 - 0.78) / 0.5                                        # v_max reached after 0.04 s of the 0.05 s
+    assert cmds[0] == (pytest.approx((0.5 * (0.78 + 0.8) * t1 + 0.8 * (h - t1)) / h), 0.1, pytest.approx(0.8))
+    slow = node.commands(np.array([[0.5, 0.0]]), np.array([0.0, 0.0, 0.0, 0.5]))
+    assert slow[0][0] == pytest.approx(0.5 + 0.5 * 0.5 * node.profile.ctrl_dt)   # below the limit: mean speed
+    assert slow[0][2] == pytest.approx(0.5 + 0.5 * node.profile.ctrl_dt)         # ... and the model's end speed
+    assert cmds[1] == (pytest.approx(0.8), -0.2, pytest.approx(0.8))   # saturated: holds v_max
+    back = node.commands(np.array([[-0.5, 0.0]] * 2), np.array([0.0, 0.0, 0.0, -0.19]))
+    assert back[-1][0] == pytest.approx(-0.2) and all(c[0] >= -0.2 - 1e-12 for c in back)   # holds v_min
+
