@@ -40,6 +40,8 @@ UNKNOWN / FREE / OCCUPIED cells
 
 这里做的不是 semantic object detection，也不是从单帧 point cloud 识别“桌子”或“箱子”。它只从累积网格中寻找 connected occupied components，并用少量直线把它们朝 free space 的边界包起来。
 
+想先看图：§18.13 用一个 box 和五个 boxes 把流程走一遍；需要写进 paper：§18.14 给出 algorithm 形式的描述。
+
 ## 18.2 输入：OccupancyGrid 里存了什么
 
 每个 grid cell 累积两个计数：
@@ -402,3 +404,129 @@ PYTHONPATH=. python scripts/detect_demo.py --noise 0.02 --range 0.8 --seed 2
 ```
 
 这样可以先区分问题来自 mapping、line fitting、footprint expansion，还是 tracking，而不是把所有异常都归到 “obstacle detection” 上。
+
+## 18.13 用图走一遍：一个 obstacle 和多个 obstacles
+
+先看结论：
+
+- **C-space face 的长度就是 primitive 的长度**：safety filter 在每条 C-space face（以及每条 frontier edge）上放一个 primitive，primitive rectangle 的长度 `L = ‖b − a‖`（短于 `L_min` 时对称延长），BRT 由 `V₀` 平移、旋转后减去只和 `L` 有关的常数得到。physical face 的 length 只用于日志和 events。
+- **obstacle 的个数由 connectivity 决定，不由 object 的个数决定**：接触或相距不超过 1 cell 的 objects 会合成一个 obstacle。
+- **safety filter 不看 obstacle ID**：所有 faces 都进 primitive union；local update 用 `find_corners` 在所有 faces 之间找 corners，也包括不同 obstacles 之间的近邻。
+
+三张图都由 [`detect_examples.py`](../nav_core/scripts/detect_examples.py) 生成（360-ray LiDAR，1 cm range noise，2 cm cells），用的是 navigation 里同一套 `OccupancyGrid`、`extract_obstacles` 和 `boundary_edges`。
+
+### 流程分步图
+
+![detection pipeline](figures/detect_pipeline.png)
+
+从左到右对应 §18.4 的阶段：
+
+1. **OccupancyGrid**：white = FREE，black = OCCUPIED，grey = UNKNOWN；黑色 cells 连成的一块就是一个 obstacle（阶段 A）。
+2. **contour 和 labels**：FREE mask 的 0.5 contour 是一串很密的 points；每个 point 看后方最近的 non-FREE cell，属于 obstacle（purple）或 unknown（frontier，orange）（阶段 B、C）。这个 box 已经看全，所以都是 purple。
+3. **simplification**：Douglas–Peucker、`snap_corners`、合并 `< 20°` 的 turns，得到几条 straight segments（green）。它们会切进一些 points（阶段 D）。
+4. **enclosing shift**：每条 segment 朝 free space 推到所有 points 都在它的 obstacle side，得到 physical faces（red，数字是 `Face.length`）；再加 robot radius `r` 得到 C-space faces（dash-dot），primitives 放在这上面（阶段 E、F 和 §18.5）。
+
+### 例子 1：一个 0.40 m × 0.20 m 的 box
+
+![example 1](figures/detect_example1_one_box.png)
+
+**(a) 只从南边看一次**：1 个 obstacle、3 个 physical faces。南边整条都在视野里，但估成 `0.32 m`，两端各有一个 `0.08 m` 的斜面：边界在两个 corners 拐进了 occlusion shadow，拐弯的部分被拟合成短 faces。三条合起来覆盖 x ∈ [−0.23, 0.22]，包住了看到的部分。box 的北侧和两侧还没看到，由 frontier edges（orange）封住。
+
+**(b) 绕一圈之后**：6 个 faces，而真实是 4 条 sides：
+
+| 真实 side | 估计 |
+| --- | --- |
+| 东 0.20 m | 0.24 m |
+| 西 0.20 m | 0.21 m |
+| 南 0.40 m | 0.32 + 0.12 m（noise 造成一个 21° 的 kink，刚好超过 20° 的合并阈值） |
+| 北 0.40 m | 0.39 + 0.10 m（西北角留下一个 residual chamfer） |
+
+这正是 §18.10 列的误差来源：faces 偏长（enclosing 和 grid discretization）、接近阈值的 kink、残余 chamfer。都是保守方向，但“一条 face 对应一条真实 side”并不总成立。
+
+### 例子 2：五个 boxes 变成三个 obstacles
+
+![example 2](figures/detect_example2_five_objects.png)
+
+真实情况：A（0.30 × 0.30）和 B（0.30 × 0.20）接触；C、D（0.20 × 0.20）之间有 2 cm gap；E（0.20 × 0.20）单独。五个 viewpoints 各扫一次：
+
+| objects | obstacle | faces | 说明 |
+| --- | --- | --- | --- |
+| A + B | 2 | 7 | 接触，合成一个；B 接到 A 的地方是一个 **concave corner**（green dot） |
+| C + D | 1 | 6 | 2 cm gap ≤ 1 cell，被 `bridge=1` 连上；西侧一条 `0.43 m` 的 face 横跨 C 和 D |
+| E | 3 | 4 | `0.24–0.26 m`，真实都是 `0.20 m` |
+
+由此可以看出：
+
+1. 合并之后，face length 描述的是合并体的外轮廓（例如 C + D 的 `0.43 m`），不再对应单个 object 的 side；但 robot 要绕开的本来就是外轮廓，safety 不受影响。
+2. 合并会产生 concave corner，这正是 primitive union 漏得最多、需要 local update 的地方（§18.11）。
+3. 小 object 的相对误差更大：E 每条 side 偏长 4–6 cm，相对约 20–30%，因为偏差是按 cells 计的固定量。
+
+`ObstacleTracker` 在这个地图上发出 3 个 `new` events，对应三个 obstacles。
+
+## 18.14 Algorithm 形式（paper 写法）
+
+### 问题设定
+
+robot pose 已知，每个 control period 得到一帧 2D scan。目标是维护一组线段 `F = {(a_k, b_k, n_k)}`（`n_k` 指向 free space），满足：
+
+1. **enclosing**：所有已观测到的 obstacle boundary points 都在线段的 obstacle side；
+2. **compact**：段数少、几何稳定，可以直接放 HJ primitives。
+
+### Algorithm 1：occupancy update（每帧 scan）
+
+```text
+Algorithm 1  OccupancyUpdate(grid, pose x_k = (p_k, θ_k), scan Z_k = {(φ_j, r_j)})
+ 1: for each ray j with r_j ≥ r_min and r_j ≠ NaN do
+ 2:     u_j ← (cos(θ_k + φ_j), sin(θ_k + φ_j));  ρ_j ← min(r_j, R)
+ 3:     if r_j < R then H ← H ∪ {cell(p_k + r_j u_j)}                  ▷ hit cell
+ 4:     P ← P ∪ {cell(p_k + t u_j) : 0 ≤ t < ρ_j − δ/2}                 ▷ traversed cells
+ 5: P ← P \ H;  drop from P every cell with hits > 0 that no ray passes within γδ of its centre   ▷ graze guard
+ 6: h_c ← h_c + 1 for c ∈ H;   m_c ← m_c + 1 for c ∈ P
+ 7: s(c) ← OCC if h_c ≥ τ (h_c + m_c) > 0;  FREE if h_c + m_c > 0;  else UNK      ▷ τ = 0.2
+```
+
+这是 known-pose counting model（reflection map）：`h / (h + m)` 估计 ray 在该 cell 被挡住的频率。
+
+### Algorithm 2：face extraction
+
+```text
+Algorithm 2  ExtractFaces(s, offset)                    ▷ offset = 0: physical, = r: C-space
+ 1: O ← {c : s(c) = OCC};  label ← CC₈(dilate₁(O)) ∩ O        ▷ obstacles = connected occupied components
+ 2: Γ ← MarchingSquares(1[s = FREE], level 1/2)              ▷ dense boundary polylines (closed or open)
+ 3: for each q ∈ Γ: ℓ(q) ← label(nearest non-FREE cell to q) ▷ 0 if UNK / outside: frontier
+ 4: split Γ into maximal runs of constant ℓ; give short 0-runs (≤ g vertices) between equal labels that label
+ 5: for each run ρ with ℓ(ρ) = i > 0 do
+ 6:     if ρ is closed then rotate ρ to start at the sharpest vertex of DP(ρ, ε)
+ 7:     V ← MergeShallow(SnapCorners(DP(ρ, ε)), ψ_min, 2ε)    ▷ a few straight segments
+ 8:     for each segment k = [v_k, v_k+1] of V do
+ 9:         n_k ← unit normal of the segment pointing into FREE space
+10:         Q_k ← points of ρ whose nearest segment is k
+11:         s_k ← max(0, max_{q ∈ Q_k} (q − v_k)·n_k) + offset    ▷ enclosing shift
+12:         line_k ← {x : (x − v_k)·n_k = s_k}
+13:     a, b ← intersections of consecutive lines; extend the free ends of an open run by offset
+14:     emit faces (a_k, b_k, n_k, i) with ‖b_k − a_k‖ ≥ min_len, and a corner where turn ≥ ψ_min
+15: return faces, corners
+```
+
+参数：`ε = 1.5 cells`，`ψ_min = 20°`，`g = 4`，`min_len = 1 cell`。第 1 行对应流程图第 1 步，第 2–4 行对应第 2 步，第 6–7 行对应第 3 步，第 8–14 行对应第 4 步。
+
+### Algorithm 3：primitive placement
+
+```text
+Algorithm 3  PlacePrimitives(C-space faces F_c, frontier edges F_u, V₀)
+ 1: for each segment f = (a, b, n) ∈ F_c ∪ F_u do
+ 2:     L ← max(‖b − a‖, L_min);  g_f ← (centre behind the face by half the thickness, heading of b − a)
+ 3:     V_f(x) ← V₀(g_f⁻¹ x) − shift(L)                        ▷ BRT of a rectangle of length L
+ 4: V(x) ← min_f V_f(x);  repair V at corners by the stationary local update
+```
+
+### 性质
+
+> **Proposition (enclosing).** For every observed boundary point `q` of run `ρ` assigned to face `k`, `(q − a_k)·n_k ≤ s_k − offset`: all observed obstacle boundary points lie on the obstacle side of the face's line, and a C-space face keeps an extra margin `offset = r`.
+
+这只对**已观测到的** boundary 成立。没看到的 surfaces 不在任何 face 里，靠 frontier edges（`unknown="occupied"`）进入 safety model。
+
+### 可直接改写的段落
+
+> We maintain a known-pose occupancy grid with a counting model: each cell accumulates the number of LiDAR rays that end in it (hits) and that traverse it (passes), and is classified as occupied when the hit ratio exceeds τ = 0.2. Obstacles are the 8-connected components of occupied cells after a one-cell dilation, so touching objects form a single obstacle. We extract the boundary of the free space as the 1/2-level set of the free-cell indicator, label each boundary point by the component of its nearest non-free cell (or as frontier when that cell is unobserved), and fit each obstacle-labelled run with a few straight segments (Douglas–Peucker with tolerance 1.5 cells, corner snapping, and merging of turns below 20°). Each segment is then translated along its free-space normal by the largest deviation of the boundary points it represents, so that every observed boundary point lies on the obstacle side; consecutive translated lines are intersected to obtain the face endpoints. Translating by an additional robot radius r yields configuration-space faces, on each of which we place a primitive whose length equals the face length.
+
