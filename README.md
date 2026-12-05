@@ -53,24 +53,6 @@ source install/setup.bash
 ros2 run turtlebot3_controls controls_keyboard
 ```
 
-In `turtlebot3/turtlebot3_simulations/turtlebot3_gazebo/params/turtlebot3_waffle_bridge.yaml` (or burger equivalent), change `TwistStamped` to `Twist`
-```
-- ros_topic_name: "cmd_vel"
-  gz_topic_name: "cmd_vel"
-  ros_type_name: "geometry_msgs/msg/TwistStamped"
-  gz_type_name: "gz.msgs.Twist"
-  direction: ROS_TO_GZ
-```
-Also add this parameter to allow the simulation to view the robot's state
-```
-# Bridge for HJ reach-avoid controller
-- ros_topic_name: "/world/hj_reach_target/dynamic_pose/info"
-  gz_topic_name: "/world/hj_reach_target/dynamic_pose/info"
-  ros_type_name: "tf2_msgs/msg/TFMessage"
-  gz_type_name: "gz.msgs.Pose_V"
-  direction: GZ_TO_ROS
-```
-
 ### Reset position
 ```
 ign service -s /world/hj_reach_target/set_pose \
