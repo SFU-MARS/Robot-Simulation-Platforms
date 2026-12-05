@@ -1,13 +1,11 @@
 import subprocess
 import time
 
-import os
 import json
 import numpy as np
+import json
 
-
-
-for i in np.arange(0.7, 0.8, 0.01):
+for i in np.arange(0.7, 0.8, 0.05):
     config = {
 
         "velocity": i,
@@ -23,5 +21,4 @@ for i in np.arange(0.7, 0.8, 0.01):
     sim_run = subprocess.run(f"bash test_simulation.sh", shell=True, check=True, stderr=subprocess.DEVNULL)
     time.sleep(1)  # Wait for a second before the next iteration
 
-    with open("results.txt", "r") as f:
-            print(f.read())
+

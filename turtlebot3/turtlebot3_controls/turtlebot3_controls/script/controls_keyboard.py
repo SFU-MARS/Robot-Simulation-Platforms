@@ -34,11 +34,14 @@
 import os
 import select
 import json
+import math
+import subprocess
 import sys
 from rclpy.node import Node
 
 from geometry_msgs.msg import Twist
 from geometry_msgs.msg import TwistStamped
+from tf2_msgs.msg import TFMessage
 import rclpy
 from rclpy.clock import Clock
 from rclpy.qos import QoSProfile
@@ -60,73 +63,10 @@ ANG_VEL_STEP_SIZE = 0.1
 
 TURTLEBOT3_MODEL = os.environ['TURTLEBOT3_MODEL']
 
-msg = """
-Control Your TurtleBot3!
----------------------------
-Moving around:
-        w
-   a    s    d
-        x
 
-w/x : increase/decrease linear velocity (Burger : ~ 0.22, Waffle and Waffle Pi : ~ 0.26)
-a/d : increase/decrease angular velocity (Burger : ~ 2.84, Waffle and Waffle Pi : ~ 1.82)
-
-space key, s : force stop
-
-CTRL-C to quit
-"""
-
-e = """
-Communications Failed
-"""
-
-
-
-def print_vels(target_linear_velocity, target_angular_velocity):
-    print('currently:\tlinear velocity {0}\t angular velocity {1} '.format(
-        target_linear_velocity,
-        target_angular_velocity))
-
-
-def make_simple_profile(output_vel, input_vel, slop):
-    if input_vel > output_vel:
-        output_vel = min(input_vel, output_vel + slop)
-    elif input_vel < output_vel:
-        output_vel = max(input_vel, output_vel - slop)
-    else:
-        output_vel = input_vel
-
-    return output_vel
-
-
-def constrain(input_vel, low_bound, high_bound):
-    if input_vel < low_bound:
-        input_vel = low_bound
-    elif input_vel > high_bound:
-        input_vel = high_bound
-    else:
-        input_vel = input_vel
-
-    return input_vel
-
-
-def check_linear_limit_velocity(velocity):
-    if TURTLEBOT3_MODEL == 'burger':
-        return constrain(velocity, -BURGER_MAX_LIN_VEL, BURGER_MAX_LIN_VEL)
-    else:
-        return constrain(velocity, -WAFFLE_MAX_LIN_VEL, WAFFLE_MAX_LIN_VEL)
-
-
-def check_angular_limit_velocity(velocity):
-    if TURTLEBOT3_MODEL == 'burger':
-        return constrain(velocity, -BURGER_MAX_ANG_VEL, BURGER_MAX_ANG_VEL)
-    else:
-        return constrain(velocity, -WAFFLE_MAX_ANG_VEL, WAFFLE_MAX_ANG_VEL)
 
 def publish_command(pub, linear_vel=0.0, angular_vel=0.0):
     # Send angular velocities and linear velocities to the robot
-    # target_linear_velocity = hj_results.linear.x
-    # target_angular_velocity = hj_results.angular.z
     control_linear_velocity = linear_vel
     control_angular_velocity = angular_vel
     twist = Twist()
@@ -150,26 +90,61 @@ class TimerController(Node):
         qos = QoSProfile(depth=10)
         pub = self.create_publisher(Twist, 'cmd_vel', qos)
         print(os.getcwd())
-        with open('turtlebot3_controls/turtlebot3_controls/script/dubins_control.txt', 'r') as f:
+        with open(f'turtlebot3_controls/turtlebot3_controls/script/dubins_control_{self.config["velocity"]}.txt', 'r') as f:
             optimal_controls = list(map(float, f.readlines()))
 
         with open('turtlebot3_controls/turtlebot3_controls/script/robot_config.json', 'r') as f:
-            config = json.load(f)
-            velocity = config["velocity"]
-            t_step = config["t_step"]
-
+            self.config = json.load(f)
+            velocity = self.config["velocity"]
+            t_step = self.config["t_step"]
+            self.startup_delay = self.config["startup_delay"]  # Delay for 10 timer updates
         self.pub = pub
         self.optimal_controls = optimal_controls
         self.velocity = velocity
         self.update_index = 0
+        self.robot_position = None
+        self.trajectories = {}
+        self.pose_subscription = self.create_subscription(
+            TFMessage,
+            '/world/hj_reach_target/dynamic_pose/info',
+            self.update_robot_position,
+            qos,
+        )
 
         self.timer = self.create_timer(
-            t_step,
+            t_step*self.config["control_delay_factor"],
             self.update_robot
         )
 
+    def update_robot_position(self, msg):
+        for transform in msg.transforms:
+            frame_name = transform.child_frame_id
+            if frame_name == 'burger' or frame_name.endswith('/burger'):
+                position = transform.transform.translation
+                orientation = transform.transform.rotation
+                yaw = math.atan2(
+                    2.0 * (orientation.w * orientation.z + orientation.x * orientation.y),
+                    1.0 - 2.0 * (orientation.y ** 2 + orientation.z ** 2),
+                )
+                self.robot_position = (position.x, position.y, yaw)
+                return
+
     def update_robot(self):
-        print(self.update_index, len(self.optimal_controls))
+        if self.robot_position is None:
+            print('Waiting for the robot pose...')
+        else:
+            x, y, yaw = self.robot_position
+            print(
+                f'Robot state {self.update_index}: x={x:.3f}, y={y:.3f}, yaw={yaw:.3f} rad '
+                f'({math.degrees(yaw):.1f} deg)'
+            )
+            self.trajectories[self.update_index] = self.robot_position
+
+        if self.startup_delay > 0:
+            publish_command(self.pub, linear_vel=self.velocity, angular_vel=self.config["initial_pose"][2])  
+            self.startup_delay -= 1
+            return
+
         if self.update_index < len(self.optimal_controls):
             angular_vel = self.optimal_controls[self.update_index]
             publish_command(self.pub, linear_vel=self.velocity, angular_vel=float(angular_vel))
@@ -179,23 +154,52 @@ class TimerController(Node):
         else:
             print("DONE")
             publish_command(self.pub, 0.0, 0.0)  # Send a final command to stop the robot
+            file_name = f"robot_gz_trajectory_{self.velocity}.json"
+            path = os.path.join(os.getcwd(),f"turtlebot3_controls/turtlebot3_controls/script/{file_name}")
+            print(f"Saving robot trajectory to {path}")
+            with open(path, "w") as f:
+                json.dump(self.trajectories, f, indent=4)
+            
             exit(0)
             self.timer.cancel()
             rclpy.shutdown()  # Wake spin() and let main() clean up the node
 
-# def update_robot(pub, optimal_controls, velocity):
-#     global update_index
-#     if update_index < len(optimal_controls):
-#         angular_vel = optimal_controls[update_index]
-#         publish_command(pub, linear_vel=velocity, angular_vel=float(angular_vel))
-#         update_index += 1
-#     else:
-#         publish_command(pub, 0.0, 0.0)  # Send a final command to stop the robot
-#         self.timer.cancel()  # Stop the timer
-#         rclpy.shutdown()     # Unblock spin and signal shutdown
+def reset_robot_state():
+    # Reset the Gazebo model before creating the controller node. The world
+    # must already be running and expose /world/hj_reach_target/set_pose.
+    config_path = os.path.join(
+        os.getcwd(),
+        'turtlebot3_controls/turtlebot3_controls/script/robot_config.json',
+    )
+    with open(config_path, 'r') as config_file:
+        config = json.load(config_file)
 
+    x, y, yaw = config.get('initial_pose', {})
+    x = float(x)
+    y = float(y)
+    yaw = float(yaw)
+    half_yaw = yaw / 2.0
+    pose_request = (
+        f'name: "burger" position: {{x: {x} y: {y} z: 0.01}} '
+        f'orientation: {{w: {math.cos(half_yaw)} z: {math.sin(half_yaw)}}}'
+    )
+    subprocess.run(
+        [
+            'ign', 'service',
+            '-s', '/world/hj_reach_target/set_pose',
+            '--reqtype', 'ignition.msgs.Pose',
+            '--reptype', 'ignition.msgs.Boolean',
+            '--timeout', '3000',
+            '--req', pose_request,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
 
+    
 def main():
+    reset_robot_state()
     settings = None
     if os.name != 'nt':
         settings = termios.tcgetattr(sys.stdin)
@@ -208,6 +212,9 @@ def main():
 
     print("Starting the control loop. Press Ctrl+C to exit.")
     
+    import time
+    time.sleep(3)
+    
     try: 
         rclpy.spin(node)
     except KeyboardInterrupt:
@@ -217,10 +224,6 @@ def main():
             rclpy.shutdown()
         node.destroy_node()
         
-
-
- 
-
 
 if __name__ == '__main__':
     main()
