@@ -61,6 +61,15 @@ In `turtlebot3/turtlebot3_simulations/turtlebot3_gazebo/params/turtlebot3_waffle
   gz_type_name: "gz.msgs.Twist"
   direction: ROS_TO_GZ
 ```
+Also add this parameter to allow the simulation to view the robot's state
+```
+# Bridge for HJ reach-avoid controller
+- ros_topic_name: "/world/hj_reach_target/dynamic_pose/info"
+  gz_topic_name: "/world/hj_reach_target/dynamic_pose/info"
+  ros_type_name: "tf2_msgs/msg/TFMessage"
+  gz_type_name: "gz.msgs.Pose_V"
+  direction: GZ_TO_ROS
+```
 
 ### Reset position
 ```
