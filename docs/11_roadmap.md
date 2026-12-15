@@ -1,8 +1,10 @@
 # 11 Roadmap: current status and next steps
 
-Updated: 2026-11-30.
+Updated: 2026-12-15.
 
 This document only tracks current decisions and unfinished work. Historical discussions from the implementation are kept in [09](09_fast_brt_integration.md), [10](10_primitive_alpha_accuracy.md), [12](12_local_update_brt.md) and [13](13_online_local_update.md).
+
+See [19](19_simulation_runs.md) for the latest checks. All 77 navigation and 19 ROS-free node and conversion tests passed. Single runs are verified. The unified benchmark and live Gazebo tests remain open.
 
 ## 11.1 Project goal
 

@@ -1,5 +1,7 @@
 # 15 QBot (Dubins 4D): from offline V₀ to online navigation
 
+[19 Simulation commands, baselines and QBot diagnostics](19_simulation_runs.md)
+
 Started 2026-11-23. Once the whole pipeline worked for the Burger (constant-speed Dubins 3D), the same method was carried over to the QBot: a robot that can accelerate, brake and reverse, with speed v as an extra state dimension.
 
 The conclusion first: the QBot supports the offline 4D `V₀`, 4D MPPI, four filter modes and the stop witness. `backup` / `hj_backup` had no collisions in the recorded batches. 4D corner correction is implemented; with cost-based window merging ([16 §16.9](16_safety_conditions.md)) the solve time per control period is below 0.1 s, but the benefit is small for a robot that can brake, so it stays off by default. The ROS node drives the QBot too, with a simplified QBot model for Gazebo Classic (15.9); it has not run in Gazebo yet.
@@ -119,7 +121,7 @@ Batch (`filter_batch.py --robot qbot --filters none backup hj hj_backup --nomina
 
 The first batch used the Burger's goal radius of 0.1 m, with one goal only 0.4 m from the north wall: MPPI stopped 0.13–0.31 m from the goal 17 times and was counted as a timeout. The table is the rerun with a 0.2 m radius and that goal moved to (−0.4, 1.2).
 
-Single runs (`run_sim.py --robot qbot`, arena, MPPI): `backup`, `hj`, `hj_backup` all reach the goal without collision; without a filter, pursuit drives into the L. `hj` with pursuit starting inside the L's concave corner collides: as in 3D, classic `hj` leaks at concave corners; this run used the default settings, without the 4D corner correction.
+Single runs (`run_sim.py --robot qbot --x0 -1.2 0 0 --goal 1.2 -1.2`, arena, MPPI): `backup`, `hj`, `hj_backup` all reach the goal without collision; without a filter, pursuit drives into the L. `hj` with pursuit starting inside the L's concave corner collides: as in 3D, classic `hj` leaks at concave corners; this run used the default settings, without the 4D corner correction.
 
 ## 15.7 Known issues and next steps
 

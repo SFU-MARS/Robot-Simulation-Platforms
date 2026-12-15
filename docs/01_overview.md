@@ -117,7 +117,7 @@ Two things worth noting:
 | Robot | Dynamics | Simulator | Status |
 | --- | --- | --- | --- |
 | TurtleBot3 Burger | Dubins 3D `(x, y, θ)`, constant speed | Gazebo | profile ready, full pipeline runs |
-| Quanser QBot | Dubins 4D `(x, y, θ, v)` | simulation (no ROS) | ready: offline V₀, four filters, 4D corner correction; ROS to do ([15](15_qbot_dubins4d.md)) |
+| Quanser QBot | Dubins 4D `(x, y, θ, v)` | ROS-free + Gazebo Classic | offline V₀, four filters, 4D corner correction and ROS adapter implemented, Gazebo validation pending ([15](15_qbot_dubins4d.md)) |
 | Crazyflie | 6D | to be decided | placeholder, waiting for dynamics |
 
 The dynamics are provided by the labmate on the FaST-BRT side; this repo only wires the profile parameters into them.
@@ -138,4 +138,4 @@ To do (the README TODO has the full list):
 
 - validate the ROS / Gazebo interface and timing on the simulation desktop;
 - keep checking the independent contribution of the local update to safety, task completion and deadlines;
-- dynamics and profile of the Crazyflie (6D); ROS node and online compute budget of the QBot (4D).
+- dynamics and profile of the Crazyflie (6D); Gazebo validation and hardware timing of the QBot (4D).

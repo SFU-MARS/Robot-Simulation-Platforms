@@ -31,6 +31,7 @@ The current default combination is **`MPPI + hj_backup`**. `MPPI` drives to the 
 | [16 Safety conditions](16_safety_conditions.md) | **discussion draft**: the two conditions LiDAR range, maximum speed and compute latency must satisfy, four knobs; what the 4D corner repair does and its latency |
 | [17 Code review guide](17_code_review_guide.md) | commands and the files / functions they go through, in run order (offline primitives → online navigation) |
 | [18 Obstacle detection and side-length estimation](18_obstacle_detection.md) | from scans to faces and lengths, frontier edges, curved surfaces, accuracy and error sources, demo scripts |
+| [19 Simulation commands, baselines and QBot diagnostics](19_simulation_runs.md) | single runs, paired batches, controller and filter choices, timeout diagnosis |
 
 Read by purpose:
 

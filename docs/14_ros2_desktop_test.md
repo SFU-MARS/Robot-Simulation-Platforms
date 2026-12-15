@@ -3,7 +3,7 @@
 > Date: 2026-11-23. For labmates running `fastbrt_nav` on the desktop for the first time.
 > This is the **first time the node runs in Gazebo**: the main goal is to confirm that the interfaces, timing and behaviour match the simulation; when something goes wrong, write it down; no parameter tuning is needed.
 > Project background in [01](01_overview.md); safety filters in [05](05_safety_filter.md); corner correction in [13](13_online_local_update.md).
-> 2026-12-01: the QBot (Dubins 4D) also runs in Gazebo Classic, see [14.8](#148-qbot-dubins-4d-in-gazebo-classic). Run the Burger tests T1–T7 first.
+> 2026-12-01: the QBot (Dubins 4D) also has a Gazebo Classic adapter awaiting validation, see [14.8](#148-qbot-dubins-4d-in-gazebo-classic). Run the Burger tests T1–T7 first.
 
 Quick flow: save the environment versions → download and verify `V₀` → run the two ROS-free test suites → build the two ROS packages → first check the Gazebo topics on their own → run T1–T7 one by one and save the evidence. Do not tune parameters during the first round of tests, otherwise differences between simulation and Gazebo cannot be traced.
 
@@ -255,7 +255,7 @@ ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist "{}"                     
 Then the node (defaults: qbot_arena, spawn (−1.2, 0, 0), goal (1.2, −1.2), radius 0.2 m):
 
 ```bash
-ros2 launch fastbrt_nav fastbrt_nav.launch.py robot:=qbot <arguments> log_path:=$HOME/fbn_<number>.csv
+ros2 launch fastbrt_nav fastbrt_nav.launch.py robot:=qbot gazebo:=classic nominal:=mppi filter:=hj_backup log_path:=$HOME/fbn_Q4.csv
 ```
 
 The CSV has extra columns: `v` (speed fed to the filter), `a_nom`, `a` (nominal and executed acceleration of the first sub-step), `v_cmd` (its commanded speed).

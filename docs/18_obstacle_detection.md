@@ -114,6 +114,8 @@ The code runs marching squares on the `FREE` mask and extracts the `0.5` contour
 FREE cell centre  ── contour ──  OCCUPIED or UNKNOWN cell centre
 ```
 
+The value `0.5` is not another map state. It is the contour threshold halfway between the binary samples `FREE = 1` and `non-FREE = 0`. Along a grid edge whose endpoint values are 1 and 0, marching squares linearly interpolates the scalar field; solving `I=0.5` places the crossing halfway between the two cell centres. It does this on all four edges of each 2-by-2 group of cell centres and connects the crossings according to that group's binary pattern. The result is an ordered polyline, rather than an unordered point cloud.
+
 The contour is a dense string of points. It may close into a loop, or be an open run because one end meets unknown space.
 
 ### Stage C: decide which obstacle each part of the boundary belongs to
@@ -305,7 +307,18 @@ This example also shows that the frontier is not an extra obstacle surface. Whil
 
 ## 18.9 How curved surfaces are represented
 
-The detector always outputs straight faces, so a circle or an ellipse becomes an enclosing polygon.
+The detector always outputs straight faces, so a circle or an ellipse becomes an enclosing polygon. Marching squares first produces a dense, slightly stair-stepped contour around the occupied cells. Douglas--Peucker replaces consecutive arc samples by chords while their deviation stays within the fitting tolerance. The enclosing-shift step then pushes every chord towards free space until all contour samples assigned to it lie on the obstacle side. Adjacent shifted lines are intersected, so the final result looks like a tangent-like polygon outside the detected curve:
+
+```text
+              enclosing faces
+             ____----____
+          __/             \__
+        /      detected       \
+       |        curve           |
+        \                       /
+          --__             __--
+              ----_____----
+```
 
 In experiments with diameters of `20–33 cm` and a map resolution of `2 cm`:
 
@@ -313,9 +326,21 @@ In experiments with diameters of `20–33 cm` and a map resolution of `2 cm`:
 - the faces lie about 2–4 cm from the true curve;
 - the length error of 46 faces is `+3.1 cm` on average, `+6.7 cm` at most.
 
-The larger the curvature, the more faces are needed under the same simplification tolerance. Since these faces lie on the free-space exterior of the detected curve, they form a conservative outer approximation.
+Re-running the checked-in experiment with six circles / ellipses, 30 LiDAR viewpoints, five scans per viewpoint, 360 rays, `1 cm` range noise, and `2 cm` cells gives `46` physical faces: the six curves are represented by `8, 7, 8, 8, 7, 8` faces. For fully seen curve portions, the face-length error has mean `+3.1 cm`, median absolute error `2.9 cm`, and maximum absolute error `6.7 cm`. Compare geometry statistics across runs. The rendered PNG can differ between environments.
 
-Figure: [detect_curve_zoom.png](figures/detect_curve_zoom.png).
+The larger the curvature, the more faces are needed under the same simplification tolerance. A larger tolerance uses fewer, longer chords but requires a larger enclosing shift; a smaller tolerance follows the curve with more, shorter faces. Since the final faces lie on the free-space exterior of the detected curve, they conservatively enclose the detected boundary. This does not imply that unseen portions of the physical object have been reconstructed.
+
+![Curved obstacles represented by enclosing straight faces. The blue dashed curves are ground truth; the detected straight faces and their normals form an outer polygon.](figures/detect_curve_zoom.png)
+
+Reproduce it with:
+
+```bash
+cd nav_core
+PYTHONPATH=. python scripts/detect_demo.py \
+  --seed 0 --polygons 6 --shapes curve --views 30 --scans 5 \
+  --range 1.5 --rays 360 --noise 0.01 --res 0.02 --offset 0.124 \
+  --out outputs/detect_curve.png
+```
 
 ## 18.10 How accurate face lengths are
 

@@ -1,5 +1,7 @@
 # 06 Simulation and the ROS 2 node
 
+[19 Simulation commands, baselines and QBot diagnostics](19_simulation_runs.md)
+
 `nav_core.sim` and the ROS 2 node use the same mapping, nominal and safety code. They differ only in where the data comes from and how commands are executed: the former raycasts an SDF world and integrates the dynamics directly; the latter reads `/scan` and `/odom` and publishes `/cmd_vel`.
 
 ## 6.1 Why a ROS-free simulation
@@ -102,10 +104,10 @@ Code: [`ros2/fastbrt_nav/`](../ros2/fastbrt_nav/)
 ```
 
 - every control period integrates each scan received since the last period, each **at the LiDAR pose at its own timestamp** (interpolated `/odom` history + the profile's `sensor.offset`: the Burger's LiDAR is 3.2 cm behind the wheel axle), then computes this period's turn rates from the newest pose;
-- a sub-period timer publishes the filter's 4 zero-order-hold turn rates in turn: the rate is picked by "how many sub-steps since this period started", not popped from a queue, so it does not matter which timer fires first at a period boundary; if the control callback is late, the last rate is held;
-- the linear speed is the profile's constant `v`; 0 before the first scan, at the goal, after a filter failure, and while a sensor is silent (`sensor_timeout`, see [14](14_ros2_desktop_test.md)).
+- a sub-period timer publishes the filter's zero-order-hold commands (4 per Burger period, 2 per QBot period) in turn: the rate is picked by "how many sub-steps since this period started", not popped from a queue, so it does not matter which timer fires first at a period boundary; if the control callback is late, the last rate is held;
+- Burger uses constant `v`. QBot uses the mean speed of each acceleration sub-step ([15](15_qbot_dubins4d.md)). Both command zero before the first scan, at the goal, after a filter failure, and while a sensor is silent (`sensor_timeout`, see [14](14_ros2_desktop_test.md)).
 
-Only `LaserScan` / `Odometry` / `Twist` are used, so **Humble and Jazzy behave the same**.
+Only `LaserScan` / `Odometry` / `Twist` are used, with the same message interfaces on Humble and Jazzy. The QBot model requires Gazebo Classic.
 
 ### Frames
 
@@ -128,7 +130,7 @@ All conversion functions are in [`conversions.py`](../ros2/fastbrt_nav/fastbrt_n
 
 ```bash
 # nav_core and fast_brt are not ROS packages; they come in through PYTHONPATH (fast_brt only needs the numpy-only fast_brt.query)
-export PYTHONPATH=<repo>/nav_core:<repo>/fast-brt:$PYTHONPATH
+export PYTHONPATH="$PWD/nav_core:$PWD/fast-brt:${PYTHONPATH:-}"
 
 cd turtlebot3
 colcon build --base-paths . ../ros2 --packages-select turtlebot3_controls fastbrt_nav
@@ -137,7 +139,7 @@ export TURTLEBOT3_MODEL=burger
 ros2 launch fastbrt_nav fastbrt_nav.launch.py
 ```
 
-Launch arguments: `robot goal nominal filter unknown primitives v0 corners corner_mode margin map_origin map_size log_path sensor_timeout`, plus `world x_pose y_pose yaw_pose` passed on to Gazebo. `corners=auto` uses the filter class's default: on for the Burger's `hj` / `hj_cbf`, off for `backup` / `hj_backup`; off for every QBot filter. `corner_mode` defaults to `thread` (corner windows are solved on a background thread, so the control callback is not blocked). The CSV log has one row per period: t, pose, w_nom, w, decide_s, intervened, interventions, corner_windows, corner_solves, corner_seconds.
+Launch arguments: `robot goal goal_radius nominal filter unknown primitives v0 corners corner_mode margin map_origin map_size log_path sensor_timeout`, plus `world x_pose y_pose yaw_pose` passed on to Gazebo. `corners=auto` uses the filter class's default: on for the Burger's `hj` / `hj_cbf`, off for `backup` / `hj_backup`; off for every QBot filter. `corner_mode` defaults to `thread` (corner windows are solved on a background thread, so the control callback is not blocked). The CSV log has one row per period: t, pose, w_nom, w, decide_s, intervened, interventions, corner_windows, corner_solves, corner_seconds.
 
 The CLI and ROS defaults are `nominal=mppi`, `filter=hj_backup`, `unknown=occupied`. `hj`, `hj_cbf` and `backup` are mainly for comparison experiments.
 

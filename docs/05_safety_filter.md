@@ -1,5 +1,7 @@
 # 05 Safety filter: backup filter, witness and 2D primitives
 
+[19 Simulation commands, baselines and QBot diagnostics](19_simulation_runs.md)
+
 Code: [`nav_core/safety/backup_filter.py`](../nav_core/nav_core/safety/backup_filter.py) (`BackupFilter`, `Scene`, from map to faces) + [`nav_core/safety/witness.py`](../nav_core/nav_core/safety/witness.py) (way-out search). Primitive values come from the offline `V₀`, queried with fast-brt's [`fast_brt/query.py`](../fast-brt/fast_brt/query.py) (pure numpy).
 
 > Moved over from Hu-Hanyang/FaST-BRT on 2026-11-22 (roadmap step 4); formerly called the witness gatekeeper / `FastBrtGatekeeper`. The old repo is no longer used.
@@ -50,7 +52,7 @@ Under a static environment, conservative mapping and a robot that does not devia
 
 From a given state, a batch of candidate control sequences is **rolled out together**, in priority order (`arc_step` integrates circular arcs exactly):
 
-1. **HJ control**: `ω = w_max · sign(∂V/∂θ)` of the nearest primitive (`Scene.hj_control`, closed loop, re-queried every step);
+1. **HJ control**: `ω = w_max · sign(∂V/∂θ)` of the active minimum-value primitive or corrected window (`Scene.hj_control`, closed loop, re-queried every step);
 2. constant left turn `+1`, constant right turn `−1`, straight `0`;
 3. "straight for k steps, then full turn" (k = 5, 10, 15, …).
 
@@ -202,7 +204,7 @@ Margin sweep in the default Burger world (pursuit, (−0.8, −0.8, 0.2) → (0.
 | 5 cm | timeout, 115 | timeout, 137 | reached, 83 / 19 | reached, 106 / 10 |
 | 10 cm | timeout, 139 | timeout, 142 | reached, 109 / 9 | timeout, 132 / 10 |
 
-`hj_backup` never collides in any setting; a larger margin makes HJ step in earlier, and too large a margin causes timeouts. A larger margin **does not make `hj` safe**: it stays in escape mode, and `u*` only avoids the nearest face and gets trapped at corners (diagnosis below).
+`hj_backup` had no collisions in this sweep; a larger margin makes HJ step in earlier, and too large a margin causes timeouts. A larger margin **does not make `hj` safe**: it stays in escape mode, and `u*` only avoids the nearest face and gets trapped at corners (diagnosis below).
 
 Batch comparison (`experiments/filter_batch.py --filters backup hj hj_backup --nominals pursuit mppi`, unknown occupied, default `V₀`, default margins, **no corner correction**, robot radius 0.124 m, 2026-11-23); reached / collisions / timeouts, intervention rate in brackets; raw data [`figures/batch_filter_modes.csv`](figures/batch_filter_modes.csv):
 
@@ -216,7 +218,7 @@ Batch comparison (`experiments/filter_batch.py --filters backup hj hj_backup --n
 | | MPPI | 17 / 0 / 6 (0.048) | 22 / **1** / 0 (0.019) | 15 / 0 / 8 (0.34) |
 
 - **`hj` collides**: in the hj and occluded worlds, and pursuit collides once even in the pillar world (a single free-standing obstacle). It never times out and is the fastest (6–20 ms/step, vs 19–35 ms for backup). This is the case the local update has to fix.
-- **`hj_backup` is as safe as `backup`**: no collisions in any of the three worlds, and about as many arrivals as `backup` (2–6 fewer in the occluded world). Its intervention rate is high (0.19–0.46) because HJ starts avoiding 2 cm outside the BRT, and every HJ escape counts as an intervention.
+- **Both backup modes recorded zero collisions**: no collisions in any of the three worlds, and about as many arrivals as `backup` (2–6 fewer in the occluded world). Its intervention rate is high (0.19–0.46) because HJ starts avoiding 2 cm outside the BRT, and every HJ escape counts as an intervention.
 - For the comparison with corner correction (local update), see [13](13_online_local_update.md) §13.7.
 
 ### Why `hj` collides (`experiments/hj_failures.py`)
@@ -235,3 +237,35 @@ For each collision of MPPI + `hj` in the hj and occluded worlds, find the period
 - so the main cause of `hj`'s collisions is **the union `min_i V_i` leaking at corners, plus avoiding only the nearest face**, not the accuracy of `V₀` and not the margin. This is exactly what the local update fixes: re-solve the value near corners, so that `U` becomes negative before the robot enters the true BRT.
 
 "No escape" is checked with a finite set of rollouts, so it is a lower bound (a missed escape counts as no escape); but "every face alone allows an escape" means a concrete escape was found, so that part is reliable.
+
+## 5.9 How far does the backup look ahead?
+
+[BackupFilter](../nav_core/nav_core/safety/backup_filter.py) stores a **specific executable plan**. At startup, `_start` must find one from the measured state or the robot refuses to start. Each period, `_gate` simulates the proposed controls for one period and requires `Scene.margin > clearance` after every sub-step. From the predicted endpoint, `_find` searches for a new continuation. Success replaces the old plan and permits the proposal. Failure executes the first `n_sub` controls of the old plan, shifts it and pads its tail with the terminal action. The next period tries again.
+
+The proposal is the nominal command in `backup` and the output of [HJ switching](../nav_core/nav_core/safety/hj_filter.py) in `hj_backup`. In both, `use_hj=True` also places an HJ candidate first in the witness search. Setting it to false removes that candidate only. Neither search uses MPPI's sampled trajectories. The [witness code](../nav_core/nav_core/safety/witness.py) batches the candidates and takes the first feasible one by priority.
+
+| [SceneFilter defaults](../nav_core/nav_core/safety/scene.py) | Burger | QBot |
+| --- | --- | --- |
+| Control period / physical sub-step | 0.20 / 0.05 s | 0.10 / 0.05 s |
+| Proposal length `n_sub` | 4 | 2 |
+| Model time unit | 1 s | 2 s |
+| `horizon / sub_dt` in model units | 2 / 0.05 | 2 / 0.025 |
+| `K = round(horizon / sub_dt)` | 40 (2 s) | 80 (4 s maximum) |
+| Default `clearance` (1.5 cells) | 0.03 m | 0.06 m |
+
+- **Burger** — HJ feedback at each step, then constant maximum left, maximum right, straight, then straight for 5, 10, …, 35 steps followed by either maximum turn. These 18 plans each need a free terminal circle (left or right, 0.10 m radius, 72 samples per side). A clear 2 s segment ending in a dead end fails.
+- **QBot** — All six plans use `a = clip(-v / sub_dt, -a_max, a_max)` in consistent units. Steering uses HJ feedback first, then `[1, -1, 0, 0.5, -0.5] * w_max`. The speed must reach zero within K steps. At 0.8 m/s and 0.5 m/s², straight braking takes 32 steps (1.6 s, 0.64 m). At rest the remaining controls are zero. This also handles reverse motion.
+
+Tune `horizon`, `sub_dt`, `clearance` and `use_hj` through the Python factory below. The sub-step must divide the period and clearance must cover sampling slack. A longer horizon changes the search and cost, with no guaranteed gain. Candidate sets live in `candidate_controls` and `W_BRAKE`. A failed search only rules out the tested plans.
+
+The witness argument assumes a static scene, persistent known free space, accurate state and model tracking, and adequate clearance. Mapping errors, delays and changed obstacles can break those assumptions. The geometric gate may veto a positive HJ proposal, especially when a Burger cannot fit a terminal circle. For evidence on this trade-off see [16 §§16.6–16.8](16_safety_conditions.md).
+
+```python
+from nav_core.robots import load_profile
+from nav_core.safety import make_filter
+
+gate = make_filter(load_profile("qbot"), "hj_backup", unknown="occupied",
+                   placement="inward", horizon=2.0, sub_dt=0.025,
+                   clearance=0.06, use_hj=True, corners=False)
+assert (gate.n_sub, gate.K) == (2, 80)
+```

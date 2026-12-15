@@ -2,24 +2,42 @@
 
 This repository follows the [Fast-BRT Experiment Document](https://docs.google.com/document/d/1S5lzXlQSW35xeCZrHe30NN7NRfxiYE0QOhNOWc51FYE/edit?tab=t.0). Most folders are git submodules. Clone them explicitly by adding `--recurse-submodules` to `git clone`, or run `git submodule update --init --recursive` after a checkout.
 
-**[`docs/`](docs/) walks through the code module by module (in Chinese), ending with one full MPPI control period from loading the map to the 2D primitives.** Progress, decisions and next steps are in [`docs/11_roadmap.md`](docs/11_roadmap.md). Conventions for working with Claude Code are in [`CLAUDE.md`](CLAUDE.md). This README stays the quick reference: setup, usage, results and TODO.
+## Navigation status · 2026-12-15
+
+Start with the [simulation commands and comparisons](docs/19_simulation_runs.md), [safety filters](docs/05_safety_filter.md) and [roadmap](docs/11_roadmap.md). The [documentation index](docs/README.md) covers the full pipeline.
+
+- **Working locally** — Burger (Dubins 3D) and QBot (Dubins 4D) run closed loop on SDF worlds without ROS. Both use LiDAR mapping, reusable full-state BRT values and optional stationary corner repair. The default is `mppi` + `hj_backup`, with `unknown=occupied`, `placement=inward` and repair off.
+- **Research result** — In [97 paired Burger episodes](docs/16_safety_conditions.md), MPPI + `hj_cbf` went from 73 arrivals and 18 collisions to 81 arrivals and zero collisions with repair. With `hj_backup`, repair did not improve completion. These results depend on the filter, maps and seeds. Only the backup modes require a verified continuation.
+- **Validation** — 77 navigation tests and 19 ROS-free adapter tests passed locally. Gazebo Classic models and ROS 2 adapters are in place. Desktop runs, hardware timing and a unified benchmark remain open.
+
+From the repository root, with submodules initialized and Python 3.10+:
+
+```bash
+cd nav_core
+python -m pip install -e . matplotlib pytest
+python scripts/fetch_v0.py
+python scripts/run_sim.py --out outputs/burger.png
+python scripts/run_sim.py --robot qbot --x0 -1.2 0 0 --goal 1.2 -1.2 --out outputs/qbot.png
+```
+
+Pass the QBot coordinates explicitly. The single-run CLI uses Burger coordinates for both robots. In the QBot arena the entire default goal disk overlaps the L-shaped wall, even with a longer time limit.
 
 ## Goal
 
-The robot navigates an **unknown** map: it does not know the obstacles in advance. It senses them with a LiDAR, builds its own map while driving, and reaches a goal. An HJ reachability safety filter keeps it safe on the way.
+The robot navigates an **unknown** map: it does not know the obstacles in advance. It senses them with a LiDAR, builds its own map while driving, and reaches a goal. An HJ reachability filter can modify the nominal control to avoid obstacles.
 
 Each control period:
 
 ```
 /scan + /odom ──► mapping: accumulated occupancy grid ──► boundary edges (obstacle | frontier)
                                                                 │  edge length = obstacle side estimate
-/odom ──► nominal controller (obstacle-unaware) ──► u_nom       ▼
+/odom ──► nominal controller (MPPI or pursuit) ──► u_nom       ▼
                                                   safety filter (2D primitives, BRT) ──► /cmd_vel
 ```
 
 - **Nominal controller.** It drives towards the goal and carries no safety guarantee. Two are available: pure pursuit, which ignores the map, and MPPI on the accumulated map, which is optimistic about unknown space. The default is `mppi`.
 - **Safety filter.** There is one 2D line primitive per obstacle face, transported from a single precomputed BRT value function. The filter overrides the nominal control only when needed. By default unknown space is treated as occupied.
-  - Where two primitives meet at a corner, their union can leak. An online local update ([HJ_local_update](https://github.com/SFU-MARS/HJ_local_update)) is planned to fix this.
+  - A [local HJ update](docs/13_online_local_update.md) repairs some false-safe states near corners. In single runs it defaults on for Burger `hj` and `hj_cbf` only. Batch runs require `--corners`.
   - The default is `hj_backup`: HJ proposes the control and the backup witness is the safety net. `hj`, `hj_cbf`, `backup` and `none` remain available for experiments; see [docs/05](docs/05_safety_filter.md) §5.8.
 - **Map.** It accumulates over the whole run. The environment is static, so the known free space only grows. In simulation the pose is known (odometry / ground truth), so no SLAM is needed.
 
@@ -33,15 +51,15 @@ Each control period:
 - **Dependency direction.** Dependencies point one way: this repository → fast-brt → HJ_local_update. No HJ solver code lives here.
 - **Branches.** Both submodules track our own branch `robot-sim`. Never push to their `main`.
 - **Offline V0, online point query.** The backup filter reads one offline value function V₀ (`python -m fast_brt export-v0` in fast-brt, on the odp machine) with fast-brt's `fast_brt.query`, which is numpy only. The V₀ file is set per robot (`base_value` in `robots/<name>.yaml`, a path from the repository root). It is not in git: the V₀ files are assets of a GitHub release of this repository, listed with their sha256 in `robots/v0_release.yaml`; `cd nav_core && python scripts/fetch_v0.py` downloads them to `fast-brt/results/v0/`, and loading a listed file checks its checksum. `ROBOT_SIM_V0=<file>` overrides the profile's V₀. `nav_core.safety` imports `fast_brt.query` from `PYTHONPATH`, or else from the `fast-brt/` submodule. The old [Hu-Hanyang/FaST-BRT](https://github.com/Hu-Hanyang/FaST-BRT) is no longer used; don't put it on `PYTHONPATH` (its package has the same name).
-- **No online solves.** Primitive values are solved offline with `optimized_dp` and loaded at start-up. The local update recomputes only a small region online: HeteroCL in the `odp` environment, or the numpy implementation.
+- **Offline base solve, optional online repair.** The profile loads a precomputed BRT. Online corner repair runs a stationary update in local windows with NumPy or optional Numba.
 - **odp utilities online.** Online code may import `odp`'s grid / index utilities, which do not need HeteroCL. It reaches them through `PYTHONPATH`.
 
 ### Robots
 
 | Robot | Dynamics | Simulator | Status |
 | --- | --- | --- | --- |
-| TurtleBot3 Burger | Dubins 3D (x, y, θ), constant speed | Gazebo | profile ready |
-| Quanser QBot | Dubins 4D (x, y, θ, v), control (a, w) | ROS-free simulation (Gazebo later) | ready: 4D V0, the three filters; corner correction and ROS to do ([docs/15](docs/15_qbot_dubins4d.md)) |
+| TurtleBot3 Burger | Dubins 3D (x, y, θ), constant speed | ROS-free, Gazebo adapter | 3D V₀, four filters, loiter witness, optional corner repair, ROS node |
+| Quanser QBot | Dubins 4D (x, y, θ, v), control (a, ω) | ROS-free, Gazebo Classic adapter | 4D V₀, four filters, braking witness, optional corner repair, ROS node ([docs/15](docs/15_qbot_dubins4d.md)) |
 | Crazyflie | 6D | TBD | placeholder |
 
 Each robot has one profile, `robots/<name>.yaml`. It is the single source of the robot's parameters:
@@ -58,7 +76,7 @@ The map size and the LiDAR range are therefore chosen per robot.
 ```
 Robot-Simulation-Platforms/
   CLAUDE.md                     # conventions for Claude Code (repo split, git rules, environment)
-  docs/                         # module-by-module docs (Chinese), roadmap in 11_roadmap.md
+  docs/                         # module-by-module docs (English), roadmap in 11_roadmap.md
   fast-brt/                     # submodule SFU-MARS/fast-brt (branch robot-sim): primitives, offline values, local update
     HJ_local_update/            #   its submodule SFU-MARS/HJ_local_update (branch robot-sim)
   robots/                       # per-robot profiles: burger.yaml, qbot.yaml, crazyflie.yaml
@@ -122,19 +140,21 @@ PYTHONPATH=. python scripts/run_sim.py --nominal pursuit --filter none  # nomina
 
 With the explicit pursuit-only baseline, the Burger grazes the corner of obstacle 2 and collides at t ≈ 7.3 s. This is the case the safety filter has to handle. Figures are written to `nav_core/outputs/`.
 
+### Backup filter and historical experiments
+
 **Backup filter (formerly "witness gatekeeper").** `nav_core.safety.BackupFilter` is the safety hook (`--filter backup`); the witness search is in `nav_core.safety.witness`. Each period it does three things:
 1. It takes the region the robot may use from the accumulated map, shrunk by the footprint (`free_region`). The region is an outer boundary plus one closed ring around every obstacle inside it.
 2. It puts one primitive on every obstacle face (plus the frontier edges with `unknown=occupied`), placed inward, with its value from V₀ (`fast_brt.query`).
-3. It accepts the nominal turn rate only if a witness exists from the next state: a rollout that keeps the clearance and ends on a free loiter circle. The first candidate of the search is the HJ control of the nearest primitive.
+3. It checks clearance throughout the proposed period and searches from its endpoint for a continuation to a free loiter circle (Burger) or rest (QBot). The first candidate uses HJ feedback. See the [rollout details](docs/05_safety_filter.md).
 
 Two modes (`unknown=`), to be compared:
-- `occupied` (default): unknown space is an obstacle. The region is the known free space, so frontier edges are obstacles too. This mode is safe even against obstacles hidden behind others.
-- `free`: only detected obstacles count. The region is everything but the detected obstacles. It is less conservative, but it is safe only if every obstacle is seen before the robot enters its BRT.
+- `occupied` (default): keep the witness in observed free space and include frontiers as primitives. This depends on reliable mapping, localization and model tracking.
+- `free`: only detected obstacles count. The region is everything but the detected obstacles. It is less conservative, but late detection may invalidate a previously accepted continuation.
 
 In both modes the modelled obstacle is the complement of the region. Every detected obstacle cell, grown by the footprint, is therefore covered completely, not just outlined by thin primitives. A free-standing obstacle (a pillar, a rock) is enclosed by its own ring. This holds even when only one face has been seen (`nav_core.safety.Scene`).
 
 ```
-PYTHONPATH=. python scripts/run_sim.py --filter backup [--unknown free]
+PYTHONPATH=. python scripts/run_sim.py --filter backup --unknown free --out outputs/backup_free.png
 ```
 
 Burger, default start and goal (pursuit): the run reaches the goal at t ≈ 17.9 s, with 12 interventions in 90 periods and a 4.3 cm minimum clearance. Batches of random starts × goals (`experiments/filter_batch.py`, pursuit, the default V₀ and inward placement, robot radius 0.124 m, 2026-11-23) gave these results (no collision with either filter mode):
@@ -188,8 +208,8 @@ The sweep uses MPPI as the nominal controller and varies the LiDAR range. There 
 
 How to read the table:
 - *`unknown = free` is not safe when the LiDAR range is short.* This mode treats unseen space as drivable, so the filter can approve a path into space that hides an obstacle. With a 0.3 m range, the obstacle is seen too late to turn away.
-- *`unknown = occupied` never collides, but needs a minimum range.* After the first scan, the known free space must already hold the circle the robot waits on: roughly LiDAR range ≥ robot radius + 2 × turning radius + margin ≈ 0.36 m. At 0.3 m it cannot start.
-- *At 5× and 8× the turning radius both modes are safe.* `free` was not faster (one run more at 0.5 m).
+- *`unknown = occupied` had zero collisions here, but needs a minimum range.* After the first scan, the known free space must already hold the circle the robot waits on: roughly LiDAR range ≥ robot radius + 2 × turning radius + margin ≈ 0.36 m. At 0.3 m it cannot start.
+- *At 5× and 8× the turning radius both modes had zero collisions in this sweep.* `free` was not faster (one run more at 0.5 m).
 
 **Obstacle layer.** `extract_obstacles(grid, offset=0)` returns the obstacles of the accumulated map (README, Design decisions 1–4):
 - the obstacles themselves: connected components of occupied cells, with touching objects merged into one;
@@ -261,17 +281,17 @@ Switching the default did not change the batch results of that time except the o
 ```
 
 Behaviour:
-- It integrates the newest scan at the newest pose, once per control period (the profile's `ctrl_dt`).
-- It publishes the selected filter's zero-order-hold turn rates on a sub-period timer.
-- It drives at the profile's constant speed. It stops (zero `cmd_vel`) before the first scan, at the goal, and if the filter cannot certify the start or fails.
-- It uses only `LaserScan`, `Odometry` and `Twist`, so the same code runs on Humble and Jazzy.
+- It integrates queued scans using the pose history at each scan timestamp.
+- It publishes zero-order-hold sub-step commands. Burger uses constant speed. QBot uses odometry speed and converts acceleration to a mean speed over each sub-step.
+- It commands zero velocity before startup, on sensor timeout, at the goal or after filter failure.
+- The sensor and command interfaces use `LaserScan`, `Odometry` and `Twist`. The QBot launch requires Gazebo Classic.
 
-On ROS 2 Humble (Ubuntu 22.04) it uses Gazebo Classic (`turtlebot3_controls/launch/hj_launch_world_classic.launch.py`, launch argument `gazebo:=classic`, the default on Humble); on Jazzy the new Gazebo (`gazebo:=gz`). It has not run in Gazebo yet. Without ROS, the message conversions are unit-tested and `test/test_node_without_ros.py` runs the whole node (rclpy and messages stubbed) in the simulated world with every filter. The step-by-step desktop test is [docs/14](docs/14_ros2_desktop_test.md).
+On ROS 2 Humble (Ubuntu 22.04) it uses Gazebo Classic (`turtlebot3_controls/launch/hj_launch_world_classic.launch.py`, launch argument `gazebo:=classic`, the default on Humble); for Burger on Jazzy the new Gazebo (`gazebo:=gz`). It has not run in Gazebo yet. Without ROS, the message conversions are unit-tested and `test/test_node_without_ros.py` runs the whole node (rclpy and messages stubbed) in the simulated world with every filter. The step-by-step desktop test is [docs/14](docs/14_ros2_desktop_test.md).
 
 Build and run (from `turtlebot3/`, next to `turtlebot3_controls`):
 
 ```
-export PYTHONPATH=<repo>/nav_core:<repo>/fast-brt:$PYTHONPATH     # nav_core and fast_brt are not ROS packages
+export PYTHONPATH="$PWD/../nav_core:$PWD/../fast-brt:${PYTHONPATH:-}"     # nav_core and fast_brt are not ROS packages
 colcon build --base-paths . ../ros2 --packages-select turtlebot3_controls fastbrt_nav
 source install/setup.bash
 export TURTLEBOT3_MODEL=burger
@@ -284,11 +304,11 @@ ros2 launch fastbrt_nav fastbrt_nav.launch.py \
 Launch arguments:
 - `robot` (profile, default `burger`), `goal`;
 - `nominal` (`mppi` by default | `pursuit`), `filter` (`hj_backup` by default | `backup` | `hj` | `hj_cbf` | `none`), `unknown` (`occupied` | `free`), `primitives` (`faces` | `rings`), `v0` (V₀ file; default the profile's `base_value`);
-- `corners` (`auto`: on for `hj` | `true` | `false`), `corner_mode` (`thread`, the corner windows solved on a background thread), `margin` (`hj` / `hj_backup` distance margin in m; < 0: the filter's default);
+- `corners` (`auto`: on only for Burger `hj` and `hj_cbf` | `true` | `false`), `corner_mode` (`thread`, the corner windows solved on a background thread), `margin` (`hj` / `hj_backup` / `hj_cbf` distance margin in m; < 0: the filter's default);
 - `map_origin` / `map_size` (default: the profile's map);
 - `log_path` (CSV per period: t, pose, w_nom, w, decision time, intervened, interventions, corner windows in use, corner solves and their time).
 
-**Frames.** Gazebo's diff-drive odometry starts at the spawn pose. The launch file therefore passes `x_pose` / `y_pose` / `yaw_pose` to the node, which maps odometry to world coordinates. The map, the goal and the profile are in world coordinates. The map and markers are published in the `odom` frame.
+**Frames.** The node expects odometry to read zero at spawn. The Classic launch uses encoder odometry to avoid applying the spawn transform twice. The launch file therefore passes `x_pose` / `y_pose` / `yaw_pose` to the node, which maps odometry to world coordinates. The map, the goal and the profile are in world coordinates. The map and markers are published in the `odom` frame.
 
 **RViz topics.**
 - `map` (`nav_msgs/OccupancyGrid`);
@@ -385,7 +405,7 @@ Decisions taken so far, with their reasons, so that they are not revisited by ac
   - The faces (plus frontier edges, in the `unknown=occupied` mode) become the primitives. The primitives feed the HJ terms: candidate controls, U.
 - *Why not region only.* There is no obstacle identity, no side lengths and no corner list, and edges are cut at arbitrary points. It also does not match the method's story: detect an obstacle → primitive → BRT.
 - *Why not obstacles only.* Coverage, occlusion and unknown space would have to be redesigned and re-proven.
-- *Consequences.* Safety never depends on how well the faces are fitted; fitting quality affects only efficiency (interventions, timeouts). Taking obstacles from the accumulated map, not from single scans, avoids data association across scans: an obstacle grows in the map as more of it is seen.
+- *Consequences.* Backup validation uses the footprint-shrunk region. Burger also checks primitive rectangles by default. Value-only filters depend directly on the fitted faces and the HJ approximation.
 
 **2. Obstacles that touch are one obstacle.** A connected component of occupied cells is one obstacle, even when it is physically several objects. For example, in `hj_reach_target.world` obstacle 1, obstacle 2 and the west wall touch, so they form a single obstacle. The faces and corners are still correct; only the IDs merge. Splitting such a component (e.g. at concave corners) is possible later if needed.
 
@@ -393,87 +413,49 @@ Decisions taken so far, with their reasons, so that they are not revisited by ac
 - *New rule.* The rectangle's free-facing side lies on the face, so all of its thickness is inside the obstacle. The BRT on the free side then depends only on L, and long faces need no cutting.
 - *Faces shorter than L_min.* They are extended symmetrically to `L_min ≈ 2·dx·√α` (about 0.45 turning radii for a 241 grid and α = 20). This is conservative.
 - *The old rule was a deployment deviation.* The face was the rectangle's midline, and long faces were cut into collinear pieces so that a long wall's primitive would not reach far into free space.
-- *Code.* It is `placement="inward", cut=False`. The default still uses the old rule until the offline `V₀` is loaded.
+- *Code.* The default is `placement="inward", cut=False` in `SceneFilter`.
 
-**4. Corner list for the leaking-corner update.** The obstacle layer outputs where two faces of an obstacle meet at an angle. This list is the input for the leaking-corner local update (HJ_local_update, under fast-brt). The exact format is to be agreed with the HJ_local_update side.
+**4. Corner list.** Detection records corners on each obstacle. The online solver also checks nearby pairs across obstacles and intersections inside segments ([docs/13](docs/13_online_local_update.md)).
 
-**5. Two filter modes are kept for comparison.**
-- `unknown=occupied` treats unknown space as an obstacle. It is safe against occlusion surprises.
+**5. Two unknown-space policies are kept for comparison.**
+- `unknown=occupied` treats unknown space as an obstacle. The frontier bounds the known free region.
 - `unknown=free` counts only detected obstacles.
 
 **6. Primitives use the BRT, not the BRS.** The BRS (`TargetSetMode "None"`) has height 0 in front of a face: a state heading straight into the face is judged safe. Avoidance needs the BRT (`minVWithV0`). The local update has a BRT option too (`brt=True` in HJ_local_update, `target_set_mode="brt"` in fast-brt).
 
-**7. Offline value: linear encoding, first order, 241 grid, α = 20.**
+**7. Burger offline value: linear encoding, first order, 241 grid, α = 20.**
 - *Encoding.* The value is `max(|x|, √α|y|) − L/2`, odp `accuracy="low"`, solved on a 241 grid (`v0_dubins_3d_linear_alpha20_low.npz`).
 - *Why first order.* The local update recomputes first-order steps, so every primitive that goes into it must be solved with `accuracy="low"`; using one V₀ everywhere keeps it simple.
 - *Accuracy.* The old setup was a quadratic encoding, first order, 121 grid. It underestimates the BRT in front of a face by about 0.22 turning radii on average. The new setup is off by about 0.09; `accuracy="medium"` would give about 0.04 but cannot be used with the local update ([docs/10](docs/10_primitive_alpha_accuracy.md)).
 - *Options.* Linear / quadratic × low / medium V₀ are all kept, to compare them (`experiments/filter_batch.py --v0 ...`).
 
-**8. Three filter modes are kept as options.**
-- `hj`: the classic HJ filter on the primitive values (`HJFilter`): nominal while the distance margin of U = min_i V_i (V / √α, in metres, the same for both encodings) stays above `margin`, else the HJ evasion. Not safe at leaking corners. `robust=True` adds the map clearance and the sampling gap between sub-steps.
-- `backup`: the backup filter (`BackupFilter`). It accepts the nominal control only if a safe backup maneuver exists afterwards.
-- `hj_backup`: the HJ filter proposes, the backup filter checks (`HJBackupFilter`). Its `margin` must be positive (default 2 cm), otherwise the backup filter always acts first.
-- Leaking corners: `corners=True` (any filter) corrects the union near the robot's corners with a stationary local update on a small window (fast-brt `fast_brt/corner.py`, [docs/13](docs/13_online_local_update.md)); `corner_mode` `sync`, `delayed` (simulation, with the solve latency) or `thread` (online). With it, `hj` collides far less at corners (`hj_reach_target`, robot radius 0.124 m: 7 → 2 collisions, the corrected value is off by 5–12 mm there; with 0.105 m it was 7 → 0). `hj_backup` and `backup` have no collision in any batch.
+**8. Filter selection.** Use `none` for the unfiltered baseline, `hj` for classic switching and `hj_cbf` for a discrete barrier condition on the HJ margin. Use `backup` to check nominal commands directly or `hj_backup` to check HJ proposals. See the [comparison protocol](docs/19_simulation_runs.md).
 
-**9. Dynamics order.** Constant-speed Dubins 3D comes first; its parameters will be swept later. Dubins 4D (QBot) follows, and a 6D drone after that.
+## Next steps
 
-## TODO
+The [roadmap](docs/11_roadmap.md) tracks the current priorities. Earlier tables above record individual experiments with their original settings.
 
-**Integration**
-- [x] Add fast-brt as a submodule (`fast-brt/`, branch `robot-sim`), with HJ_local_update as its submodule (branch `robot-sim`); a recursive clone fetches all three levels
+- [ ] Pin the profiles, release, seeds and commit for a unified Burger/QBot benchmark. Include failures, clearance, completion and timing.
+- [ ] Run the [Gazebo test matrix](docs/14_ros2_desktop_test.md) and check odometry, scan alignment, command timing and sensor recovery.
+- [ ] Expand paired corner experiments across sensing ranges and geometries. Separate late repairs, stale windows and value errors.
+- [ ] Evaluate combining discrete HJ-CBF with a backup witness, including narrow-passage costs.
+- [ ] Validate the real QBot sensor mounting, driver and Jetson timing. Crazyflie remains a placeholder.
+
+### Additional engineering backlog
+
 - [ ] Pin the `optimized_dp` version fast-brt needs: the old `Grid(min, max, dims, pts, pDim)` signature, from before odp commit 689548e
-- [x] Confirm the ROS 2 distro and Gazebo version on the simulation machine: Ubuntu 22.04, Humble, Gazebo Classic 11 (`hj_launch_world_classic.launch.py`)
-- [ ] First run of `fastbrt_nav` in Gazebo Classic on the desktop ([docs/14](docs/14_ros2_desktop_test.md))
 - [ ] Register `optimized_dp` as a submodule. It is listed in `.gitmodules` but is not a gitlink in the tree, so a recursive clone does not fetch it.
 - [ ] Decide whether both `unitree_mujoco/` and `mujoco/unitree_mujoco/` are needed (they pin the same commit).
-
-**Navigation (this repository)**
-- [x] Robot profiles and units (`robots/`, `nav_core.robots`)
-- [x] Accumulated occupancy grid and boundary edges with obstacle side-length estimates (`nav_core.mapping`)
-- [x] Pure-pursuit nominal controller for Dubins 3D (`nav_core.nominal`)
-- [x] ROS-free closed-loop simulator on the Gazebo SDF world (`nav_core.sim`, `scripts/run_sim.py`)
-- [x] Backup filter (formerly witness gatekeeper) as a `nav_core.sim` safety hook (Dubins 3D), with free-standing obstacles and two modes (unknown occupied / free)
-- [x] Inward primitive placement option (`placement="inward"`) and the α study (`experiments/alpha_study.py`, [docs/10](docs/10_primitive_alpha_accuracy.md))
-- [x] Backup filter ported into `nav_core/safety` as `BackupFilter`, using fast-brt's point query and the offline V₀; defaults inward placement, no cutting ([roadmap](docs/11_roadmap.md) step 4)
-- [ ] Rerun the batches with the new V₀ and update the docs (step 5)
-- [x] Filter modes `hj` and `hj_backup` (`nav_core.safety.HJFilter`, `HJBackupFilter`, `make_filter`)
-- [x] Occluded test world (`worlds/occluded_4x4.world`) and LiDAR-range sweep of the two modes
 - [ ] Start-up check that the LiDAR range lets `unknown=occupied` start (≈ robot radius + 2 × turning radius + margin)
-- [x] Obstacle layer (Design decisions 1–4, `nav_core.mapping.extract_obstacles`): connected components → enclosing faces (shallow turns merged) → lengths, IDs, corners (convex / concave)
-- [x] Backup filter primitives from the obstacle layer (`primitives="faces"`, default) + frontier edges; margin still from the region
 - [ ] Derive the face-fit tolerance from the sensor noise (profile field). Defaults to 1.5 cells, which suits ~1 cm noise with several scans per place; 2 cm noise needs about 2 cells
-- [x] Stable obstacle ids and detection events (`ObstacleTracker`; `obstacle_events` topic in the ROS node)
 - [ ] Agree on the corner-list / event format with the HJ_local_update side
 - [ ] Recompute primitives only for obstacles with an event (now every period, from scratch)
-- [x] Edge-cell flicker under grazing rays: counting map model (τ = 0.2) + graze protection; flicker 38 / 80 / 112 → 2 / 15 / 27 events
-- [x] Map-aware MPPI nominal controller (`nav_core.nominal.MPPI`: geodesic cost-to-go on the accumulated map + obstacle distance)
-- [x] ROS 2 node `fastbrt_nav` (written; conversions unit-tested; not yet run in Gazebo):
-  - subscribe to `/scan` and `/odom`, reading the scan geometry from the message;
-  - run mapping → nominal → filter and publish `cmd_vel`;
-  - publish RViz markers (grid, edges) and log trajectories.
-- [ ] Closed-loop Burger in Gazebo with the nominal controller only (no filter), to check units, speed limits and timing
 - [ ] Our own copy of the Burger SDF, with the LiDAR rate and range taken from the profile
-- [x] MPPI nominal controller for Dubins 3D and 4D (`MPPI.for_model`); 6D to do
-- [x] QBot profile values (`robots/qbot.yaml`, docs/15)
-- [ ] QBot: Gazebo model, ROS node for (a, w), 4D corner correction
-- [ ] Crazyflie: 6D model, simulator, sensor and profile values
-
-**Safety (fast-brt, branch `robot-sim`)**
-- [x] Import `fast_brt` without HeteroCL (lazy import of HJ_local_update)
-- [x] Offline accuracy study (`experiments/primitive_accuracy.py`, run on mars-14)
-- [x] BRT option for the local update (`target_set_mode="brt"`; HJ_local_update `brt=True`, numpy and HeteroCL). The numpy version matches a direct BRT solve on an L shape in sign.
-- [x] numpy local update option (`local_update_impl="numpy"`)
 - [ ] Check the HeteroCL BRT local update and its timing on mars-14 (`pytest -m slow -k tube`, `experiments/local_update_timing.py`)
-- [ ] Export the offline `V₀` (BRT, chosen accuracy, final slice + grid parameters) from a CLI (roadmap step 1), then run it on mars-14 (step 3)
-- [ ] numpy point query without odp: length shift, inward placement, short-face extension, `V`, `∂V/∂θ`, `u*` (step 2)
 - [ ] Second-order local update (the kernel is first order now), or a hybrid correction
-- [ ] Online local update: a window that moves with the robot; incremental updates per obstacle id
-- [x] Dubins 4D offline V0 (`fast-brt/configs/v0_dubins_4d.json`, release v0-2026-11-23)
-- [ ] 6D dynamics and their offline values
-- [ ] A safety-filter interface that takes the nominal control as input, e.g. `SafetyFilter.step(x, u_nom, scene)` (in `nav_core/safety`)
 
 ## Open questions
 
 - **ROS 2 distro and Gazebo version.** Answered: the desktop runs Ubuntu 22.04 with Humble, so Gazebo Classic 11 with the apt `ros-humble-turtlebot3-gazebo`. The pinned `turtlebot3_simulations` commit (`main@9be186f`, `gz_sim_vendor`) is for Jazzy and is not built there; `hj_launch_world_classic.launch.py` loads the same worlds in Classic.
-- **HJ_local_update online.** The HeteroCL kernel needs the `odp` conda environment, but online code runs in the ROS 2 Python. A numpy implementation exists. Is it fast enough, or should the update run as a separate service, triggered by detection events?
+- **Online compute.** How often do the NumPy or optional Numba workers deliver usable windows before the robot reaches the corner on the deployment hardware?
 - **Crazyflie sensor and simulator.** Which simulator? Which sensor: an ideal LiDAR, or the 5-beam Multi-ranger deck?
