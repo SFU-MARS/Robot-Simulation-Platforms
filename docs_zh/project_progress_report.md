@@ -576,7 +576,7 @@ ros2 launch fastbrt_nav fastbrt_nav.launch.py robot:=qbot gazebo:=classic \
 
 ## 06　Experiments A — Safety filter effectiveness
 
-### 06.1　研究问题、实验矩阵与当前结果摘要
+* [ ] 06.1　研究问题、实验矩阵与当前结果摘要
 
 研究主线是可重复使用的 2D primitive + online local HJ update，方法见第 02–05 节。A1 比较固定几何的 value fields，A2 比较未知地图 closed loop。A1 的 direct HJ 是数值参考，A2 的 M0 是 nominal-only controller，不能把二者当成同一个 ground truth。A 是机制导向的 stratified stress test，B 则研究多地图任务分布。
 
