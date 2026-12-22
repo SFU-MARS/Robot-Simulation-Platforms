@@ -38,11 +38,32 @@ def plot(ep, world, profile, goal, path, title, unknown_free=False, n_panels=4):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from matplotlib.patches import Circle, Polygon
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Circle, Patch, Polygon
 
     snaps = ep.snapshots
     idx = np.unique(np.linspace(0, len(snaps) - 1, n_panels).round().astype(int))
-    fig, axes = plt.subplots(1, len(idx), figsize=(4.2 * len(idx), 4.4), squeeze=False)
+    # Figure-level proxies also describe layers absent from the first snapshot.
+    handles = [
+        Line2D([], [], color="k", label="Trajectory"),
+        Line2D([], [], marker="D", ls="none", color="tab:blue", label="Start"),
+        Line2D([], [], marker="*", ls="none", color="tab:green", ms=11, label="Goal"),
+        Line2D([], [], marker="o", ls="none", mfc="none", color="k", ms=9,
+               label=f"Footprint (r = {profile.footprint_radius:g} m)"),
+        Line2D([], [], marker="+", ls="none", color="tab:green", ms=9, label="LiDAR origin"),
+        Line2D([], [], color="tab:green", ls=":", label=f"LiDAR range ({profile.sensor.range:g} m)"),
+        Line2D([], [], color="tab:blue", label="Obstacle edge"),
+        Line2D([], [], color="tab:orange", label="Frontier"),
+        Line2D([], [], color="tab:red", ls="--", label="True obstacle"),
+        Line2D([], [], color="tab:purple", label="Free region for robot centre"),
+        Patch(fc="white", ec="0.5", label="Free cells"),
+        Patch(fc="0.75", ec="0.5", label="Unknown cells"),
+        Patch(fc="black", label="Occupied cells"),
+    ]
+    cols = min(4, len(idx))
+    legend_height = 0.25 * int(np.ceil(len(handles) / cols)) + 0.1
+    height = 4.6 + legend_height
+    fig, axes = plt.subplots(1, len(idx), figsize=(4.2 * len(idx), height), squeeze=False)
     G = ep.grid
     ext = [G.origin[0], G.origin[0] + G.nx * G.res, G.origin[1], G.origin[1] + G.ny * G.res]
     for ax, i in zip(axes[0], idx):
@@ -63,19 +84,21 @@ def plot(ep, world, profile, goal, path, title, unknown_free=False, n_panels=4):
         upto = int(round(t / ep.t * (len(ep.traj) - 1))) if ep.t > 0 else 0
         ax.plot(ep.traj[:upto + 1, 0], ep.traj[:upto + 1, 1], color="k", lw=1.0)
         ax.add_patch(Circle(pose[:2], profile.footprint_radius, fill=False, ec="k"))
-        ax.add_patch(Circle(pose[:2], profile.sensor.range, fill=False, ec="tab:green", lw=0.6, ls=":"))
+        ax.plot(*ep.traj[0, :2], marker="D", color="tab:blue", ms=4)
+        sensor_xy = profile.sensor_pose(pose)[:2]
+        ax.plot(*sensor_xy, marker="+", color="tab:green", ms=7, mew=1.5)
+        ax.add_patch(Circle(sensor_xy, profile.sensor.range, fill=False, ec="tab:green", lw=1, ls=":"))
         ax.plot(*goal, marker="*", color="tab:green", ms=12)
         ax.set_title(f"t = {t:.1f} s")
+        ax.set_xlabel("x (m)")
         ax.set_xlim(ext[:2]); ax.set_ylim(ext[2:]); ax.set_aspect("equal")
-    axes[0][0].plot([], [], color="tab:blue", label="obstacle edge")
-    axes[0][0].plot([], [], color="tab:orange", label="frontier edge")
-    axes[0][0].plot([], [], color="tab:red", ls="--", label="true obstacle")
-    axes[0][0].plot([], [], color="tab:purple", lw=0.8, label="filter region (footprint)")
-    axes[0][0].legend(loc="upper left", fontsize=7)
+    axes[0][0].set_ylabel("y (m)")
+    fig.legend(handles=handles, loc="lower center", ncol=cols, frameon=False, fontsize=9)
     fig.suptitle(f"{profile.name}, {title}: {ep.status} at t = {ep.t:.1f} s")
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, legend_height / height, 1, 1))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=130)
+    plt.close(fig)
 
 
 def main():
@@ -83,23 +106,39 @@ def main():
     ap.add_argument("--robot", default="burger")
     ap.add_argument("--world", default=None,
                     help="SDF world (default: the profile's; another world gets a map around its obstacles)")
-    ap.add_argument("--x0", type=float, nargs=3, default=[-0.8, -0.8, 0.2])
+    ap.add_argument("--x0", type=float, nargs="+", default=[-0.8, -0.8, 0.2],
+                    help="x y theta [speed]. Dubins4D defaults to the allowed speed closest to zero")
     ap.add_argument("--goal", type=float, nargs=2, default=[0.7, 0.2])
     ap.add_argument("--t-max", type=float, default=30.0)
     ap.add_argument("--noise", type=float, default=0.0, help="range noise std (m)")
-    ap.add_argument("--nominal", default="mppi", choices=["pursuit", "mppi"])
+    ap.add_argument("--nominal", default="mppi", choices=["pursuit", "local_mppi", "mppi"])
     ap.add_argument("--sensing-range", type=float, default=None, help="override the profile's LiDAR range (m)")
     ap.add_argument("--filter", default="hj_backup", choices=["none", "backup", "hj", "hj_backup", "hj_cbf"],
                     help="backup: the backup filter; hj: the classic HJ filter; hj_backup: HJ, with the backup filter "
                          "as a safety net (all need the profile's V0 file)")
     ap.add_argument("--unknown", default="occupied", choices=["occupied", "free"],
                     help="filter: treat unknown space as occupied (frontier edges are obstacles) or free")
+    ap.add_argument("--corner-warm", choices=["active_set", "cold", "value"], default="active_set",
+                    help="initialization when the chosen filter uses corner repair")
+    ap.add_argument("--window-policy", choices=["entry", "extension"],
+                    help="experimental hj_cbf boundary treatment, enables corner repair")
+    ap.add_argument("--primitive-extension", action="store_true",
+                    help="continue the linear HJ-CBF margin past the V0 reliable box")
+    ap.add_argument("--cbf-margin", type=float, help="HJ-CBF reserve in metres (default 0)")
     ap.add_argument("--v0", default=None, help="filter: V0 file (default: the profile's base_value)")
     ap.add_argument("--events", action="store_true", help="print the obstacle detection events")
     ap.add_argument("--out", default="outputs/sim_burger.png")
     args = ap.parse_args()
+    if (args.window_policy or args.primitive_extension or args.cbf_margin is not None) and args.filter != "hj_cbf":
+        ap.error("the window, primitive extension and CBF margin options require --filter hj_cbf")
+    if args.cbf_margin is not None and (not np.isfinite(args.cbf_margin) or args.cbf_margin < 0):
+        ap.error("--cbf-margin requires a finite nonnegative distance")
 
     profile = load_profile(args.robot).require_ready()
+    if len(args.x0) not in (3, profile.model.n_state) or not np.isfinite(args.x0).all():
+        ap.error("--x0 requires finite x y theta, optionally followed by speed for Dubins4D")
+    if len(args.x0) == 4 and not profile.model.v_min <= args.x0[3] <= profile.model.v_max:
+        ap.error("--x0 speed outside robot limits")
     if args.sensing_range is not None:
         profile = dataclasses.replace(profile, sensor=dataclasses.replace(profile.sensor, range=args.sensing_range))
     world = World.from_sdf(args.world or REPO / profile.world, plane_z=profile.sensor.height)
@@ -110,8 +149,19 @@ def main():
     safety, title = None, f"{args.nominal} only"
     if args.filter != "none":
         from nav_core.safety import make_filter
-        safety = make_filter(profile, args.filter, args.v0, unknown=args.unknown)
+        extra = {"corners": True, "window_" + args.window_policy: True} if args.window_policy else {}
+        if args.primitive_extension:
+            extra["primitive_extension"] = True
+        if args.cbf_margin is not None:
+            extra["margin"] = args.cbf_margin
+        safety = make_filter(profile, args.filter, args.v0, unknown=args.unknown, corner_warm=args.corner_warm, **extra)
         title = f"{args.nominal} + {args.filter} filter, unknown {args.unknown}"
+        if args.window_policy:
+            title += f", window {args.window_policy}"
+        if args.primitive_extension:
+            title += ", V0 extension"
+        if args.cbf_margin is not None:
+            title += f", margin {args.cbf_margin*1000:g} mm"
     tracker = ObstacleTracker() if args.events else None
     ep = run_episode(profile, world, args.x0, args.goal, make_nominal(profile, args.nominal), safety=safety,
                      t_max=args.t_max, snapshot_every=1.0, noise_std=args.noise, grid=grid, tracker=tracker)
@@ -127,6 +177,9 @@ def main():
     for f in sorted(om.faces, key=lambda f: -f.length):
         if f.length >= 0.1:
             print(f"  obstacle {f.obstacle} face {f.length:.3f} m  {np.round(f.a, 3)} -> {np.round(f.b, 3)}")
+    if safety is not None:
+        repair = f"{safety.corner_mode} / {safety.corner_warm}" if safety.corners else "off"
+        title += f", corner repair {repair}"
     plot(ep, world, profile, args.goal, Path(args.out), title, unknown_free=(args.unknown == "free"))
     print(f"figure: {args.out}")
 

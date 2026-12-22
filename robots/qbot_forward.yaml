@@ -1,0 +1,30 @@
+# Simulation-only QBot ablation. Same geometry, rate limits and LiDAR as qbot.yaml.
+# Positive speed floor. Use only a matching forward-only V0, never the reversible table.
+name: qbot_forward
+status: ready
+dynamics: dubins4d               # model name; fast-brt's dubins_4d (speed limits in the dynamics)
+phys:
+  v_min: 0.1                     # m/s, forward only
+  v_max: 0.8                     # m/s (QBot nominal motion 0.7 m/s, maximum 1.5 m/s)
+  a_max: 0.5                     # m/s^2 (QBot nominal 0.5, maximum 1.0)
+  w_max: 0.5                     # rad/s
+  track_width: 0.390             # m, wheel separation (QLabs: wheels 0.195 m left and right of the base frame)
+  wheel_v_max: 1.5               # m/s: needs max(|v_min|, v_max) + w_max * track_width / 2 <= this
+footprint_radius: 0.285          # m, half the 570 mm across the hexagonal base, around the base frame (between the
+                                 # drive wheels)
+sensor:
+  type: lidar2d                  # 2D 360-degree LiDAR, 16,800 points per second
+  range: 2.0                     # m, software cut-off
+  range_min: 0.15                # m
+  height: 0.207                  # m, scan plane above the floor (QLabs: LiDAR 0.207 m high)
+  offset: [0.221, 0.0]           # m, LiDAR position in the robot frame: 0.221 m ahead of the base frame (QLabs)
+  fov: 6.283185307179586         # rad
+  n_rays: 360                    # simulated beams (the real scan has about 1680 points per turn at 10 Hz)
+  rate_hz: 10.0
+ctrl_dt: 0.1                     # s, one control period per scan
+map:
+  origin: [-1.9, -1.9]           # m, lower-left corner (walls inside the map)
+  size: [3.8, 3.8]               # m
+  resolution: 0.04               # m / cell
+world: turtlebot3/turtlebot3_controls/worlds/qbot_arena.world
+base_value: fast-brt/results/v0/v0_dubins_4d_forward_linear_alpha20_low.npz

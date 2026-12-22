@@ -1,0 +1,813 @@
+{
+  "seed": 43,
+  "robot": "burger",
+  "manifest_sha256": "0f3e0080a134dfc937cceb6654b243f5b06f06c5e884a7d4273a2eb147dc63ea",
+  "results": {
+    "standard_shifted_M4": {
+      "reached": 106,
+      "collision": 14,
+      "timeout": 0,
+      "collision_ids": [
+        "burger_test_011",
+        "burger_test_020",
+        "burger_test_023",
+        "burger_test_024",
+        "burger_test_036",
+        "burger_test_038",
+        "burger_test_039",
+        "burger_test_088",
+        "burger_test_092",
+        "burger_test_096",
+        "burger_test_097",
+        "burger_test_098",
+        "burger_test_105",
+        "burger_test_116"
+      ],
+      "timeout_ids": [],
+      "steps": 14314,
+      "modified": 534,
+      "strict_failures": 568,
+      "substeps": 57256,
+      "failures_per_1000": 9.92,
+      "solves": 0,
+      "unconverged": 0,
+      "points": 0,
+      "points_per_tick": 0,
+      "min_clearance_mm": -2.376,
+      "arrival_s_median_p95_max": [
+        23.7,
+        48.819,
+        59.35
+      ],
+      "arrivals_after_90s": 0,
+      "timeout_tail": {},
+      "by_family": {
+        "gaps": {
+          "reached": 33,
+          "collision": 7
+        },
+        "hj": {
+          "reached": 33,
+          "collision": 7
+        },
+        "occluded": {
+          "reached": 40
+        }
+      }
+    },
+    "standard_shifted_M5": {
+      "reached": 107,
+      "collision": 6,
+      "timeout": 7,
+      "collision_ids": [
+        "burger_test_011",
+        "burger_test_024",
+        "burger_test_036",
+        "burger_test_039",
+        "burger_test_088",
+        "burger_test_092"
+      ],
+      "timeout_ids": [
+        "burger_test_042",
+        "burger_test_062",
+        "burger_test_066",
+        "burger_test_068",
+        "burger_test_073",
+        "burger_test_096",
+        "burger_test_104"
+      ],
+      "steps": 18830,
+      "modified": 1807,
+      "strict_failures": 1910,
+      "substeps": 75320,
+      "failures_per_1000": 25.358,
+      "solves": 3719,
+      "unconverged": 0,
+      "points": 24411428892,
+      "points_per_tick": 1296412,
+      "min_clearance_mm": -1.703,
+      "arrival_s_median_p95_max": [
+        23.6,
+        55.165,
+        99.875
+      ],
+      "arrivals_after_90s": 3,
+      "timeout_tail": {
+        "burger_test_042": {
+          "progress_m": 0.29743,
+          "modified": 0.46,
+          "goal_m": 1.5674
+        },
+        "burger_test_062": {
+          "progress_m": 0.09766,
+          "modified": 0.26,
+          "goal_m": 0.9836
+        },
+        "burger_test_066": {
+          "progress_m": 0.12232,
+          "modified": 0.3,
+          "goal_m": 1.6362
+        },
+        "burger_test_068": {
+          "progress_m": 0.0,
+          "modified": 0.18,
+          "goal_m": 1.5407
+        },
+        "burger_test_073": {
+          "progress_m": 0.1929,
+          "modified": 0.36,
+          "goal_m": 2.0477
+        },
+        "burger_test_096": {
+          "progress_m": 0.1403,
+          "modified": 0.14,
+          "goal_m": 1.1922
+        },
+        "burger_test_104": {
+          "progress_m": 0.0,
+          "modified": 0.18,
+          "goal_m": 1.6246
+        }
+      },
+      "by_family": {
+        "gaps": {
+          "reached": 36,
+          "collision": 2,
+          "timeout": 2
+        },
+        "hj": {
+          "reached": 36,
+          "collision": 4
+        },
+        "occluded": {
+          "reached": 35,
+          "timeout": 5
+        }
+      }
+    },
+    "support_shifted_M4": {
+      "reached": 111,
+      "collision": 9,
+      "timeout": 0,
+      "collision_ids": [
+        "burger_test_011",
+        "burger_test_020",
+        "burger_test_023",
+        "burger_test_024",
+        "burger_test_036",
+        "burger_test_038",
+        "burger_test_039",
+        "burger_test_098",
+        "burger_test_105"
+      ],
+      "timeout_ids": [],
+      "steps": 14015,
+      "modified": 359,
+      "strict_failures": 221,
+      "substeps": 56060,
+      "failures_per_1000": 3.942,
+      "solves": 0,
+      "unconverged": 0,
+      "points": 0,
+      "points_per_tick": 0,
+      "min_clearance_mm": -2.376,
+      "arrival_s_median_p95_max": [
+        21.75,
+        48.2,
+        59.35
+      ],
+      "arrivals_after_90s": 0,
+      "timeout_tail": {},
+      "by_family": {
+        "gaps": {
+          "reached": 38,
+          "collision": 2
+        },
+        "hj": {
+          "reached": 33,
+          "collision": 7
+        },
+        "occluded": {
+          "reached": 40
+        }
+      }
+    },
+    "support_shifted_M5": {
+      "reached": 111,
+      "collision": 4,
+      "timeout": 5,
+      "collision_ids": [
+        "burger_test_011",
+        "burger_test_024",
+        "burger_test_036",
+        "burger_test_039"
+      ],
+      "timeout_ids": [
+        "burger_test_055",
+        "burger_test_062",
+        "burger_test_066",
+        "burger_test_068",
+        "burger_test_073"
+      ],
+      "steps": 16972,
+      "modified": 1358,
+      "strict_failures": 1581,
+      "substeps": 67888,
+      "failures_per_1000": 23.288,
+      "solves": 3217,
+      "unconverged": 0,
+      "points": 21828172504,
+      "points_per_tick": 1286128,
+      "min_clearance_mm": -1.609,
+      "arrival_s_median_p95_max": [
+        21.55,
+        54.912,
+        84.35
+      ],
+      "arrivals_after_90s": 0,
+      "timeout_tail": {
+        "burger_test_055": {
+          "progress_m": 0.20965,
+          "modified": 0.26,
+          "goal_m": 1.7123
+        },
+        "burger_test_062": {
+          "progress_m": 0.04375,
+          "modified": 0.42,
+          "goal_m": 1.0704
+        },
+        "burger_test_066": {
+          "progress_m": 0.16249,
+          "modified": 0.32,
+          "goal_m": 1.5057
+        },
+        "burger_test_068": {
+          "progress_m": 0.08556,
+          "modified": 0.3,
+          "goal_m": 1.1915
+        },
+        "burger_test_073": {
+          "progress_m": 0.01654,
+          "modified": 0.4,
+          "goal_m": 1.7803
+        }
+      },
+      "by_family": {
+        "gaps": {
+          "reached": 40
+        },
+        "hj": {
+          "reached": 36,
+          "collision": 4
+        },
+        "occluded": {
+          "reached": 35,
+          "timeout": 5
+        }
+      }
+    },
+    "support_last_M4": {
+      "reached": 111,
+      "collision": 9,
+      "timeout": 0,
+      "collision_ids": [
+        "burger_test_011",
+        "burger_test_016",
+        "burger_test_020",
+        "burger_test_023",
+        "burger_test_024",
+        "burger_test_038",
+        "burger_test_039",
+        "burger_test_098",
+        "burger_test_105"
+      ],
+      "timeout_ids": [],
+      "steps": 14207,
+      "modified": 321,
+      "strict_failures": 286,
+      "substeps": 56828,
+      "failures_per_1000": 5.033,
+      "solves": 0,
+      "unconverged": 0,
+      "points": 0,
+      "points_per_tick": 0,
+      "min_clearance_mm": -2.326,
+      "arrival_s_median_p95_max": [
+        21.575,
+        51.25,
+        59.25
+      ],
+      "arrivals_after_90s": 0,
+      "timeout_tail": {},
+      "by_family": {
+        "gaps": {
+          "reached": 38,
+          "collision": 2
+        },
+        "hj": {
+          "reached": 33,
+          "collision": 7
+        },
+        "occluded": {
+          "reached": 40
+        }
+      }
+    },
+    "support_last_M5": {
+      "reached": 108,
+      "collision": 5,
+      "timeout": 7,
+      "collision_ids": [
+        "burger_test_011",
+        "burger_test_024",
+        "burger_test_039",
+        "burger_test_088",
+        "burger_test_108"
+      ],
+      "timeout_ids": [
+        "burger_test_016",
+        "burger_test_055",
+        "burger_test_062",
+        "burger_test_066",
+        "burger_test_068",
+        "burger_test_073",
+        "burger_test_092"
+      ],
+      "steps": 18932,
+      "modified": 919,
+      "strict_failures": 1409,
+      "substeps": 75728,
+      "failures_per_1000": 18.606,
+      "solves": 3455,
+      "unconverged": 0,
+      "points": 23365302408,
+      "points_per_tick": 1234170,
+      "min_clearance_mm": -1.743,
+      "arrival_s_median_p95_max": [
+        23.037,
+        56.955,
+        91.45
+      ],
+      "arrivals_after_90s": 1,
+      "timeout_tail": {
+        "burger_test_016": {
+          "progress_m": 0.01954,
+          "modified": 0.24,
+          "goal_m": 0.2062
+        },
+        "burger_test_055": {
+          "progress_m": 0.0,
+          "modified": 0.08,
+          "goal_m": 1.9158
+        },
+        "burger_test_062": {
+          "progress_m": 0.02421,
+          "modified": 0.18,
+          "goal_m": 0.984
+        },
+        "burger_test_066": {
+          "progress_m": 0.41146,
+          "modified": 0.22,
+          "goal_m": 1.6759
+        },
+        "burger_test_068": {
+          "progress_m": 0.0,
+          "modified": 0.08,
+          "goal_m": 1.6323
+        },
+        "burger_test_073": {
+          "progress_m": 0.0,
+          "modified": 0.06,
+          "goal_m": 2.3807
+        },
+        "burger_test_092": {
+          "progress_m": 0.44246,
+          "modified": 0.1,
+          "goal_m": 0.9946
+        }
+      },
+      "by_family": {
+        "gaps": {
+          "reached": 37,
+          "collision": 2,
+          "timeout": 1
+        },
+        "hj": {
+          "reached": 36,
+          "collision": 3,
+          "timeout": 1
+        },
+        "occluded": {
+          "reached": 35,
+          "timeout": 5
+        }
+      }
+    },
+    "support_mean_M4": {
+      "reached": 111,
+      "collision": 8,
+      "timeout": 1,
+      "collision_ids": [
+        "burger_test_011",
+        "burger_test_020",
+        "burger_test_023",
+        "burger_test_024",
+        "burger_test_038",
+        "burger_test_039",
+        "burger_test_098",
+        "burger_test_105"
+      ],
+      "timeout_ids": [
+        "burger_test_077"
+      ],
+      "steps": 14405,
+      "modified": 306,
+      "strict_failures": 217,
+      "substeps": 57620,
+      "failures_per_1000": 3.766,
+      "solves": 0,
+      "unconverged": 0,
+      "points": 0,
+      "points_per_tick": 0,
+      "min_clearance_mm": -2.142,
+      "arrival_s_median_p95_max": [
+        21.575,
+        48.812,
+        59.25
+      ],
+      "arrivals_after_90s": 0,
+      "timeout_tail": {
+        "burger_test_077": {
+          "progress_m": 0.99608,
+          "modified": 0.0,
+          "goal_m": 0.146
+        }
+      },
+      "by_family": {
+        "gaps": {
+          "reached": 38,
+          "collision": 2
+        },
+        "hj": {
+          "reached": 34,
+          "collision": 6
+        },
+        "occluded": {
+          "reached": 39,
+          "timeout": 1
+        }
+      }
+    },
+    "support_mean_M5": {
+      "reached": 107,
+      "collision": 7,
+      "timeout": 6,
+      "collision_ids": [
+        "burger_test_004",
+        "burger_test_011",
+        "burger_test_019",
+        "burger_test_024",
+        "burger_test_039",
+        "burger_test_102",
+        "burger_test_104"
+      ],
+      "timeout_ids": [
+        "burger_test_062",
+        "burger_test_066",
+        "burger_test_068",
+        "burger_test_073",
+        "burger_test_092",
+        "burger_test_096"
+      ],
+      "steps": 19492,
+      "modified": 951,
+      "strict_failures": 1361,
+      "substeps": 77968,
+      "failures_per_1000": 17.456,
+      "solves": 3507,
+      "unconverged": 0,
+      "points": 23619999551,
+      "points_per_tick": 1211779,
+      "min_clearance_mm": -1.997,
+      "arrival_s_median_p95_max": [
+        23.275,
+        81.125,
+        98.425
+      ],
+      "arrivals_after_90s": 2,
+      "timeout_tail": {
+        "burger_test_062": {
+          "progress_m": 0.01546,
+          "modified": 0.26,
+          "goal_m": 1.0648
+        },
+        "burger_test_066": {
+          "progress_m": 0.26717,
+          "modified": 0.14,
+          "goal_m": 1.6051
+        },
+        "burger_test_068": {
+          "progress_m": 0.46444,
+          "modified": 0.06,
+          "goal_m": 1.1575
+        },
+        "burger_test_073": {
+          "progress_m": 0.47488,
+          "modified": 0.18,
+          "goal_m": 1.9608
+        },
+        "burger_test_092": {
+          "progress_m": 0.43356,
+          "modified": 0.1,
+          "goal_m": 1.0004
+        },
+        "burger_test_096": {
+          "progress_m": 0.02878,
+          "modified": 0.04,
+          "goal_m": 1.0857
+        }
+      },
+      "by_family": {
+        "gaps": {
+          "reached": 36,
+          "timeout": 2,
+          "collision": 2
+        },
+        "hj": {
+          "reached": 35,
+          "collision": 5
+        },
+        "occluded": {
+          "reached": 36,
+          "timeout": 4
+        }
+      }
+    }
+  },
+  "paired": {
+    "fit_M4": {
+      "before": "standard_shifted",
+      "after": "support_shifted",
+      "pairs": 120,
+      "reached_before_only": 0,
+      "reached_after_only": 5,
+      "reached_p": 0.0625,
+      "collision_before_only": 5,
+      "collision_after_only": 0,
+      "collision_p": 0.0625,
+      "joint_arrivals": 106,
+      "median_delta_time_s": 0.0,
+      "median_delta_path_m": 0.0,
+      "changes": {
+        "burger_test_088": [
+          "collision",
+          "reached"
+        ],
+        "burger_test_092": [
+          "collision",
+          "reached"
+        ],
+        "burger_test_096": [
+          "collision",
+          "reached"
+        ],
+        "burger_test_097": [
+          "collision",
+          "reached"
+        ],
+        "burger_test_116": [
+          "collision",
+          "reached"
+        ]
+      }
+    },
+    "last_M4": {
+      "before": "support_shifted",
+      "after": "support_last",
+      "pairs": 120,
+      "reached_before_only": 1,
+      "reached_after_only": 1,
+      "reached_p": 1.0,
+      "collision_before_only": 1,
+      "collision_after_only": 1,
+      "collision_p": 1.0,
+      "joint_arrivals": 110,
+      "median_delta_time_s": 0.0,
+      "median_delta_path_m": 0.0,
+      "changes": {
+        "burger_test_016": [
+          "reached",
+          "collision"
+        ],
+        "burger_test_036": [
+          "collision",
+          "reached"
+        ]
+      }
+    },
+    "mean_M4": {
+      "before": "support_shifted",
+      "after": "support_mean",
+      "pairs": 120,
+      "reached_before_only": 1,
+      "reached_after_only": 1,
+      "reached_p": 1.0,
+      "collision_before_only": 1,
+      "collision_after_only": 0,
+      "collision_p": 1.0,
+      "joint_arrivals": 110,
+      "median_delta_time_s": 0.0,
+      "median_delta_path_m": 0.0,
+      "changes": {
+        "burger_test_036": [
+          "collision",
+          "reached"
+        ],
+        "burger_test_077": [
+          "reached",
+          "timeout"
+        ]
+      }
+    },
+    "fit_M5": {
+      "before": "standard_shifted",
+      "after": "support_shifted",
+      "pairs": 120,
+      "reached_before_only": 1,
+      "reached_after_only": 5,
+      "reached_p": 0.21875,
+      "collision_before_only": 2,
+      "collision_after_only": 0,
+      "collision_p": 0.5,
+      "joint_arrivals": 106,
+      "median_delta_time_s": 0.0,
+      "median_delta_path_m": 0.0,
+      "changes": {
+        "burger_test_042": [
+          "timeout",
+          "reached"
+        ],
+        "burger_test_055": [
+          "reached",
+          "timeout"
+        ],
+        "burger_test_088": [
+          "collision",
+          "reached"
+        ],
+        "burger_test_092": [
+          "collision",
+          "reached"
+        ],
+        "burger_test_096": [
+          "timeout",
+          "reached"
+        ],
+        "burger_test_104": [
+          "timeout",
+          "reached"
+        ]
+      }
+    },
+    "last_M5": {
+      "before": "support_shifted",
+      "after": "support_last",
+      "pairs": 120,
+      "reached_before_only": 4,
+      "reached_after_only": 1,
+      "reached_p": 0.375,
+      "collision_before_only": 1,
+      "collision_after_only": 2,
+      "collision_p": 1.0,
+      "joint_arrivals": 107,
+      "median_delta_time_s": 0.0,
+      "median_delta_path_m": 0.0,
+      "changes": {
+        "burger_test_016": [
+          "reached",
+          "timeout"
+        ],
+        "burger_test_036": [
+          "collision",
+          "reached"
+        ],
+        "burger_test_088": [
+          "reached",
+          "collision"
+        ],
+        "burger_test_092": [
+          "reached",
+          "timeout"
+        ],
+        "burger_test_108": [
+          "reached",
+          "collision"
+        ]
+      }
+    },
+    "mean_M5": {
+      "before": "support_shifted",
+      "after": "support_mean",
+      "pairs": 120,
+      "reached_before_only": 6,
+      "reached_after_only": 2,
+      "reached_p": 0.2890625,
+      "collision_before_only": 1,
+      "collision_after_only": 4,
+      "collision_p": 0.375,
+      "joint_arrivals": 105,
+      "median_delta_time_s": 0.0,
+      "median_delta_path_m": 0.0,
+      "changes": {
+        "burger_test_004": [
+          "reached",
+          "collision"
+        ],
+        "burger_test_019": [
+          "reached",
+          "collision"
+        ],
+        "burger_test_036": [
+          "collision",
+          "reached"
+        ],
+        "burger_test_055": [
+          "timeout",
+          "reached"
+        ],
+        "burger_test_092": [
+          "reached",
+          "timeout"
+        ],
+        "burger_test_096": [
+          "reached",
+          "timeout"
+        ],
+        "burger_test_102": [
+          "reached",
+          "collision"
+        ],
+        "burger_test_104": [
+          "reached",
+          "collision"
+        ]
+      }
+    },
+    "repair": {
+      "before": "M4",
+      "after": "M5",
+      "pairs": 120,
+      "reached_before_only": 5,
+      "reached_after_only": 5,
+      "reached_p": 1.0,
+      "collision_before_only": 5,
+      "collision_after_only": 0,
+      "collision_p": 0.0625,
+      "joint_arrivals": 106,
+      "median_delta_time_s": 0.0,
+      "median_delta_path_m": 0.0,
+      "changes": {
+        "burger_test_020": [
+          "collision",
+          "reached"
+        ],
+        "burger_test_023": [
+          "collision",
+          "reached"
+        ],
+        "burger_test_038": [
+          "collision",
+          "reached"
+        ],
+        "burger_test_055": [
+          "reached",
+          "timeout"
+        ],
+        "burger_test_062": [
+          "reached",
+          "timeout"
+        ],
+        "burger_test_066": [
+          "reached",
+          "timeout"
+        ],
+        "burger_test_068": [
+          "reached",
+          "timeout"
+        ],
+        "burger_test_073": [
+          "reached",
+          "timeout"
+        ],
+        "burger_test_098": [
+          "collision",
+          "reached"
+        ],
+        "burger_test_105": [
+          "collision",
+          "reached"
+        ]
+      }
+    }
+  }
+}

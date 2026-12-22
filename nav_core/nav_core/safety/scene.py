@@ -51,6 +51,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .scheduling import latest_start
 from ..mapping import ObstacleTracker, boundary_edges, extract_obstacles, free_region, safe_free_mask
 
 __all__ = ["REPO_ROOT", "V0_ENV", "Scene", "SceneFilter", "check_v0", "import_query", "load_v0", "place_faces"]
@@ -101,6 +102,22 @@ def load_v0(v0, root=None):
 # laptop (12 cores, numba 0.56.4, 12 threads), 2026-12-01: R^2 0.995 / 0.941, median relative error 3 % / 5 %
 # (docs/16). Used by corner_delay="model" so that "delayed" results do not depend on the machine's load.
 SOLVE_TIME_MODEL = {"dubins3d": (6.02e-8, 8.63e-8, 6.9e-3), "dubins4d": (3.32e-8, 4.28e-7, 2.9e-2)}
+
+
+def forward_reach(v0, dx):
+    """Window sizing radius for a positive speed floor, in model units.
+
+    Integrate maximal braking through the primitive horizon, including travel
+    at the floor. Keep the existing 1.5 factor, round up to the next XY cell.
+    This sizes the numerical solve, not a bound on the stationary BRT.
+    """
+    p = v0.dynamics_params
+    low, high, a = p['vMin'], p['vMax'], p['aMax']
+    if not (0 < low <= high and a > 0 and dx > 0 and v0.horizon > 0):
+        raise ValueError('invalid forward dynamics or grid')
+    t = min(v0.horizon, (high - low) / a)
+    distance = high*t - .5*a*t*t + low*(v0.horizon-t)
+    return float(np.ceil(1.5*distance/dx - 1e-9)*dx)
 
 
 def check_v0_contract(v0, corners: bool) -> None:
@@ -198,6 +215,9 @@ class Scene:
     region, if any) U (primitive rectangles); ``margin`` is the signed
     distance to it (positive = free)."""
 
+    window_extension = False  # opt-in margin query for strict HJ-CBF only
+    primitive_extension = False
+
     def __init__(self, v0, faces, rings, clearance: float, horizon: float, corners=(), rect_margin: bool = True):
         self.v0, self.faces = v0, faces
         self.rect_margin = rect_margin                # the primitive rectangles are part of the modelled obstacle
@@ -253,16 +273,107 @@ class Scene:
             out = np.minimum(out, w.values(q))
         return out
 
+    def primitive_margin(self, q):
+        """Primitive-only distance in V0 axis order, before the CBF reserve.
+
+        In the linear encoding, continue each reliable-box boundary sample
+        outwards as a unit-slope lower cone in local XY. Take the tighter of
+        that estimate and the analytical reach bound. This uses the ideal
+        margin's spatial Lipschitz property, not an interpolation error bound.
+        The original lower bound remains authoritative for negative values.
+        """
+        if not self.primitive_extension or not len(self.faces):
+            return self.v0.margin(q, self.faces)
+        v0 = self.v0
+        pts, inside = v0.local(q, self.faces)
+        anchor = pts.copy()
+        anchor[..., :2] = np.clip(pts[..., :2], -v0.reliable, v0.reliable)
+        scale = max(1., float(np.sqrt(v0.alpha)))
+        sampled = v0.interpolate(v0.data, anchor.reshape(-1, v0.dims)).reshape(inside.shape)
+        values = (sampled - self.faces.shift[:, None]) / scale
+        outside = ~inside
+        if outside.any():
+            lower = (v0._lower_bound(pts) - self.faces.shift[:, None]) / scale
+            delta = pts[outside, :2] - anchor[outside, :2]
+            cone = values[outside] - np.linalg.norm(delta, axis=1)
+            bound = lower[outside]
+            values[outside] = np.where(bound < 0., bound, np.maximum(bound, cone))
+        return values.min(axis=0)
+
     def hj_margin(self, states: np.ndarray) -> np.ndarray:
         """Distance margin of the union (model length units, ``PrimitiveV0.margin``): every state within it (same
         heading) is outside the BRT of every primitive; inf without primitives. Lowered at the corrected corners
         (their values are in the linear encoding)."""
         q = self._v0_states(states)
-        out = self.v0.margin(q, self.faces)
+        out = self.primitive_margin(q)
         lipschitz = max(1.0, float(np.sqrt(self.v0.alpha)))
         for w in self.corners:
-            out = np.minimum(out, w.values(q) / lipschitz)
+            margin = self._extended_margin(w, q, lipschitz) if self.window_extension else w.values(q) / lipschitz
+            audit = getattr(w, "query_audit", None)
+            if audit is not None and np.isfinite(margin).any():
+                audit["queried"] = True
+            out = np.minimum(out, margin)
         return out
+
+    @staticmethod
+    def _extended_margin(w, q, scale):
+        """Continue the inset's trace outwards without reading the PDE halo.
+
+        For fixed heading and speed project position onto the closed inset.
+        The added length d/(1-d/edge) starts at zero and diverges at the
+        support limit, so min with any finite primitive has no cutoff jump.
+        This is a CBF surrogate, not a PDE solution outside the inset.
+        """
+        if w.edge <= 0:
+            return w.values(q) / scale
+        center = np.asarray(w.grid.center)
+        radius = w.grid.half - w.edge
+        xy = np.clip(q[:, :2], center - radius, center + radius)
+        d = np.linalg.norm(q[:, :2] - xy, axis=1)
+        use = d < w.edge
+        out = np.full(len(q), np.inf)
+        if use.any():
+            anchor = q[use].copy()
+            anchor[:, :2] = xy[use]
+            out[use] = w.grid.interpolate(w.value, anchor) / scale + d[use] * w.edge / (w.edge - d[use])
+        return out
+
+    def entry_candidates(self, state, successors, h, hn, gamma, margin, travel):
+        """One-step fallback after a strict failure caused by entering a window.
+
+        Keep the old rate test on all previously visible constraints. Test each
+        incoming window separately from its nearest usable boundary point at
+        the current heading/speed. Nothing outside the inset is queried.
+        All distances are model units. This does not modify the published field.
+        """
+        eligible = np.zeros(len(successors), dtype=bool)
+        if not self.corners or not np.isfinite(h) or h <= 0 or not np.any(hn >= travel):
+            return eligible
+        now = self._v0_states(state)
+        nxt = self._v0_states(successors)
+        scale = max(1., float(np.sqrt(self.v0.alpha)))
+        rate = 1. - gamma
+        keep = hn >= travel
+        old = self.primitive_margin(nxt) - margin
+        for w in self.corners:
+            if w.covers(now)[0]:
+                old = np.minimum(old, w.values(nxt) / scale - margin)
+                continue
+            entering = w.covers(nxt)
+            if not entering.any():
+                continue
+            eligible |= entering
+            center = np.asarray(w.grid.center)
+            radius = w.grid.half - w.edge
+            anchor = now.copy()
+            anchor[0, :2] = np.clip(now[0, :2], center - radius, center + radius)
+            distance = np.linalg.norm(anchor[0, :2] - now[0, :2])
+            # Analytically inside, even if subtracting the center rounds the
+            # coordinate a few ulps outside covers(). Keep all non-XY axes.
+            ref = w.grid.interpolate(w.value, anchor)[0] / scale - margin
+            local = w.values(nxt[entering]) / scale - margin
+            keep[entering] &= (ref >= 0.) & (local >= rate * (ref + distance))
+        return eligible & keep & (old >= rate * h)
 
     def hj_control(self, states: np.ndarray) -> np.ndarray:
         """Optimal turn rate w = sign(dV/dtheta) of what gives the value: the nearest primitive, or a corrected
@@ -311,10 +422,15 @@ class SceneFilter:
     None: as many as V0), solved when the corner appears or its
     faces (clipped to the window) move by more than ``corner_reuse`` (default 1.5 map cells); the scene's value,
     margin and HJ control use the corrected values.
+    ``corner_warm``: "active_set" uses old activity to order fresh Jacobi seeds, "cold" ignores history,
+    "value" reproduces the old interpolated cap. Explicit True/False retain their old value/cold meaning.
     Only corners between obstacle faces by default; ``corner_frontier=True`` also corrects corners with a frontier
     edge (no difference in safety in the batches of docs/13, 23-32 % more solve time: the frontier moves every scan).
     ``corner_mode``: "sync" (solve at once), "delayed" (simulation: the result is usable once the measured solve
     time has passed in simulated time, solves queue on one simulated worker) or "thread" (a background thread).
+    ``corner_local_cfl`` is an experimental stationary pseudo-time approximation. Leave off
+    for the reference solver. ``corner_stale_here`` counts stale requested windows whose
+    usable XY domain currently contains the robot, reset each decision.
     ``corner_grouping``: how corners share windows (fast_brt.corner.corner_windows): "cover" (default) or "cost"
     (merge while one larger window is cheaper; a whole obstacle per window for the QBot, 3-5 times faster, docs/16),
     a merged window at most ``corner_max_scale`` times the standard half width (its solve time grows with its area).
@@ -327,7 +443,8 @@ class SceneFilter:
     "priority" queue). ``corner_queue`` ("delayed" and "thread"): "fifo" (default: in the order they were found) or
     "priority" (one worker takes the waiting window the robot would reach first -- the nearest corner of the window
     from the robot's position when the worker becomes free --, concave windows first with "last"; a waiting
-    window takes the newest geometry of its corner).
+    window takes the newest geometry of its corner). Experimental "deadline" uses estimated
+    time to the repair radius, the last CBF observation and completed service times.
 
     ``rect_margin``: whether the primitive rectangles are part of the modelled obstacle of ``Scene.margin`` (the
     witnesses' check) next to the complement of the region.  The region alone is already the configuration space
@@ -344,10 +461,11 @@ class SceneFilter:
                  placement: str = "inward", cut: bool = False, horizon: float = 2.0, sub_dt: "float | None" = None,
                  clearance: "float | None" = None, h_max: "float | None" = None, corners: bool = False,
                  corner_dx: "float | None" = None, corner_reuse: "float | None" = None, corner_frontier: bool = False,
-                 corner_theta: "int | None" = 30, corner_warm: bool = True, corner_mode: str = "sync",
+                 corner_theta: "int | None" = 30, corner_warm: "bool | str" = "active_set", corner_mode: str = "sync",
                  corner_grouping: str = "cover", corner_convex: str = "all", corner_queue: str = "fifo",
                  corner_max_scale: float = 2.0, corner_delay: str = "measured", corner_delay_scale: float = 1.0,
-                 rect_margin: "bool | None" = None):
+                 rect_margin: "bool | None" = None, corner_local_cfl: bool = False,
+                 face_tol_cells: "float | None" = None, short_face_support: bool = False):
         profile.require_ready()
         if profile.dynamics not in ("dubins3d", "dubins4d"):
             raise NotImplementedError(f"{type(self).__name__} for dynamics {profile.dynamics!r}")
@@ -361,6 +479,13 @@ class SceneFilter:
             raise ValueError(f"unknown must be 'occupied' or 'free', got {unknown!r}")
         if primitives not in ("faces", "rings"):
             raise ValueError(f"primitives must be 'faces' or 'rings', got {primitives!r}")
+        if face_tol_cells is not None and (primitives != "faces" or not np.isfinite(face_tol_cells)
+                                          or face_tol_cells <= 0):
+            raise ValueError("face_tol_cells requires faces and a finite positive tolerance")
+        self.face_tol_cells = face_tol_cells
+        if short_face_support and primitives != "faces":
+            raise ValueError("short_face_support requires faces")
+        self.short_face_support = short_face_support
         if placement not in ("inward", "centered"):
             raise ValueError(f"placement must be 'inward' or 'centered', got {placement!r}")
         if v0 is None:
@@ -414,10 +539,22 @@ class SceneFilter:
                 raise ImportError("the corner correction of the 4D car needs numba (1-6 s per window in numpy, about "
                                   "0.6-1.2 s compiled): pip install numba (0.56.4 with numpy 1.21 on ROS 2 Humble)")
         self.corners, self.corner_dx, self.corner_reuse = corners, corner_dx, corner_reuse
+        if isinstance(corner_warm, bool):
+            corner_warm = "value" if corner_warm else "cold"
+        if corner_warm not in ("cold", "active_set", "value"):
+            raise ValueError(f"invalid corner_warm {corner_warm!r}")
         self.corner_frontier, self.corner_theta, self.corner_warm = corner_frontier, corner_theta, corner_warm
+        self.corner_local_cfl = corner_local_cfl
         self.corner_warm_solves = 0
+        self.corner_prioritized = 0
+        self.corner_point_updates = 0
+        self.corner_unconverged = 0
         self._n_obstacle_faces = None
         self._corner = import_corner() if corners else None
+        self.corner_reach = None
+        if corners and self.four and self.v0.dynamics_params.get("vMin", 0.) > 0:
+            dx = self.corner_dx or self._corner.window_defaults(self.v0)["dx"]
+            self.corner_reach = forward_reach(self.v0, dx)
         if corner_mode not in ("sync", "delayed", "thread"):
             raise ValueError(f"corner_mode must be 'sync', 'delayed' or 'thread', got {corner_mode!r}")
         self.corner_mode = corner_mode
@@ -425,8 +562,8 @@ class SceneFilter:
             raise ValueError(f"corner_grouping must be 'cover' or 'cost', got {corner_grouping!r}")
         if corner_convex not in ("all", "skip", "last"):
             raise ValueError(f"corner_convex must be 'all', 'skip' or 'last', got {corner_convex!r}")
-        if corner_queue not in ("fifo", "priority"):
-            raise ValueError(f"corner_queue must be 'fifo' or 'priority', got {corner_queue!r}")
+        if corner_queue not in ("fifo", "priority", "deadline"):
+            raise ValueError(f"corner_queue must be 'fifo', 'priority' or 'deadline', got {corner_queue!r}")
         self.corner_grouping, self.corner_convex, self.corner_queue = corner_grouping, corner_convex, corner_queue
         if corner_max_scale < 1.0:
             raise ValueError(f"corner_max_scale must be at least 1, got {corner_max_scale}")
@@ -439,11 +576,15 @@ class SceneFilter:
             raise ValueError(f"corner_delay_scale must be positive, got {corner_delay_scale}")
         self.corner_delay, self.corner_delay_scale = corner_delay, corner_delay_scale
         self.corner_delay_seconds = 0.0                # simulated solve time of the "delayed" worker
-        self._priority = corner_queue == "priority" and corner_mode != "sync"
+        self._priority = corner_queue in ("priority", "deadline") and corner_mode != "sync"
+        self.queue_choices = self.queue_changes = 0
+        self._service_density = None
         self._running = None                           # "thread" + "priority": the job on the worker
         self._slots = []                               # per corner: last window, its faces, the solve in progress
         self._period = 0
         self._worker_free = 0.0                        # "delayed": when the simulated worker is free again (s)
+        self.repair_trace = None  # optional per-window telemetry for delayed FIFO benchmarks
+        self.corner_stale_here = 0
         self.corner_stale = 0                          # (corner, period) pairs without an up-to-date window
         if corners and corner_mode == "thread":
             from concurrent.futures import ThreadPoolExecutor
@@ -487,7 +628,9 @@ class SceneFilter:
             # outer ring counter-clockwise, holes clockwise: the free region is on the left of every edge
             segments = [(a, b, _left_normal(a, b)) for ring in rings for a, b in zip(ring, np.roll(ring, -1, axis=0))]
         else:
-            self.obstacles, self.events = self.tracker.update(extract_obstacles(grid, offset=r), res=grid.res)
+            tol = None if self.face_tol_cells is None else self.face_tol_cells * grid.res
+            obs = extract_obstacles(grid, offset=r, tol=tol, short_face_support=self.short_face_support)
+            self.obstacles, self.events = self.tracker.update(obs, res=grid.res)
             segments = [(to_m(f.a), to_m(f.b), f.normal) for f in self.obstacles.faces]
             self._n_obstacle_faces = len(segments)
             if self.unknown == "occupied":
@@ -508,6 +651,7 @@ class SceneFilter:
         ready, the slot's previous window is used (or none: the union only)."""
         if not self.corners:
             return []
+        self.corner_stale_here = 0
         self._period += 1
         now = self._period * self.profile.ctrl_dt
         self._promote(now)
@@ -519,7 +663,7 @@ class SceneFilter:
         windows, slots = [], []
         for spec in corner.corner_windows(self.v0, faces, dx=self.corner_dx, n_theta=self.corner_theta,
                                           grouping=self.corner_grouping, convex=self.corner_convex != "skip",
-                                          max_half=self._max_half()):
+                                          max_half=self._max_half(), reach=self.corner_reach):
             if not self.corner_frontier and self._n_obstacle_faces is not None:
                 # only corners between obstacle faces, solved with the obstacle faces only: the frontier stays in the
                 # union, but it moves with every scan and would make every window stale
@@ -531,7 +675,8 @@ class SceneFilter:
             if xy is not None and np.max(np.abs(center - xy)) > self.v0.reach + spec.grid.half:
                 continue
             mine = _clip_segments(segments[list(spec.faces)], center, spec.grid.half)
-            match = (spec.grid.half - corner.window_defaults(self.v0)["edge"]) / 2.0
+            edge = corner.window_defaults(self.v0)["edge"]
+            match = (spec.grid.half - edge) / 2.0
             free = [sl for sl in self._slots if all(sl is not t for t in slots)]
             slot = min(free, key=lambda sl: float(np.max(np.abs(sl["center"] - center))), default=None)
             if slot is None or np.max(np.abs(slot["center"] - center)) > match:
@@ -542,6 +687,8 @@ class SceneFilter:
                 self._submit(slot, faces, spec, mine, now)
                 fresh = slot["job"] is None            # "sync": solved already
             self.corner_stale += not fresh
+            if not fresh and xy is not None and spec.grid.contains(xy, edge)[0]:
+                self.corner_stale_here += 1
             if slot["window"] is not None:
                 windows.append(slot["window"])
             slots.append(slot)
@@ -552,7 +699,7 @@ class SceneFilter:
 
     def _max_half(self) -> float:
         d = self._corner.window_defaults(self.v0)
-        return self.corner_max_scale * (d["reach"] + d["extra"])
+        return self.corner_max_scale * ((self.corner_reach or d["reach"]) + d["extra"])
 
     def _delay(self, window, measured: float) -> float:
         """Simulated solve time of a window for the "delayed" worker (see ``corner_delay``)."""
@@ -565,9 +712,28 @@ class SceneFilter:
         self.corner_delay_seconds += seconds
         return seconds
 
+    def _solve_window(self, faces, spec, previous):
+        extra = {"local_cfl": True} if self.corner_local_cfl else {}
+        if self.corner_reach is not None:
+            # Seed the full horizon within this grid. The size heuristic alone
+            # misses sign changes in the large-domain comparison (forward_windows).
+            extra.update(reach=self.v0.reach, max_sweeps=8000)
+        return self._corner.solve_window(self.v0, faces, spec, previous=previous, warm_start=self.corner_warm, **extra)
+
+    def close(self):
+        """Drain a running solve and cancel queued jobs outside the control loop."""
+        if hasattr(self, "_corner_pool"):
+            self._corner_pool.shutdown(wait=True, cancel_futures=True)
+
+    def _record_solve(self, window, seconds):
+        self.corner_seconds += seconds
+        self.corner_prioritized += window.stats.prioritized
+        self.corner_point_updates += window.stats.point_updates
+        self.corner_unconverged += int(not window.stats.converged)
+
     def _submit(self, slot, faces, spec, mine, now) -> None:
         import time
-        previous = slot["window"] if self.corner_warm else None
+        previous = slot["window"] if self.corner_warm != "cold" else None
         if self._priority:                              # wait for the worker (_dispatch); the newest geometry wins
             concave = bool(self.corner_convex != "last" or self._corner.corner_concave(faces, spec.pairs).any())
             slot["job"] = {"waiting": True, "faces": faces, "spec": spec, "segs": mine, "previous": previous,
@@ -579,20 +745,47 @@ class SceneFilter:
         if self.corner_mode == "thread":
             def solve():
                 start = time.perf_counter()
-                window = self._corner.solve_window(self.v0, faces, spec, previous=previous)
+                window = self._solve_window(faces, spec, previous)
                 return window, time.perf_counter() - start
             slot["job"] = {"future": self._corner_pool.submit(solve), "segs": mine}
             return
         start = time.perf_counter()
-        window = self._corner.solve_window(self.v0, faces, spec, previous=previous)
+        window = self._solve_window(faces, spec, previous)
         seconds = time.perf_counter() - start
-        self.corner_seconds += seconds
+        self._record_solve(window, seconds)
         if self.corner_mode == "sync":
             slot["window"], slot["segs"] = window, mine
             return
         begin = max(now, self._worker_free)             # "delayed": one worker, in simulated time
         self._worker_free = begin + self._delay(window, seconds)
         slot["job"] = {"window": window, "segs": mine, "ready_at": self._worker_free}
+        if self.repair_trace is not None:
+            stats = window.stats
+            self.repair_trace.append(dict(
+                tick=self._period, submit_s=now, begin_s=begin, ready_s=self._worker_free,
+                wall_s=seconds, sweep_s=float(stats.seconds), sweeps=int(stats.sweeps),
+                point_updates=int(stats.point_updates), converged=bool(stats.converged),
+                shape=list(map(int, spec.grid.shape)), pairs=len(spec.pairs), faces=len(spec.faces),
+                previous=previous is not None, prioritized=int(stats.prioritized),
+                center_m=(np.asarray(spec.grid.center)*self.units.length).tolist()))
+            if getattr(self, "audit_queries", False):
+                job = self.repair_trace[-1]
+                job.update(points_m=[(np.asarray(pt)*self.units.length).tolist() for pt, _, _ in spec.pairs],
+                           queried=False, first_use_s=None)
+                window.query_audit = job
+
+    def _latest_start(self, slot, xy, distance):
+        spec = slot["job"]["spec"]
+        cfg = self._corner.window_defaults(self.v0)
+        phys = self.profile.phys
+        speed = max(abs(phys["v_min"]), abs(phys["v_max"])) if self.four else abs(phys["v"])
+        _, b, c = SOLVE_TIME_MODEL[self.profile.dynamics]
+        scale = self.corner_delay_scale if self.corner_delay == "model" else 1.
+        density = self._service_density if self._service_density is not None else b * scale
+        service = c * scale + density * float(np.prod(spec.grid.shape))
+        covers = xy is not None and spec.grid.contains(xy, cfg["edge"])[0]
+        return latest_start((distance - (self.corner_reach or cfg["reach"])) * self.units.length, speed, service,
+                            covers, getattr(self, "risk", None), self.profile.ctrl_dt)
 
     def _dispatch(self, now: float, xy) -> None:
         """"priority": give the one worker the waiting window the robot would reach first (its nearest corner,
@@ -604,7 +797,21 @@ class SceneFilter:
             if not waiting:
                 return None
             dist = lambda sl: 0.0 if xy is None else float(np.min(np.linalg.norm(sl["job"]["points"] - xy, axis=1)))
-            return min(waiting, key=lambda sl: (not sl["job"]["concave"], dist(sl), sl["job"]["submitted"]))
+            if len(waiting) == 1:
+                return waiting[0]
+            self.queue_choices += 1
+            nearest = min(waiting, key=lambda sl: (not sl["job"]["concave"], dist(sl), sl["job"]["submitted"]))
+            if self.corner_queue != "deadline":
+                return nearest
+
+            def rank(sl):
+                distance = dist(sl)
+                return (not sl["job"]["concave"], self._latest_start(sl, xy, distance),
+                        distance, sl["job"]["submitted"])
+
+            chosen = min(waiting, key=rank)
+            self.queue_changes += int(chosen is not nearest)
+            return chosen
 
         if self.corner_mode == "thread":
             if self._running is not None and not self._running["future"].done():
@@ -616,7 +823,7 @@ class SceneFilter:
 
             def solve(job=job):
                 start = time.perf_counter()
-                window = self._corner.solve_window(self.v0, job["faces"], job["spec"], previous=job["previous"])
+                window = self._solve_window(job["faces"], job["spec"], job["previous"])
                 return window, time.perf_counter() - start
             self.corner_solves += 1
             self.corner_warm_solves += job["previous"] is not None
@@ -628,13 +835,15 @@ class SceneFilter:
                 return
             job = slot["job"]
             start = time.perf_counter()
-            window = self._corner.solve_window(self.v0, job["faces"], job["spec"], previous=job["previous"])
+            window = self._solve_window(job["faces"], job["spec"], job["previous"])
             seconds = time.perf_counter() - start
-            self.corner_seconds += seconds
+            self._record_solve(window, seconds)
             self.corner_solves += 1
             self.corner_warm_solves += job["previous"] is not None
-            self._worker_free = max(self._worker_free, job["submitted"]) + self._delay(window, seconds)
-            slot["job"] = {"window": window, "segs": job["segs"], "ready_at": self._worker_free}
+            service = self._delay(window, seconds)
+            self._worker_free = max(self._worker_free, job["submitted"]) + service
+            slot["job"] = {"window": window, "segs": job["segs"], "ready_at": self._worker_free,
+                           "service": service}
 
     def _promote(self, now: float) -> None:
         """Move the finished solves into their slots."""
@@ -646,11 +855,20 @@ class SceneFilter:
                 if not job["future"].done():
                     continue
                 window, seconds = job["future"].result()
-                self.corner_seconds += seconds
+                self._record_solve(window, seconds)
             elif job["ready_at"] > now:
                 continue
             else:
                 window = job["window"]
+            if self.corner_queue == "deadline":
+                # Learn only on publication. Delayed simulation knows the solve
+                # result at submit time, but the online worker would not.
+                duration = seconds if "future" in job else job["service"]
+                scale = self.corner_delay_scale if self.corner_delay == "model" else 1.
+                overhead = SOLVE_TIME_MODEL[self.profile.dynamics][2] * scale
+                sample = max(0., duration - overhead) / float(np.prod(window.grid.shape))
+                old = self._service_density
+                self._service_density = sample if old is None else 0.75 * old + 0.25 * sample
             slot["window"], slot["segs"], slot["job"] = window, job["segs"], None
 
 

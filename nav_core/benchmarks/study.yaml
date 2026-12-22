@@ -1,0 +1,38 @@
+# Selected M4/M5 development comparison. Keep v1 seeds, scenarios and controller settings.
+# Use --methods M4 M5. Only M5 performs repair. Both log observational CBF signals.
+version: 1
+seed: 42
+t_max: 100.0
+noise_std: 0.0
+per_family: {dev: 10, test: 40}
+sampling: {start_clearance: 0.12, min_distance: 0.8, max_attempts: 500, beam: 32}
+robots:
+  burger:
+    families: [hj, occluded, gaps]
+    goal_radius: 0.1
+    reference_dt: 0.6
+    mppi_margin: 0.03
+    corner_grouping: cover
+  qbot:
+    families: [arena, occluded6, gaps]
+    goal_radius: 0.2
+    reference_dt: 0.5
+    initial_speed: 0.0
+    mppi_margin: 0.08
+    corner_grouping: cost
+mppi: {n_samples: 256, horizon: 30, dt: 0.1, sigma: 0.6, lam: 0.05}
+safety: {unknown: occupied, primitives: faces, placement: inward, cut: false}
+repair: {corner_mode: delayed, corner_delay: model, corner_frontier: false, corner_theta: 30,
+         corner_warm: active_set, corner_queue: fifo, corner_local_cfl: false}
+cbf: {gamma: 0.2, margin: 0.0, n_w: 9, n_a: 5, monitor: true, relax_rate: false, guard_on_warning: false}
+conflict: {seconds: 5, min_progress_m: 0.05, modified_fraction: 0.5}
+methods:
+  M0: {filter: none, corners: false}
+  M1: {filter: backup, corners: false, use_hj: false}
+  M2: {filter: hj, corners: false, margin: 0.0}
+  M3: {filter: hj, corners: true, margin: 0.0}
+  M4: {filter: hj_cbf, corners: false}
+  M5: {filter: hj_cbf, corners: true}
+  M6: {filter: hj_backup, corners: false, margin: 0.02, use_hj: true}
+  M7: {filter: hj_backup, corners: true, margin: 0.02, use_hj: true}
+  B_hj: {filter: backup, corners: false, use_hj: true}

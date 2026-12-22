@@ -1,0 +1,671 @@
+{
+  "seed": 42,
+  "study_sha256": "78f50c691eb6e9d9bbc04d47045fd1edb4f9520e039398aba855fe3ab0b9b37c",
+  "feedback_sha256": "5c018f3d8d321f706d18e9c25949379c89d3e95a297ecd9be85dbcb0991ef026",
+  "manifest_sha256": "4e8fd0e6ee78022709aa0d061580f5325ce57991ee1842ea020d7a28b54e5789",
+  "results": {
+    "M0": {
+      "reached": 116,
+      "collision": 1,
+      "timeout": 3,
+      "collision_ids": [
+        "qbot_test_058"
+      ],
+      "timeout_ids": [
+        "qbot_test_100",
+        "qbot_test_104",
+        "qbot_test_112"
+      ],
+      "steps": 18792,
+      "modified": 0,
+      "strict_failures": 0,
+      "substeps": 0,
+      "failures_per_1000": null,
+      "solves": 0,
+      "unconverged": 0,
+      "points": 0,
+      "points_per_tick": 0,
+      "min_clearance_mm": -2.844
+    },
+    "M4": {
+      "reached": 110,
+      "collision": 1,
+      "timeout": 9,
+      "collision_ids": [
+        "qbot_test_058"
+      ],
+      "timeout_ids": [
+        "qbot_test_022",
+        "qbot_test_037",
+        "qbot_test_065",
+        "qbot_test_095",
+        "qbot_test_100",
+        "qbot_test_101",
+        "qbot_test_104",
+        "qbot_test_107",
+        "qbot_test_112"
+      ],
+      "steps": 24164,
+      "modified": 6262,
+      "strict_failures": 122,
+      "substeps": 48328,
+      "failures_per_1000": 2.524,
+      "solves": 0,
+      "unconverged": 0,
+      "points": 0,
+      "points_per_tick": 0,
+      "min_clearance_mm": -0.687
+    },
+    "M4_D": {
+      "reached": 116,
+      "collision": 1,
+      "timeout": 3,
+      "collision_ids": [
+        "qbot_test_058"
+      ],
+      "timeout_ids": [
+        "qbot_test_100",
+        "qbot_test_104",
+        "qbot_test_112"
+      ],
+      "steps": 20319,
+      "modified": 391,
+      "strict_failures": 147,
+      "substeps": 40638,
+      "failures_per_1000": 3.617,
+      "solves": 0,
+      "unconverged": 0,
+      "points": 0,
+      "points_per_tick": 0,
+      "min_clearance_mm": -0.687
+    },
+    "M4_D_mean": {
+      "reached": 116,
+      "collision": 1,
+      "timeout": 3,
+      "collision_ids": [
+        "qbot_test_058"
+      ],
+      "timeout_ids": [
+        "qbot_test_100",
+        "qbot_test_104",
+        "qbot_test_112"
+      ],
+      "steps": 19484,
+      "modified": 372,
+      "strict_failures": 141,
+      "substeps": 38968,
+      "failures_per_1000": 3.618,
+      "solves": 0,
+      "unconverged": 0,
+      "points": 0,
+      "points_per_tick": 0,
+      "min_clearance_mm": -0.714
+    },
+    "M5": {
+      "reached": 110,
+      "collision": 1,
+      "timeout": 9,
+      "collision_ids": [
+        "qbot_test_058"
+      ],
+      "timeout_ids": [
+        "qbot_test_022",
+        "qbot_test_037",
+        "qbot_test_065",
+        "qbot_test_095",
+        "qbot_test_100",
+        "qbot_test_101",
+        "qbot_test_104",
+        "qbot_test_107",
+        "qbot_test_112"
+      ],
+      "steps": 24233,
+      "modified": 6343,
+      "strict_failures": 173,
+      "substeps": 48466,
+      "failures_per_1000": 3.57,
+      "solves": 757,
+      "unconverged": 6,
+      "points": 28418899843,
+      "points_per_tick": 1172736,
+      "min_clearance_mm": -0.63
+    },
+    "M5_D": {
+      "reached": 117,
+      "collision": 0,
+      "timeout": 3,
+      "collision_ids": [],
+      "timeout_ids": [
+        "qbot_test_100",
+        "qbot_test_104",
+        "qbot_test_112"
+      ],
+      "steps": 20859,
+      "modified": 507,
+      "strict_failures": 168,
+      "substeps": 41718,
+      "failures_per_1000": 4.027,
+      "solves": 823,
+      "unconverged": 7,
+      "points": 31500625200,
+      "points_per_tick": 1510169,
+      "min_clearance_mm": 35.917
+    },
+    "M5_D_mean": {
+      "reached": 117,
+      "collision": 0,
+      "timeout": 3,
+      "collision_ids": [],
+      "timeout_ids": [
+        "qbot_test_100",
+        "qbot_test_104",
+        "qbot_test_112"
+      ],
+      "steps": 19970,
+      "modified": 408,
+      "strict_failures": 144,
+      "substeps": 39940,
+      "failures_per_1000": 3.605,
+      "solves": 793,
+      "unconverged": 7,
+      "points": 30508853338,
+      "points_per_tick": 1527734,
+      "min_clearance_mm": 41.607
+    }
+  },
+  "reruns": {
+    "M4_D": 44,
+    "M4_D_mean": 44,
+    "M5_D": 45,
+    "M5_D_mean": 45
+  },
+  "cases": {
+    "M0": {
+      "qbot_test_058": {
+        "status": "collision",
+        "time_s": 10.58,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": -2.844
+      },
+      "qbot_test_080": {
+        "status": "reached",
+        "time_s": 8.93,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 27.984
+      },
+      "qbot_test_100": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 255.876
+      },
+      "qbot_test_104": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 325.188
+      },
+      "qbot_test_112": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 307.201
+      }
+    },
+    "M4": {
+      "qbot_test_022": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 918,
+        "strict_failures": 0,
+        "clearance_mm": 72.336
+      },
+      "qbot_test_037": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 992,
+        "strict_failures": 0,
+        "clearance_mm": 122.602
+      },
+      "qbot_test_058": {
+        "status": "collision",
+        "time_s": 10.8,
+        "modified": 8,
+        "strict_failures": 14,
+        "clearance_mm": -0.687
+      },
+      "qbot_test_065": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 981,
+        "strict_failures": 0,
+        "clearance_mm": 94.674
+      },
+      "qbot_test_080": {
+        "status": "reached",
+        "time_s": 10.08,
+        "modified": 11,
+        "strict_failures": 0,
+        "clearance_mm": 46.26
+      },
+      "qbot_test_095": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 970,
+        "strict_failures": 6,
+        "clearance_mm": 116.466
+      },
+      "qbot_test_100": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 255.876
+      },
+      "qbot_test_101": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 970,
+        "strict_failures": 11,
+        "clearance_mm": 41.983
+      },
+      "qbot_test_104": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 325.188
+      },
+      "qbot_test_107": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 982,
+        "strict_failures": 3,
+        "clearance_mm": 62.662
+      },
+      "qbot_test_112": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 307.201
+      }
+    },
+    "M4_D": {
+      "qbot_test_058": {
+        "status": "collision",
+        "time_s": 10.8,
+        "modified": 8,
+        "strict_failures": 14,
+        "clearance_mm": -0.687
+      },
+      "qbot_test_080": {
+        "status": "reached",
+        "time_s": 17.51,
+        "modified": 13,
+        "strict_failures": 1,
+        "clearance_mm": 41.786
+      },
+      "qbot_test_100": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 255.876
+      },
+      "qbot_test_104": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 325.188
+      },
+      "qbot_test_112": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 307.201
+      }
+    },
+    "M4_D_mean": {
+      "qbot_test_058": {
+        "status": "collision",
+        "time_s": 10.8,
+        "modified": 8,
+        "strict_failures": 14,
+        "clearance_mm": -0.714
+      },
+      "qbot_test_080": {
+        "status": "reached",
+        "time_s": 13.88,
+        "modified": 9,
+        "strict_failures": 1,
+        "clearance_mm": 51.482
+      },
+      "qbot_test_100": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 255.876
+      },
+      "qbot_test_104": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 325.188
+      },
+      "qbot_test_112": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 307.201
+      }
+    },
+    "M5": {
+      "qbot_test_022": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 917,
+        "strict_failures": 5,
+        "clearance_mm": 72.568
+      },
+      "qbot_test_037": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 992,
+        "strict_failures": 2,
+        "clearance_mm": 123.483
+      },
+      "qbot_test_058": {
+        "status": "collision",
+        "time_s": 13.17,
+        "modified": 25,
+        "strict_failures": 29,
+        "clearance_mm": -0.63
+      },
+      "qbot_test_065": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 981,
+        "strict_failures": 0,
+        "clearance_mm": 94.921
+      },
+      "qbot_test_080": {
+        "status": "reached",
+        "time_s": 10.58,
+        "modified": 13,
+        "strict_failures": 0,
+        "clearance_mm": 42.851
+      },
+      "qbot_test_095": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 969,
+        "strict_failures": 12,
+        "clearance_mm": 116.466
+      },
+      "qbot_test_100": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 255.876
+      },
+      "qbot_test_101": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 970,
+        "strict_failures": 12,
+        "clearance_mm": 41.983
+      },
+      "qbot_test_104": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 325.188
+      },
+      "qbot_test_107": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 981,
+        "strict_failures": 2,
+        "clearance_mm": 73.597
+      },
+      "qbot_test_112": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 307.201
+      }
+    },
+    "M5_D": {
+      "qbot_test_058": {
+        "status": "reached",
+        "time_s": 68.05,
+        "modified": 11,
+        "strict_failures": 10,
+        "clearance_mm": 170.356
+      },
+      "qbot_test_080": {
+        "status": "reached",
+        "time_s": 14.37,
+        "modified": 10,
+        "strict_failures": 0,
+        "clearance_mm": 38.959
+      },
+      "qbot_test_100": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 255.876
+      },
+      "qbot_test_104": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 325.188
+      },
+      "qbot_test_112": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 307.201
+      }
+    },
+    "M5_D_mean": {
+      "qbot_test_058": {
+        "status": "reached",
+        "time_s": 64.02,
+        "modified": 13,
+        "strict_failures": 12,
+        "clearance_mm": 180.67
+      },
+      "qbot_test_080": {
+        "status": "reached",
+        "time_s": 13.87,
+        "modified": 8,
+        "strict_failures": 0,
+        "clearance_mm": 41.607
+      },
+      "qbot_test_100": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 255.876
+      },
+      "qbot_test_104": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 325.188
+      },
+      "qbot_test_112": {
+        "status": "timeout",
+        "time_s": 100.0,
+        "modified": 0,
+        "strict_failures": 0,
+        "clearance_mm": 307.201
+      }
+    }
+  },
+  "comparisons": {
+    "M4_to_M4_D": {
+      "qbot_test_022": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_037": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_065": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_095": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_101": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_107": [
+        "timeout",
+        "reached"
+      ]
+    },
+    "M0_to_M4_D": {},
+    "M4_to_M4_D_mean": {
+      "qbot_test_022": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_037": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_065": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_095": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_101": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_107": [
+        "timeout",
+        "reached"
+      ]
+    },
+    "M0_to_M4_D_mean": {},
+    "M4_D_to_M4_D_mean": {},
+    "M5_to_M5_D": {
+      "qbot_test_022": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_037": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_058": [
+        "collision",
+        "reached"
+      ],
+      "qbot_test_065": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_095": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_101": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_107": [
+        "timeout",
+        "reached"
+      ]
+    },
+    "M0_to_M5_D": {
+      "qbot_test_058": [
+        "collision",
+        "reached"
+      ]
+    },
+    "M5_to_M5_D_mean": {
+      "qbot_test_022": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_037": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_058": [
+        "collision",
+        "reached"
+      ],
+      "qbot_test_065": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_095": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_101": [
+        "timeout",
+        "reached"
+      ],
+      "qbot_test_107": [
+        "timeout",
+        "reached"
+      ]
+    },
+    "M0_to_M5_D_mean": {
+      "qbot_test_058": [
+        "collision",
+        "reached"
+      ]
+    },
+    "M5_D_to_M5_D_mean": {},
+    "M4_to_M5": {},
+    "M4_D_to_M5_D": {
+      "qbot_test_058": [
+        "collision",
+        "reached"
+      ]
+    },
+    "M4_D_mean_to_M5_D_mean": {
+      "qbot_test_058": [
+        "collision",
+        "reached"
+      ]
+    }
+  }
+}

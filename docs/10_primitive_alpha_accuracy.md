@@ -5,6 +5,8 @@
 
 Reading note: this document mixes the legacy baseline with the configuration after the migration. The current default is **inward placement + linear encoding + `accuracy="low"` + α = 20**. Figures and tables with quadratic / 121-grid are comparisons that explain old error sources, not the current default.
 
+**Terminology (2026-12-20).** A **primitive** is the offline-computed, reusable canonical HJ value function `V₀`. Its numerical representation is a full-state value table with grid, units and dynamics metadata, for fixed dynamics, control bounds, encoding, α and look-back horizon. A **primitive instance** `V_i` is obtained by applying that primitive to a detected face through coordinate transformation and length adaptation. The associated rectangle is **obstacle geometry**, not the primitive itself. “2D” refers to the spatial obstacle geometry used to construct and instantiate the primitive; `V₀` still includes heading and, for QBot, speed. Historical “primitive counts” count instances / faces, not offline tables. The subscript `0` denotes the canonical encoding, not the unsolved PDE initial condition `ℓ₀`.
+
 ## 10.1 Conclusions
 
 1. **Primitives should be placed "inward"**: the rectangle's free-facing side coincides with the detected face and its thickness lies entirely inside the obstacle. Then how far the BRT reaches into free space depends only on the face length L, and long faces no longer need to be cut. The earlier symmetric placement centred on the face, with cutting to limit how far it reached out, was a deployment deviation.

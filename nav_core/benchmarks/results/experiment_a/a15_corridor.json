@@ -1,0 +1,426 @@
+{
+  "case": {
+    "id": "burger_A15",
+    "robot": "burger",
+    "world": "corridor",
+    "room_half": 1.35,
+    "boxes": [
+      {
+        "center": [
+          -0.04831302693587922,
+          0.18737155981709983
+        ],
+        "half": [
+          0.40036132606571956,
+          0.022500000000000003
+        ],
+        "yaw": -2.88924316213536
+      },
+      {
+        "center": [
+          0.04831302693587922,
+          -0.18737155981709983
+        ],
+        "half": [
+          0.40036132606571956,
+          0.022500000000000003
+        ],
+        "yaw": -2.88924316213536
+      }
+    ],
+    "faces": [
+      [
+        [
+          0.37594632500976766,
+          0.1454735444015562
+        ],
+        [
+          -0.39941621923184856,
+          -0.054450667797900434
+        ],
+        [
+          0.24967972576681757,
+          -0.9683284745069758
+        ]
+      ],
+      [
+        [
+          0.39941621923184856,
+          0.054450667797900434
+        ],
+        [
+          -0.37594632500976766,
+          -0.1454735444015562
+        ],
+        [
+          -0.24967972576681757,
+          0.9683284745069758
+        ]
+      ]
+    ],
+    "focus": [
+      0.0,
+      0.0
+    ],
+    "angle_deg": null,
+    "arm_m": 0.40036132606571956,
+    "rotation": -2.88924316213536,
+    "approach": "direct",
+    "offset_deg": -0.02387474534590872,
+    "start": [
+      -0.8570439341401898,
+      -0.22829574543115716,
+      0.2599141033710568
+    ],
+    "goal": [
+      0.6725023084585128,
+      0.18986085339443565
+    ],
+    "scenario_seed": 294695704,
+    "mppi_seed": 3738313408,
+    "lidar_seed": 1679496626,
+    "attempt": 1,
+    "reference": [
+      2,
+      2,
+      2,
+      3,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      0
+    ],
+    "chord_clearance_m": 0.03537526506909258,
+    "reference_m": 1.498429800300587
+  },
+  "physical_inner_gap_m": 0.3420000000000001,
+  "cspace_inner_gap_m": 0.09400000000000008,
+  "straight_path_length_m": 1.6,
+  "straight_u0_min_clearance_m": 0.04359722457940293,
+  "snapshots": [
+    {
+      "advance_m": 0.0,
+      "faces": 6,
+      "windows": 3,
+      "known_center_s": [
+        [
+          -0.75,
+          -0.124
+        ]
+      ],
+      "fields": {
+        "M4": {
+          "center_nonpositive_s": [
+            [
+              -0.64,
+              -0.5740000000000001
+            ],
+            [
+              -0.314,
+              -0.243
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [],
+          "positive_slice_connected": true
+        },
+        "M5": {
+          "center_nonpositive_s": [
+            [
+              -0.656,
+              -0.5740000000000001
+            ],
+            [
+              -0.314,
+              -0.243
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [],
+          "positive_slice_connected": true
+        },
+        "obstacle_M4": {
+          "center_nonpositive_s": [
+            [
+              -0.64,
+              -0.5740000000000001
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [],
+          "positive_slice_connected": true
+        },
+        "obstacle_M5": {
+          "center_nonpositive_s": [
+            [
+              -0.656,
+              -0.5740000000000001
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [],
+          "positive_slice_connected": true
+        },
+        "frontier": {
+          "center_nonpositive_s": [
+            [
+              -0.314,
+              -0.243
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [],
+          "positive_slice_connected": true
+        }
+      },
+      "rectangle_center_occupied_s": [
+        [
+          -0.611,
+          -0.5740000000000001
+        ]
+      ]
+    },
+    {
+      "advance_m": 0.2,
+      "faces": 8,
+      "windows": 4,
+      "known_center_s": [
+        [
+          -0.75,
+          0.08000000000000007
+        ]
+      ],
+      "fields": {
+        "M4": {
+          "center_nonpositive_s": [
+            [
+              -0.11099999999999999,
+              -0.040000000000000036
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [],
+          "positive_slice_connected": true
+        },
+        "M5": {
+          "center_nonpositive_s": [
+            [
+              -0.645,
+              -0.294
+            ],
+            [
+              -0.11099999999999999,
+              -0.040000000000000036
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [
+            [
+              -0.644,
+              -0.301
+            ]
+          ],
+          "positive_slice_connected": false
+        },
+        "obstacle_M4": {
+          "center_nonpositive_s": [],
+          "fully_nonpositive_cross_sections": [],
+          "positive_slice_connected": true
+        },
+        "obstacle_M5": {
+          "center_nonpositive_s": [
+            [
+              -0.645,
+              -0.294
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [
+            [
+              -0.644,
+              -0.301
+            ]
+          ],
+          "positive_slice_connected": false
+        },
+        "frontier": {
+          "center_nonpositive_s": [
+            [
+              -0.11099999999999999,
+              -0.040000000000000036
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [],
+          "positive_slice_connected": true
+        },
+        "fresh_M5": {
+          "center_nonpositive_s": [
+            [
+              -0.645,
+              -0.294
+            ],
+            [
+              -0.11099999999999999,
+              -0.040000000000000036
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [
+            [
+              -0.644,
+              -0.301
+            ]
+          ],
+          "positive_slice_connected": false
+        },
+        "fresh_obstacle_M5": {
+          "center_nonpositive_s": [
+            [
+              -0.645,
+              -0.294
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [
+            [
+              -0.644,
+              -0.301
+            ]
+          ],
+          "positive_slice_connected": false
+        }
+      },
+      "rectangle_center_occupied_s": [],
+      "max_fresh_cached_margin_difference_m": 0.0
+    },
+    {
+      "advance_m": 0.4,
+      "faces": 8,
+      "windows": 4,
+      "known_center_s": [
+        [
+          -0.75,
+          0.268
+        ]
+      ],
+      "fields": {
+        "M4": {
+          "center_nonpositive_s": [
+            [
+              0.09199999999999997,
+              0.16500000000000004
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [
+            [
+              0.12,
+              0.16100000000000003
+            ]
+          ],
+          "positive_slice_connected": false
+        },
+        "M5": {
+          "center_nonpositive_s": [
+            [
+              -0.645,
+              -0.299
+            ],
+            [
+              0.09199999999999997,
+              0.16500000000000004
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [
+            [
+              -0.644,
+              -0.314
+            ],
+            [
+              0.12,
+              0.16100000000000003
+            ]
+          ],
+          "positive_slice_connected": false
+        },
+        "obstacle_M4": {
+          "center_nonpositive_s": [],
+          "fully_nonpositive_cross_sections": [],
+          "positive_slice_connected": true
+        },
+        "obstacle_M5": {
+          "center_nonpositive_s": [
+            [
+              -0.645,
+              -0.299
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [
+            [
+              -0.644,
+              -0.314
+            ]
+          ],
+          "positive_slice_connected": false
+        },
+        "frontier": {
+          "center_nonpositive_s": [
+            [
+              0.09199999999999997,
+              0.16500000000000004
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [],
+          "positive_slice_connected": true
+        },
+        "fresh_M5": {
+          "center_nonpositive_s": [
+            [
+              -0.62,
+              -0.299
+            ],
+            [
+              0.09199999999999997,
+              0.16500000000000004
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [
+            [
+              -0.608,
+              -0.314
+            ],
+            [
+              0.12,
+              0.16100000000000003
+            ]
+          ],
+          "positive_slice_connected": false
+        },
+        "fresh_obstacle_M5": {
+          "center_nonpositive_s": [
+            [
+              -0.62,
+              -0.299
+            ]
+          ],
+          "fully_nonpositive_cross_sections": [
+            [
+              -0.608,
+              -0.314
+            ]
+          ],
+          "positive_slice_connected": false
+        }
+      },
+      "rectangle_center_occupied_s": [],
+      "max_fresh_cached_margin_difference_m": 0.00827152690745017
+    }
+  ],
+  "caveat": "XY connectivity is a fixed-heading sampled-slice diagnostic, not a dynamic path certificate. Extra scans are collected along the independently checked straight path."
+}

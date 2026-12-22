@@ -1,0 +1,69 @@
+{
+  "original": {
+    "status": {
+      "reached": 110,
+      "collision": 8,
+      "timeout": 2
+    },
+    "transitions": {},
+    "strict_failures": 1633,
+    "substeps": 61460
+  },
+  "entry": {
+    "status": {
+      "reached": 113,
+      "collision": 6,
+      "timeout": 1
+    },
+    "transitions": {
+      "collision -> reached": [
+        "burger_test_002",
+        "burger_test_030",
+        "burger_test_096",
+        "burger_test_111",
+        "burger_test_112"
+      ],
+      "reached -> collision": [
+        "burger_test_021",
+        "burger_test_108"
+      ],
+      "timeout -> collision": [
+        "burger_test_100"
+      ]
+    },
+    "strict_failures": 1585,
+    "substeps": 62100,
+    "replacements": 54,
+    "affected_cases": 40
+  },
+  "extension": {
+    "status": {
+      "reached": 112,
+      "collision": 7,
+      "timeout": 1
+    },
+    "transitions": {
+      "collision -> reached": [
+        "burger_test_007",
+        "burger_test_030",
+        "burger_test_096",
+        "burger_test_111"
+      ],
+      "reached -> collision": [
+        "burger_test_021",
+        "burger_test_108"
+      ],
+      "reached -> timeout": [
+        "burger_test_070"
+      ],
+      "timeout -> reached": [
+        "burger_test_100"
+      ],
+      "timeout -> collision": [
+        "burger_test_116"
+      ]
+    },
+    "strict_failures": 1705,
+    "substeps": 62120
+  }
+}

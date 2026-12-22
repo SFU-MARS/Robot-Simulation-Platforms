@@ -20,12 +20,12 @@ A TurtleBot3 Burger drives from a start to a goal in a map it **does not know in
 
 The `filter` parameter selects the safety filter:
 
-| filter | How it works | Safety |
-| --- | --- | --- |
-| `backup` | only passes commands after which "a way out" still exists (the robot can circle in known free space) | guaranteed |
-| `hj` | classic HJ filter: when too close to an obstacle's BRT, turns away by the HJ optimal control; by default repairs the "leaks" at obstacle corners (computed on a background thread) | not guaranteed |
-| `hj_backup` | HJ proposes a command first, backup checks that a way out exists | guaranteed |
-| `hj_cbf` | discrete HJ-CBF condition, changes the nominal command as little as possible | not guaranteed |
+| filter        | How it works                                                                                                                                                                       | Safety         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `backup`    | only passes commands after which "a way out" still exists (the robot can circle in known free space)                                                                               | guaranteed     |
+| `hj`        | classic HJ filter: when too close to an obstacle's BRT, turns away by the HJ optimal control; by default repairs the "leaks" at obstacle corners (computed on a background thread) | not guaranteed |
+| `hj_backup` | HJ proposes a command first, backup checks that a way out exists                                                                                                                   | guaranteed     |
+| `hj_cbf`    | discrete HJ-CBF condition, changes the nominal command as little as possible                                                                                                       | not guaranteed |
 
 ## 14.3 Preparation
 
@@ -123,30 +123,33 @@ ros2 bag record /scan /odom /cmd_vel /map /fastbrt_markers /obstacle_events -o $
 
 ### Launch arguments
 
-| Argument | Default | Meaning |
-| --- | --- | --- |
-| `robot` | `burger` | `burger` / `qbot` (14.8); picks the robot's world launch and the defaults below |
-| `world`, `x_pose`, `y_pose`, `yaw_pose` | Burger: hj_reach_target, (−0.8, −0.8, 0.2); QBot: qbot_arena, (−1.2, 0, 0) | Gazebo world and spawn pose (also passed to the node: odometry starts at the spawn pose) |
-| `goal`, `goal_radius` | Burger: `[0.7, 0.2]`, 0.1; QBot: `[1.2, -1.2]`, 0.2 | goal (world coordinates, m) and the distance at which it counts as reached |
-| `nominal` | `mppi` | `mppi` / `pursuit` |
-| `filter` | `hj_backup` | `none` / `backup` / `hj` / `hj_backup` / `hj_cbf` |
-| `unknown` | `occupied` | treat unknown space as obstacle (`occupied`) or as free (`free`) |
-| `corners` | `auto` | `auto` uses the class default: on for the Burger's `hj` / `hj_cbf`, off for `backup` / `hj_backup`; off for every QBot filter. Can also be set explicitly to `true` / `false` |
-| `corner_mode` | `thread` | corner windows are computed on a background thread (use this online) |
-| `margin` | `-1` | distance margin (m) of `hj` / `hj_backup`; < 0 uses the default (`hj` 0, `hj_backup` 0.02) |
-| `map_origin`, `map_size` | the profile's | map extent (must be set for the occluded world) |
-| `log_path` | empty | CSV log path |
-| `sensor_timeout` | `0.5` | when no new `/scan` or `/odom` has arrived for this many seconds (node clock, time of receipt), the robot stops (speed 0, the rest of this period's turn rates dropped) until both come again; on resume, `backup` / `hj_backup` look for a new way out from where the robot stopped |
+| Argument                                        | Default                                                                       | Meaning                                                                                                                                                                                                                                                                                     |
+| ----------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `robot`                                       | `burger`                                                                    | `burger` / `qbot` (14.8); picks the robot's world launch and the defaults below                                                                                                                                                                                                         |
+| `world`, `x_pose`, `y_pose`, `yaw_pose` | Burger: hj_reach_target, (−0.8, −0.8, 0.2); QBot: qbot_arena, (−1.2, 0, 0) | Gazebo world and spawn pose (also passed to the node: odometry starts at the spawn pose)                                                                                                                                                                                                    |
+| `goal`, `goal_radius`                       | Burger:`[0.7, 0.2]`, 0.1; QBot: `[1.2, -1.2]`, 0.2                        | goal (world coordinates, m) and the distance at which it counts as reached                                                                                                                                                                                                                  |
+| `nominal`                                     | `mppi`                                                                      | `mppi` / `pursuit`                                                                                                                                                                                                                                                                      |
+| `filter`                                      | `hj_backup`                                                                 | `none` / `backup` / `hj` / `hj_backup` / `hj_cbf`                                                                                                                                                                                                                                 |
+| `unknown`                                     | `occupied`                                                                  | treat unknown space as obstacle (`occupied`) or as free (`free`)                                                                                                                                                                                                                        |
+| `corners`                                     | `auto`                                                                      | `auto` uses the class default: on for the Burger's `hj` / `hj_cbf`, off for `backup` / `hj_backup`; off for every QBot filter. Can also be set explicitly to `true` / `false`                                                                                                 |
+| `corner_mode`                                 | `thread`                                                                    | corner windows are computed on a background thread (use this online)                                                                                                                                                                                                                        |
+| `corner_queue` | `fifo` | FIFO for the study, `priority` for nearest corner or `deadline` for the scheduler experiment |
+| `corner_grouping` | `cover` | Use cover for Burger and explicitly pass cost for QBot. See [25](25_solver_decision.md) |
+| `cbf_monitor` | `false` | With `hj_cbf`, append margins, slack and warnings to the CSV without changing controls. See [24](24_async_repair.md) |
+| `margin`                                      | `-1`                                                                        | distance margin (m) of`hj` / `hj_backup`; < 0 uses the default (`hj` 0, `hj_backup` 0.02)                                                                                                                                                                                           |
+| `map_origin`, `map_size`                    | the profile's                                                                 | map extent (must be set for the occluded world)                                                                                                                                                                                                                                             |
+| `log_path`                                    | empty                                                                         | CSV log path                                                                                                                                                                                                                                                                                |
+| `sensor_timeout`                              | `0.5`                                                                       | when no new`/scan` or `/odom` has arrived for this many seconds (node clock, time of receipt), the robot stops (speed 0, the rest of this period's turn rates dropped) until both come again; on resume, `backup` / `hj_backup` look for a new way out from where the robot stopped |
 
 ### LiDAR interface (how the node uses `/scan`)
 
-| Item | Burger in Gazebo (`model.sdf` of `turtlebot3_gazebo`) | Node / profile |
-| --- | --- | --- |
-| topic | Classic (Humble): the `gazebo_ros_ray_sensor` plugin publishes `/scan` directly; new Gazebo (Jazzy): `gpu_lidar` → `ros_gz_bridge` → `/scan`. Both `sensor_msgs/LaserScan`, frame `base_scan` | subscribes to `scan` with sensor-data QoS (best effort, also receives reliable publishers) |
-| beams | 360 beams, `min_angle` 0, `max_angle` 6.28, 5 Hz | angles computed from the message as `angle_min + i·angle_increment`; no assumed beam count |
-| range | 0.12–3.5 m, noise σ = 1 cm, resolution 1.5 cm | software cut-off at the profile's 0.8 m: ≥ 0.8 m or `+inf` means "this beam is free for 0.8 m", `nan` / `-inf` / < 0.12 m are dropped (REP 117) |
-| mounting | `lidar_joint` **3.2 cm** behind the wheel-axle centre (`base_footprint`), 17.1 cm high | profile `sensor.offset: [-0.032, 0.0]`: every scan is integrated from the LiDAR's actual position (in simulation too) |
-| timing | scans are timestamped (simulation time, `use_sim_time` true by default); `/odom` about 30 Hz in Classic, about 50 Hz in the new Gazebo | each scan's pose is interpolated from the `/odom` history at its timestamp; every scan received since the last period is integrated once per control period (none repeated, none missed). The log's `scan_age` is how much later than the scan the control ran |
+| Item     | Burger in Gazebo (`model.sdf` of `turtlebot3_gazebo`)                                                                                                                                                    | Node / profile                                                                                                                                                                                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| topic    | Classic (Humble): the`gazebo_ros_ray_sensor` plugin publishes `/scan` directly; new Gazebo (Jazzy): `gpu_lidar` → `ros_gz_bridge` → `/scan`. Both `sensor_msgs/LaserScan`, frame `base_scan` | subscribes to`scan` with sensor-data QoS (best effort, also receives reliable publishers)                                                                                                                                                                       |
+| beams    | 360 beams,`min_angle` 0, `max_angle` 6.28, 5 Hz                                                                                                                                                          | angles computed from the message as`angle_min + i·angle_increment`; no assumed beam count                                                                                                                                                                      |
+| range    | 0.12–3.5 m, noise σ = 1 cm, resolution 1.5 cm                                                                                                                                                              | software cut-off at the profile's 0.8 m: ≥ 0.8 m or`+inf` means "this beam is free for 0.8 m", `nan` / `-inf` / < 0.12 m are dropped (REP 117)                                                                                                             |
+| mounting | `lidar_joint` **3.2 cm** behind the wheel-axle centre (`base_footprint`), 17.1 cm high                                                                                                             | profile`sensor.offset: [-0.032, 0.0]`: every scan is integrated from the LiDAR's actual position (in simulation too)                                                                                                                                            |
+| timing   | scans are timestamped (simulation time,`use_sim_time` true by default); `/odom` about 30 Hz in Classic, about 50 Hz in the new Gazebo                                                                    | each scan's pose is interpolated from the`/odom` history at its timestamp; every scan received since the last period is integrated once per control period (none repeated, none missed). The log's `scan_age` is how much later than the scan the control ran |
 
 Why align by timestamp: scans at 5 Hz and control at 5 Hz have a random phase, so a scan may be about 0.2 s old when used; with the robot turning at 1 rad/s, integrating with "the newest pose" would shift a point 0.8 m away by **about 11 cm** (108.6 mm measured in the ROS-free end-to-end test), 0 after alignment.
 
@@ -156,15 +159,15 @@ Why align by timestamp: scans at 5 Hz and control at 5 Hz have a random phase, s
 
 The expectations come from the ROS-free end-to-end test (the Gazebo emulation in `test/test_node_without_ros.py`: the same node, odometry every 0.05 s, timestamped scans at 5 Hz, robot radius 0.124 m, 2026-11-23). Gazebo's odometry, scan timing and physics are not identical, so **some differences are normal**, but "collides / does not collide" and "reaches / does not reach" should agree.
 
-| # | World | Arguments | Expected in simulation |
-| --- | --- | --- | --- |
-| T1 | hj_reach_target | `nominal:=pursuit filter:=none` | **hits** the corner of obstacle 2 **at about 7.0 s** (shows that without a filter it collides; Ctrl-C after the hit) |
-| T2 | hj_reach_target | `nominal:=pursuit filter:=backup` | reaches, about 18.2 s, about 12 interventions, minimum 4.1 cm |
-| T3 | hj_reach_target | `filter:=backup` (MPPI) | reaches, about 18.2 s, 0 interventions, minimum 7.7 cm |
-| T4 | hj_reach_target | `nominal:=pursuit filter:=hj` | reaches, about 18.0 s, about 11 interventions, minimum 1.1 cm (very close) |
-| T5 | hj_reach_target | `filter:=hj_backup` (MPPI) | reaches, about 19.6 s, about 19 interventions, minimum 5.1 cm |
-| T6 | occluded_4x4 | `filter:=backup` + the occluded arguments below | reaches, about 22.8 s, 0 interventions, minimum 12.5 cm |
-| T7 | occluded_4x4 | `filter:=hj` + the occluded arguments below | reaches, about 22.8 s, 0 interventions, minimum 12.5 cm |
+| #  | World           | Arguments                                         | Expected in simulation                                                                                                           |
+| -- | --------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| T1 | hj_reach_target | `nominal:=pursuit filter:=none`                 | **hits** the corner of obstacle 2 **at about 7.0 s** (shows that without a filter it collides; Ctrl-C after the hit) |
+| T2 | hj_reach_target | `nominal:=pursuit filter:=backup`               | reaches, about 18.2 s, about 12 interventions, minimum 4.1 cm                                                                    |
+| T3 | hj_reach_target | `filter:=backup` (MPPI)                         | reaches, about 18.2 s, 0 interventions, minimum 7.7 cm                                                                           |
+| T4 | hj_reach_target | `nominal:=pursuit filter:=hj`                   | reaches, about 18.0 s, about 11 interventions, minimum 1.1 cm (very close)                                                       |
+| T5 | hj_reach_target | `filter:=hj_backup` (MPPI)                      | reaches, about 19.6 s, about 19 interventions, minimum 5.1 cm                                                                    |
+| T6 | occluded_4x4    | `filter:=backup` + the occluded arguments below | reaches, about 22.8 s, 0 interventions, minimum 12.5 cm                                                                          |
+| T7 | occluded_4x4    | `filter:=hj` + the occluded arguments below     | reaches, about 22.8 s, 0 interventions, minimum 12.5 cm                                                                          |
 
 Arguments for the occluded world:
 
@@ -175,15 +178,15 @@ x_pose:=-0.9 y_pose:=-1.4 yaw_pose:=0.0 goal:="[0.9, -0.3]" map_origin:="[-2.1, 
 
 ## 14.6 Test table (fill in and send back)
 
-| # | Outcome (reached / collision / stopped / stuck) | Time (s) | Interventions (last CSV row, `interventions`) | Maximum `decide_s` | Maximum period gap (difference of consecutive `t`) | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| T1 | | | | | | |
-| T2 | | | | | | |
-| T3 | | | | | | |
-| T4 | | | | | | |
-| T5 | | | | | | |
-| T6 | | | | | | |
-| T7 | | | | | | |
+| #  | Outcome (reached / collision / stopped / stuck) | Time (s) | Interventions (last CSV row,`interventions`) | Maximum`decide_s` | Maximum period gap (difference of consecutive`t`) | Notes |
+| -- | ----------------------------------------------- | -------- | ---------------------------------------------- | ------------------- | --------------------------------------------------- | ----- |
+| T1 |                                                 |          |                                                |                     |                                                     |       |
+| T2 |                                                 |          |                                                |                     |                                                     |       |
+| T3 |                                                 |          |                                                |                     |                                                     |       |
+| T4 |                                                 |          |                                                |                     |                                                     |       |
+| T5 |                                                 |          |                                                |                     |                                                     |       |
+| T6 |                                                 |          |                                                |                     |                                                     |       |
+| T7 |                                                 |          |                                                |                     |                                                     |       |
 
 A one-liner that computes these columns from the CSV:
 
@@ -201,22 +204,22 @@ python3 -c "import csv,sys; r=list(csv.DictReader(open(sys.argv[1]))); t=[float(
 
 ## 14.7 Troubleshooting
 
-| Symptom | Cause / fix |
-| --- | --- |
-| `no V0 file at ...` | V₀ not downloaded: `cd nav_core && python3 scripts/fetch_v0.py` |
-| `fast_brt.query is not importable` | `PYTHONPATH` does not include `<repo>/fast-brt`, or the old Hu-Hanyang/FaST-BRT is on it by mistake |
-| `... does not match the sha256` | the V₀ file was replaced: run `fetch_v0.py` again |
-| the robot does not move although `/cmd_vel` has data | Classic: check with `ros2 topic info /cmd_vel -v` that `gazebo_ros_diff_drive` subscribes (type `geometry_msgs/msg/Twist`); new Gazebo: the bridge type (`Twist` / `TwistStamped`) does not match, see `turtlebot3_controls/params/turtlebot3_burger_bridge.yaml` |
-| node log `filter stopped the robot: no witness at the start` | `backup` / `hj_backup` found no way out at the start (the free space of the first scan cannot hold the circling circle). Check that `/scan` is fine and that the spawn point is not too close to a wall |
-| node log `no scan ...` / `no odometry ... stopped until it comes again` | a sensor has been silent for more than `sensor_timeout` seconds and the robot has stopped; check with `ros2 topic hz /scan` and `ros2 topic hz /odom`. After recovery the log says `scan and odometry again: driving on` |
-| launch fails with `robot 'qbot' has no model for gazebo:=gz` | the QBot model is for Gazebo Classic only: add `gazebo:=classic` |
-| node log `robot is outside the free region` | the robot is too close to an obstacle in the map (grazing); note the time and position |
-| map and Gazebo misaligned / rotated | the spawn pose `x_pose y_pose yaw_pose` does not match the world; odometry counts from the spawn pose. If `/odom` starts at the spawn pose instead of near (0, 0), the model publishes the world pose (`odometry_source` 1): see "Odometry origin" in 14.3 step 3 |
-| launch cannot find `gazebo_ros` / `turtlebot3_gazebo` | `sudo apt install ros-humble-gazebo-ros-pkgs ros-humble-turtlebot3-gazebo` |
-| launch reports `ros_gz_sim` not found | the new-Gazebo launch is being used: add `gazebo:=classic` on Humble (the default when `ROS_DISTRO=humble`) |
-| Gazebo takes a long time on the first start | Classic downloads the model database over the network the first time; `export GAZEBO_MODEL_DATABASE_URI=""` before starting avoids this |
-| `gzserver` does not start / port in use | the previous process did not exit: `pkill -f gzserver; pkill -f gzclient` |
-| `ModuleNotFoundError: contourpy` | `pip3 install --user "contourpy<1.1"` |
+| Symptom                                                                    | Cause / fix                                                                                                                                                                                                                                                                  |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `no V0 file at ...`                                                      | V₀ not downloaded:`cd nav_core && python3 scripts/fetch_v0.py`                                                                                                                                                                                                            |
+| `fast_brt.query is not importable`                                       | `PYTHONPATH` does not include `<repo>/fast-brt`, or the old Hu-Hanyang/FaST-BRT is on it by mistake                                                                                                                                                                      |
+| `... does not match the sha256`                                          | the V₀ file was replaced: run`fetch_v0.py` again                                                                                                                                                                                                                          |
+| the robot does not move although`/cmd_vel` has data                      | Classic: check with`ros2 topic info /cmd_vel -v` that `gazebo_ros_diff_drive` subscribes (type `geometry_msgs/msg/Twist`); new Gazebo: the bridge type (`Twist` / `TwistStamped`) does not match, see `turtlebot3_controls/params/turtlebot3_burger_bridge.yaml` |
+| node log`filter stopped the robot: no witness at the start`              | `backup` / `hj_backup` found no way out at the start (the free space of the first scan cannot hold the circling circle). Check that `/scan` is fine and that the spawn point is not too close to a wall                                                                |
+| node log`no scan ...` / `no odometry ... stopped until it comes again` | a sensor has been silent for more than`sensor_timeout` seconds and the robot has stopped; check with `ros2 topic hz /scan` and `ros2 topic hz /odom`. After recovery the log says `scan and odometry again: driving on`                                              |
+| launch fails with`robot 'qbot' has no model for gazebo:=gz`              | the QBot model is for Gazebo Classic only: add`gazebo:=classic`                                                                                                                                                                                                            |
+| node log`robot is outside the free region`                               | the robot is too close to an obstacle in the map (grazing); note the time and position                                                                                                                                                                                       |
+| map and Gazebo misaligned / rotated                                        | the spawn pose`x_pose y_pose yaw_pose` does not match the world; odometry counts from the spawn pose. If `/odom` starts at the spawn pose instead of near (0, 0), the model publishes the world pose (`odometry_source` 1): see "Odometry origin" in 14.3 step 3       |
+| launch cannot find`gazebo_ros` / `turtlebot3_gazebo`                   | `sudo apt install ros-humble-gazebo-ros-pkgs ros-humble-turtlebot3-gazebo`                                                                                                                                                                                                 |
+| launch reports`ros_gz_sim` not found                                     | the new-Gazebo launch is being used: add`gazebo:=classic` on Humble (the default when `ROS_DISTRO=humble`)                                                                                                                                                               |
+| Gazebo takes a long time on the first start                                | Classic downloads the model database over the network the first time;`export GAZEBO_MODEL_DATABASE_URI=""` before starting avoids this                                                                                                                                     |
+| `gzserver` does not start / port in use                                  | the previous process did not exit:`pkill -f gzserver; pkill -f gzclient`                                                                                                                                                                                                   |
+| `ModuleNotFoundError: contourpy`                                         | `pip3 install --user "contourpy<1.1"`                                                                                                                                                                                                                                      |
 
 ## 14.8 QBot (Dubins 4D) in Gazebo Classic
 
@@ -233,12 +236,12 @@ Control period 0.1 s (10 Hz), LiDAR 10 Hz, `/cmd_vel` 20 Hz.
 
 `turtlebot3_controls/models/qbot/model.sdf`: a simplified QBot Platform for Gazebo Classic, launched by `turtlebot3_controls/qbot_launch_world_classic.launch.py`.
 
-| Item | Model | Source |
-| --- | --- | --- |
-| base | cylinder r 0.285 m, 0.192 m high, 14.6 kg; two frictionless casters at x ±0.20 m | footprint radius of `robots/qbot.yaml`; mass and size from the hj_nav_ws URDF |
-| drive | `gazebo_ros_diff_drive`: track 0.390 m, wheel radius 0.04445 m, wheel acceleration limit 2 m/s² (well above a_max = 0.5), `odometry_source` 0 (odometry from zero at the spawn pose) | `robots/qbot.yaml`; hj_nav_ws URDF |
-| LiDAR | `gazebo_ros_ray_sensor`: 360 beams, 10 Hz, 0.15–12 m, σ = 1 cm, frame `base_scan`, **0.221 m ahead of the axle, 0.207 m high, facing forward** | `sensor` of `robots/qbot.yaml` (QLabs frames) |
-| tf | odom → base_footprint (diff drive), base_footprint → base_scan (static, from the launch file) | |
+| Item  | Model                                                                                                                                                                                     | Source                                                                         |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| base  | cylinder r 0.285 m, 0.192 m high, 14.6 kg; two frictionless casters at x ±0.20 m                                                                                                         | footprint radius of`robots/qbot.yaml`; mass and size from the hj_nav_ws URDF |
+| drive | `gazebo_ros_diff_drive`: track 0.390 m, wheel radius 0.04445 m, wheel acceleration limit 2 m/s² (well above a_max = 0.5), `odometry_source` 0 (odometry from zero at the spawn pose) | `robots/qbot.yaml`; hj_nav_ws URDF                                           |
+| LiDAR | `gazebo_ros_ray_sensor`: 360 beams, 10 Hz, 0.15–12 m, σ = 1 cm, frame `base_scan`, **0.221 m ahead of the axle, 0.207 m high, facing forward**                                | `sensor` of `robots/qbot.yaml` (QLabs frames)                              |
+| tf    | odom → base_footprint (diff drive), base_footprint → base_scan (static, from the launch file)                                                                                           |                                                                                |
 
 Differences from the real QBot, on purpose: the hexagonal base is a cylinder; the real LiDAR is turned 90° (`laser_joint` yaw 1.5708 in hj_nav_ws) and gives about 1680 points per turn. The node assumes scan angle 0 = robot heading, so the real robot needs that yaw (a TODO for the real-robot adapter, see [15.7](15_qbot_dubins4d.md#157-known-issues-and-next-steps)).
 
@@ -264,17 +267,16 @@ The CSV has extra columns: `v` (speed fed to the filter), `a_nom`, `a` (nominal 
 
 From the ROS-free emulation (`test/test_node_without_ros.py`, `drive`: odometry every 0.05 s, the plant follows the commanded speed as the diff drive does, scans at 10 Hz, 2026-12-01). Corner correction is off for every QBot filter (`corners:=auto`).
 
-| # | Arguments | Expected in simulation |
-| --- | --- | --- |
-| Q1 | `nominal:=pursuit filter:=none` | **hits** the L at about 1.9 s (Ctrl-C after the hit) |
-| Q2 | `filter:=none` (MPPI) | reaches, about 5.0 s, minimum 5.9 cm, top speed 0.8 m/s |
-| Q3 | `filter:=backup` (MPPI) | reaches, about 5.0 s, about 1 intervention, minimum 6.9 cm |
-| Q4 | `filter:=hj_backup` (MPPI, the default) | reaches, about 7.2 s, about 21 interventions, minimum 8.3 cm, top speed about 0.6 m/s |
-| Q5 | `nominal:=pursuit filter:=hj_backup` | **no collision, but stuck**: stops in front of the L and does not reach in 40 s (about 370 interventions, minimum 7.6 cm). Expected: pursuit keeps pointing at the obstacle after the stop ([15.7](15_qbot_dubins4d.md#157-known-issues-and-next-steps)) |
+| #  | Arguments                                 | Expected in simulation                                                                                                                                                                                                                                        |
+| -- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1 | `nominal:=pursuit filter:=none`         | **hits** the L at about 1.9 s (Ctrl-C after the hit)                                                                                                                                                                                                    |
+| Q2 | `filter:=none` (MPPI)                   | reaches, about 5.0 s, minimum 5.9 cm, top speed 0.8 m/s                                                                                                                                                                                                       |
+| Q3 | `filter:=backup` (MPPI)                 | reaches, about 5.0 s, about 1 intervention, minimum 6.9 cm                                                                                                                                                                                                    |
+| Q4 | `filter:=hj_backup` (MPPI, the default) | reaches, about 7.2 s, about 21 interventions, minimum 8.3 cm, top speed about 0.6 m/s                                                                                                                                                                         |
+| Q5 | `nominal:=pursuit filter:=hj_backup`    | **no collision, but stuck**: stops in front of the L and does not reach in 40 s (about 370 interventions, minimum 7.6 cm). Expected: pursuit keeps pointing at the obstacle after the stop ([15.7](15_qbot_dubins4d.md#157-known-issues-and-next-steps)) |
 
 Use the table of 14.6 with rows Q1–Q5. In each run also check:
 
 - `/cmd_vel` speeds stay within [−0.2, 0.8] m/s, and the `v` column follows `v_cmd` (the diff drive tracks the command within one sub-step);
 - `decide_s` well below 0.1 s (one control period); the emulation has about 10–25 ms;
 - the robot really stops when the filter brakes (`v` near 0), without sliding into the obstacle.
-

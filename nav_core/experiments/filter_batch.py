@@ -150,6 +150,11 @@ def run(profile, world, v0, kw, unknown="occupied", nominal="mppi", kind="hj_bac
             hj_ev = getattr(gate, "hj_interventions", None)
             if hj_ev is None and not hasattr(gate, "searches"):
                 hj_ev = gate.interventions                        # the HJ filter
+            if kind == "hj_cbf":
+                rec["cbf_infeasible"] = gate.infeasible
+                rec["cbf_substeps"] = gate.steps * gate.n_sub
+                agg["cbf_infeasible"] += gate.infeasible
+                agg["cbf_substeps"] += rec["cbf_substeps"]
             rec.update({"interventions": gate.interventions, "backup_rejections": backup_rej, "hj_evasions": hj_ev,
                         "searches": getattr(gate, "searches", 0), "searches_found": getattr(gate, "searches_found", 0),
                         "searches_hj": getattr(gate, "searches_hj", 0),
@@ -187,6 +192,8 @@ def run(profile, world, v0, kw, unknown="occupied", nominal="mppi", kind="hj_bac
             stale += getattr(gate, "corner_stale", 0)
     return {"episodes": len(todo), "reached": c["reached"], "collision": c["collision"], "timeout": c["timeout"],
             "init_failed": c["init_failed"],
+            "cbf_infeasible": agg["cbf_infeasible"] if kind == "hj_cbf" else None,
+            "cbf_infeasible_rate": (agg["cbf_infeasible"] / agg["cbf_substeps"] if agg["cbf_substeps"] else None),
             "other": len(todo) - c["reached"] - c["collision"] - c["timeout"] - c["init_failed"],
             "min_clearance_m": round(clr, 4), "intervention_rate": round(float(np.mean(interv)) if interv else 0.0, 3),
             "median_time_to_goal_s": round(float(np.median(t_goal)) if t_goal else 0.0, 1),
@@ -227,6 +234,8 @@ def main():
                     help="LiDAR ranges (m) instead of the profile's")
     ap.add_argument("--corners", action="store_true",
                     help="correct the leaking corners (docs/13); without it the corners are off for every filter, also hj")
+    ap.add_argument("--corner-warm", choices=["active_set", "cold", "value"], default="active_set",
+                    help="initialization with --corners (default: order fresh seeds by previous activity)")
     ap.add_argument("--corner-theta", type=int, default=30, help="headings of the corner windows (default 30)")
     ap.add_argument("--corner-frontier", action="store_true",
                     help="also correct the corners with a frontier edge (default: only between obstacle faces)")
@@ -242,8 +251,8 @@ def main():
     ap.add_argument("--corner-delay", default="measured", choices=["measured", "model"],
                     help="delayed mode: a solve takes its measured time, or the modelled one (reproducible)")
     ap.add_argument("--corner-delay-scale", type=float, default=1.0, help="modelled solve times times this")
-    ap.add_argument("--corner-queue", default="fifo", choices=["fifo", "priority"],
-                    help="order of the waiting solves: as found, or the window the robot reaches first")
+    ap.add_argument("--corner-queue", default="fifo", choices=["fifo", "priority", "deadline"],
+                    help="waiting solves by discovery order, nearest corner, or estimated latest start")
     ap.add_argument("--margin", type=float, default=None,
                     help="HJ margin (m) of hj and hj_backup (default: the filter's, 0 for hj, 0.02 for hj_backup)")
     ap.add_argument("--out", default=str(Path(__file__).resolve().parents[1] / "outputs" / "filter_batch.csv"))
@@ -276,7 +285,7 @@ def main():
                "filter": "none" if v0 is None else f"{kind}, unknown {unknown}",
                "v0": "" if v0 is None else f"{v0.encoding}, {v0.meta.get('accuracy', '?')}, alpha {v0.alpha:g}",
                "placement": "" if v0 is None else placement,
-               "corners": ((args.corner_mode + (", with frontier" if args.corner_frontier else "")
+               "corners": ((args.corner_mode + f", warm {args.corner_warm}" + (", with frontier" if args.corner_frontier else "")
                             + "".join(f", {k} {v}" for k, v, d in (("grouping", args.corner_grouping, "cover"),
                                                                    ("convex", args.corner_convex, "all"),
                                                                    ("queue", args.corner_queue, "fifo"),
@@ -288,7 +297,8 @@ def main():
                "margin_m": "" if args.margin is None or kind not in ("hj", "hj_backup", "hj_cbf") else args.margin,
                **run(profile, all_worlds[wname], v0, PLACEMENTS.get(placement, {}), unknown or "occupied", nominal,
                      kind, t_max=args.t_max, goal_radius=args.goal_radius, label=args.label, corner_kw=dict(corners=True, corner_theta=args.corner_theta, corner_mode=args.corner_mode,
-                                    corner_frontier=args.corner_frontier, corner_grouping=args.corner_grouping,
+                                    corner_warm=args.corner_warm, corner_frontier=args.corner_frontier,
+                                    corner_grouping=args.corner_grouping,
                                     corner_convex=args.corner_convex, corner_queue=args.corner_queue,
                                     corner_max_scale=args.corner_max_scale,
                                     **({"corner_delay": args.corner_delay, "corner_delay_scale": args.corner_delay_scale}

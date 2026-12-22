@@ -1,0 +1,35 @@
+{
+  "grid_min": [
+    -4.8,
+    -4.8,
+    0.125,
+    -3.141592653589793
+  ],
+  "grid_max": [
+    4.8,
+    4.8,
+    1.0,
+    3.141592653589793
+  ],
+  "grid_points": [
+    385,
+    385,
+    11,
+    36
+  ],
+  "periodic_dims": [
+    3
+  ],
+  "dynamics": "dubins_4d",
+  "dynamics_params": {
+    "aMax": 1.25,
+    "wMax": 1,
+    "vMin": 0.125,
+    "vMax": 1.0,
+    "uMode": "max"
+  },
+  "lookback_length": 1.6,
+  "t_step": 0.0064,
+  "local_update_margin": 0,
+  "target_set_mode": "brt"
+}

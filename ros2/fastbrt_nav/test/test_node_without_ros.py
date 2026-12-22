@@ -322,3 +322,17 @@ def test_qbot_commands_follow_the_speed_limits(node_class):
     back = node.commands(np.array([[-0.5, 0.0]] * 2), np.array([0.0, 0.0, 0.0, -0.19]))
     assert back[-1][0] == pytest.approx(-0.2) and all(c[0] >= -0.2 - 1e-12 for c in back)   # holds v_min
 
+
+
+def test_qbot_fit_audit(node_class, tmp_path):
+    path = tmp_path / "qbot_fit.csv"
+    node, _, _ = drive(node_class, dict(robot="qbot", filter="hj_cbf", face_tol_cells=1.5,
+                                       short_face_support=True, cbf_monitor=True, corners="false",
+                                       log_path=str(path)), x0=(-1.2, 0, 0), goal=(1.2, -1.2), t_max=.5)
+    assert node.safety.short_face_support and node.safety.face_tol_cells == 1.5
+    with path.open() as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) >= 2 and rows[0]["prior_raw_mm"] == ""
+    assert all(row["raw_mm"] == row["h_mm"] for row in rows)
+    assert all(row["prior_raw_mm"] and row["prior_raw_mm"] == row["prior_full_mm"] for row in rows[1:])
+    assert sum(int(r["cbf_infeasible"]) for r in rows) == node.safety.infeasible

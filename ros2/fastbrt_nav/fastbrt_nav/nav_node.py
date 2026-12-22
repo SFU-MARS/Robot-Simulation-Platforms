@@ -82,8 +82,13 @@ class FastBrtNav(Node):
         P("filter", "hj_backup")                  # none | backup | hj | hj_backup | hj_cbf
         P("unknown", "occupied")                  # backup filter mode: occupied | free
         P("primitives", "faces")                  # backup filter primitives: faces | rings
+        P("face_tol_cells", 0.0)                 # 0 selects the mapping default
+        P("short_face_support", False)           # experimental orientation from local contour support
         P("v0", "")                               # filter V0 file; "": the profile's base_value
         P("corners", "auto")                      # leaking-corner correction: auto (filter default) | true | false
+        P("cbf_monitor", False)                   # optional extra hj_cbf CSV diagnostics
+        P("corner_queue", "fifo")                 # fifo | priority | deadline
+        P("corner_grouping", "cover")             # cover | cost
         P("corner_mode", "thread")                # thread (online) | sync | delayed
         P("margin", -1.0)                         # hj / hj_backup distance margin (m); < 0: the filter's default
         P("map_origin", [0.0, 0.0])               # with map_size: override the profile's map
@@ -109,9 +114,19 @@ class FastBrtNav(Node):
             self.grid = OccupancyGrid.from_profile(self.profile)
         self.nominal = make_nominal(self.profile, g("nominal"))
         self.safety = None
+        self._last_cbf_scene = None
+        self._last_failures = 0
+        self.cbf_monitor = g("filter") == "hj_cbf" and g("cbf_monitor")
         if g("filter") != "none":
             from nav_core.safety import make_filter
-            kw = dict(unknown=g("unknown"), primitives=g("primitives"), corner_mode=g("corner_mode"))
+            kw = dict(unknown=g("unknown"), primitives=g("primitives"), corner_mode=g("corner_mode"),
+                      corner_queue=g("corner_queue"), corner_grouping=g("corner_grouping"))
+            if g("face_tol_cells") != 0:
+                kw["face_tol_cells"] = float(g("face_tol_cells"))
+            if g("short_face_support"):
+                kw["short_face_support"] = True
+            if self.cbf_monitor:
+                kw["monitor"] = True
             corners = str(g("corners")).lower()
             if corners in ("true", "false"):
                 kw["corners"] = corners == "true"
@@ -237,6 +252,15 @@ class FastBrtNav(Node):
                          int(getattr(f, "interventions", 0) > before), getattr(f, "interventions", 0),
                          len(getattr(model, "corners", []) or []), getattr(f, "corner_solves", 0),
                          round(getattr(f, "corner_seconds", 0.0), 3)))
+        if self.cbf_monitor:
+            risk = f.risk
+            audit = f.geometry_audit(x, self._last_cbf_scene)
+            self._last_cbf_scene = model
+            self.log[-1] += (risk["h_mm"], risk["best_slack_mm"], risk["eta_s"], risk["warning"],
+                             risk["stale_warning"], risk["forced_drop"], f.corner_stale_here,
+                             audit["faces"], audit["raw_mm"], audit["prior_raw_mm"], audit["prior_full_mm"],
+                             f.infeasible - self._last_failures)
+            self._last_failures = f.infeasible
         self.publish_viz()
 
     def commands(self, us: np.ndarray, x: np.ndarray) -> list:
@@ -305,7 +329,10 @@ class FastBrtNav(Node):
             w.writerow(["t", "x", "y", "theta"] + (["v"] if self.four else []) + ["w_nom", "w"]
                        + (["a_nom", "a", "v_cmd"] if self.four else [])
                        + ["decide_s", "scan_age", "intervened", "interventions", "corner_windows", "corner_solves",
-                          "corner_seconds"])
+                          "corner_seconds"]
+                       + (["h_mm", "best_slack_mm", "eta_s", "warning", "stale_warning", "forced_drop",
+                           "corner_stale_here", "obstacle_faces", "raw_mm", "prior_raw_mm", "prior_full_mm",
+                           "cbf_infeasible"] if self.cbf_monitor else []))
             w.writerows(self.log)
         self.get_logger().info(f"wrote {self.log_path}")
 
@@ -387,6 +414,8 @@ def main():
     finally:
         node.cmd_pub.publish(Twist())
         node.write_log()
+        if node.safety is not None:
+            node.safety.close()
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()

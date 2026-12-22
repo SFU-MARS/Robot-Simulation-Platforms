@@ -16,6 +16,11 @@ __all__ = ["Pursuit", "Pursuit4D", "MPPI", "CostMap", "make_nominal"]
 
 def make_nominal(profile, kind: str = "mppi", **kw):
     profile.require_ready()
+    if kind == "local_mppi":
+        if kw.get("goal_cost", "euclidean") != "euclidean":
+            raise ValueError("local_mppi requires Euclidean goal cost")
+        kw["goal_cost"] = "euclidean"
+        kind = "mppi"
     if profile.dynamics == "dubins4d":
         p = profile.phys
         if kind == "pursuit":

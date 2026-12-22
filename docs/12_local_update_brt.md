@@ -1,5 +1,7 @@
 # 12 The BRT version of the local update: why HJ_local_update had to change
 
+See [46: candidate corners and local windows](46_candidate_windows.md) for the complete implementation: pairing, grouping, three radii, seeds, frozen boundaries, stopping, queries and residual-miss evidence.
+
 > Date: 2026-11-22. Code: HJ_local_update branch `robot-sim` at `843950e`, fast-brt branch `robot-sim` at `dddf771` (neither `main` touched).
 > Dynamics: constant-speed Dubins 3D.
 
@@ -7,10 +9,12 @@ This document answers a narrow but essential question: why every step of an avoi
 
 Shortest explanation: a BRS asks "is the state in the obstacle exactly at the final time", a BRT asks "did it ever hit the obstacle during the whole interval". A thin wall can be passed through before the final time, so avoidance must use the BRT.
 
+**Scope of the mathematics (2026-12-20).** This chapter justifies the BRT recursion for an avoidance objective; it does not prove equivalence of the later stationary online implementation to a full-domain solve. See [13 §13.4–13.5](13_online_local_update.md#134-the-stationary-local-update) for the conditional discrete argument and its implementation limits. The inequality below allows equality: combining BRS time slices can underestimate the BRT, but need not do so in every problem. A single trajectory crossing a thin wall explains why endpoint-only checking is insufficient; proving that a state belongs to the avoid BRT additionally requires showing that **every admissible control** hits an obstacle within the horizon.
+
 ## 12.1 Conclusions
 
 1. **Avoidance must use the BRT** (t ∈ [0, T]), not the BRS (t = T). A BRS counts as safe a state that "hits the wall on the way and has passed through it by T". In the accuracy check, the BRS has height **0** right in front of a face ([10 §10.1](10_primitive_alpha_accuracy.md)).
-2. **A finished BRS cannot be turned into a BRT afterwards**: the union of the BRSs over time, or replacing only the last slice, both give sets **smaller** than the BRT, an error in the unsafe direction. `min(V, ℓ)` must be part of **the recursion at every time step** (odp's `minVWithV0`).
+2. **A finished BRS cannot be turned into a BRT afterwards**: the union of the BRSs over time, or replacing only the last slice, can give sets **strictly smaller** than the BRT, an error in the unsafe direction. `min(V, ℓ)` must be part of **the recursion at every time step** (odp's `minVWithV0`).
 3. fast-brt's **whole pipeline used to be BRS**: the primitive library, the direct solve and HJ_local_update all used `TargetSetMode "None"`. The pipeline is self-consistent, but it cannot be used for avoidance.
 4. Switching to BRT only needs a config change for the primitive library. But **the local update re-solves HJ step by step inside its own region**, so the kernel itself has to change: after every step, take `min(V, V(t=0))`.
 5. In the numpy validation, the local update and the direct BRT solve **agree in sign everywhere**: for an L of two lines, the union misclassifies 74 cells, and 0 after the local update.
@@ -28,7 +32,7 @@ Let `ℓ(x)` be the obstacle's initial value (`ℓ < 0` inside the obstacle), an
 **Example: heading straight at a thin wall.** The primitive is a rectangle of length L and thickness `L/√α`; with L = 1 R and α = 20 the thickness is about 0.22 R. A constant-speed robot heads straight at the wall:
 - in the dynamics the obstacle does not stop the robot, so it "passes through" the wall in about 0.22 time units;
 - by T (horizon ≥ π/2) the robot is behind the wall, `ℓ(ξ(T)) > 0`;
-- so it is **not in the BRS** and is judged safe, although it clearly hit the wall on the way. The BRT counts it.
+- so it is **not in the BRS** even though this trajectory hit the wall on the way. To put this initial state in the avoid BRT, one must additionally establish that every admissible control hits an obstacle within the horizon.
 
 This is why the BRS has height 0 right in front of a face. The thinner the primitive, the worse this gets.
 
@@ -44,7 +48,7 @@ $$
 - The left side requires **one control** that avoids the obstacle at all times.
 - The right side allows **a different control for each time**: it only requires that "for each fixed t, some control keeps the state out of the obstacle at time t".
 
-So the right side is larger, and the set stitched from BRSs can only be **smaller** than the BRT.
+The right side is no smaller, so the set stitched from BRSs is a subset of the BRT and may be strictly smaller.
 
 The correct way is to take the min with `ℓ` at **every step** of the HJ recursion, i.e. odp's `TargetSetMode "minVWithV0"`:
 

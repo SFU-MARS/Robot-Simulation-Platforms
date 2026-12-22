@@ -1,0 +1,90 @@
+{
+  "seed": 43,
+  "robot": "qbot",
+  "variant": "original",
+  "manifest_sha256": "21b437bec714143d4b44f2edd39acb3ad306c0fcf58b6a1847b67fd7a61e82cf",
+  "results": {
+    "M0": {
+      "reached": 113,
+      "collision": 0,
+      "timeout": 7,
+      "collision_ids": [],
+      "timeout_ids": [
+        "qbot_test_004",
+        "qbot_test_080",
+        "qbot_test_084",
+        "qbot_test_088",
+        "qbot_test_092",
+        "qbot_test_100",
+        "qbot_test_104"
+      ],
+      "steps": 20331,
+      "modified": 0,
+      "strict_failures": 0,
+      "substeps": 0,
+      "failures_per_1000": null,
+      "solves": 0,
+      "unconverged": 0,
+      "points": 0,
+      "points_per_tick": 0,
+      "min_clearance_mm": 32.068,
+      "arrival_s_median_p95_max": [
+        8.64,
+        37.458,
+        59.23
+      ],
+      "arrivals_after_90s": 0,
+      "timeout_tail": {
+        "qbot_test_004": {
+          "progress_m": 0.00181,
+          "modified": 0.0,
+          "goal_m": 2.2411
+        },
+        "qbot_test_080": {
+          "progress_m": 0.00235,
+          "modified": 0.0,
+          "goal_m": 1.1661
+        },
+        "qbot_test_084": {
+          "progress_m": 0.01762,
+          "modified": 0.0,
+          "goal_m": 1.7455
+        },
+        "qbot_test_088": {
+          "progress_m": 0.00252,
+          "modified": 0.0,
+          "goal_m": 1.8209
+        },
+        "qbot_test_092": {
+          "progress_m": 0.00241,
+          "modified": 0.0,
+          "goal_m": 1.4302
+        },
+        "qbot_test_100": {
+          "progress_m": 0.01651,
+          "modified": 0.0,
+          "goal_m": 1.0227
+        },
+        "qbot_test_104": {
+          "progress_m": 0.00093,
+          "modified": 0.0,
+          "goal_m": 1.7862
+        }
+      },
+      "by_family": {
+        "arena": {
+          "reached": 39,
+          "timeout": 1
+        },
+        "gaps": {
+          "timeout": 6,
+          "reached": 34
+        },
+        "occluded6": {
+          "reached": 40
+        }
+      }
+    }
+  },
+  "paired": []
+}

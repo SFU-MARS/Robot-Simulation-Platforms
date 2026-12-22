@@ -1,0 +1,7 @@
+# Exploratory QBot controller study. The original 4 cm M5 trajectories supply arm A.
+method: M5
+face_tol_cells: 1.0
+decay: 0.7
+arms: {A: shifted, B: zero, C: decay, D: last, D_mean: mean}
+# Six 4 cm planner/filter stalls plus the collision. Keep separate from the full dev split.
+diagnostic_ids: [22, 37, 65, 95, 101, 107, 58]

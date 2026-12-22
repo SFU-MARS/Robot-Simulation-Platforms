@@ -1,5 +1,7 @@
 # 19 Running and comparing navigation simulations
 
+Navigation uses `active_set` when repair is enabled. Frozen benchmark v1 keeps `value`. Use `--corner-warm active_set` or `--corner-warm cold` for development comparisons. See [P0.1 results and commands](22_warm_start.md).
+
 ## 19.1 Setup and controls
 
 Start at the repository root with Python 3.10+ in an active environment. Initialize the submodules on a fresh checkout. The downloader checks the release assets for the profiles. Use `--check` alone with the script if already provisioned. Run all subsequent Python commands from `nav_core/`.
@@ -57,7 +59,7 @@ python scripts/run_sim.py --unknown free --out outputs/runs/free.png
 
 ## 19.3 Reading a QBot run
 
-The dotted green circle is the configured range drawn around the **base**, without occlusion. The simulated LiDAR origin is 0.221 m forward and the cutoff is 2 m. The green star is the goal. Black shows the trajectory and footprint, dashed red the true boxes, blue detected obstacles, orange frontier and purple the footprint-shrunk region.
+The green cross marks the LiDAR origin. Its dotted circle shows the configured range without occlusion. QBot uses a 2 m range and a 0.221 m forward offset. Older figures centred the circle on the base. A blue diamond marks the start and a green star the goal. Black shows the trajectory and footprint, dashed red the true boxes, blue detected obstacles, orange frontier and purple the footprint-shrunk region. White, grey and black cells are free, unknown and occupied respectively.
 
 Local check on 2026-12-15 with the QBot loop above (one trajectory per filter, 0.10 m tolerance). These are ROS-free integration checks. The node emulation in [15 §15.9](15_qbot_dubins4d.md) uses velocity commands and a 0.20 m tolerance.
 

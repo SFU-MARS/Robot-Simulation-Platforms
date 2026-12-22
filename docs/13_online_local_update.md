@@ -1,5 +1,46 @@
 # 13 Online leaking-corner repair: the stationary local update
 
+See [46: candidate corners and local windows](46_candidate_windows.md) for the complete implementation: pairing, grouping, three radii, seeds, frozen boundaries, stopping, queries and residual-miss evidence.
+
+**CFL in plain language.** CFL stands for **Courant–Friedrichs–Lewy condition**. It limits an explicit PDE step so that propagation is compatible with the grid and stencil. In one dimension, `dx=0.05 m`, propagation speed `1 m/s` and CFL factor `0.8` give a step of `0.04 s`; the multidimensional HJ bound below adds the rates along all state axes. The factor `0.8` is dimensionless. Here the step is pseudo-time, not the robot control period or solver wall time. Global CFL uses one conservative step throughout a local window; Local CFL uses state-dependent steps. Neither term specifies the map extent or synchronous/asynchronous execution, and numerical stability is not a closed-loop safety guarantee.
+
+## Local CFL for discussion with collaborators
+
+**Decision for the study.** Keep the global Courant–Friedrichs–Lewy (CFL) step. Retain [Local CFL](../fast-brt/fast_brt/corner_numba.py) as an opt-in acceleration of the stationary solve. See the [closed-loop and tolerance checks](25_solver_decision.md).
+
+### What changes at a grid point?
+
+The time variable here is artificial **pseudo-time**. A sweep moves the numerical field towards stationarity. It does not advance the robot or the simulated LiDAR. Start with the newly placed primitive minimum `U`. With the current field held fixed for one Jacobi sweep, a proposed update is
+
+```text
+V_i(next) = min(V_i, l_i, V_i + dt_i * F_i(V))
+```
+
+Here `l` is the obstacle terminal field. `F` includes the Hamiltonian and the Lax–Friedrichs dissipation. Neighbor values affect the increment. Smaller grid spacing or faster dynamics increase the allowed information transfer per unit of pseudo-time and tighten the explicit step bound.
+
+For the 4D state order `(x, y, v, theta)`, the implemented rates are
+
+```text
+s_global = max_abs_v / dx + max_abs_v / dy + a_max / dv + w_max / dtheta
+s_i      = |v cos(theta)| / dx + |v sin(theta)| / dy + a_max / dv + w_max / dtheta
+dt_global = 0.8 / s_global
+dt_i      = 0.8 / s_i
+```
+
+In 3D omit acceleration and use the fixed speed. The global rule reserves maximum motion in both XY directions simultaneously. The local rule uses the speed and heading at this state. The table of steps is shared by all XY columns.
+
+For example, QBot in model units has `max_abs_v=1`, `a_max=1.25`, `w_max=1`. With `dx=dy=0.05`, `dv=0.125`, and 30 headings, the global step is approximately 0.01461. A stopped state can use 0.05415. The speed and heading terms for acceleration and turning still matter at rest. A moving state at `v=1, theta=0` uses 0.02301. The physical control period stays 100 ms.
+
+### Why the same stationary condition can yield different arrays
+
+For a positive step and an unchanged stencil, a node stays fixed exactly when `V_i <= l_i` and `F_i(V) >= 0`. This algebra alone establishes neither uniqueness nor convergence to the same array. The implementation only lowers values, clips to the terminal field, uses float32 and activates neighbors only after a sufficiently large decrease. Different step sizes can change when those neighbors are visited. Values skipped at one sweep can affect later updates and interpolation near zero.
+
+Local CFL scales the activation threshold to `tol * dt_i / dt_global`. This compares the same residual rate for unclipped increments in exact arithmetic. It cannot undo clipping, rounding, a changed active set or a sweep limit. No epsilon is added to the safety decision.
+
+For a claim of lossless replacement, check identical geometry, seeds, terminal field, padding and derivative bounds. Compare the full converged arrays, both sign directions in the usable domain, interpolated margins, candidate controls and strict infeasibility. Then hold publication ticks fixed and run closed loop. Equal signs alone do not establish equal actions. The current implementation fails the field equality check. A useful question for collaborators is whether the boundary treatment and stencil admit a comparison argument strong enough to bound the **interpolated** margin error at the stopping tolerance.
+
+---
+
 > Dates: 2026-11-22 / 23, updated 2026-11-29. Status: **wired into Robot-Sim** (`SceneFilter(corners=True)`, three modes sync / delayed / thread); corner leakage is much reduced, but after the Burger's footprint was enlarged, millimetre-level residual leakage is still observed; the ROS run is pending.
 > Code: fast-brt `fast_brt/corner.py` (branch `robot-sim`). Dynamics: constant-speed Dubins 3D, model units (v = ω_max = 1, R = 1).
 
@@ -30,9 +71,9 @@ corrected corner value          replaces only the lower parts inside the window
 
 1. **The plan changed**: instead of copying HJ_local_update's "per-time-step local update", we use a **stationary local update**: in a small window near a corner, start from the union `U = min_i V_i` and repeatedly apply one step of the BRT operator `V ← min(ℓ, V + dt·H(V))`, updating only points whose values still change and their neighbours, until convergence. **Only the last slice of V₀ is needed**, no time history, and any corner angle works.
 2. The direct solve (all window points, advanced for a fixed time) is kept as the **reference solution**, to check the accuracy of the stationary local update and compare run times.
-3. The premise is that **each single primitive's BRT has converged by V₀'s horizon (T = 2)** (verified, see 13.3). The correction then gives **the converged (infinite-horizon) joint BRT**: the same as T = 2 for a single face; larger (more conservative) than the T = 2 joint BRT at concave corners, which is what "never collide" requires.
+3. **The ideal discrete argument is conditional**: the common discrete operator must be continuous and monotone, terminal-start full iteration bounded below, and initialization ordered as `J<=U<=ell`; single-face terminal-start fields on the same grid/operator can supply that ordering. Under these conditions, starting from `U` reaches the same stationary limit as starting from the joint terminal field (13.4). Section 13.3 provides evidence for selected Burger cases, not convergence for every dynamics. The current finite windows, interpolation, tolerances and active set do not automatically meet all assumptions; their output cannot be identified unconditionally with the true infinite-horizon joint BRT or a never-collide guarantee.
 4. The shared core, a vectorized first-order step, is written and is **bit-identical** to HJ_local_update's `value_change_numpy` (i.e. odp `low`).
-5. Risk: the online U is interpolated, not an exact fixed point of the window scheme (13.5). The iteration only lowers values, so it is never more optimistic than the original primitive union; but this is only the monotonicity of the correction, not a safety proof of the whole navigation system.
+5. Risk: the online single-face instances are interpolated and may not satisfy the window scheme's single-face fixed-point conditions; the composition U may also fail F(U) ≤ U (13.5). The iteration only lowers values, so it is never more optimistic than the original primitive union; but this is only the monotonicity of the correction, not a safety proof of the whole navigation system.
 
 ## 13.2 Why it changed: HJ_local_update needs the whole time history
 
@@ -70,12 +111,21 @@ A single face has converged by T = 2 (consistent with the exact solution, where 
 
 ## 13.4 The stationary local update
 
-Let one step of the BRT operator be `F(V) = min(ℓ, V + dt·H(V))` (first-order ENO, Lax-Friedrichs, forward Euler, as odp `low`), with ℓ = min_i ℓ_i.
+**This is an ideal discrete result, not a certificate for the complete online implementation.** The statement below matches the current Overleaf conditional discrete proposition. Let `S_h` be a common propagation operator, `F(W)=min(ell,S_h(W))`, and `G(W)=min(W,F(W))` the descending operator used in code.
 
-- each primitive has converged: `V_i = F_i(V_i)` (F_i uses ℓ_i);
-- F is monotone (under the CFL condition), and `U ≤ V_i`, `ℓ ≤ ℓ_i`, so `F(U) ≤ F_i(V_i) = V_i` for every i, hence `F(U) ≤ U`;
-- so starting from U, `V ← F(V)` **decreases monotonically** and converges to the largest fixed point ≤ U, i.e. the (converged) BRT of all faces together;
-- wherever U is already a fixed point nothing changes, so only points whose values still change and their neighbours need computing.
+On a fixed finite grid with compatible boundaries, assume F is continuous and order preserving, and full iteration `Z^0=ell, Z^(k+1)=F(Z^k)` is bounded below. Since `Z^1<=ell`, monotonicity makes Z decreasing; its limit J exists and continuity gives `F(J)=J`.
+
+**Conditional conclusion: if `J<=U<=ell`, complete G iteration from U converges to the same J.**
+
+1. Set `W^0=U`. If `W^k>=J`, then `F(W^k)>=F(J)=J`, so `W^(k+1)=min(W^k,F(W^k))>=J`.
+2. If `W^k<=Z^k`, then `W^(k+1)<=F(W^k)<=F(Z^k)=Z^(k+1)`.
+3. Therefore `J<=W^k<=Z^k` at every step. Since the right side tends to J, the sandwich yields `W^k→J`.
+
+One sufficient initialization is `V_i=F_i^(N_i)(ell_i)`, where `F_i(W)=min(ell_i,S_h(W))` uses the same grid, propagation and compatible boundaries, for any finite `N_i>=0`. From `J<=ell_i`, `J=F(J)<=F_i(J)` and monotonicity, `J<=V_i<=ell_i`, hence `J<=min_i V_i<=ell`. **Fully converged single-face fields are thus a sufficient construction, not a requirement.** If also `F_i(V_i)=V_i`, comparison gives `F(U)<=U`, and the additional descending cap changes no iterate of full F iteration.
+
+The older shorthand needs this qualification: an arbitrary single-face fixed point does not alone imply `J<=V_i`. Identify it as the result of compatible terminal-start iteration, or establish that ordering separately. An arbitrary fixed point is not automatically the required BRT reference.
+
+Active-set execution additionally requires initially omitted nodes to satisfy their update conditions and sufficient reactivation after dependency changes. Positive thresholds, frozen nodes, finite windows and sweep caps require separate checks. Without establishing `J<=U<=ell`, `G(W)=W` implies only `F(W)>=W`, not `F(W)=W` or `W=J`. Fixed 4D derivative bounds and ghost boundaries must also preserve comparison. Worked examples and terminal/frozen sign counterexamples are in [46 §17](46_candidate_windows.md#theory-gaps).
 
 Prototype (L-shaped concave corner, 101² × 48 grid, V_i from the same solver):
 
@@ -85,9 +135,9 @@ Prototype (L-shaped concave corner, 101² × 48 grid, V_i from the same solver):
 | stationary local update | converges in 324 sweeps; maximum difference from the joint BRT (T = 8) near the zero level set 0.0001 |
 | point updates | 20.5 million, vs 246 million for the direct solve (T = 8), **12× fewer** |
 
-## 13.5 Risk: the interpolated U is not an exact fixed point
+## 13.5 Risk: interpolation can invalidate single-face fixed points and the composition supersolution condition
 
-The argument above needs U to be a fixed point of F on the window grid. The online U is interpolated onto the window by V₀ point queries. Residual `U − F(U)` with the real V₀ (linear / low):
+For the sufficient construction using converged single-face fields, `F_i(V_i)=V_i` implies `F(U)<=U`, without requiring U to be a joint fixed point. The more general result in 13.4 needs initialization ordering `J<=U<=ell`. Interpolating online U from V₀ does not automatically preserve that ordering or the single-face fixed-point property. Residual `U − F(U)` with the real V₀ (linear / low):
 
 | Case | 99th percentile | Maximum |
 | --- | --- | --- |
@@ -97,7 +147,7 @@ The argument above needs U to be a fixed point of F on the window grid. The onli
 
 The interpolation error is mostly on the obstacle boundary (V₀ has a kink there, and linear interpolation overshoots), of the same magnitude as the real leakage, so a threshold alone cannot separate them.
 
-- **Safety**: unaffected. The iteration only lowers values, so the result is always ≤ U, never more dangerous than the current union; the extra lowering from interpolation error is at most about 0.05 (about 0.01 R = 1 mm in distance), on the conservative side.
+- **Established numerical relation**: downward clipping keeps `W≤U`, so the predicted unsafe set cannot shrink at the same grid states. This does not prove containment of the true BRT or fewer closed-loop collisions. The roughly 0.05 extra decrease in the examples is an observed scale, not a general error bound; its scaled margin is not physical clearance or a certified distance.
 - **Compute**: the correction might spread along the boundaries of all faces in the window, in the worst case close to the whole window (the same order as the direct solve).
 - **Mitigation**: choose the initial region geometrically (the switching surface of the two faces near the corner, i.e. HJ_local_update's leaking set), and block very small changes with a threshold while spreading; measure the point counts and times.
 
@@ -141,7 +191,7 @@ Code: `find_corners`, `corner_windows`, `solve_window`, `CornerWindow` in fast-b
 - **Only the free side is corrected**: rectangle interiors (ℓ ≤ 0) are frozen, which separates the front of a face from its back. The backs of the two thin rectangles of a convex obstacle corner enclose a "notch" that is inside the obstacle in the real world and needs no correction.
 - **Never raise a value**: every update takes `min(old, new)`. In theory U already satisfies F(U) ≤ U, but with an interpolated U or not fully converged single-face values, a few points can have F(U) > U, and raising them is the unsafe direction. With this, accuracy and speed improve at concave and 60° corners (table below).
 - **Use**: `Scene.value`, `hj_margin`, `hj_control` take `min(union, corrected value)` in the usable part of a window; where the corrected value is lower, u* uses the window's ∂V/∂θ. All four filters can read the corrected values, but they benefit differently: `hj` / `hj_cbf` depend on them directly, while for `backup` / `hj_backup` the witness certificate still has the final say.
-- **Only corners near the robot are corrected** (within reach + window half width of the robot), **reuse by tolerance** (the old solution is reused while the window centre and every face end point stay within `corner_reuse` = 0.2 R = 2 cm, smaller than the clearance), **warm start** (when the geometry changes, start from `min(U, the previous window's solution)`; the map only accumulates, so the old solution can only be conservative).
+- **Local solves, reuse and warm starts.** Nearby windows match slots by centre. Reuse checks sampled distances in both directions between clipped segments. The current default `corner_reuse` is 1.5 map cells. New navigation solves prioritize previous activity on fresh U. The historical `value` mode starts from `min(U, interpolated previous window)`. Accumulating scans guarantees neither nested fitted rectangles nor an upper bound on the new solution. See the [three counterexamples](22_warm_start.md).
 
 Free-side accuracy (against the dx = 0.05 direct solve, worst difference as a distance):
 

@@ -2,6 +2,16 @@
 
 Shared conventions for working in this repository with Claude Code. The detailed record is in [`docs/`](docs/), written in English. Read [`docs/11_roadmap.md`](docs/11_roadmap.md) first: it has the decisions made so far, what is done, and the next steps.
 
+## Collaboration
+
+- Reply in Chinese with English variable names and technical terminology.
+- Use **local update** consistently for online local HJ computation, including prose, headings, figure labels and future documentation. Preserve existing API/configuration keys and archived filenames.
+- When editing English files under `docs/`, update the matching Chinese files under `docs_zh/` in the same task. Keep commands, defaults, results and caveats consistent. Both directories are tracked in Git; include the matching Chinese documentation in commits and pushes.
+
+## Study configuration
+
+Use `nav_core/benchmarks/study.yaml` for the paired M4/M5 development comparison. Keep Local CFL available for research, require evidence of numerical equivalence before adopting it as a lossless acceleration. See [25](docs/25_solver_decision.md) and [13](docs/13_online_local_update.md). Warnings are observational.
+
 ## What this repository is
 
 The robot navigates an **unknown** map with a nominal controller (pursuit or MPPI) and builds an occupancy map from LiDAR while driving. Safety comes from HJ reachability on **2D line primitives**: one value function per primitive is solved offline, then transported to each detected obstacle face online. An online **local update** fixes the corners where the union of primitives leaks.
@@ -76,8 +86,7 @@ python -m pytest -q tests                                               # quick 
   - the offline V₀ uses odp `accuracy="low"` on a 241 grid (`robots/burger.yaml` → `v0_dubins_3d_linear_alpha20_low.npz`): the local update recomputes first-order steps, so everything that feeds it must be `low`;
   - `medium` V₀ and the quadratic encoding are kept as options for comparisons (point query only, not the local update).
 - **Obstacles.** Touching obstacles count as one obstacle.
-- **Filter modes.** Three are kept as options: `hj`, `backup` and `hj_backup`. The "witness gatekeeper" is called the **backup filter** in new code and docs.
+- **Filter modes.** Four are available: `hj`, `hj_cbf`, `backup` and `hj_backup`. The "witness gatekeeper" is called the **backup filter** in new code and docs.
 - **Docs:**
-  - `docs/` is written in English (translated from Chinese on 2026-12-01); `docs_zh/` is a local, git-ignored Chinese copy of that snapshot and is not kept in sync;
   - keep the module docs (01–11) up to date when behaviour changes;
   - don't reintroduce the old sandwich certificate / B&B material.

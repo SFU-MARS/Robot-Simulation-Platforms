@@ -139,8 +139,46 @@ def _merge_shallow(V: np.ndarray, pts: np.ndarray, closed: bool, min_turn: float
     return np.array(V)
 
 
+def _supported_line(a, b, normal, contour, owned, res, offset):
+    """Refit a short chord to a supported contour direction, retaining its enclosing shift.
+
+    A partial return around the end of a wall can tilt a simplified chord. Inflation then
+    amplifies that error. Only trust a consecutive straight run covering two cells and
+    half the chord. Keep both endpoints and assigned samples on the obstacle side.
+    """
+    length = np.linalg.norm(b - a)
+    if length > 2 * offset or length < 2 * res or len(contour) < 3:
+        return None
+    tangent = (b - a) / length
+    # A shared contour endpoint may have been assigned to the previous edge by argmin.
+    use = owned | (np.linalg.norm(contour - a, axis=1) < 1e-9) | (np.linalg.norm(contour - b, axis=1) < 1e-9)
+    delta = np.diff(contour, axis=0)
+    steps = np.linalg.norm(delta, axis=1)
+    directions = delta / np.maximum(steps[:, None], 1e-12)
+    # Disjoint assigned runs and the seam of a closed loop must not count as straight support.
+    agree = (steps <= res * (1 + 1e-8)) & (directions @ tangent >= np.cos(np.deg2rad(20)))
+    agree &= use[1:] & use[:-1]
+    cuts = np.flatnonzero((np.linalg.norm(np.diff(directions, axis=0), axis=1) > 1e-8) |
+                          (agree[1:] != agree[:-1])) + 1
+    starts = np.r_[0, cuts]
+    spans = np.add.reduceat(np.where(agree, steps, 0.0), starts)
+    best = int(np.argmax(spans))
+    if spans[best] + 1e-10 < max(2 * res, length / 2):
+        return None
+    t = directions[starts[best]]
+    if np.linalg.norm(t - tangent) < 1e-8:
+        return None
+    n = np.array([-t[1], t[0]])
+    if n @ normal < 0:
+        n = -n
+    samples = np.vstack((a, b, contour[owned])) - a
+    along = samples @ t
+    origin = a + along.min() * t + ((samples @ n).max() + offset) * n
+    return origin, np.ptp(along) * t, n
+
+
 def _run_faces(pts: np.ndarray, closed: bool, free_at, res: float, tol: float, offset: float,
-               min_turn: float):
+               min_turn: float, short_face_support: bool = False):
     """Enclosing faces of one boundary run of one obstacle: list of
     (a, b, normal), and (convex, turn) between consecutive faces."""
     if closed:
@@ -187,6 +225,23 @@ def _run_faces(pts: np.ndarray, closed: bool, free_at, res: float, tol: float, o
         dev = (pts[owner == k] - a) @ n if np.any(owner == k) else np.zeros(1)
         shift = max(0.0, float(dev.max())) + offset
         lines.append((a + shift * n, b - a, n))
+    if short_face_support:
+        for k, (a, b) in enumerate(segs):
+            trial = _supported_line(a, b, normals[k], pts, owner == k, res, offset)
+            if trial is None:
+                continue
+            # A new direction must not create a nearly parallel join or reverse the turn.
+            for j in (k - 1, k + 1):
+                if not closed and not 0 <= j < m:
+                    continue
+                d = lines[j % m][1]
+                tangents = np.array([b - a, trial[1]])
+                cross = d[0] * tangents[:, 1] - d[1] * tangents[:, 0]
+                if (cross[0] * cross[1] <= 0 or
+                        abs(cross[1]) < .5 * np.linalg.norm(d) * np.linalg.norm(trial[1])):
+                    break
+            else:
+                lines[k] = trial
     # vertices = intersections of consecutive shifted lines
     nv = len(lines) if closed else len(lines) + 1
     verts = [None] * nv
@@ -210,13 +265,14 @@ def _run_faces(pts: np.ndarray, closed: bool, free_at, res: float, tol: float, o
 
 def extract_obstacles(grid: OccupancyGrid, offset: float = 0.0, tol: "float | None" = None,
                       min_len: "float | None" = None, min_turn_deg: float = 20.0, bridge: int = 1,
-                      max_gap: int = 4) -> ObstacleMap:
+                      max_gap: int = 4, short_face_support: bool = False) -> ObstacleMap:
     """Obstacles, enclosing faces and corners of the accumulated map.
     ``tol``: line-fit tolerance (default 1.5 cells: with ~1 cm range noise and
     a few scans per place; ~2 cells for 2 cm noise); ``min_len``: drop
     shorter faces (default one cell); ``max_gap``: unobserved stretches of
     at most this many boundary vertices between two parts of the same
-    obstacle are bridged (one face across them)."""
+    obstacle are bridged (one face across them). With short_face_support,
+    use local contour evidence to orient short inflated faces."""
     res = grid.res
     tol = 1.5 * res if tol is None else tol
     min_len = res if min_len is None else min_len
@@ -256,7 +312,7 @@ def extract_obstacles(grid: OccupancyGrid, offset: float = 0.0, tol: "float | No
                 run = np.vstack([pts[lo:], pts[:1]]) if closed else pts[lo:]
             if oid == 0 or len(run) < 2:
                 continue
-            faces, flags = _run_faces(run, whole, free_at, res, tol, offset, min_turn)
+            faces, flags = _run_faces(run, whole, free_at, res, tol, offset, min_turn, short_face_support)
             index = {}
             for k, (a, b, nrm) in enumerate(faces):
                 if np.linalg.norm(b - a) >= min_len:

@@ -1,0 +1,41 @@
+{
+  "original": {
+    "status": {
+      "reached": 28,
+      "timeout": 2
+    },
+    "transitions": {},
+    "strict_failures": 351,
+    "substeps": 16460
+  },
+  "entry": {
+    "status": {
+      "reached": 28,
+      "timeout": 1,
+      "collision": 1
+    },
+    "transitions": {
+      "timeout -> collision": [
+        "burger_dev_020"
+      ]
+    },
+    "strict_failures": 370,
+    "substeps": 16156,
+    "replacements": 17,
+    "affected_cases": 14
+  },
+  "extension": {
+    "status": {
+      "reached": 28,
+      "timeout": 1,
+      "collision": 1
+    },
+    "transitions": {
+      "timeout -> collision": [
+        "burger_dev_020"
+      ]
+    },
+    "strict_failures": 430,
+    "substeps": 15332
+  }
+}

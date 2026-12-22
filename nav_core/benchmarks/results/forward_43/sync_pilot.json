@@ -1,0 +1,1183 @@
+{
+  "pilot_only": true,
+  "totals": {
+    "M4_shifted": {
+      "reached": 1,
+      "collision": 12
+    },
+    "M5_shifted": {
+      "collision": 12,
+      "reached": 1
+    },
+    "M5_sync": {
+      "reached": 4,
+      "collision": 9
+    }
+  },
+  "paired": [
+    {
+      "m4": "collision",
+      "sync": "collision",
+      "n": 9
+    },
+    {
+      "m4": "collision",
+      "sync": "reached",
+      "n": 3
+    },
+    {
+      "m4": "reached",
+      "sync": "reached",
+      "n": 1
+    }
+  ],
+  "records": [
+    {
+      "id": "qbot_forward_test_003",
+      "world": "arena",
+      "M4_shifted": {
+        "status": "reached",
+        "time_s": 16.4,
+        "min_clearance_mm": 12.5453,
+        "solves": 0,
+        "unconverged": 0
+      },
+      "M5_shifted": {
+        "status": "collision",
+        "time_s": 5.66,
+        "min_clearance_mm": -0.4094,
+        "solves": 2,
+        "unconverged": 0,
+        "first_change_s": 5.1,
+        "at_change": {
+          "h4_mm": -31.194611558562148,
+          "h5_mm": -77.83850808228047,
+          "m4_commands": [
+            [
+              0.0,
+              -0.5
+            ],
+            [
+              0.0,
+              -0.5
+            ]
+          ],
+          "m5_commands": [
+            [
+              0.0,
+              0.5
+            ],
+            [
+              0.0,
+              0.5
+            ]
+          ]
+        },
+        "first_negative_s": 3.7,
+        "first_infeasible_s": 3.2,
+        "block": "single",
+        "block_s": 5.3,
+        "h_at_block_mm": -77.48778764725417,
+        "previous_h_mm": -77.46125942060864,
+        "previous_slack_mm": -15.536926386191451
+      },
+      "M5_sync": {
+        "status": "reached",
+        "time_s": 8.32,
+        "min_clearance_mm": 95.9494,
+        "solves": 55,
+        "unconverged": 0,
+        "first_change_s": 0.0,
+        "at_change": {
+          "h4_mm": 6.658453127329827,
+          "h5_mm": -9.706653124317882,
+          "m4_commands": [
+            [
+              0.052992293487373415,
+              0.125
+            ],
+            [
+              0.0,
+              0.25
+            ]
+          ],
+          "m5_commands": [
+            [
+              0.0,
+              0.5
+            ],
+            [
+              0.0,
+              0.5
+            ]
+          ]
+        },
+        "point_updates": 8492660779
+      }
+    },
+    {
+      "id": "qbot_forward_test_011",
+      "world": "arena",
+      "M4_shifted": {
+        "status": "collision",
+        "time_s": 10.95,
+        "min_clearance_mm": -0.7446,
+        "solves": 0,
+        "unconverged": 0,
+        "first_negative_s": 10.8,
+        "first_infeasible_s": 10.6,
+        "block": "joint",
+        "block_s": 9.2,
+        "h_at_block_mm": 53.98564994112148,
+        "previous_h_mm": 63.20258305951375,
+        "previous_slack_mm": 10.980633691741993
+      },
+      "M5_shifted": {
+        "status": "reached",
+        "time_s": 37.54,
+        "min_clearance_mm": 30.7046,
+        "solves": 7,
+        "unconverged": 0,
+        "first_change_s": 6.5,
+        "at_change": {
+          "h4_mm": 92.08158680144865,
+          "h5_mm": 6.666126054711764,
+          "m4_commands": [
+            [
+              -0.23713672182500334,
+              -0.009698775857618894
+            ],
+            [
+              -0.23713672182500334,
+              -0.009698775857618894
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.23713672182500334,
+              -0.009698775857618894
+            ],
+            [
+              -0.23713672182500334,
+              0.125
+            ]
+          ]
+        }
+      },
+      "M5_sync": {
+        "status": "reached",
+        "time_s": 30.52,
+        "min_clearance_mm": 55.286,
+        "solves": 72,
+        "unconverged": 0,
+        "first_change_s": 0.0,
+        "at_change": {
+          "h4_mm": 78.13163366543849,
+          "h5_mm": 10.081318816150386,
+          "m4_commands": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "m5_commands": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -0.125
+            ]
+          ]
+        },
+        "point_updates": 10284510925
+      }
+    },
+    {
+      "id": "qbot_forward_test_027",
+      "world": "arena",
+      "M4_shifted": {
+        "status": "collision",
+        "time_s": 4.58,
+        "min_clearance_mm": -0.2193,
+        "solves": 0,
+        "unconverged": 0,
+        "first_negative_s": null,
+        "first_infeasible_s": null,
+        "block": "joint",
+        "block_s": 2.7,
+        "h_at_block_mm": 30.123003144812294,
+        "previous_h_mm": 36.2200103810386,
+        "previous_slack_mm": 6.112043465592071
+      },
+      "M5_shifted": {
+        "status": "collision",
+        "time_s": 4.27,
+        "min_clearance_mm": -0.1853,
+        "solves": 2,
+        "unconverged": 0,
+        "first_change_s": 3.3,
+        "at_change": {
+          "h4_mm": 14.681016319353763,
+          "h5_mm": -8.870914266377158,
+          "m4_commands": [
+            [
+              -0.06562128454053838,
+              -0.4985851423739471
+            ],
+            [
+              -0.06562128454053838,
+              -0.4985851423739471
+            ]
+          ],
+          "m5_commands": [
+            [
+              0.25,
+              0.5
+            ],
+            [
+              -0.25,
+              0.5
+            ]
+          ]
+        },
+        "first_negative_s": 3.3,
+        "first_infeasible_s": 3.3,
+        "block": "joint",
+        "block_s": 2.7,
+        "h_at_block_mm": 30.123003144812294,
+        "previous_h_mm": 36.2200103810386,
+        "previous_slack_mm": 6.112043465592071
+      },
+      "M5_sync": {
+        "status": "collision",
+        "time_s": 3.96,
+        "min_clearance_mm": -1.1486,
+        "solves": 3,
+        "unconverged": 0,
+        "first_change_s": 0.9,
+        "at_change": {
+          "h4_mm": 137.15946883519493,
+          "h5_mm": 4.457771245007406,
+          "m4_commands": [
+            [
+              -0.1517935591726186,
+              -0.03426143858688574
+            ],
+            [
+              -0.1517935591726186,
+              -0.03426143858688574
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.1517935591726186,
+              0.125
+            ],
+            [
+              -0.1517935591726186,
+              0.25
+            ]
+          ]
+        },
+        "point_updates": 202749381,
+        "first_negative_s": 1.3,
+        "first_infeasible_s": 1.0,
+        "block": "single",
+        "block_s": 2.2,
+        "h_at_block_mm": -13.455681358206215,
+        "previous_h_mm": -10.530085900333692,
+        "previous_slack_mm": -4.420919862575577
+      }
+    },
+    {
+      "id": "qbot_forward_test_043",
+      "world": "occluded6",
+      "M4_shifted": {
+        "status": "collision",
+        "time_s": 19.5,
+        "min_clearance_mm": -0.6087,
+        "solves": 0,
+        "unconverged": 0,
+        "first_negative_s": 2.1,
+        "first_infeasible_s": 2.1,
+        "block": "joint",
+        "block_s": 17.7,
+        "h_at_block_mm": 45.7509388206502,
+        "previous_h_mm": 46.20826425551752,
+        "previous_slack_mm": 8.9412532200288
+      },
+      "M5_shifted": {
+        "status": "collision",
+        "time_s": 19.5,
+        "min_clearance_mm": -0.6087,
+        "solves": 2,
+        "unconverged": 0,
+        "first_change_s": null,
+        "first_negative_s": 2.1,
+        "first_infeasible_s": 2.1,
+        "block": "joint",
+        "block_s": 17.7,
+        "h_at_block_mm": 45.7509388206502,
+        "previous_h_mm": 46.20826425551752,
+        "previous_slack_mm": 8.9412532200288
+      },
+      "M5_sync": {
+        "status": "collision",
+        "time_s": 19.44,
+        "min_clearance_mm": -0.3435,
+        "solves": 47,
+        "unconverged": 0,
+        "first_change_s": 1.6,
+        "at_change": {
+          "h4_mm": 92.82827065662585,
+          "h5_mm": 42.578948908677305,
+          "m4_commands": [
+            [
+              0.22614833380159932,
+              -0.05743514346903445
+            ],
+            [
+              0.22614833380159932,
+              -0.05743514346903445
+            ]
+          ],
+          "m5_commands": [
+            [
+              0.22614833380159932,
+              -0.05743514346903445
+            ],
+            [
+              0.22614833380159932,
+              0.125
+            ]
+          ]
+        },
+        "point_updates": 11281555868,
+        "first_negative_s": 3.7,
+        "first_infeasible_s": 3.7,
+        "block": "joint",
+        "block_s": 17.8,
+        "h_at_block_mm": -11.779428053118076,
+        "previous_h_mm": -12.067017185033196,
+        "previous_slack_mm": -2.275220018487001
+      }
+    },
+    {
+      "id": "qbot_forward_test_059",
+      "world": "occluded6",
+      "M4_shifted": {
+        "status": "collision",
+        "time_s": 2.8,
+        "min_clearance_mm": -0.3059,
+        "solves": 0,
+        "unconverged": 0,
+        "first_negative_s": 1.8,
+        "first_infeasible_s": 1.6,
+        "block": "joint",
+        "block_s": 0.9,
+        "h_at_block_mm": 7.816885152332125,
+        "previous_h_mm": 9.295413988436442,
+        "previous_slack_mm": 1.7154607602829886
+      },
+      "M5_shifted": {
+        "status": "collision",
+        "time_s": 2.8,
+        "min_clearance_mm": -0.3059,
+        "solves": 1,
+        "unconverged": 0,
+        "first_change_s": null,
+        "first_negative_s": 1.8,
+        "first_infeasible_s": 1.6,
+        "block": "joint",
+        "block_s": 0.9,
+        "h_at_block_mm": 7.816885152332125,
+        "previous_h_mm": 9.295413988436442,
+        "previous_slack_mm": 1.7154607602829886
+      },
+      "M5_sync": {
+        "status": "reached",
+        "time_s": 5.59,
+        "min_clearance_mm": 51.1725,
+        "solves": 29,
+        "unconverged": 0,
+        "first_change_s": 0.0,
+        "at_change": {
+          "h4_mm": 23.01482990375686,
+          "h5_mm": -27.656720192987432,
+          "m4_commands": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "m5_commands": [
+            [
+              0.0,
+              0.5
+            ],
+            [
+              0.0,
+              0.5
+            ]
+          ]
+        },
+        "point_updates": 5169772391
+      }
+    },
+    {
+      "id": "qbot_forward_test_064",
+      "world": "occluded6",
+      "M4_shifted": {
+        "status": "collision",
+        "time_s": 9.43,
+        "min_clearance_mm": -0.1741,
+        "solves": 0,
+        "unconverged": 0,
+        "first_negative_s": 7.8,
+        "first_infeasible_s": 7.6,
+        "block": "joint",
+        "block_s": 7.9,
+        "h_at_block_mm": -4.679658920140694,
+        "previous_h_mm": -2.3118154733152574,
+        "previous_slack_mm": -1.9577615432543125
+      },
+      "M5_shifted": {
+        "status": "collision",
+        "time_s": 9.85,
+        "min_clearance_mm": -0.1761,
+        "solves": 2,
+        "unconverged": 0,
+        "first_change_s": 8.5,
+        "at_change": {
+          "h4_mm": -25.489769309535525,
+          "h5_mm": -63.693591830398496,
+          "m4_commands": [
+            [
+              -0.1766350789267114,
+              -0.25
+            ],
+            [
+              -0.1766350789267114,
+              -0.25
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.1766350789267114,
+              -0.5
+            ],
+            [
+              -0.1766350789267114,
+              -0.5
+            ]
+          ]
+        },
+        "first_negative_s": 7.8,
+        "first_infeasible_s": 7.6,
+        "block": "joint",
+        "block_s": 7.9,
+        "h_at_block_mm": -4.679658920140694,
+        "previous_h_mm": -2.3118154733152574,
+        "previous_slack_mm": -1.9577615432543125
+      },
+      "M5_sync": {
+        "status": "reached",
+        "time_s": 15.59,
+        "min_clearance_mm": 59.1005,
+        "solves": 53,
+        "unconverged": 0,
+        "first_change_s": 4.1,
+        "at_change": {
+          "h4_mm": 199.12161912949392,
+          "h5_mm": 6.966046895401839,
+          "m4_commands": [
+            [
+              -0.22529059809850194,
+              0.15331891862601005
+            ],
+            [
+              -0.22529059809850194,
+              0.15331891862601005
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.22529059809850194,
+              0.25
+            ],
+            [
+              -0.22529059809850194,
+              0.375
+            ]
+          ]
+        },
+        "point_updates": 11339481764
+      }
+    },
+    {
+      "id": "qbot_forward_test_068",
+      "world": "occluded6",
+      "M4_shifted": {
+        "status": "collision",
+        "time_s": 18.6,
+        "min_clearance_mm": -0.288,
+        "solves": 0,
+        "unconverged": 0,
+        "first_negative_s": null,
+        "first_infeasible_s": 18.0,
+        "block": "joint",
+        "block_s": 16.7,
+        "h_at_block_mm": 36.60795039600243,
+        "previous_h_mm": 44.01677163222408,
+        "previous_slack_mm": 7.474428705799885
+      },
+      "M5_shifted": {
+        "status": "collision",
+        "time_s": 18.28,
+        "min_clearance_mm": -0.9246,
+        "solves": 3,
+        "unconverged": 0,
+        "first_change_s": 15.7,
+        "at_change": {
+          "h4_mm": 95.6206060842168,
+          "h5_mm": 3.9019010936232563,
+          "m4_commands": [
+            [
+              -0.013243005820024975,
+              -0.17155142277554622
+            ],
+            [
+              -0.013243005820024975,
+              -0.17155142277554622
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.013243005820024975,
+              -0.17155142277554622
+            ],
+            [
+              -0.013243005820024975,
+              -0.25
+            ]
+          ]
+        },
+        "first_negative_s": 16.5,
+        "first_infeasible_s": 16.3,
+        "block": "joint",
+        "block_s": 16.5,
+        "h_at_block_mm": -0.9278083350221153,
+        "previous_h_mm": 0.17272215750264946,
+        "previous_slack_mm": -0.6732721660241272
+      },
+      "M5_sync": {
+        "status": "collision",
+        "time_s": 18.65,
+        "min_clearance_mm": -0.2194,
+        "solves": 16,
+        "unconverged": 0,
+        "first_change_s": 13.5,
+        "at_change": {
+          "h4_mm": 127.55442059216557,
+          "h5_mm": 10.72564842332262,
+          "m4_commands": [
+            [
+              -0.19889414605793604,
+              -0.3781799140159844
+            ],
+            [
+              -0.19889414605793604,
+              -0.3781799140159844
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.19889414605793604,
+              -0.3781799140159844
+            ],
+            [
+              -0.19889414605793604,
+              -0.125
+            ]
+          ]
+        },
+        "point_updates": 2671298205,
+        "first_negative_s": 13.9,
+        "first_infeasible_s": 13.7,
+        "block": "joint",
+        "block_s": 16.8,
+        "h_at_block_mm": 0.5912276812858838,
+        "previous_h_mm": 0.7699939724593312,
+        "previous_slack_mm": 0.012906942267337622
+      }
+    },
+    {
+      "id": "qbot_forward_test_071",
+      "world": "occluded6",
+      "M4_shifted": {
+        "status": "collision",
+        "time_s": 24.98,
+        "min_clearance_mm": -0.2204,
+        "solves": 0,
+        "unconverged": 0,
+        "first_negative_s": null,
+        "first_infeasible_s": 24.5,
+        "block": "joint",
+        "block_s": 23.1,
+        "h_at_block_mm": 50.659487051194986,
+        "previous_h_mm": 59.0388210327864,
+        "previous_slack_mm": 9.539312011515545
+      },
+      "M5_shifted": {
+        "status": "collision",
+        "time_s": 24.98,
+        "min_clearance_mm": -0.2204,
+        "solves": 2,
+        "unconverged": 0,
+        "first_change_s": null,
+        "first_negative_s": null,
+        "first_infeasible_s": 24.5,
+        "block": "joint",
+        "block_s": 23.1,
+        "h_at_block_mm": 50.659487051194986,
+        "previous_h_mm": 59.0388210327864,
+        "previous_slack_mm": 9.539312011515545
+      },
+      "M5_sync": {
+        "status": "collision",
+        "time_s": 24.75,
+        "min_clearance_mm": -0.7506,
+        "solves": 92,
+        "unconverged": 0,
+        "first_change_s": 7.8,
+        "at_change": {
+          "h4_mm": 47.54626259434287,
+          "h5_mm": -33.72655399552439,
+          "m4_commands": [
+            [
+              -0.20572731303043734,
+              -0.09112436627333222
+            ],
+            [
+              -0.20572731303043734,
+              -0.09112436627333222
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.5,
+              0.5
+            ],
+            [
+              -0.5,
+              0.5
+            ]
+          ]
+        },
+        "point_updates": 43258390257,
+        "first_negative_s": 7.8,
+        "first_infeasible_s": 7.8,
+        "block": "joint",
+        "block_s": 23.4,
+        "h_at_block_mm": -11.930614926934899,
+        "previous_h_mm": -12.197858270277468,
+        "previous_slack_mm": -2.31277555898117
+      }
+    },
+    {
+      "id": "qbot_forward_test_080",
+      "world": "gap0.7",
+      "M4_shifted": {
+        "status": "collision",
+        "time_s": 14.44,
+        "min_clearance_mm": -0.3459,
+        "solves": 0,
+        "unconverged": 0,
+        "first_negative_s": null,
+        "first_infeasible_s": 13.8,
+        "block": "joint",
+        "block_s": 12.6,
+        "h_at_block_mm": 35.84210137197166,
+        "previous_h_mm": 43.03775553436518,
+        "previous_slack_mm": 7.466089343975874
+      },
+      "M5_shifted": {
+        "status": "collision",
+        "time_s": 13.64,
+        "min_clearance_mm": -0.7132,
+        "solves": 2,
+        "unconverged": 0,
+        "first_change_s": 10.7,
+        "at_change": {
+          "h4_mm": 155.38993182892594,
+          "h5_mm": 9.886035522725468,
+          "m4_commands": [
+            [
+              -0.21250800161276115,
+              0.3363122613852175
+            ],
+            [
+              -0.21250800161276115,
+              0.3363122613852175
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.21250800161276115,
+              0.3363122613852175
+            ],
+            [
+              -0.21250800161276115,
+              0.0
+            ]
+          ]
+        },
+        "first_negative_s": 11.3,
+        "first_infeasible_s": 11.1,
+        "block": "single",
+        "block_s": 12.0,
+        "h_at_block_mm": -13.214832647016975,
+        "previous_h_mm": -11.982197048936985,
+        "previous_slack_mm": -3.1923026596216446
+      },
+      "M5_sync": {
+        "status": "collision",
+        "time_s": 13.65,
+        "min_clearance_mm": -0.1545,
+        "solves": 4,
+        "unconverged": 0,
+        "first_change_s": 10.7,
+        "at_change": {
+          "h4_mm": 155.38993182892594,
+          "h5_mm": 9.432905760745992,
+          "m4_commands": [
+            [
+              -0.21250800161276115,
+              0.3363122613852175
+            ],
+            [
+              -0.21250800161276115,
+              0.3363122613852175
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.21250800161276115,
+              0.3363122613852175
+            ],
+            [
+              -0.21250800161276115,
+              0.0
+            ]
+          ]
+        },
+        "point_updates": 490486659,
+        "first_negative_s": 11.3,
+        "first_infeasible_s": 11.1,
+        "block": "single",
+        "block_s": 12.0,
+        "h_at_block_mm": -13.535766881088346,
+        "previous_h_mm": -12.217914727405734,
+        "previous_slack_mm": -3.287841873127088
+      }
+    },
+    {
+      "id": "qbot_forward_test_092",
+      "world": "gap0.7",
+      "M4_shifted": {
+        "status": "collision",
+        "time_s": 23.55,
+        "min_clearance_mm": -0.1616,
+        "solves": 0,
+        "unconverged": 0,
+        "first_negative_s": 23.2,
+        "first_infeasible_s": 22.9,
+        "block": "joint",
+        "block_s": 21.7,
+        "h_at_block_mm": 46.376456451615496,
+        "previous_h_mm": 48.091735064467734,
+        "previous_slack_mm": 9.238504677355586
+      },
+      "M5_shifted": {
+        "status": "collision",
+        "time_s": 22.7,
+        "min_clearance_mm": -0.6027,
+        "solves": 2,
+        "unconverged": 0,
+        "first_change_s": 19.7,
+        "at_change": {
+          "h4_mm": 147.58216631664584,
+          "h5_mm": 5.086009458902228,
+          "m4_commands": [
+            [
+              -0.34064124995706935,
+              0.19887269240454672
+            ],
+            [
+              -0.34064124995706935,
+              0.19887269240454672
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.34064124995706935,
+              0.19887269240454672
+            ],
+            [
+              -0.34064124995706935,
+              0.5
+            ]
+          ]
+        },
+        "first_negative_s": 20.0,
+        "first_infeasible_s": 19.7,
+        "block": "joint",
+        "block_s": 21.6,
+        "h_at_block_mm": -11.455343746554789,
+        "previous_h_mm": -11.685144812679765,
+        "previous_slack_mm": -2.234449560136073
+      },
+      "M5_sync": {
+        "status": "collision",
+        "time_s": 22.7,
+        "min_clearance_mm": -0.6027,
+        "solves": 29,
+        "unconverged": 0,
+        "first_change_s": 19.7,
+        "at_change": {
+          "h4_mm": 147.58216631664584,
+          "h5_mm": 5.086009458902228,
+          "m4_commands": [
+            [
+              -0.34064124995706935,
+              0.19887269240454672
+            ],
+            [
+              -0.34064124995706935,
+              0.19887269240454672
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.34064124995706935,
+              0.19887269240454672
+            ],
+            [
+              -0.34064124995706935,
+              0.5
+            ]
+          ]
+        },
+        "point_updates": 4215786458,
+        "first_negative_s": 20.0,
+        "first_infeasible_s": 19.7,
+        "block": "joint",
+        "block_s": 21.6,
+        "h_at_block_mm": -11.455343746554789,
+        "previous_h_mm": -11.685144812679765,
+        "previous_slack_mm": -2.234449560136073
+      }
+    },
+    {
+      "id": "qbot_forward_test_105",
+      "world": "gap0.85",
+      "M4_shifted": {
+        "status": "collision",
+        "time_s": 13.04,
+        "min_clearance_mm": -0.3598,
+        "solves": 0,
+        "unconverged": 0,
+        "first_negative_s": null,
+        "first_infeasible_s": 12.3,
+        "block": "joint",
+        "block_s": 11.1,
+        "h_at_block_mm": 47.870236705532285,
+        "previous_h_mm": 54.03172685183294,
+        "previous_slack_mm": 9.330979885035312
+      },
+      "M5_shifted": {
+        "status": "collision",
+        "time_s": 12.39,
+        "min_clearance_mm": -0.1844,
+        "solves": 1,
+        "unconverged": 0,
+        "first_change_s": 9.9,
+        "at_change": {
+          "h4_mm": 91.34248196535958,
+          "h5_mm": 11.42846133851454,
+          "m4_commands": [
+            [
+              -0.06473318382998565,
+              -0.4764327432251383
+            ],
+            [
+              -0.06473318382998565,
+              -0.4764327432251383
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.06473318382998565,
+              -0.125
+            ],
+            [
+              -0.06473318382998565,
+              0.125
+            ]
+          ]
+        },
+        "first_negative_s": 10.5,
+        "first_infeasible_s": 10.3,
+        "block": "joint",
+        "block_s": 10.6,
+        "h_at_block_mm": -3.483321080085411,
+        "previous_h_mm": -0.854410691915595,
+        "previous_slack_mm": -1.8171627222609832
+      },
+      "M5_sync": {
+        "status": "collision",
+        "time_s": 12.38,
+        "min_clearance_mm": -0.5548,
+        "solves": 3,
+        "unconverged": 0,
+        "first_change_s": 9.9,
+        "at_change": {
+          "h4_mm": 91.34248196535958,
+          "h5_mm": 11.790939884761837,
+          "m4_commands": [
+            [
+              -0.06473318382998565,
+              -0.4764327432251383
+            ],
+            [
+              -0.06473318382998565,
+              -0.4764327432251383
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.06473318382998565,
+              -0.125
+            ],
+            [
+              -0.06473318382998565,
+              0.0
+            ]
+          ]
+        },
+        "point_updates": 399874977,
+        "first_negative_s": 10.5,
+        "first_infeasible_s": 10.3,
+        "block": "single",
+        "block_s": 10.6,
+        "h_at_block_mm": -3.076989971813831,
+        "previous_h_mm": -0.7587144160186118,
+        "previous_slack_mm": -1.4448998151804209
+      }
+    },
+    {
+      "id": "qbot_forward_test_108",
+      "world": "gap0.7",
+      "M4_shifted": {
+        "status": "collision",
+        "time_s": 24.4,
+        "min_clearance_mm": -0.3521,
+        "solves": 0,
+        "unconverged": 0,
+        "first_negative_s": 24.0,
+        "first_infeasible_s": 23.7,
+        "block": "joint",
+        "block_s": 22.5,
+        "h_at_block_mm": 47.104928129579235,
+        "previous_h_mm": 51.992154830115076,
+        "previous_slack_mm": 9.767824991963774
+      },
+      "M5_shifted": {
+        "status": "collision",
+        "time_s": 24.08,
+        "min_clearance_mm": -0.8677,
+        "solves": 3,
+        "unconverged": 0,
+        "first_change_s": 20.6,
+        "at_change": {
+          "h4_mm": 152.8288922244932,
+          "h5_mm": 8.68111153906717,
+          "m4_commands": [
+            [
+              -0.3099060596385386,
+              0.15593641809785388
+            ],
+            [
+              -0.3099060596385386,
+              0.15593641809785388
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.3099060596385386,
+              0.15593641809785388
+            ],
+            [
+              -0.3099060596385386,
+              -0.125
+            ]
+          ]
+        },
+        "first_negative_s": 21.0,
+        "first_infeasible_s": 20.7,
+        "block": "joint",
+        "block_s": 22.5,
+        "h_at_block_mm": -11.928721633028461,
+        "previous_h_mm": -11.915949102785518,
+        "previous_slack_mm": -2.392866602298585
+      },
+      "M5_sync": {
+        "status": "collision",
+        "time_s": 24.11,
+        "min_clearance_mm": -0.0671,
+        "solves": 28,
+        "unconverged": 0,
+        "first_change_s": 20.6,
+        "at_change": {
+          "h4_mm": 152.8288922244932,
+          "h5_mm": 4.84395610309544,
+          "m4_commands": [
+            [
+              -0.3099060596385386,
+              0.15593641809785388
+            ],
+            [
+              -0.3099060596385386,
+              0.15593641809785388
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.3099060596385386,
+              0.5
+            ],
+            [
+              -0.3099060596385386,
+              0.5
+            ]
+          ]
+        },
+        "point_updates": 3937501734,
+        "first_negative_s": 21.0,
+        "first_infeasible_s": 20.6,
+        "block": "joint",
+        "block_s": 22.6,
+        "h_at_block_mm": -9.075371575632769,
+        "previous_h_mm": -9.293254334973422,
+        "previous_slack_mm": -1.7500625686468583
+      }
+    },
+    {
+      "id": "qbot_forward_test_115",
+      "world": "gap1.2",
+      "M4_shifted": {
+        "status": "collision",
+        "time_s": 5.41,
+        "min_clearance_mm": -0.6968,
+        "solves": 0,
+        "unconverged": 0,
+        "first_negative_s": null,
+        "first_infeasible_s": 4.8,
+        "block": "joint",
+        "block_s": 3.5,
+        "h_at_block_mm": 40.493887379454456,
+        "previous_h_mm": 47.70259548440211,
+        "previous_slack_mm": 8.40517720879162
+      },
+      "M5_shifted": {
+        "status": "collision",
+        "time_s": 4.86,
+        "min_clearance_mm": -0.4759,
+        "solves": 2,
+        "unconverged": 0,
+        "first_change_s": 2.9,
+        "at_change": {
+          "h4_mm": 73.41415066734116,
+          "h5_mm": -12.265267627280913,
+          "m4_commands": [
+            [
+              -0.342381900894591,
+              -0.07636870985481867
+            ],
+            [
+              -0.342381900894591,
+              -0.07636870985481867
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.342381900894591,
+              0.5
+            ],
+            [
+              -0.342381900894591,
+              0.5
+            ]
+          ]
+        },
+        "first_negative_s": 2.9,
+        "first_infeasible_s": 2.9,
+        "block": "joint",
+        "block_s": 3.5,
+        "h_at_block_mm": -12.765224990249704,
+        "previous_h_mm": -13.000952624184583,
+        "previous_slack_mm": -2.4920464582290065
+      },
+      "M5_sync": {
+        "status": "collision",
+        "time_s": 5.2,
+        "min_clearance_mm": -0.0299,
+        "solves": 12,
+        "unconverged": 0,
+        "first_change_s": 1.6,
+        "at_change": {
+          "h4_mm": 112.59916908016503,
+          "h5_mm": 14.390274451965826,
+          "m4_commands": [
+            [
+              -0.29091864253935257,
+              -0.40702725816738283
+            ],
+            [
+              -0.29091864253935257,
+              -0.40702725816738283
+            ]
+          ],
+          "m5_commands": [
+            [
+              -0.29091864253935257,
+              -0.125
+            ],
+            [
+              -0.29091864253935257,
+              0.0
+            ]
+          ]
+        },
+        "point_updates": 1067773958,
+        "first_negative_s": 2.1,
+        "first_infeasible_s": 1.8,
+        "block": "single",
+        "block_s": 2.6,
+        "h_at_block_mm": -13.289723130970819,
+        "previous_h_mm": -9.617700262494319,
+        "previous_slack_mm": -4.154630145109399
+      }
+    }
+  ]
+}

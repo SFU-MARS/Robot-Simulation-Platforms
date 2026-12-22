@@ -310,7 +310,7 @@ def test_corner_correction_closes_the_leak(v0):
     assert gate.corner_windows(faces, np.array([20.0, 20.0])) == []  # far from the robot: not solved
 
 
-@pytest.mark.parametrize("queue", ["fifo", "priority"])
+@pytest.mark.parametrize("queue", ["fifo", "priority", "deadline"])
 @pytest.mark.parametrize("mode", ["delayed", "thread"])
 def test_corner_windows_arrive_later_when_asynchronous(v0, mode, queue):
     """'delayed' lets the robot use a window only after its solve time has passed in simulated time; 'thread' once
@@ -324,6 +324,8 @@ def test_corner_windows_arrive_later_when_asynchronous(v0, mode, queue):
                              (np.array([3.0, 0.0]), np.array([3.0, 3.0]), np.array([-1.0, 0.0]))])   # two corners
     xy = np.array([1.5, 0.5])
     assert gate.corner_windows(faces, xy) == [] and gate.corner_solves == (2 if queue == "fifo" else 1)
+    if queue == "deadline":
+        assert gate._service_density is None and gate.queue_choices == 1
     got, periods = [], 0
     while len(got) < 2 and periods < 400:
         if mode == "thread":
@@ -331,6 +333,9 @@ def test_corner_windows_arrive_later_when_asynchronous(v0, mode, queue):
         got = gate.corner_windows(faces, xy)
         periods += 1
     assert len(got) == 2 and gate.corner_solves == 2               # one solve each, picked up when ready
+    if queue == "deadline":
+        assert gate._service_density is not None
+    gate.close()
     if mode == "delayed":
         assert periods * gate.profile.ctrl_dt >= gate.corner_seconds - 1e-9
 

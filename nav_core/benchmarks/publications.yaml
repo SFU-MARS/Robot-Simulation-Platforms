@@ -1,0 +1,16 @@
+# QBot dev 021, measured ready ticks in three paced experiments (docs/24).
+# Tick zero is the first scan. The schedule name identifies the original worker.
+ticks: 100
+case: qbot_dev_021
+schedules:
+  global1: [10, 21, 30, 42, 56, 72, 87]
+  local1: [6, 13, 19, 26, 33, 41, 49, 58, 68, 78, 92]
+  global2: [10, 22, 31, 44, 59, 76]
+  local2: [6, 13, 18, 25, 33, 41, 49, 59, 69, 79, 89]
+  global3: [9, 21, 30, 42, 56, 71, 86]
+  local3: [6, 13, 18, 25, 32, 40, 48, 56, 66, 76, 85]
+  # Change a single release on either side of the observed sign change.
+  local3_at65: [6, 13, 18, 25, 32, 40, 48, 56, 65, 76, 85]
+  local3_at67: [6, 13, 18, 25, 32, 40, 48, 56, 67, 76, 85]
+  local3_at71: [6, 13, 18, 25, 32, 40, 48, 56, 71, 76, 85]
+  global3_at66: [9, 21, 30, 42, 56, 66, 86]

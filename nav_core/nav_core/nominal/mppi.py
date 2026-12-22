@@ -6,7 +6,7 @@ steers the safety filter's input towards the goal and away from obstacles.
 
 Costs, from the accumulated map (``CostMap``, rebuilt when the map changes):
 
-  cost-to-go -- geodesic distance to the goal through cells that are not
+  cost-to-go -- Euclidean distance for local_mppi, otherwise geodesic distance to the goal through cells that are not
                 within the footprint of an occupied cell (unknown counts as
                 traversable), so the controller goes around obstacles
                 instead of pushing straight at the goal;
@@ -43,13 +43,19 @@ def unicycle_step_batch(z: np.ndarray, v: float, w: np.ndarray, dt: float) -> np
 
 
 class CostMap:
-    """Obstacle distance and geodesic cost-to-go on the map grid (metres)."""
+    """Obstacle distance and geodesic or Euclidean cost-to-go on the map grid (metres)."""
 
-    def __init__(self, grid: OccupancyGrid, goal, footprint_radius: float):
+    def __init__(self, grid: OccupancyGrid, goal, footprint_radius: float, goal_cost="geodesic"):
+        if goal_cost not in ("geodesic", "euclidean"):
+            raise ValueError("unknown MPPI goal cost")
         self.origin, self.res = grid.origin.copy(), grid.res
         st = grid.state()
         occ = st == OCCUPIED
         self.obst = distance_transform_edt(~occ) * grid.res if occ.any() else np.full(st.shape, np.inf)
+        self.euclidean_goal = np.asarray(goal, float).copy() if goal_cost == "euclidean" else None
+        if self.euclidean_goal is not None:
+            self.shape = st.shape
+            return
         ok = self.obst > footprint_radius
         ny, nx = st.shape
         idx = np.arange(ny * nx).reshape(ny, nx)
@@ -81,7 +87,9 @@ class CostMap:
         i, j = self._cell(xy)
         inside = (i >= 0) & (i < self.shape[0]) & (j >= 0) & (j < self.shape[1])
         i, j = np.clip(i, 0, self.shape[0] - 1), np.clip(j, 0, self.shape[1] - 1)
-        return np.where(inside, self.c2g[i, j], 1e3), np.where(inside, self.obst[i, j], 0.0)
+        distance = (np.linalg.norm(xy - self.euclidean_goal, axis=1)
+                    if self.euclidean_goal is not None else self.c2g[i, j])
+        return np.where(inside, distance, 1e3), np.where(inside, self.obst[i, j], 0.0)
 
 
 class MPPI:
@@ -90,7 +98,10 @@ class MPPI:
 
     def __init__(self, v: float, w_max: float, footprint_radius: float, horizon: int = 30, dt: float = 0.1,
                  n_samples: int = 256, sigma: float = 0.6, lam: float = 0.05, margin: float = 0.03,
-                 step: Optional[Callable] = None, seed: int = 0, u_low=None, u_high=None):
+                 step: Optional[Callable] = None, seed: int = 0, u_low=None, u_high=None, goal_cost="geodesic"):
+        if goal_cost not in ("geodesic", "euclidean"):
+            raise ValueError("unknown MPPI goal cost")
+        self.goal_cost = goal_cost
         self.v, self.w_max, self.r, self.margin = v, w_max, footprint_radius, margin
         self.low = np.array([-w_max] if u_low is None else u_low, float)
         self.high = np.array([w_max] if u_high is None else u_high, float)
@@ -111,10 +122,11 @@ class MPPI:
     def _costmap(self, grid, goal) -> CostMap:
         key = (tuple(np.round(goal, 6)), (grid.state() == OCCUPIED).tobytes())
         if key != self._key:
-            self._key, self.costmap = key, CostMap(grid, goal, self.r)
+            self._key, self.costmap = key, CostMap(grid, goal, self.r, self.goal_cost)
         return self.costmap
 
-    def control(self, x, goal, grid=None) -> float:
+    def control(self, x, goal, grid=None, *, rollout_cost=None):
+        """Optional rollout_cost receives (H, N, state_dim) and returns one additive cost per sample."""
         if grid is None:
             raise ValueError("MPPI needs the map")
         cm = self._costmap(grid, goal)
@@ -126,11 +138,19 @@ class MPPI:
         U[0] = self.u                                     # keep the previous plan as a sample
         z = np.repeat(np.asarray(x, float)[None], self.N, axis=0)
         cost = np.zeros(self.N)
+        rollout = np.empty((self.H, *z.shape)) if rollout_cost is not None else None
         for h in range(self.H):
             z = self.step(z, U[:, h], self.dt)
+            if rollout is not None:
+                rollout[h] = z
             c2g, d = cm.lookup(z[:, :2])
             cost += 0.1 * c2g + 1e3 * (d <= self.r) + 0.5 * np.exp(-(d - self.r) / self.margin)
         cost += 2.0 * c2g                                  # terminal cost-to-go
+        if rollout is not None:
+            extra = np.asarray(rollout_cost(rollout))
+            if extra.shape != cost.shape or not np.isfinite(extra).all():
+                raise ValueError("expected one finite rollout cost per sample")
+            cost += extra
         w = np.exp(-(cost - cost.min()) / self.lam)
         w /= w.sum()
         if self.m == 1:

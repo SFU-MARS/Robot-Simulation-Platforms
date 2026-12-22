@@ -1,5 +1,53 @@
 # Robot-Simulation-Platforms documentation
 
+[中文文档](../docs_zh/README.md) and the [Chinese project progress report](../docs_zh/project_progress_report.md) are tracked alongside these English docs. Update both languages together when settings, results or commands change.
+
+See [46: candidate corners and local windows](46_candidate_windows.md) for the complete implementation: pairing, grouping, three radii, seeds, frozen boundaries, stopping, queries and residual-miss evidence.
+
+**Terminology:** primitive = offline canonical HJ value function `V₀`; `V_i` is a placed primitive instance; the rectangle is its obstacle geometry. “2D” describes the spatial geometry, while `V₀` is defined on the full state space. See [the primitive definitions and placement formula](10_primitive_alpha_accuracy.md).
+
+[Experiment A timing and Burger audit](43_experiment_a_timing.md) explains sync, delayed and thread modes, compares solver work and examines sustained steering at the last full-turn opportunity.
+
+[Experiment A](42_experiment_a.md) compares fixed-geometry HJ fields and 288 paired navigation runs with pursuit, local MPPI and geodesic MPPI.
+
+[Experiment A1 atlas](experiment_a1_gallery.md) contains 32 four-panel figures: physical scene, true/detected C-space geometry, and detected-geometry primitive-union/local-update BRTs overlaid with the same physical-obstacle numerical reference.
+
+[A1 reference and four-case audit](45_a1_reference_audit.md): count definitions, online pipeline, and geometry/residual/window/resolution controls.
+
+[Forward-only corner audit](41_forward_leaks.md) checks the 12 M4 collisions against physical and fitted geometry, then compares delayed and synchronous M5.
+
+[Forward-only QBot benchmark](40_forward_benchmark.md) tests local update on a positive-speed plant, with matched MPPI feedback and a reversible control on the same 120 pairs.
+
+[Burger fitting and MPPI feedback](39_burger_feedback.md) separates short-face support, local update and three MPPI warm starts on the same 120 seed-43 pairs.
+
+[Forward-only QBot](38_qbot_forward_v0.md) covers the positive speed floor and the commands to compute a new primitive on mars-14, transfer it and verify it locally.
+
+[Seed 43 replication](37_replication.md) covers common settings on both robots, 100/200 s time limits, Burger collision replays and a forward-only 4D pilot.
+
+[Simulation settings and coverage](36_defaults_coverage.md) compares QBot warm starts, identifies the Burger collision cohorts and documents the separate seed-43 manifests.
+
+[QBot fitting and executed-action feedback](35_qbot_feedback.md) compares three obstacle fits and five MPPI warm starts, including a full paired test for last-action feedback and an update on both spatial boundaries.
+
+[QBot controller diagnosis](34_qbot_controller.md) separates two query boundaries from obstacle fitting and MPPI stalls. Includes 120 paired scenarios, case 058, and three Burger controller probes.
+
+[Matched repair regressions and swept checks](33_repair_regressions.md) explains padding, spatial switches, early warnings and interventions across 480 Burger traces.
+
+[Primitive boundary and CBF feasibility](32_primitive_feasibility.md) compares both spatial extensions, reserve settings and publication timing on Burger, with reproducible case diagnostics.
+
+[Window entry and HJ-CBF](31_window_boundary.md) traces Burger 002 and 030, audits all 240 M5 runs and tests the effect of replacing one 50 ms command in eight failed episodes.
+
+[QBot fit comparison](30_qbot_fit.md) covers 216 M5 simulations, noisy rotated gap probes, fixed-state margin diagnostics and two candidate Gazebo commands.
+
+[QBot geometry audit](29_qbot_geometry.md) traces a blocked gap from the scan contour to the inward rectangles and compares two fit tolerances on 30 development cases.
+
+The [full MPPI comparison](27_filter_benchmark.md) covers M0–M7 and B_hj on the same 240 cases, totaling 2,160 runs. It explains global CFL, FIFO scheduling and 12,773 local solves, with outcomes by map.
+
+The [held-out M4/M5 benchmark](26_heldout_benchmark.md) covers 120 pairs per robot across three map families. All 480 runs are included. Next, check real worker timing in Gazebo.
+
+See [repair timing and P2 results](23_repair_and_cbf.md). Paired runs on 30 development cases per robot support keeping strict HJ-CBF. Use `--relax-rate` for experiments only.
+
+[Warm-start audit and research priorities](22_warm_start.md) cover QBot 001, 017 and 021. Keep [Option A](20_benchmark.md) as the baseline. The [Burger 028 replay and archived soft-cost experiment](21_collision_and_guidance.md) document earlier results. DualGuard is the planned sampling comparison.
+
 This repo studies safe navigation in unknown environments. The robot does not know where the obstacles are in advance; at run time it repeats four steps:
 
 1. update an `OccupancyGrid` from LiDAR;
@@ -32,6 +80,14 @@ The current default combination is **`MPPI + hj_backup`**. `MPPI` drives to the 
 | [17 Code review guide](17_code_review_guide.md) | commands and the files / functions they go through, in run order (offline primitives → online navigation) |
 | [18 Obstacle detection and side-length estimation](18_obstacle_detection.md) | from scans to faces and lengths, frontier edges, curved surfaces, accuracy and error sources, demo scripts |
 | [19 Simulation commands, baselines and QBot diagnostics](19_simulation_runs.md) | single runs, paired batches, controller and filter choices, timeout diagnosis |
+| [20 Navigation benchmark](20_benchmark.md) | scenarios, methods and commands |
+| [21 Collision replay and archived study](21_collision_and_guidance.md) | Burger 028 and QBot soft costs |
+| [22 Warm starts](22_warm_start.md) | assumptions, window history, error sources and next experiments |
+| [23 Repair timing and CBF feasibility](23_repair_and_cbf.md) | paired results, failure diagnostics and reproduction |
+| [24 Asynchronous repair and warnings](24_async_repair.md) | thread timing, PDE sites and CBF warning quality |
+| [25 Solver decision](25_solver_decision.md) | selected configuration, timing, scheduling and intervention tests |
+| [26 Held-out benchmark](26_heldout_benchmark.md) | results by map, paired outcomes, failure cases and reproduction |
+| [27 Full MPPI comparison](27_filter_benchmark.md) | nine arms, local PDE solves, scheduling and timing |
 
 Read by purpose:
 

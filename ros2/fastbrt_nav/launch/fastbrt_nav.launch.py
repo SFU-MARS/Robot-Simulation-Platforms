@@ -68,8 +68,13 @@ def nav_node(context):
         "unknown": a("unknown"),
         "primitives": a("primitives"),
         "v0": a("v0"),
+        "face_tol_cells": float(a("face_tol_cells")),
+        "short_face_support": a("short_face_support").lower() == "true",
         "corners": a("corners"),
         "corner_mode": a("corner_mode"),
+        "corner_queue": a("corner_queue"),
+        "corner_grouping": a("corner_grouping"),
+        "cbf_monitor": a("cbf_monitor").lower() == "true",
         "margin": float(a("margin")),
         "map_origin": floats(a("map_origin")),
         "map_size": floats(a("map_size")),
@@ -105,7 +110,9 @@ def generate_launch_description():
         ("world", ""), ("x_pose", ""), ("y_pose", ""), ("yaw_pose", ""),   # "": the robot's defaults
         ("goal", ""), ("goal_radius", ""),
         ("nominal", "mppi"), ("filter", "hj_backup"), ("unknown", "occupied"), ("primitives", "faces"), ("v0", ""),
-        ("corners", "auto"), ("corner_mode", "thread"), ("margin", "-1.0"),
+        ("face_tol_cells", "0.0"), ("short_face_support", "false"),
+        ("corners", "auto"), ("corner_mode", "thread"), ("corner_queue", "fifo"),
+        ("corner_grouping", "cover"), ("cbf_monitor", "false"), ("margin", "-1.0"),
         ("map_origin", "[0.0, 0.0]"), ("map_size", "[0.0, 0.0]"),       # [0, 0]: the profile's map
         ("log_path", ""), ("sensor_timeout", "0.5"), ("use_sim_time", "true"),
     ]

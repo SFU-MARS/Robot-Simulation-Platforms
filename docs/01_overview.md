@@ -13,6 +13,8 @@ The task is to drive the robot from a start to a goal in a **map it does not kno
 
 The last point prepares the input for the labmate's leaking-corner work: corners are exactly where the union of primitives leaks.
 
+**Terminology (2026-12-20).** A **primitive** is the offline-computed, reusable canonical HJ value function `V₀`. Its numerical representation is a full-state value table with grid, units and dynamics metadata, for fixed dynamics, control bounds, encoding, α and look-back horizon. A **primitive instance** `V_i` is obtained by applying that primitive to a detected face through coordinate transformation and length adaptation. The associated rectangle is **obstacle geometry**, not the primitive itself. “2D” refers to the spatial obstacle geometry used to construct and instantiate the primitive; `V₀` still includes heading and, for QBot, speed. Historical “primitive counts” count instances / faces, not offline tables. The subscript `0` denotes the canonical encoding, not the unsolved PDE initial condition `ℓ₀`.
+
 ## 1.2 Split between the two repos
 
 | | [`fast-brt`](../fast-brt/) submodule | this repo |
@@ -20,7 +22,7 @@ The last point prepares the input for the labmate's leaking-corner work: corners
 | Owns | offline `V₀`, primitive query / placement, corner local update | robot profiles, mapping, nominal controllers, safety filters, simulation, ROS 2 / Gazebo adapter |
 | Online dependencies | the query and corner modules mainly use numpy; the 4D corner update can use numba (optional) | `nav_core` does not depend on ROS; the ROS adapter depends on `nav_core` |
 
-**Dependencies point one way**: this repo imports `fast-brt`, and `fast-brt` does not import navigation or ROS code. The global primitive kernel `V₀` is solved offline; online it is only translated, rotated and interpolated. With corner correction enabled, a stationary local HJ update also runs online in small windows; it never re-solves the BRT of the whole map.
+**Dependencies point one way**: this repo imports `fast-brt`, and `fast-brt` does not import navigation or ROS code. The canonical primitive `V₀` is solved offline; online, coordinate transforms, length-dependent value shifts and interpolation produce its instances `V_i`, with the query-domain rules described in [10](10_primitive_alpha_accuracy.md). With corner correction enabled, a stationary local HJ update also runs online in small windows; it never re-solves the BRT of the whole map.
 
 ## 1.3 Data flow in one control period
 
@@ -57,7 +59,7 @@ First keep the two geometric layers apart:
 | **region layer** | outer ring + an inner ring for each free-standing obstacle | **safety**: covers every detected cell, the frontier, and the witness margin |
 | **obstacle layer** | per obstacle: faces (lengths), corners, stable ID | **primitives**: HJ candidate controls, and the corner list for leaking-corner repair |
 
-For `backup` / `hj_backup`, the final certificate comes from the geometric check of the witness; the HJ face values mainly shape the candidate controls and efficiency. A local HJ repair is therefore not a full certificate by itself. Pure `hj` / `hj_cbf` have no backup; they depend more directly on the primitives, the corner correction, discrete-time conditions and numerical error, and do not inherit the same guarantee.
+For `backup` / `hj_backup`, the final certificate comes from the geometric check of the witness; the HJ face values mainly shape the candidate controls and efficiency. A local HJ update is therefore not a full certificate by itself. Pure `hj` / `hj_cbf` have no backup; they depend more directly on the primitives, the corner correction, discrete-time conditions and numerical error, and do not inherit the same guarantee.
 
 Why not only the region: it has no obstacle identity, no side lengths and no corner list, and its edges are cut at arbitrary places, so it does not match the "detected obstacle → primitive → BRT" story of the paper.
 

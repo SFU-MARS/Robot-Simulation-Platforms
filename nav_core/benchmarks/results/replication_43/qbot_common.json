@@ -1,0 +1,197 @@
+{
+  "seed": 43,
+  "robot": "qbot",
+  "variant": "common",
+  "manifest_sha256": "21b437bec714143d4b44f2edd39acb3ad306c0fcf58b6a1847b67fd7a61e82cf",
+  "results": {
+    "M4": {
+      "reached": 113,
+      "collision": 0,
+      "timeout": 7,
+      "collision_ids": [],
+      "timeout_ids": [
+        "qbot_test_004",
+        "qbot_test_080",
+        "qbot_test_084",
+        "qbot_test_088",
+        "qbot_test_092",
+        "qbot_test_100",
+        "qbot_test_104"
+      ],
+      "steps": 21721,
+      "modified": 578,
+      "strict_failures": 99,
+      "substeps": 43442,
+      "failures_per_1000": 2.279,
+      "solves": 0,
+      "unconverged": 0,
+      "points": 0,
+      "points_per_tick": 0,
+      "min_clearance_mm": 31.46,
+      "arrival_s_median_p95_max": [
+        9.54,
+        40.792,
+        62.27
+      ],
+      "arrivals_after_90s": 0,
+      "timeout_tail": {
+        "qbot_test_004": {
+          "progress_m": 0.00181,
+          "modified": 0.0,
+          "goal_m": 2.2411
+        },
+        "qbot_test_080": {
+          "progress_m": 0.00235,
+          "modified": 0.0,
+          "goal_m": 1.1661
+        },
+        "qbot_test_084": {
+          "progress_m": 0.01762,
+          "modified": 0.0,
+          "goal_m": 1.7455
+        },
+        "qbot_test_088": {
+          "progress_m": 0.00252,
+          "modified": 0.0,
+          "goal_m": 1.8209
+        },
+        "qbot_test_092": {
+          "progress_m": 0.00241,
+          "modified": 0.0,
+          "goal_m": 1.4302
+        },
+        "qbot_test_100": {
+          "progress_m": 0.01651,
+          "modified": 0.0,
+          "goal_m": 1.0227
+        },
+        "qbot_test_104": {
+          "progress_m": 0.00093,
+          "modified": 0.0,
+          "goal_m": 1.7862
+        }
+      },
+      "by_family": {
+        "arena": {
+          "reached": 39,
+          "timeout": 1
+        },
+        "gaps": {
+          "timeout": 6,
+          "reached": 34
+        },
+        "occluded6": {
+          "reached": 40
+        }
+      }
+    },
+    "M5": {
+      "reached": 113,
+      "collision": 0,
+      "timeout": 7,
+      "collision_ids": [],
+      "timeout_ids": [
+        "qbot_test_004",
+        "qbot_test_080",
+        "qbot_test_084",
+        "qbot_test_088",
+        "qbot_test_092",
+        "qbot_test_100",
+        "qbot_test_104"
+      ],
+      "steps": 22840,
+      "modified": 1389,
+      "strict_failures": 195,
+      "substeps": 45680,
+      "failures_per_1000": 4.269,
+      "solves": 746,
+      "unconverged": 11,
+      "points": 28231202213,
+      "points_per_tick": 1236042,
+      "min_clearance_mm": 31.46,
+      "arrival_s_median_p95_max": [
+        10.14,
+        45.504,
+        91.59
+      ],
+      "arrivals_after_90s": 1,
+      "timeout_tail": {
+        "qbot_test_004": {
+          "progress_m": 0.00181,
+          "modified": 0.0,
+          "goal_m": 2.2411
+        },
+        "qbot_test_080": {
+          "progress_m": 0.00235,
+          "modified": 0.0,
+          "goal_m": 1.1661
+        },
+        "qbot_test_084": {
+          "progress_m": 0.01762,
+          "modified": 0.0,
+          "goal_m": 1.7455
+        },
+        "qbot_test_088": {
+          "progress_m": 0.00252,
+          "modified": 0.0,
+          "goal_m": 1.8209
+        },
+        "qbot_test_092": {
+          "progress_m": 0.00241,
+          "modified": 0.0,
+          "goal_m": 1.4302
+        },
+        "qbot_test_100": {
+          "progress_m": 0.01651,
+          "modified": 0.0,
+          "goal_m": 1.0227
+        },
+        "qbot_test_104": {
+          "progress_m": 0.00093,
+          "modified": 0.0,
+          "goal_m": 1.7862
+        }
+      },
+      "by_family": {
+        "arena": {
+          "reached": 39,
+          "timeout": 1
+        },
+        "gaps": {
+          "timeout": 6,
+          "reached": 34
+        },
+        "occluded6": {
+          "reached": 40
+        }
+      }
+    }
+  },
+  "paired": [
+    {
+      "before": "M4",
+      "after": "M5",
+      "pairs": 120,
+      "reached_before_only": 0,
+      "reached_after_only": 0,
+      "reached_p": 1.0,
+      "collision_before_only": 0,
+      "collision_after_only": 0,
+      "collision_p": 1.0,
+      "joint_arrivals": 113,
+      "median_delta_time_s": 0.0,
+      "median_delta_path_m": 0.0
+    }
+  ],
+  "versus_support_mean": {
+    "M4": {
+      "checked": 120,
+      "changed_trajectory_or_commands": []
+    },
+    "M5": {
+      "checked": 120,
+      "changed_trajectory_or_commands": []
+    }
+  },
+  "changes": {}
+}

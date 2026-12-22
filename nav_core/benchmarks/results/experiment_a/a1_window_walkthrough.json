@@ -1,0 +1,536 @@
+[
+  {
+    "case": "burger_A09",
+    "start": [
+      0.3376828665546138,
+      0.48344198903271507,
+      -2.344280600559548
+    ],
+    "focus": [
+      0.07423207224003411,
+      0.12279634241890666
+    ],
+    "length_unit_m": 0.1,
+    "time_unit_s": 1.0,
+    "n_obstacle_faces": 2,
+    "n_frontier_faces": 16,
+    "candidate_count_before_frontier_filter": 16,
+    "pairs": [
+      {
+        "index": 0,
+        "faces": [
+          0,
+          1
+        ],
+        "point_m": [
+          0.08866901958093869,
+          0.14784352510850252
+        ],
+        "distance_m": 8.005932084973443e-17,
+        "raw_xy": 112
+      }
+    ],
+    "obstacle_only_grouping": [
+      {
+        "center_m": [
+          0.08866901958093869,
+          0.14784352510850252
+        ],
+        "half_m": 0.35000000000000003,
+        "grid": [
+          71,
+          71,
+          30
+        ],
+        "pairs": 1
+      }
+    ],
+    "rectangle_frames_m": [
+      [
+        -0.06367850627054913,
+        0.32566393927331233,
+        0.22984748927672505,
+        0.044721359549995794,
+        -1.0545656561831491
+      ],
+      [
+        0.31849520922653807,
+        0.08618605681528733,
+        0.23371290260348024,
+        0.044721359549995794,
+        -0.0730405653031195
+      ]
+    ],
+    "face_segments_m": [
+      [
+        [
+          -0.13823895910034667,
+          0.5476337732612436
+        ],
+        [
+          0.08866901958093865,
+          0.1478435251085025
+        ]
+      ],
+      [
+        [
+          0.08866901958093872,
+          0.14784352510850254
+        ],
+        [
+          0.5548485383907825,
+          0.11373282861022119
+        ]
+      ]
+    ],
+    "window": {
+      "center_m": [
+        0.08866901958093869,
+        0.14784352510850252
+      ],
+      "half_m": 0.35000000000000003,
+      "usable_half_m": 0.22999999999999998,
+      "grid": [
+        71,
+        71,
+        30
+      ],
+      "faces": [
+        0,
+        1
+      ],
+      "pairs": [
+        [
+          0.08866901958093869,
+          0.14784352510850252,
+          0,
+          1
+        ]
+      ],
+      "baseline": {
+        "sweeps": 228,
+        "point_updates": 4790178,
+        "initial_region": 5430,
+        "seconds": 0.16021637502126396,
+        "converged": true,
+        "prioritized": 0,
+        "unique_nodes": null
+      },
+      "residual_max": 0.006566554307937622,
+      "residual_gt_tol": 1126,
+      "restart": {
+        "sweeps": 30,
+        "point_updates": 22832,
+        "initial_region": 1126,
+        "seconds": 0.001316542038694024,
+        "converged": true,
+        "prioritized": 0,
+        "unique_nodes": null
+      },
+      "remaining_residual_max": 0.0002751350402832031,
+      "remaining_residual_gt_tol": 382,
+      "bounds_initial": null,
+      "bounds_final": null
+    },
+    "selected_pair": 0,
+    "seed_reach_m": 0.2,
+    "band_raw": 0.670820393249937,
+    "raw_seed_xy": 112,
+    "initial_region_before_frozen": 5430,
+    "active_xy": 181,
+    "active_states": 5430,
+    "final_changed_xy": 3788,
+    "final_changed_states": 65172,
+    "dt_model": 0.032291073352098465,
+    "dt_seconds": 0.032291073352098465,
+    "first_sweeps": [
+      {
+        "sweep": 1,
+        "queue": 5430,
+        "changed": 2088,
+        "next_queue": 4253
+      },
+      {
+        "sweep": 2,
+        "queue": 4253,
+        "changed": 3147,
+        "next_queue": 5697
+      },
+      {
+        "sweep": 3,
+        "queue": 5697,
+        "changed": 4168,
+        "next_queue": 7134
+      }
+    ],
+    "sample": {
+      "xy_m": [
+        0.08866901958093867,
+        0.15784352510850252
+      ],
+      "grid_ij": [
+        35,
+        36
+      ],
+      "ell_i": 0.22074709832668304,
+      "ell_j": 0.4460211992263794,
+      "difference": 0.22527410089969635,
+      "distance_m": 0.009999999999999988,
+      "front": true,
+      "near": true,
+      "switching": true
+    },
+    "note": "Geometry/terminal/initial-region checked against archive; only first three Jacobi sweeps replayed; final field is archived.",
+    "initialization_check": {
+      "max_U_minus_ell": 0.05009967088699341,
+      "nodes_U_gt_ell_tol": 1911,
+      "frozen_terminal_nonpositive_U_positive": 31,
+      "max_U_on_suspect": 0.011766747571527958,
+      "terminal_range_on_suspect": [
+        -0.005528682842850685,
+        0.0
+      ],
+      "final_margin_positive_on_suspect": 31,
+      "suspect_inside_usable": 31,
+      "final_positive_inside_usable": 31,
+      "max_final_margin_m": 0.00026311247039787037,
+      "scope": "Native state nodes on modeled obstacle rectangles, not physical collision or gallery miss counts."
+    }
+  },
+  {
+    "case": "qbot_forward_A04",
+    "start": [
+      -0.931502647204758,
+      1.4232698971671498,
+      -0.3949446375025576,
+      0.6690225951244753
+    ],
+    "focus": [
+      -0.249279785968207,
+      0.37854095312477515
+    ],
+    "length_unit_m": 1.6,
+    "time_unit_s": 2.0,
+    "n_obstacle_faces": 6,
+    "n_frontier_faces": 17,
+    "candidate_count_before_frontier_filter": 46,
+    "pairs": [
+      {
+        "index": 0,
+        "faces": [
+          0,
+          1
+        ],
+        "point_m": [
+          -1.132845821812398,
+          0.7027116677107929
+        ],
+        "distance_m": 0.0,
+        "raw_xy": 204
+      },
+      {
+        "index": 1,
+        "faces": [
+          1,
+          2
+        ],
+        "point_m": [
+          -0.2921283129684403,
+          0.43521064216953376
+        ],
+        "distance_m": 0.0,
+        "raw_xy": 212
+      },
+      {
+        "index": 2,
+        "faces": [
+          2,
+          3
+        ],
+        "point_m": [
+          -0.22407313033958914,
+          1.0204852127776554
+        ],
+        "distance_m": 0.0,
+        "raw_xy": 421
+      },
+      {
+        "index": 3,
+        "faces": [
+          3,
+          4
+        ],
+        "point_m": [
+          0.06341641322476259,
+          1.4996344520515703
+        ],
+        "distance_m": 0.0,
+        "raw_xy": 212
+      }
+    ],
+    "obstacle_only_grouping": [
+      {
+        "center_m": [
+          -0.5347147042938176,
+          0.967422547110552
+        ],
+        "half_m": 2.5600000000000005,
+        "grid": [
+          65,
+          65,
+          11,
+          30
+        ],
+        "pairs": 4
+      }
+    ],
+    "rectangle_frames_m": [
+      [
+        -1.1693277823475487,
+        0.34544926881118165,
+        0.35046547973746656,
+        0.07836646364600502,
+        1.2490457723982542
+      ],
+      [
+        -0.7423945912484773,
+        0.47496607995769485,
+        0.4411243385776893,
+        0.09863840075893461,
+        -0.3080527810237762
+      ],
+      [
+        -0.19266503538492674,
+        0.7202391267446309,
+        0.29460899124227663,
+        0.06587657312003707,
+        1.4550371090740861
+      ],
+      [
+        -0.026757845038223916,
+        1.227917524303099,
+        0.2793896164657927,
+        0.0624734174625107,
+        1.0303768265243083
+      ],
+      [
+        0.26901870734988914,
+        1.1756022941251265,
+        0.3745081125956869,
+        0.08374255978891011,
+        -0.7853981633974498
+      ],
+      [
+        -0.7300000000000001,
+        2.999167550838721,
+        1.4050000000000002,
+        0.3141675508387205,
+        3.141592653589793
+      ]
+    ],
+    "face_segments_m": [
+      [
+        [
+          -1.354499653259195,
+          0.037750173370402346
+        ],
+        [
+          -1.132845821812398,
+          0.7027116677107929
+        ]
+      ],
+      [
+        [
+          -1.132845821812398,
+          0.7027116677107929
+        ],
+        [
+          -0.2921283129684403,
+          0.43521064216953376
+        ]
+      ],
+      [
+        [
+          -0.29212831296844033,
+          0.43521064216953376
+        ],
+        [
+          -0.22407313033958914,
+          1.0204852127776554
+        ]
+      ],
+      [
+        [
+          -0.22407313033958914,
+          1.0204852127776554
+        ],
+        [
+          0.06341641322476269,
+          1.4996344520515705
+        ]
+      ],
+      [
+        [
+          0.06341641322476255,
+          1.4996344520515705
+        ],
+        [
+          0.5930508652763323,
+          0.9699999999999991
+        ]
+      ],
+      [
+        [
+          0.675,
+          2.6850000000000005
+        ],
+        [
+          -2.1350000000000002,
+          2.6850000000000005
+        ]
+      ]
+    ],
+    "window": {
+      "center_m": [
+        -0.7144910503345789,
+        1.2275000000000003
+      ],
+      "half_m": 3.5200000000000005,
+      "usable_half_m": 2.5600000000000005,
+      "grid": [
+        89,
+        89,
+        11,
+        30
+      ],
+      "faces": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "pairs": [
+        [
+          -1.132845821812398,
+          0.7027116677107929,
+          0,
+          1
+        ],
+        [
+          -0.2921283129684403,
+          0.43521064216953376,
+          1,
+          2
+        ],
+        [
+          -0.22407313033958914,
+          1.0204852127776554,
+          2,
+          3
+        ],
+        [
+          0.06341641322476259,
+          1.4996344520515703,
+          3,
+          4
+        ]
+      ],
+      "baseline": {
+        "sweeps": 1448,
+        "point_updates": 130347683,
+        "initial_region": 412500,
+        "seconds": 5.853316584019922,
+        "converged": true,
+        "prioritized": 0,
+        "unique_nodes": null
+      },
+      "residual_max": 0.014623045921325684,
+      "residual_gt_tol": 44671,
+      "restart": {
+        "sweeps": 74,
+        "point_updates": 669119,
+        "initial_region": 44671,
+        "seconds": 0.03280012507457286,
+        "converged": true,
+        "prioritized": 0,
+        "unique_nodes": null
+      },
+      "remaining_residual_max": 0.0004458427429199219,
+      "remaining_residual_gt_tol": 19881,
+      "bounds_initial": [
+        -2.7242062091827393,
+        2.7242062091827393
+      ],
+      "bounds_final": [
+        -2.797868013381958,
+        2.797868013381958
+      ]
+    },
+    "selected_pair": 1,
+    "seed_reach_m": 2.5600000000000005,
+    "band_raw": 0.3354101966249685,
+    "raw_seed_xy": 886,
+    "initial_region_before_frozen": 412500,
+    "active_xy": 1250,
+    "active_states": 412500,
+    "final_changed_xy": 6861,
+    "final_changed_states": 900832,
+    "dt_model": 0.013545463792979717,
+    "dt_seconds": 0.027090927585959435,
+    "first_sweeps": [
+      {
+        "sweep": 1,
+        "queue": 412500,
+        "changed": 128265,
+        "next_queue": 285091
+      },
+      {
+        "sweep": 2,
+        "queue": 285091,
+        "changed": 152928,
+        "next_queue": 293898
+      },
+      {
+        "sweep": 3,
+        "queue": 293898,
+        "changed": 182123,
+        "next_queue": 327840
+      }
+    ],
+    "sample": {
+      "xy_m": [
+        -0.2344910503345794,
+        0.4275000000000002
+      ],
+      "grid_ij": [
+        50,
+        34
+      ],
+      "ell_i": 0.035788703709840775,
+      "ell_j": 0.0006261778180487454,
+      "difference": 0.03516252711415291,
+      "distance_m": 0.058150735563630165,
+      "front": true,
+      "near": true,
+      "switching": true
+    },
+    "note": "Geometry/terminal/initial-region checked against archive; only first three Jacobi sweeps replayed; final field is archived.",
+    "initialization_check": {
+      "max_U_minus_ell": 0.027280867099761963,
+      "nodes_U_gt_ell_tol": 82533,
+      "frozen_terminal_nonpositive_U_positive": 483,
+      "max_U_on_suspect": 0.006170641630887985,
+      "terminal_range_on_suspect": [
+        -0.016309605911374092,
+        -0.004735010210424662
+      ],
+      "final_margin_positive_on_suspect": 471,
+      "suspect_inside_usable": 483,
+      "final_positive_inside_usable": 471,
+      "max_final_margin_m": 0.002207675807969751,
+      "scope": "Native state nodes on modeled obstacle rectangles, not physical collision or gallery miss counts."
+    }
+  }
+]

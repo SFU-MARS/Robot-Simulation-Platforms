@@ -1,0 +1,144 @@
+{
+  "original": {
+    "status": {
+      "reached": 110,
+      "collision": 8,
+      "timeout": 2
+    },
+    "transitions": {},
+    "strict_failures": 1633,
+    "substeps": 61460
+  },
+  "window": {
+    "status": {
+      "reached": 112,
+      "collision": 7,
+      "timeout": 1
+    },
+    "transitions": {
+      "collision -> reached": [
+        "burger_test_007",
+        "burger_test_030",
+        "burger_test_096",
+        "burger_test_111"
+      ],
+      "reached -> collision": [
+        "burger_test_021",
+        "burger_test_108"
+      ],
+      "reached -> timeout": [
+        "burger_test_070"
+      ],
+      "timeout -> reached": [
+        "burger_test_100"
+      ],
+      "timeout -> collision": [
+        "burger_test_116"
+      ]
+    },
+    "strict_failures": 1705,
+    "substeps": 62120
+  },
+  "cone": {
+    "status": {
+      "reached": 112,
+      "collision": 6,
+      "timeout": 2
+    },
+    "transitions": {
+      "collision -> reached": [
+        "burger_test_030",
+        "burger_test_111",
+        "burger_test_112"
+      ],
+      "collision -> timeout": [
+        "burger_test_096"
+      ],
+      "timeout -> collision": [
+        "burger_test_100"
+      ],
+      "reached -> collision": [
+        "burger_test_108"
+      ]
+    },
+    "strict_failures": 1354,
+    "substeps": 63700
+  },
+  "reserve": {
+    "status": {
+      "reached": 99,
+      "collision": 3,
+      "timeout": 18
+    },
+    "transitions": {
+      "collision -> reached": [
+        "burger_test_002",
+        "burger_test_007",
+        "burger_test_030",
+        "burger_test_111"
+      ],
+      "reached -> timeout": [
+        "burger_test_049",
+        "burger_test_073",
+        "burger_test_080",
+        "burger_test_082",
+        "burger_test_084",
+        "burger_test_085",
+        "burger_test_088",
+        "burger_test_090",
+        "burger_test_092",
+        "burger_test_097",
+        "burger_test_104",
+        "burger_test_108",
+        "burger_test_113",
+        "burger_test_117"
+      ],
+      "reached -> collision": [
+        "burger_test_075"
+      ],
+      "collision -> timeout": [
+        "burger_test_096",
+        "burger_test_112"
+      ]
+    },
+    "strict_failures": 13750,
+    "substeps": 100288
+  },
+  "both": {
+    "status": {
+      "timeout": 15,
+      "reached": 102,
+      "collision": 3
+    },
+    "transitions": {
+      "reached -> timeout": [
+        "burger_test_000",
+        "burger_test_043",
+        "burger_test_073",
+        "burger_test_080",
+        "burger_test_084",
+        "burger_test_088",
+        "burger_test_090",
+        "burger_test_092",
+        "burger_test_102",
+        "burger_test_104",
+        "burger_test_108"
+      ],
+      "collision -> reached": [
+        "burger_test_002",
+        "burger_test_007",
+        "burger_test_030",
+        "burger_test_111"
+      ],
+      "reached -> collision": [
+        "burger_test_027"
+      ],
+      "collision -> timeout": [
+        "burger_test_096",
+        "burger_test_112"
+      ]
+    },
+    "strict_failures": 11227,
+    "substeps": 94508
+  }
+}

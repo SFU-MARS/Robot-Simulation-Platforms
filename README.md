@@ -1,5 +1,35 @@
 # Robot Simulation Platforms
 
+[English documentation](docs/README.md) · [中文文档](docs_zh/README.md) · [Project progress report（中文）](docs_zh/project_progress_report.md). Both documentation directories are version-controlled and updated together.
+
+**Terminology:** primitive = offline canonical HJ value function `V₀`; `V_i` is a placed primitive instance; the rectangle is its obstacle geometry. “2D” describes the spatial geometry, while `V₀` is defined on the full state space. See [the primitive definitions and placement formula](docs/10_primitive_alpha_accuracy.md).
+
+**[Experiment A timing and Burger audit](docs/43_experiment_a_timing.md)** · On 36 forward-only corner trials, immediate publication reduced M5 collisions from 22 to 17. The follow-up also tests an opt-in equivalent 4D queue and audits Burger steering failures.
+
+**[Experiment A · Safety filter effectiveness](docs/42_experiment_a.md)** · 288 runs across Burger and forward-only QBot. On 36 corner trials per robot, delayed M5 reduced Burger collisions from 25 to 11 relative to M4. QBot stayed at 22, with 16 collisions before any repair was queried. [All outcomes](docs/figures/experiment_a_outcomes.png) · [A06 trajectories](docs/figures/experiment_a_paths.png)
+
+**[Forward-only QBot corner audit](docs/41_forward_leaks.md)** · On the same 120 shifted MPPI pairs, M4 and delayed M5 each had 12 collisions. Synchronous M5 had 10, with three recoveries and one regression relative to M4. This offline comparison required 6,153 solves, including 23 capped windows. [Paired outcomes](nav_core/benchmarks/results/forward_43/attribution.json) · [003 close-up](docs/figures/forward_003.png) · [027 corner](docs/figures/forward_027.png)
+
+**[Forward-only QBot benchmark](docs/40_forward_benchmark.md)** · On 120 feasible seed-43 pairs, MPPI had 15 collisions. Both M4 and delayed M5 had 12 with shifted MPPI, 15 with last-action feedback and 13 with mean feedback. Local update changed individual outcomes without reducing the collision count relative to M4. See the [primitive setup](docs/38_qbot_forward_v0.md) and [case evidence](nav_core/benchmarks/results/forward_43).
+
+**[Burger fitting and MPPI feedback](docs/39_burger_feedback.md)** · On 120 seed-43 pairs with spatial extensions and shifted MPPI, short-face support reduced collisions from 14 to 9 for M4 and from 6 to 4 for M5. Both reached 111 goals. M5 had five timeouts. Last-action and mean feedback led to five and seven M5 collisions.
+
+**[Seed 43 replication](docs/37_replication.md)** · On 120 new pairs per robot, Burger M4 and M5 with spatial extensions recorded 14 and 6 collisions, with 0 and 7 timeouts. With common fitting, extensions and mean MPPI feedback they recorded 8 and 7 collisions. QBot M0, M4 and M5 with feedback matched at 113 arrivals, zero collisions and seven timeouts. The [case audits](nav_core/benchmarks/results/replication_43) include a 200 s sensitivity test and a forward-only 4D pilot. Simulation and ROS defaults remain unchanged.
+
+**[QBot support fitting, Burger collisions and scenario coverage](docs/36_defaults_coverage.md)** · On 120 inspected QBot cases, M5 with 6 cm short-face support reached 117 goals with zero observed collisions and three timeouts under either executed-action warm start. Only 058 changed outcome versus MPPI alone. A separate seed-43 set of 120 pairs per robot passed offline validation. The frozen study and ROS defaults are unchanged.
+
+**[QBot fitting and MPPI feedback](docs/35_qbot_feedback.md)** · With a 4 cm fit and last-action feedback, M5 reached 116 goals with zero observed collisions and four timeouts on 120 inspected test cases. Fixed-cost MPPI alone reached 116 with one collision and three timeouts. M5 recovered 058 and lost 080 to timeout. A new collision on dev 024 keeps feedback experimental. The [earlier stall-triggered cost study](docs/34_qbot_controller.md) used a different planner setting.
+
+**[Full MPPI comparison](docs/27_filter_benchmark.md)** · 2,160 runs across nine methods, including MPPI alone and HJ switching. Burger recorded 20 collisions with MPPI alone, 23 with HJ switching and 10 with repaired switching. On QBot, geometric backup reached 111 goals without an observed collision, compared with 96 for repaired HJ-CBF. [Results and timing data](nav_core/benchmarks/results/all_filters_20261215) include 12,773 window solves in aggregate. The rerun reproduced all 480 original M4/M5 trajectories and controls.
+
+**[Held-out navigation results](docs/26_heldout_benchmark.md)** · 480 simulations across three map families, 120 paired cases per robot. Local update changed Burger from 103 arrivals, 17 collisions and no timeouts to 110 arrivals, 8 collisions and 2 timeouts. QBot went from 95 to 96 arrivals and from one collision to none. The same 24 QBot cases timed out in both arms. The runs used modeled repair delays. Gazebo timing remains open.
+
+**Selected comparison** · Use [study.yaml](nav_core/benchmarks/study.yaml) for MPPI with strict HJ-CBF, without (M4) and with (M5) local update. M5 uses global CFL, fresh active-set initialization, full padding and FIFO. [Decision, diagnostics and commands](docs/25_solver_decision.md) explain the timing experiments and why warnings remain observational.
+
+[Asynchronous repair and CBF warnings](docs/24_async_repair.md) reports a paced QBot pilot and a 60-case warning audit. The control loop met the 100 ms deadline in the pilot, while most requested windows covering the robot were stale. Keep the global-CFL solver and strict HJ-CBF. Smaller halos and local CFL changed some safety signs.
+
+[Development benchmark](docs/23_repair_and_cbf.md) covers 30 frozen scenarios per robot. With strict HJ-CBF, local update changed Burger from 29 arrivals and one collision to 28 arrivals and two timeouts. QBot had 24 arrivals and six timeouts in both arms. Optimized window solves matched the previous active-set trajectories across 120 strict episodes. Rate relaxation introduced new failures and remains experimental. Navigation uses `active_set` for enabled repairs. [Frozen v1](docs/20_benchmark.md) retains historical `value` initialization.
+
 This repository follows the [Fast-BRT Experiment Document](https://docs.google.com/document/d/1S5lzXlQSW35xeCZrHe30NN7NRfxiYE0QOhNOWc51FYE/edit?tab=t.0). Most folders are git submodules. Clone them explicitly by adding `--recurse-submodules` to `git clone`, or run `git submodule update --init --recursive` after a checkout.
 
 ## Navigation status · 2026-12-15
@@ -8,7 +38,7 @@ Start with the [simulation commands and comparisons](docs/19_simulation_runs.md)
 
 - **Working locally** — Burger (Dubins 3D) and QBot (Dubins 4D) run closed loop on SDF worlds without ROS. Both use LiDAR mapping, reusable full-state BRT values and optional stationary corner repair. The default is `mppi` + `hj_backup`, with `unknown=occupied`, `placement=inward` and repair off.
 - **Research result** — In [97 paired Burger episodes](docs/16_safety_conditions.md), MPPI + `hj_cbf` went from 73 arrivals and 18 collisions to 81 arrivals and zero collisions with repair. With `hj_backup`, repair did not improve completion. These results depend on the filter, maps and seeds. Only the backup modes require a verified continuation.
-- **Validation** — 77 navigation tests and 19 ROS-free adapter tests passed locally. Gazebo Classic models and ROS 2 adapters are in place. Desktop runs, hardware timing and a unified benchmark remain open.
+- **Validation** — 144 navigation and ROS-free adapter tests passed locally. Gazebo Classic models and ROS 2 adapters are in place. Desktop runs and hardware timing remain open.
 
 From the repository root, with submodules initialized and Python 3.10+:
 
@@ -43,10 +73,10 @@ Each control period:
 
 ### Division of work
 
-| | [fast-brt](https://github.com/SFU-MARS/fast-brt) (submodule `fast-brt/`, branch `robot-sim`) | this repository |
-| --- | --- | --- |
-| Scope | dynamics, primitives, HJ value functions (offline solves), leaking-corner local update ([HJ_local_update](https://github.com/SFU-MARS/HJ_local_update), submodule `fast-brt/HJ_local_update/`, branch `robot-sim`) | navigation: robot profiles, mapping and obstacle detection, nominal controllers, safety filters, ROS 2 / Gazebo integration |
-| Depends on | numpy / scipy; `optimized_dp` + HeteroCL for solves | fast-brt, ROS 2 |
+|            | [fast-brt](https://github.com/SFU-MARS/fast-brt) (submodule `fast-brt/`, branch `robot-sim`)                                                                                                                       | this repository                                                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Scope      | dynamics, primitives, HJ value functions (offline solves), leaking-corner local update ([HJ_local_update](https://github.com/SFU-MARS/HJ_local_update), submodule `fast-brt/HJ_local_update/`, branch `robot-sim`) | navigation: robot profiles, mapping and obstacle detection, nominal controllers, safety filters, ROS 2 / Gazebo integration |
+| Depends on | numpy / scipy;`optimized_dp` + HeteroCL for solves                                                                                                                                                                  | fast-brt, ROS 2                                                                                                             |
 
 - **Dependency direction.** Dependencies point one way: this repository → fast-brt → HJ_local_update. No HJ solver code lives here.
 - **Branches.** Both submodules track our own branch `robot-sim`. Never push to their `main`.
@@ -56,13 +86,14 @@ Each control period:
 
 ### Robots
 
-| Robot | Dynamics | Simulator | Status |
-| --- | --- | --- | --- |
-| TurtleBot3 Burger | Dubins 3D (x, y, θ), constant speed | ROS-free, Gazebo adapter | 3D V₀, four filters, loiter witness, optional corner repair, ROS node |
-| Quanser QBot | Dubins 4D (x, y, θ, v), control (a, ω) | ROS-free, Gazebo Classic adapter | 4D V₀, four filters, braking witness, optional corner repair, ROS node ([docs/15](docs/15_qbot_dubins4d.md)) |
-| Crazyflie | 6D | TBD | placeholder |
+| Robot             | Dynamics                                 | Simulator                        | Status                                                                                                       |
+| ----------------- | ---------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| TurtleBot3 Burger | Dubins 3D (x, y, θ), constant speed     | ROS-free, Gazebo adapter         | 3D V₀, four filters, loiter witness, optional corner repair, ROS node                                       |
+| Quanser QBot      | Dubins 4D (x, y, θ, v), control (a, ω) | ROS-free, Gazebo Classic adapter | 4D V₀, four filters, braking witness, optional corner repair, ROS node ([docs/15](docs/15_qbot_dubins4d.md)) |
+| Crazyflie         | 6D                                       | TBD                              | placeholder                                                                                                  |
 
 Each robot has one profile, `robots/<name>.yaml`. It is the single source of the robot's parameters:
+
 - dynamics name and physical limits;
 - footprint;
 - sensor: type, range, rate;
@@ -143,11 +174,13 @@ With the explicit pursuit-only baseline, the Burger grazes the corner of obstacl
 ### Backup filter and historical experiments
 
 **Backup filter (formerly "witness gatekeeper").** `nav_core.safety.BackupFilter` is the safety hook (`--filter backup`); the witness search is in `nav_core.safety.witness`. Each period it does three things:
+
 1. It takes the region the robot may use from the accumulated map, shrunk by the footprint (`free_region`). The region is an outer boundary plus one closed ring around every obstacle inside it.
 2. It puts one primitive on every obstacle face (plus the frontier edges with `unknown=occupied`), placed inward, with its value from V₀ (`fast_brt.query`).
 3. It checks clearance throughout the proposed period and searches from its endpoint for a continuation to a free loiter circle (Burger) or rest (QBot). The first candidate uses HJ feedback. See the [rollout details](docs/05_safety_filter.md).
 
 Two modes (`unknown=`), to be compared:
+
 - `occupied` (default): keep the witness in observed free space and include frontiers as primitives. This depends on reliable mapping, localization and model tracking.
 - `free`: only detected obstacles count. The region is everything but the detected obstacles. It is less conservative, but late detection may invalidate a previously accepted continuation.
 
@@ -159,14 +192,14 @@ PYTHONPATH=. python scripts/run_sim.py --filter backup --unknown free --out outp
 
 Burger, default start and goal (pursuit): the run reaches the goal at t ≈ 17.9 s, with 12 interventions in 90 periods and a 4.3 cm minimum clearance. Batches of random starts × goals (`experiments/filter_batch.py`, pursuit, the default V₀ and inward placement, robot radius 0.124 m, 2026-11-23) gave these results (no collision with either filter mode):
 
-| world | | reached | collision | timeout |
-| --- | --- | --- | --- | --- |
-| `hj_reach_target` (26 runs) | nominal only | 8 | 18 | 0 |
-| | unknown occupied | 15 | 0 | 11 |
-| | unknown free | 15 | 0 | 11 |
-| walls + free-standing pillar (28 runs) | nominal only | 17 | 11 | 0 |
-| | unknown occupied | 28 | 0 | 0 |
-| | unknown free | 28 | 0 | 0 |
+| world                                  |                  | reached | collision | timeout |
+| -------------------------------------- | ---------------- | ------- | --------- | ------- |
+| `hj_reach_target` (26 runs)          | nominal only     | 8       | 18        | 0       |
+|                                        | unknown occupied | 15      | 0         | 11      |
+|                                        | unknown free     | 15      | 0         | 11      |
+| walls + free-standing pillar (28 runs) | nominal only     | 17      | 11        | 0       |
+|                                        | unknown occupied | 28      | 0         | 0       |
+|                                        | unknown free     | 28      | 0         | 0       |
 
 - **Modes look alike here.** The two modes barely differ because the 2 m arena with a 0.8 m LiDAR range has little occlusion. A larger, more occluded world is needed to compare them.
 - **Timeouts.** Pure pursuit ignores obstacles, so the backup filter keeps rejecting it and the robot loiters on its certified circle. This is a liveness problem of the nominal controller, not of the filter.
@@ -174,8 +207,10 @@ Burger, default start and goal (pursuit): the run reaches the goal at t ≈ 17.9
 - **Primitive placement.** The results above use the default `placement="inward", cut=False`: the rectangle's free-facing side lies on the face, so the BRT depends only on the face length L and no cutting is needed (Design decision 3). The earlier `placement="centered", cut=True` (the face as the rectangle's midline, long faces cut so that no primitive reaches more than one cell off its face) is kept as an option; it also has no collisions, with more interventions and 3–4 times more primitives ([docs/10](docs/10_primitive_alpha_accuracy.md), [roadmap](docs/11_roadmap.md) §11.3).
 
 **Nominal controllers.**
+
 - `pursuit` always turns the robot's heading towards the goal, at a turn rate proportional to the heading error (capped at ω_max). It ignores the map, so it drives straight into obstacles.
 - `mppi` samples many short turn-rate sequences, simulates each one, and blends them, favouring low cost. The cost has two parts:
+
   - the shortest-path distance to the goal through the known map, computed around obstacles;
   - a penalty for getting close to occupied cells.
 
@@ -183,40 +218,44 @@ Burger, default start and goal (pursuit): the run reaches the goal at t ≈ 17.9
 
 Batches of random starts × goals, with no filter and with the backup filter:
 
-| world | nominal | nominal only | + backup filter (unknown occupied) |
-| --- | --- | --- | --- |
-| `hj_reach_target` (26 runs) | pursuit | 8 reached, 18 collisions | 15 reached, 0 collisions, 11 timeouts (intervention rate 0.26) |
-| | mppi | 19 reached, 7 collisions | 15 reached, 0 collisions, 11 timeouts (0.080) |
-| walls + pillar (28 runs) | pursuit | 17 reached, 11 collisions | 28 reached (0.072) |
-| | mppi | 28 reached | 28 reached (0.015) |
+| world                         | nominal | nominal only              | + backup filter (unknown occupied)                             |
+| ----------------------------- | ------- | ------------------------- | -------------------------------------------------------------- |
+| `hj_reach_target` (26 runs) | pursuit | 8 reached, 18 collisions  | 15 reached, 0 collisions, 11 timeouts (intervention rate 0.26) |
+|                               | mppi    | 19 reached, 7 collisions  | 15 reached, 0 collisions, 11 timeouts (0.080)                  |
+| walls + pillar (28 runs)      | pursuit | 17 reached, 11 collisions | 28 reached (0.072)                                             |
+|                               | mppi    | 28 reached                | 28 reached (0.015)                                             |
 
 The runs are those of [docs/10](docs/10_primitive_alpha_accuracy.md) whose start is at least the robot radius + 0.12 m from the obstacles: with the radius 0.124 m (since 2026-11-23, before 0.105 m) one start of `hj_reach_target` drops out.
 
 **Why the 11 timeouts in `hj_reach_target` do not go away with MPPI.** The robot model cannot stop: it always drives at constant speed and can only steer. The only way to "wait safely" is to drive in a tight circle (radius 0.1 m). The backup filter therefore accepts a command only if, afterwards, the robot still has a way to reach known free space wide enough to circle in. That takes about 0.49 m: the circle's 0.2 m diameter, plus the robot's width (2 × 0.124 m), plus a margin. The upper-left area of this world is reachable only through a 0.4 m gap between obstacle 1 and the north wall. The robot itself would fit, but it could not circle inside the gap, so the backup filter never lets it in. Exactly 11 of the 26 runs need that gap. This is a limit of the constant-speed model, not of the nominal controller. A robot that can brake (Dubins 4D, QBot) can "wait safely" by stopping and does not have it.
 
 **Occluded world and the two filter modes.** `worlds/occluded_4x4.world` is a 4 × 4 m arena with:
+
 - three screens, each with a box hidden right behind one of its ends;
 - three free-standing pillars.
 
 The sweep uses MPPI as the nominal controller and varies the LiDAR range. There are 23 runs per row: random starts × goals (`experiments/filter_batch.py --worlds occluded --ranges 0.3 0.5 0.8`, robot radius 0.124 m, 2026-11-23).
 
-| LiDAR range | no filter | unknown = occupied | unknown = free |
-| --- | --- | --- | --- |
-| 0.3 m (3 × turning radius) | 20 reached, 3 collisions | cannot start (23 runs) | 15 reached, **8 collisions** |
-| 0.5 m (5 ×) | 20 reached, 3 collisions | 16 reached, 0 collisions, 7 timeouts | 17 reached, 0 collisions, 6 timeouts |
-| 0.8 m (8 ×) | 22 reached, 1 collision | 17 reached, 0 collisions, 6 timeouts | 17 reached, 0 collisions, 6 timeouts |
+| LiDAR range                 | no filter                | unknown = occupied                   | unknown = free                       |
+| --------------------------- | ------------------------ | ------------------------------------ | ------------------------------------ |
+| 0.3 m (3 × turning radius) | 20 reached, 3 collisions | cannot start (23 runs)               | 15 reached,**8 collisions**    |
+| 0.5 m (5 ×)                | 20 reached, 3 collisions | 16 reached, 0 collisions, 7 timeouts | 17 reached, 0 collisions, 6 timeouts |
+| 0.8 m (8 ×)                | 22 reached, 1 collision  | 17 reached, 0 collisions, 6 timeouts | 17 reached, 0 collisions, 6 timeouts |
 
 How to read the table:
+
 - *`unknown = free` is not safe when the LiDAR range is short.* This mode treats unseen space as drivable, so the filter can approve a path into space that hides an obstacle. With a 0.3 m range, the obstacle is seen too late to turn away.
 - *`unknown = occupied` had zero collisions here, but needs a minimum range.* After the first scan, the known free space must already hold the circle the robot waits on: roughly LiDAR range ≥ robot radius + 2 × turning radius + margin ≈ 0.36 m. At 0.3 m it cannot start.
 - *At 5× and 8× the turning radius both modes had zero collisions in this sweep.* `free` was not faster (one run more at 0.5 m).
 
 **Obstacle layer.** `extract_obstacles(grid, offset=0)` returns the obstacles of the accumulated map (README, Design decisions 1–4):
+
 - the obstacles themselves: connected components of occupied cells, with touching objects merged into one;
 - their faces: enclosing lines with a free-side normal;
 - their corners: where two faces meet, flagged convex or concave with respect to the obstacle.
 
 Results:
+
 - *Test world, noise-free.* `hj_reach_target` gives one obstacle with 12 faces. Its 4 convex corners are exactly the outer corners of obstacles 1 and 2. Obstacle 1's sides come out as 0.43 / 0.50 / 0.53 / 0.39 m (true 0.4 × 0.5 m).
 - *Enclosure.* Every face lies at least 0.95 cm outside the true obstacles. With `offset` = the footprint radius, the faces describe the configuration-space obstacle.
 - *Noise.* With 1 cm range noise and 10 scans per place, there are 13 faces and 5 convex corners. Here a face can cut up to 0.6 cm into the true obstacle, because the map itself is noisy; the safety clearance (1.5 cells) covers this.
@@ -224,9 +263,11 @@ Results:
 Backup filter comparison, primitives from faces vs from the region's rings: there are no collisions with either. Reached and timeout counts are identical. The minimum clearance grows from 3.4 to 5.5 cm (`hj_reach_target`) and from 2.5 to 4.8 cm (pillar world). This is because the faces enclose the obstacles with square corners. The cost stays at about 15–30 ms per step.
 
 **Obstacle tracking and detection events.** `extract_obstacles` relabels the map from scratch every period, so its obstacle ids are not stable. `ObstacleTracker.update(obstacle_map, t)` fixes that:
+
 - *Matching.* It matches each obstacle to the previous period's by shared occupied cells. Occupied cells persist: an obstacle grows as more of it is seen.
 - *Relabelling.* It relabels the obstacle map with stable ids.
 - *Events.* It reports what changed:
+
   - `new` — a first detection;
   - `updated` — the number of faces or corners changed, or a face endpoint moved by more than 2 cells; e.g. more of the obstacle was seen;
   - `merged` — two tracked obstacles touched; the merged obstacle keeps the older id;
@@ -236,16 +277,19 @@ Backup filter comparison, primitives from faces vs from the region's rings: ther
 - *Purpose.* Downstream work (the leaking-corner update, logs) can then act only on the obstacles that changed.
 
 Where it is used:
+
 - `run_episode(..., tracker=ObstacleTracker())` collects the events, and `run_sim.py --events` prints them. In the occluded world, for example, screen_1 grows from 0.91 m to its true 1.40 m as the robot drives along it. The hidden box is detected at t ≈ 8.6 s and ends at faces of about 0.22 × 0.20 m (true 0.2 × 0.2 m).
 - `BackupFilter` gives its faces stable ids and keeps the period's events in `gate.events`.
 - The ROS 2 node publishes every event as JSON on `obstacle_events`.
 
 **Map update model.** Each cell counts how often a ray *ended* in it (hit) and how often a ray *passed through* it (pass):
+
 - *occupied* if hits ≥ 20 % of all its observations (τ = 0.2);
 - *free* if it was observed with fewer hits than that;
 - *unknown* if it was never observed.
 
 Why counting rather than the classic additive log-odds score:
+
 - *Surface cells are partly free.* A 2 cm cell on an obstacle surface is partly obstacle and partly free. Rays that graze its free part pass through it far more often than rays end in it. With log-odds (hit +0.85, pass −0.7, clipped at ±4) those passes wipe the cell back to unknown, and faces and corners flicker.
 - *Low hit ratios still count.* A hit ratio of 20 % keeps such a cell occupied. A stray noisy hit in open space (1 hit among many passes) stays free.
 - *No clipping.* Nothing is clipped, so evidence is never forgotten.
@@ -254,19 +298,20 @@ In addition, a cell that has been hit is counted as passed only by rays that go 
 
 Comparison on the occluded world (three routes, MPPI, no filter):
 
-| map model | flicker events (0 / 1 / 2 cm noise) | false obstacle cells in open space (2 cm) | deepest face cut into a true obstacle (1 / 2 cm) |
-| --- | --- | --- | --- |
-| log-odds (previous default) | 38 / 80 / 112 | 0 | 3.0 / 2.0 cm |
-| log-odds + graze | 25 / 61 / 76 | 0 | 3.0 / 1.5 cm |
-| counts, τ = 0.1 | 0 / 6 / 23 | 31 | 0 / 4.5 cm |
-| **counts, τ = 0.2 + graze (default)** | **2 / 15 / 27** | 5 | 0.3 / 0.6 cm |
-| counts, τ = 0.3 | 6 / 19 / 35 | 0 | 3.0 / 1.0 cm |
+| map model                                    | flicker events (0 / 1 / 2 cm noise) | false obstacle cells in open space (2 cm) | deepest face cut into a true obstacle (1 / 2 cm) |
+| -------------------------------------------- | ----------------------------------- | ----------------------------------------- | ------------------------------------------------ |
+| log-odds (previous default)                  | 38 / 80 / 112                       | 0                                         | 3.0 / 2.0 cm                                     |
+| log-odds + graze                             | 25 / 61 / 76                        | 0                                         | 3.0 / 1.5 cm                                     |
+| counts, τ = 0.1                             | 0 / 6 / 23                          | 31                                        | 0 / 4.5 cm                                       |
+| **counts, τ = 0.2 + graze (default)** | **2 / 15 / 27**               | 5                                         | 0.3 / 0.6 cm                                     |
+| counts, τ = 0.3                             | 6 / 19 / 35                         | 0                                         | 3.0 / 1.0 cm                                     |
 
 A flicker event is an `updated` event in which an obstacle lost cells; in a static world an obstacle should only grow. The previous model is still available as `OccupancyGrid(..., model="logodds")`.
 
 Switching the default did not change the batch results of that time except the occluded sweep, which moved by one or two runs. There were no collisions with either filter mode. (The batches above were rerun on 2026-11-22 with the ported filter and the new V₀.)
 
 **Scan conventions** (REP 117):
+
 - `+inf`, or a reading ≥ range max, means no return: the ray is free up to the range.
 - `nan`, `-inf` and readings below `range_min` are invalid and are skipped. They never clear cells.
 
@@ -281,6 +326,7 @@ Switching the default did not change the batch results of that time except the o
 ```
 
 Behaviour:
+
 - It integrates queued scans using the pose history at each scan timestamp.
 - It publishes zero-order-hold sub-step commands. Burger uses constant speed. QBot uses odometry speed and converts acceleration to a mean speed over each sub-step.
 - It commands zero velocity before startup, on sensor timeout, at the goal or after filter failure.
@@ -302,6 +348,7 @@ ros2 launch fastbrt_nav fastbrt_nav.launch.py \
 ```
 
 Launch arguments:
+
 - `robot` (profile, default `burger`), `goal`;
 - `nominal` (`mppi` by default | `pursuit`), `filter` (`hj_backup` by default | `backup` | `hj` | `hj_cbf` | `none`), `unknown` (`occupied` | `free`), `primitives` (`faces` | `rings`), `v0` (V₀ file; default the profile's `base_value`);
 - `corners` (`auto`: on only for Burger `hj` and `hj_cbf` | `true` | `false`), `corner_mode` (`thread`, the corner windows solved on a background thread), `margin` (`hj` / `hj_backup` / `hj_cbf` distance margin in m; < 0: the filter's default);
@@ -311,11 +358,13 @@ Launch arguments:
 **Frames.** The node expects odometry to read zero at spawn. The Classic launch uses encoder odometry to avoid applying the spawn transform twice. The launch file therefore passes `x_pose` / `y_pose` / `yaw_pose` to the node, which maps odometry to world coordinates. The map, the goal and the profile are in world coordinates. The map and markers are published in the `odom` frame.
 
 **RViz topics.**
+
 - `map` (`nav_msgs/OccupancyGrid`);
 - `fastbrt_markers`: obstacle faces (blue), filter region (purple), convex corners (red), concave corners (orange);
 - `obstacle_events` (`std_msgs/String`): one JSON object per detection event: stable id, kind, faces with lengths, corners, in world coordinates.
 
 **To check on the simulation machine:**
+
 - `/scan` and `/odom` are published;
 - the robot moves on `/cmd_vel` (`Twist`, per the bridge parameters);
 - the decision time stays below `ctrl_dt` (see `log_path`).
@@ -366,7 +415,6 @@ This is the previous pipeline, kept as a baseline.
    conda activate odp
    python3 reach_avoid.py
    ```
-
 2. `controls_keyboard.py` then replays these commands at 10 Hz, without reading `/odom`:
 
    ```
@@ -378,6 +426,7 @@ This is the previous pipeline, kept as a baseline.
    ```
 
 Known mismatches in this baseline:
+
 - The solver steps at 0.05 s, but the replay runs at 0.1 s.
 - The replay publishes a linear velocity of 1.0 m/s. The solver assumes 0.5 m/s, and the Burger's maximum is about 0.22 m/s.
 - The replay is open loop, with no state feedback.
@@ -397,6 +446,7 @@ pkill -f ros
 Decisions taken so far, with their reasons, so that they are not revisited by accident. Decisions 1–5 date from 2026-11-15; decision 3 was revised and decisions 6–9 were added on 2026-11-21. The full list is in [docs/11 §11.2](docs/11_roadmap.md).
 
 **1. Two layers: region for safety, obstacles for primitives (hybrid).** Both layers are computed from the accumulated occupancy grid in every control period.
+
 - *Safety layer (region).* The region is the part of the map the robot may use, shrunk by the footprint: an outer boundary plus one closed ring around every obstacle inside it. The complement of the region is the modelled obstacle. Witnesses are verified against its signed distance. This layer guarantees that every detected cell is covered and handles frontiers and occlusion.
 - *Obstacle layer.*
   - Connected components of occupied cells are the obstacles.
@@ -410,6 +460,7 @@ Decisions taken so far, with their reasons, so that they are not revisited by ac
 **2. Obstacles that touch are one obstacle.** A connected component of occupied cells is one obstacle, even when it is physically several objects. For example, in `hj_reach_target.world` obstacle 1, obstacle 2 and the west wall touch, so they form a single obstacle. The faces and corners are still correct; only the IDs merge. Splitting such a component (e.g. at concave corners) is possible later if needed.
 
 **3. Inward placement, one primitive per face (revised 2026-11-21).** A primitive of length L is an L × L/√α rectangle.
+
 - *New rule.* The rectangle's free-facing side lies on the face, so all of its thickness is inside the obstacle. The BRT on the free side then depends only on L, and long faces need no cutting.
 - *Faces shorter than L_min.* They are extended symmetrically to `L_min ≈ 2·dx·√α` (about 0.45 turning radii for a 241 grid and α = 20). This is conservative.
 - *The old rule was a deployment deviation.* The face was the rectangle's midline, and long faces were cut into collinear pieces so that a long wall's primitive would not reach far into free space.
@@ -418,12 +469,14 @@ Decisions taken so far, with their reasons, so that they are not revisited by ac
 **4. Corner list.** Detection records corners on each obstacle. The online solver also checks nearby pairs across obstacles and intersections inside segments ([docs/13](docs/13_online_local_update.md)).
 
 **5. Two unknown-space policies are kept for comparison.**
+
 - `unknown=occupied` treats unknown space as an obstacle. The frontier bounds the known free region.
 - `unknown=free` counts only detected obstacles.
 
 **6. Primitives use the BRT, not the BRS.** The BRS (`TargetSetMode "None"`) has height 0 in front of a face: a state heading straight into the face is judged safe. Avoidance needs the BRT (`minVWithV0`). The local update has a BRT option too (`brt=True` in HJ_local_update, `target_set_mode="brt"` in fast-brt).
 
 **7. Burger offline value: linear encoding, first order, 241 grid, α = 20.**
+
 - *Encoding.* The value is `max(|x|, √α|y|) − L/2`, odp `accuracy="low"`, solved on a 241 grid (`v0_dubins_3d_linear_alpha20_low.npz`).
 - *Why first order.* The local update recomputes first-order steps, so every primitive that goes into it must be solved with `accuracy="low"`; using one V₀ everywhere keeps it simple.
 - *Accuracy.* The old setup was a quadratic encoding, first order, 121 grid. It underestimates the BRT in front of a face by about 0.22 turning radii on average. The new setup is off by about 0.09; `accuracy="medium"` would give about 0.04 but cannot be used with the local update ([docs/10](docs/10_primitive_alpha_accuracy.md)).

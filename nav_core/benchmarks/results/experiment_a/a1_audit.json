@@ -1,0 +1,1250 @@
+[
+  {
+    "case": {
+      "id": "burger_A09",
+      "robot": "burger",
+      "world": "L",
+      "room_half": 1.35,
+      "boxes": [
+        {
+          "center": [
+            0.20637089828840807,
+            -0.02589588717480791
+          ],
+          "half": [
+            0.20676869838767872,
+            0.022500000000000003
+          ],
+          "yaw": -0.016439047362008186
+        },
+        {
+          "center": [
+            -0.11883684968250996,
+            0.17069665430368394
+          ],
+          "half": [
+            0.20676869838767872,
+            0.022500000000000003
+          ],
+          "yaw": 2.0705681111560126
+        }
+      ],
+      "faces": [
+        [
+          [
+            0.07423207224003411,
+            0.12279634241890666
+          ],
+          [
+            0.4155198704515483,
+            0.11718539069213334
+          ],
+          [
+            0.016438306951077824,
+            0.9998648819038412
+          ]
+        ],
+        [
+          [
+            0.07423207224003411,
+            0.12279634241890666
+          ],
+          [
+            -0.08934375957136931,
+            0.422382375528848
+          ],
+          [
+            0.8776919514417196,
+            0.4792252480560953
+          ]
+        ]
+      ],
+      "focus": [
+        0.07423207224003411,
+        0.12279634241890666
+      ],
+      "angle_deg": 119.57670199667295,
+      "arm_m": 0.41353739677535745,
+      "rotation": 1.0270645318970022,
+      "approach": "direct",
+      "offset_deg": -9.383193729650378,
+      "start": [
+        0.3376828665546138,
+        0.48344198903271507,
+        -2.344280600559548
+      ],
+      "goal": [
+        -0.4150917482741946,
+        -0.5899316376554146
+      ],
+      "scenario_seed": 331231441,
+      "mppi_seed": 4085239141,
+      "lidar_seed": 3945294406,
+      "attempt": 1,
+      "reference": [
+        0,
+        0,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        4,
+        2,
+        4,
+        1,
+        4,
+        1,
+        3,
+        1,
+        3,
+        1,
+        3,
+        1,
+        3,
+        1,
+        3,
+        1,
+        3,
+        0
+      ],
+      "chord_clearance_m": -0.12473224220643106,
+      "reference_m": 1.671253042835203
+    },
+    "windows": [
+      {
+        "center_m": [
+          0.08866901958093869,
+          0.14784352510850252
+        ],
+        "half_m": 0.35000000000000003,
+        "usable_half_m": 0.22999999999999998,
+        "grid": [
+          71,
+          71,
+          30
+        ],
+        "faces": [
+          0,
+          1
+        ],
+        "pairs": [
+          [
+            0.08866901958093869,
+            0.14784352510850252,
+            0,
+            1
+          ]
+        ],
+        "baseline": {
+          "sweeps": 228,
+          "point_updates": 4790178,
+          "initial_region": 5430,
+          "seconds": 0.16021637502126396,
+          "converged": true,
+          "prioritized": 0,
+          "unique_nodes": null
+        },
+        "residual_max": 0.006566554307937622,
+        "residual_gt_tol": 1126,
+        "restart": {
+          "sweeps": 30,
+          "point_updates": 22832,
+          "initial_region": 1126,
+          "seconds": 0.001316542038694024,
+          "converged": true,
+          "prioritized": 0,
+          "unique_nodes": null
+        },
+        "remaining_residual_max": 0.0002751350402832031,
+        "remaining_residual_gt_tol": 382,
+        "bounds_initial": null,
+        "bounds_final": null
+      }
+    ],
+    "metrics": {
+      "physical_free": {
+        "reference": {
+          "n": 76062,
+          "direct_negative": 3402,
+          "primitive_miss": 479,
+          "repaired_miss": 197,
+          "primitive_extra": 2558,
+          "repaired_extra": 2583,
+          "restarted_miss": 197,
+          "miss_outside_windows": 102,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.2607863840329377,
+          "reference_range_at_misses": [
+            -1.1476695050720862,
+            -0.00023881133411602848
+          ]
+        },
+        "fitted_reference": {
+          "n": 76062,
+          "direct_negative": 3707,
+          "primitive_miss": 309,
+          "repaired_miss": 37,
+          "primitive_extra": 2083,
+          "repaired_extra": 2118,
+          "restarted_miss": 37,
+          "miss_outside_windows": 34,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.004597184065848747,
+          "reference_range_at_misses": [
+            -0.023558102337331757,
+            -0.0001149679825354992
+          ]
+        }
+      },
+      "approach_free": {
+        "reference": {
+          "n": 42579,
+          "direct_negative": 3401,
+          "primitive_miss": 478,
+          "repaired_miss": 196,
+          "primitive_extra": 2558,
+          "repaired_extra": 2583,
+          "restarted_miss": 196,
+          "miss_outside_windows": 101,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.022985920329243736,
+          "reference_range_at_misses": [
+            -1.1476695050720862,
+            -0.0003479931338062573
+          ]
+        },
+        "fitted_reference": {
+          "n": 42579,
+          "direct_negative": 3707,
+          "primitive_miss": 309,
+          "repaired_miss": 37,
+          "primitive_extra": 2083,
+          "repaired_extra": 2118,
+          "restarted_miss": 37,
+          "miss_outside_windows": 34,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.004597184065848747,
+          "reference_range_at_misses": [
+            -0.023558102337331757,
+            -0.0001149679825354992
+          ]
+        }
+      },
+      "observed_approach_free": {
+        "reference": {
+          "n": 38729,
+          "direct_negative": 3401,
+          "primitive_miss": 478,
+          "repaired_miss": 196,
+          "primitive_extra": 2558,
+          "repaired_extra": 2583,
+          "restarted_miss": 196,
+          "miss_outside_windows": 101,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.022985920329243736,
+          "reference_range_at_misses": [
+            -1.1476695050720862,
+            -0.0003479931338062573
+          ]
+        },
+        "fitted_reference": {
+          "n": 38729,
+          "direct_negative": 3707,
+          "primitive_miss": 309,
+          "repaired_miss": 37,
+          "primitive_extra": 2083,
+          "repaired_extra": 2118,
+          "restarted_miss": 37,
+          "miss_outside_windows": 34,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.004597184065848747,
+          "reference_range_at_misses": [
+            -0.023558102337331757,
+            -0.0001149679825354992
+          ]
+        }
+      },
+      "fitted_free": {
+        "reference": {
+          "n": 86675,
+          "direct_negative": 14068,
+          "primitive_miss": 12128,
+          "repaired_miss": 11840,
+          "primitive_extra": 2503,
+          "repaired_extra": 2528,
+          "restarted_miss": 11840,
+          "miss_outside_windows": 7327,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.26348723476942776,
+          "reference_range_at_misses": [
+            -1.4638140228673113,
+            -0.00022346203842562055
+          ]
+        },
+        "fitted_reference": {
+          "n": 86675,
+          "direct_negative": 2600,
+          "primitive_miss": 309,
+          "repaired_miss": 37,
+          "primitive_extra": 2152,
+          "repaired_extra": 2193,
+          "restarted_miss": 37,
+          "miss_outside_windows": 34,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.004597184065848747,
+          "reference_range_at_misses": [
+            -0.023558102337331757,
+            -0.0001149679825354992
+          ]
+        }
+      }
+    },
+    "wall_s": 3.242529666982591,
+    "reference_scope": "detected obstacle rectangles only; no frontier; same grid/horizon as gallery physical reference",
+    "approach_mask": "physical-free XY points on initial-state side of focus: dot(xy-focus,start_xy-focus)>=0; diagnostic only"
+  },
+  {
+    "case": {
+      "id": "qbot_forward_A04",
+      "robot": "qbot_forward",
+      "world": "L",
+      "room_half": 3.0,
+      "boxes": [
+        {
+          "center": [
+            0.09761844317792691,
+            0.4836217628407884
+          ],
+          "half": [
+            0.4908353796760314,
+            0.05
+          ],
+          "yaw": 1.4731407360909836
+        },
+        {
+          "center": [
+            -0.48284995324014857,
+            0.1013671179313107
+          ],
+          "half": [
+            0.4908353796760314,
+            0.05
+          ],
+          "yaw": 2.8331457194281677
+        }
+      ],
+      "faces": [
+        [
+          [
+            -0.249279785968207,
+            0.37854095312477515
+          ],
+          [
+            -0.1879287738509533,
+            1.0047811979360148
+          ],
+          [
+            -0.995235481056642,
+            0.0975004474141247
+          ]
+        ],
+        [
+          [
+            -0.249279785968207,
+            0.37854095312477515
+          ],
+          [
+            -0.8488219020058382,
+            0.5695646218314889
+          ],
+          [
+            0.3035792324011922,
+            0.9528061973217339
+          ]
+        ]
+      ],
+      "focus": [
+        -0.249279785968207,
+        0.37854095312477515
+      ],
+      "angle_deg": 77.9225456619805,
+      "arm_m": 0.9816707593520628,
+      "rotation": 2.1531432277595757,
+      "approach": "oblique",
+      "offset_deg": 34.16736714733498,
+      "start": [
+        -0.931502647204758,
+        1.4232698971671498,
+        -0.3949446375025576,
+        0.6690225951244753
+      ],
+      "goal": [
+        0.9601069455638882,
+        -1.7669664653357746
+      ],
+      "scenario_seed": 263073608,
+      "mppi_seed": 1840553398,
+      "lidar_seed": 622576614,
+      "attempt": 1,
+      "reference": [
+        14,
+        4,
+        10,
+        5,
+        0,
+        10,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        3
+      ],
+      "chord_clearance_m": -0.33243874758231584,
+      "reference_m": 4.8599565958048885
+    },
+    "windows": [
+      {
+        "center_m": [
+          -0.7144910503345789,
+          1.2275000000000003
+        ],
+        "half_m": 3.5200000000000005,
+        "usable_half_m": 2.5600000000000005,
+        "grid": [
+          89,
+          89,
+          11,
+          30
+        ],
+        "faces": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "pairs": [
+          [
+            -1.132845821812398,
+            0.7027116677107929,
+            0,
+            1
+          ],
+          [
+            -0.2921283129684403,
+            0.43521064216953376,
+            1,
+            2
+          ],
+          [
+            -0.22407313033958914,
+            1.0204852127776554,
+            2,
+            3
+          ],
+          [
+            0.06341641322476259,
+            1.4996344520515703,
+            3,
+            4
+          ]
+        ],
+        "baseline": {
+          "sweeps": 1448,
+          "point_updates": 130347683,
+          "initial_region": 412500,
+          "seconds": 5.853316584019922,
+          "converged": true,
+          "prioritized": 0,
+          "unique_nodes": null
+        },
+        "residual_max": 0.014623045921325684,
+        "residual_gt_tol": 44671,
+        "restart": {
+          "sweeps": 74,
+          "point_updates": 669119,
+          "initial_region": 44671,
+          "seconds": 0.03280012507457286,
+          "converged": true,
+          "prioritized": 0,
+          "unique_nodes": null
+        },
+        "remaining_residual_max": 0.0004458427429199219,
+        "remaining_residual_gt_tol": 19881,
+        "bounds_initial": [
+          -2.7242062091827393,
+          2.7242062091827393
+        ],
+        "bounds_final": [
+          -2.797868013381958,
+          2.797868013381958
+        ]
+      }
+    ],
+    "metrics": {
+      "physical_free": {
+        "reference": {
+          "n": 75151,
+          "direct_negative": 6667,
+          "primitive_miss": 1604,
+          "repaired_miss": 391,
+          "primitive_extra": 7844,
+          "repaired_extra": 8350,
+          "restarted_miss": 390,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 3,
+          "max_miss_distance_to_computed_set_m": 0.6313834984793436,
+          "reference_range_at_misses": [
+            -0.19071890917159467,
+            -3.9473580038560206e-05
+          ]
+        },
+        "fitted_reference": {
+          "n": 75151,
+          "direct_negative": 8089,
+          "primitive_miss": 1051,
+          "repaired_miss": 0,
+          "primitive_extra": 5869,
+          "repaired_extra": 6537,
+          "restarted_miss": 0,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.0,
+          "reference_range_at_misses": null
+        }
+      },
+      "approach_free": {
+        "reference": {
+          "n": 42277,
+          "direct_negative": 6654,
+          "primitive_miss": 1591,
+          "repaired_miss": 378,
+          "primitive_extra": 7026,
+          "repaired_extra": 7532,
+          "restarted_miss": 377,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 3,
+          "max_miss_distance_to_computed_set_m": 0.18591061322163238,
+          "reference_range_at_misses": [
+            -0.19071890917159467,
+            -3.9473580038560206e-05
+          ]
+        },
+        "fitted_reference": {
+          "n": 42277,
+          "direct_negative": 8089,
+          "primitive_miss": 1051,
+          "repaired_miss": 0,
+          "primitive_extra": 5051,
+          "repaired_extra": 5719,
+          "restarted_miss": 0,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.0,
+          "reference_range_at_misses": null
+        }
+      },
+      "observed_approach_free": {
+        "reference": {
+          "n": 41358,
+          "direct_negative": 6653,
+          "primitive_miss": 1590,
+          "repaired_miss": 377,
+          "primitive_extra": 7026,
+          "repaired_extra": 7532,
+          "restarted_miss": 376,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 3,
+          "max_miss_distance_to_computed_set_m": 0.1552694082469918,
+          "reference_range_at_misses": [
+            -0.19071890917159467,
+            -3.9473580038560206e-05
+          ]
+        },
+        "fitted_reference": {
+          "n": 41358,
+          "direct_negative": 8089,
+          "primitive_miss": 1051,
+          "repaired_miss": 0,
+          "primitive_extra": 5051,
+          "repaired_extra": 5719,
+          "restarted_miss": 0,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.0,
+          "reference_range_at_misses": null
+        }
+      },
+      "fitted_free": {
+        "reference": {
+          "n": 85939,
+          "direct_negative": 18017,
+          "primitive_miss": 13851,
+          "repaired_miss": 12614,
+          "primitive_extra": 7280,
+          "repaired_extra": 7779,
+          "restarted_miss": 12613,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.8035576041725204,
+          "reference_range_at_misses": [
+            -0.2083768052963473,
+            -1.2412158573699401e-05
+          ]
+        },
+        "fitted_reference": {
+          "n": 85939,
+          "direct_negative": 6636,
+          "primitive_miss": 1073,
+          "repaired_miss": 11,
+          "primitive_extra": 5883,
+          "repaired_extra": 6557,
+          "restarted_miss": 11,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.010328367401201799,
+          "reference_range_at_misses": [
+            -0.00411090216521179,
+            -3.0204402977801316e-05
+          ]
+        }
+      }
+    },
+    "wall_s": 27.53404724993743,
+    "reference_scope": "detected obstacle rectangles only; no frontier; same grid/horizon as gallery physical reference",
+    "approach_mask": "physical-free XY points on initial-state side of focus: dot(xy-focus,start_xy-focus)>=0; diagnostic only"
+  },
+  {
+    "case": {
+      "id": "qbot_forward_A05",
+      "robot": "qbot_forward",
+      "world": "L",
+      "room_half": 3.0,
+      "boxes": [
+        {
+          "center": [
+            -0.3315643072801624,
+            0.4101304184126738
+          ],
+          "half": [
+            0.5250160473447729,
+            0.05
+          ],
+          "yaw": 2.3456090327742802
+        },
+        {
+          "center": [
+            -0.3079530265033157,
+            -0.428143414566868
+          ],
+          "half": [
+            0.5250160473447729,
+            0.05
+          ],
+          "yaw": -2.2892908255719
+        }
+      ],
+      "faces": [
+        [
+          [
+            -0.3881475314028335,
+            -0.01093277636284743
+          ],
+          [
+            -0.9382311631125413,
+            0.550921668154923
+          ],
+          [
+            -0.7145520741616014,
+            -0.6995822562868168
+          ]
+        ],
+        [
+          [
+            -0.3881475314028335,
+            -0.01093277636284743
+          ],
+          [
+            -0.905733121768453,
+            -0.6028597780659183
+          ],
+          [
+            -0.7527975811995367,
+            0.6582520806956306
+          ]
+        ]
+      ],
+      "focus": [
+        -0.3881475314028335,
+        -0.01093277636284743
+      ],
+      "angle_deg": 94.4397996509808,
+      "arm_m": 1.0500320946895458,
+      "rotation": -3.113433549988603,
+      "approach": "oblique",
+      "offset_deg": 26.860723637193768,
+      "start": [
+        -1.7167065124087235,
+        -0.10641103816566116,
+        0.5307144359944833,
+        0.11095048818600937
+      ],
+      "goal": [
+        2.1816351155820297,
+        0.19164901080426777
+      ],
+      "scenario_seed": 2596144093,
+      "mppi_seed": 4198449520,
+      "lidar_seed": 4077283188,
+      "attempt": 1,
+      "reference": [
+        14,
+        14,
+        13,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        8,
+        0
+      ],
+      "chord_clearance_m": -0.30127819841886705,
+      "reference_m": 5.052646299414672
+    },
+    "windows": [
+      {
+        "center_m": [
+          -1.581518354280149,
+          1.7763568394002506e-16
+        ],
+        "half_m": 3.5200000000000005,
+        "usable_half_m": 2.5600000000000005,
+        "grid": [
+          89,
+          89,
+          11,
+          30
+        ],
+        "faces": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "pairs": [
+          [
+            -0.4591848352202407,
+            -0.00025844210821031056,
+            0,
+            1
+          ],
+          [
+            -1.2950663450408113,
+            0.8820609293690584,
+            1,
+            2
+          ]
+        ],
+        "baseline": {
+          "sweeps": 3169,
+          "point_updates": 234456220,
+          "initial_region": 232980,
+          "seconds": 10.525888083036989,
+          "converged": true,
+          "prioritized": 0,
+          "unique_nodes": null
+        },
+        "residual_max": 0.01871134340763092,
+        "residual_gt_tol": 42127,
+        "restart": {
+          "sweeps": 97,
+          "point_updates": 857097,
+          "initial_region": 42127,
+          "seconds": 0.04040974995587021,
+          "converged": true,
+          "prioritized": 0,
+          "unique_nodes": null
+        },
+        "remaining_residual_max": 0.00045931339263916016,
+        "remaining_residual_gt_tol": 23728,
+        "bounds_initial": [
+          -2.7223095893859863,
+          2.7223095893859863
+        ],
+        "bounds_final": [
+          -2.8618621826171875,
+          2.8618621826171875
+        ]
+      }
+    ],
+    "metrics": {
+      "physical_free": {
+        "reference": {
+          "n": 72736,
+          "direct_negative": 3312,
+          "primitive_miss": 727,
+          "repaired_miss": 320,
+          "primitive_extra": 3076,
+          "repaired_extra": 3270,
+          "restarted_miss": 320,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 4,
+          "max_miss_distance_to_computed_set_m": 0.08900362477026347,
+          "reference_range_at_misses": [
+            -0.15354591297117687,
+            -4.81816231456475e-06
+          ]
+        },
+        "fitted_reference": {
+          "n": 72736,
+          "direct_negative": 4068,
+          "primitive_miss": 375,
+          "repaired_miss": 17,
+          "primitive_extra": 1968,
+          "repaired_extra": 2211,
+          "restarted_miss": 17,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 1,
+          "max_miss_distance_to_computed_set_m": 0.02211312835891036,
+          "reference_range_at_misses": [
+            -0.002707690722012413,
+            -7.832142481127823e-05
+          ]
+        }
+      },
+      "approach_free": {
+        "reference": {
+          "n": 44630,
+          "direct_negative": 3312,
+          "primitive_miss": 727,
+          "repaired_miss": 320,
+          "primitive_extra": 2963,
+          "repaired_extra": 3157,
+          "restarted_miss": 320,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 4,
+          "max_miss_distance_to_computed_set_m": 0.08900362477026347,
+          "reference_range_at_misses": [
+            -0.15354591297117687,
+            -4.81816231456475e-06
+          ]
+        },
+        "fitted_reference": {
+          "n": 44630,
+          "direct_negative": 4068,
+          "primitive_miss": 375,
+          "repaired_miss": 17,
+          "primitive_extra": 1855,
+          "repaired_extra": 2098,
+          "restarted_miss": 17,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 1,
+          "max_miss_distance_to_computed_set_m": 0.02211312835891036,
+          "reference_range_at_misses": [
+            -0.002707690722012413,
+            -7.832142481127823e-05
+          ]
+        }
+      },
+      "observed_approach_free": {
+        "reference": {
+          "n": 44510,
+          "direct_negative": 3312,
+          "primitive_miss": 727,
+          "repaired_miss": 320,
+          "primitive_extra": 2963,
+          "repaired_extra": 3157,
+          "restarted_miss": 320,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 4,
+          "max_miss_distance_to_computed_set_m": 0.08900362477026347,
+          "reference_range_at_misses": [
+            -0.15354591297117687,
+            -4.81816231456475e-06
+          ]
+        },
+        "fitted_reference": {
+          "n": 44510,
+          "direct_negative": 4068,
+          "primitive_miss": 375,
+          "repaired_miss": 17,
+          "primitive_extra": 1855,
+          "repaired_extra": 2098,
+          "restarted_miss": 17,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 1,
+          "max_miss_distance_to_computed_set_m": 0.02211312835891036,
+          "reference_range_at_misses": [
+            -0.002707690722012413,
+            -7.832142481127823e-05
+          ]
+        }
+      },
+      "fitted_free": {
+        "reference": {
+          "n": 83717,
+          "direct_negative": 15142,
+          "primitive_miss": 13236,
+          "repaired_miss": 12819,
+          "primitive_extra": 2220,
+          "repaired_extra": 2414,
+          "restarted_miss": 12819,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.6637623005878676,
+          "reference_range_at_misses": [
+            -0.20749187250635368,
+            -4.81816231456475e-06
+          ]
+        },
+        "fitted_reference": {
+          "n": 83717,
+          "direct_negative": 2273,
+          "primitive_miss": 398,
+          "repaired_miss": 31,
+          "primitive_extra": 2251,
+          "repaired_extra": 2495,
+          "restarted_miss": 31,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.02211312835891036,
+          "reference_range_at_misses": [
+            -0.00854527073720764,
+            -7.832142481127823e-05
+          ]
+        }
+      }
+    },
+    "wall_s": 30.389794792048633,
+    "reference_scope": "detected obstacle rectangles only; no frontier; same grid/horizon as gallery physical reference",
+    "approach_mask": "physical-free XY points on initial-state side of focus: dot(xy-focus,start_xy-focus)>=0; diagnostic only"
+  },
+  {
+    "case": {
+      "id": "qbot_forward_A06",
+      "robot": "qbot_forward",
+      "world": "L",
+      "room_half": 3.0,
+      "boxes": [
+        {
+          "center": [
+            -0.43511629189216844,
+            -0.01548793804938741
+          ],
+          "half": [
+            0.4325113451633522,
+            0.05
+          ],
+          "yaw": -2.990919728277185
+        },
+        {
+          "center": [
+            0.07569954366807413,
+            -0.4287605891210825
+          ],
+          "half": [
+            0.4325113451633522,
+            0.05
+          ],
+          "yaw": -1.5111359121106984
+        }
+      ],
+      "faces": [
+        [
+          [
+            -0.26587831237472254,
+            -0.32863256724307105
+          ],
+          [
+            -0.8124427487293922,
+            -0.4116139390461399
+          ],
+          [
+            0.15010346767518118,
+            -0.9886702933697795
+          ]
+        ],
+        [
+          [
+            -0.26587831237472254,
+            -0.32863256724307105
+          ],
+          [
+            -0.23291593809493938,
+            -0.8804768143235824
+          ],
+          [
+            -0.9982208452755523,
+            -0.059625028782902004
+          ]
+        ]
+      ],
+      "focus": [
+        -0.26587831237472254,
+        -0.32863256724307105
+      ],
+      "angle_deg": 84.78536725810257,
+      "arm_m": 0.8650226903267044,
+      "rotation": -2.2510278201939418,
+      "approach": "direct",
+      "offset_deg": 4.597672667786461,
+      "start": [
+        -1.5012367033985081,
+        -1.8268803962589797,
+        0.9631784392726264,
+        0.39201820126691106
+      ],
+      "goal": [
+        1.2138715314719861,
+        1.718855354514419
+      ],
+      "scenario_seed": 2695949262,
+      "mppi_seed": 3785158311,
+      "lidar_seed": 825410151,
+      "attempt": 1,
+      "reference": [
+        14,
+        13,
+        9,
+        7,
+        5,
+        5,
+        5,
+        5,
+        6,
+        7,
+        7,
+        7,
+        0
+      ],
+      "chord_clearance_m": -0.33421954862517994,
+      "reference_m": 4.963819844412787
+    },
+    "windows": [
+      {
+        "center_m": [
+          -1.2194514857387828,
+          -1.297
+        ],
+        "half_m": 3.3600000000000003,
+        "usable_half_m": 2.4000000000000004,
+        "grid": [
+          85,
+          85,
+          11,
+          30
+        ],
+        "faces": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "pairs": [
+          [
+            -2.6860813452625956,
+            -2.7044061877898495,
+            0,
+            4
+          ],
+          [
+            -0.3300646801208553,
+            -0.3872260172982426,
+            1,
+            2
+          ],
+          [
+            -1.1549999999999994,
+            -0.4903429322831356,
+            2,
+            3
+          ]
+        ],
+        "baseline": {
+          "sweeps": 4411,
+          "point_updates": 229911131,
+          "initial_region": 301620,
+          "seconds": 10.257157667074353,
+          "converged": true,
+          "prioritized": 0,
+          "unique_nodes": null
+        },
+        "residual_max": 0.01241987943649292,
+        "residual_gt_tol": 41044,
+        "restart": {
+          "sweeps": 289,
+          "point_updates": 1404466,
+          "initial_region": 41044,
+          "seconds": 0.06625908298883587,
+          "converged": true,
+          "prioritized": 0,
+          "unique_nodes": null
+        },
+        "remaining_residual_max": 0.0005677938461303711,
+        "remaining_residual_gt_tol": 24178,
+        "bounds_initial": [
+          -2.7078137397766113,
+          2.7078137397766113
+        ],
+        "bounds_final": [
+          -2.7078137397766113,
+          2.7078137397766113
+        ]
+      }
+    ],
+    "metrics": {
+      "physical_free": {
+        "reference": {
+          "n": 75443,
+          "direct_negative": 4393,
+          "primitive_miss": 653,
+          "repaired_miss": 104,
+          "primitive_extra": 4488,
+          "repaired_extra": 5266,
+          "restarted_miss": 104,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.3803318946137098,
+          "reference_range_at_misses": [
+            -0.0369927430820723,
+            -1.9876921525452135e-05
+          ]
+        },
+        "fitted_reference": {
+          "n": 75443,
+          "direct_negative": 4905,
+          "primitive_miss": 847,
+          "repaired_miss": 8,
+          "primitive_extra": 4170,
+          "repaired_extra": 4658,
+          "restarted_miss": 8,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.009936740184890436,
+          "reference_range_at_misses": [
+            -0.00038946247842437274,
+            -2.2407046383784008e-05
+          ]
+        }
+      },
+      "approach_free": {
+        "reference": {
+          "n": 53666,
+          "direct_negative": 4391,
+          "primitive_miss": 651,
+          "repaired_miss": 102,
+          "primitive_extra": 4487,
+          "repaired_extra": 5265,
+          "restarted_miss": 102,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.059620441109342615,
+          "reference_range_at_misses": [
+            -0.0369927430820723,
+            -1.9876921525452135e-05
+          ]
+        },
+        "fitted_reference": {
+          "n": 53666,
+          "direct_negative": 4905,
+          "primitive_miss": 847,
+          "repaired_miss": 8,
+          "primitive_extra": 4169,
+          "repaired_extra": 4657,
+          "restarted_miss": 8,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.009936740184890436,
+          "reference_range_at_misses": [
+            -0.00038946247842437274,
+            -2.2407046383784008e-05
+          ]
+        }
+      },
+      "observed_approach_free": {
+        "reference": {
+          "n": 46069,
+          "direct_negative": 4391,
+          "primitive_miss": 651,
+          "repaired_miss": 102,
+          "primitive_extra": 4487,
+          "repaired_extra": 5265,
+          "restarted_miss": 102,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.059620441109342615,
+          "reference_range_at_misses": [
+            -0.0369927430820723,
+            -1.9876921525452135e-05
+          ]
+        },
+        "fitted_reference": {
+          "n": 46069,
+          "direct_negative": 4905,
+          "primitive_miss": 847,
+          "repaired_miss": 8,
+          "primitive_extra": 4169,
+          "repaired_extra": 4657,
+          "restarted_miss": 8,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.009936740184890436,
+          "reference_range_at_misses": [
+            -0.00038946247842437274,
+            -2.2407046383784008e-05
+          ]
+        }
+      },
+      "fitted_free": {
+        "reference": {
+          "n": 83554,
+          "direct_negative": 12678,
+          "primitive_miss": 9886,
+          "repaired_miss": 9305,
+          "primitive_extra": 4291,
+          "repaired_extra": 5069,
+          "restarted_miss": 9305,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.4365385373811706,
+          "reference_range_at_misses": [
+            -0.2086820215702057,
+            -1.9876921525452135e-05
+          ]
+        },
+        "fitted_reference": {
+          "n": 83554,
+          "direct_negative": 3571,
+          "primitive_miss": 882,
+          "repaired_miss": 19,
+          "primitive_extra": 4394,
+          "repaired_extra": 4890,
+          "restarted_miss": 19,
+          "miss_outside_windows": 0,
+          "miss_inside_fitted_rectangles": 0,
+          "max_miss_distance_to_computed_set_m": 0.01987348036978087,
+          "reference_range_at_misses": [
+            -0.010369905682313822,
+            -2.2407046383784008e-05
+          ]
+        }
+      }
+    },
+    "wall_s": 29.857375499908812,
+    "reference_scope": "detected obstacle rectangles only; no frontier; same grid/horizon as gallery physical reference",
+    "approach_mask": "physical-free XY points on initial-state side of focus: dot(xy-focus,start_xy-focus)>=0; diagnostic only"
+  }
+]

@@ -1,5 +1,34 @@
 # 05 Safety filter: backup filter, witness and 2D primitives
 
+## Can we see strict HJ-CBF feasibility disappearing?
+
+The [study configuration](../nav_core/benchmarks/study.yaml) observes these quantities without changing commands. See [decision and experiments](25_solver_decision.md) and the [60-case warning audit](24_async_repair.md). All margins below use the current scene and physical millimetres. The code converts from model length units for reporting.
+
+For each substep of the filtered proposal, let `z` be its predicted start state and `U` the finite control lattice augmented with the nominal axes. The scene includes the primitive union and any published corner corrections. Define
+
+```text
+h           = HJ_margin(z) - margin
+best        = max over u in U of h(step(z,u))
+target      = (1 - gamma) * h
+slack       = best - target
+forced_drop = best < h
+```
+
+The period log stores the first substep's `h_mm`, the minimum `best_slack_mm` over substeps and whether **any** substep has `forced_drop`. Their extrema need not occur together. A negative slack means the sampled strict constraint already failed. A positive slack can coexist with forced depletion. For example, with `h=10 mm` and `gamma=0.2`, the threshold is 8 mm. A best successor of 9 mm gives 1 mm slack but every candidate loses margin. At 7 mm the strict constraint fails even though the best successor is still nonnegative. The ordinary fallback maximizes the successor margin and counts the failure.
+
+The [monitor](../nav_core/nav_core/safety/feasibility.py) uses the oldest available feasible sample from the last 0.3 s. For positive net depletion `r=(h_old-h_now)/(t_now-t_old)`, it reports `eta_s=h_now/r`. It clears history on missing, negative or strictly infeasible observations. It uses nominal decision periods. This extrapolation includes already observed map jumps and cannot forecast a new obstacle. It estimates loss of margin under the recent trend, not the first time that best slack becomes negative.
+
+| Signal | Interpretation and use |
+|---|---|
+| `warning` | ETA at most one second on a currently feasible tick. Inspect the approach before the first failure. |
+| `stale_warning` | Warning plus any stale window. Check `stale_here` for current XY coverage and compare old/new h at the same state. |
+| `warning && forced_drop` | More selective diagnostic for lost control authority. The greedy intervention test worsened arrivals. |
+| `best_slack_mm < 0` | Existing sampled infeasibility. Separate a rate violation, a negative successor and an already-negative state. |
+
+The filter checks the current field only. Between decisions, `h_new(x_next) = h_old(x_next) + delta_scene(x_next)`. A negative scene jump can exceed the margin obtained by a strictly feasible command. Use the audit to locate those jumps before changing gamma or adding a buffer. A stale warning alone does not identify which window caused a jump.
+
+---
+
 [19 Simulation commands, baselines and QBot diagnostics](19_simulation_runs.md)
 
 Code: [`nav_core/safety/backup_filter.py`](../nav_core/nav_core/safety/backup_filter.py) (`BackupFilter`, `Scene`, from map to faces) + [`nav_core/safety/witness.py`](../nav_core/nav_core/safety/witness.py) (way-out search). Primitive values come from the offline `V₀`, queried with fast-brt's [`fast_brt/query.py`](../fast-brt/fast_brt/query.py) (pure numpy).
@@ -8,12 +37,12 @@ Code: [`nav_core/safety/backup_filter.py`](../nav_core/nav_core/safety/backup_fi
 
 The current choice first: the default runs **`MPPI + hj_backup`**. Its HJ part proposes avoidance controls from the reusable primitives; its backup part checks that a committable safe continuation still exists after executing the proposal. `hj` and `hj_cbf` are important research comparisons, but they do not have an equivalent backup certificate.
 
-| mode | Main role | Current claim |
-| --- | --- | --- |
-| `backup` | checks the nominal command with the witness gate only | geometric backup certificate, but may be too conservative |
-| `hj` | classic switch on the HJ value | no full guarantee; sensitive to corner leakage and numerical error |
-| `hj_cbf` | discrete HJ-CBF condition, changes the nominal command as little as possible | experimental; no full formal guarantee |
-| `hj_backup` | HJ proposes, backup has the final say | current default; the certificate comes from the backup, not from the local repair |
+| mode          | Main role                                                                    | Current claim                                                                     |
+| ------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `backup`    | checks the nominal command with the witness gate only                        | geometric backup certificate, but may be too conservative                         |
+| `hj`        | classic switch on the HJ value                                               | no full guarantee; sensitive to corner leakage and numerical error                |
+| `hj_cbf`    | discrete HJ-CBF condition, changes the nominal command as little as possible | experimental; no full formal guarantee                                            |
+| `hj_backup` | HJ proposes, backup has the final say                                        | current default; the certificate comes from the backup, not from the local update |
 
 ## 5.1 How safety is defined
 
@@ -107,13 +136,13 @@ The old placement (`placement="centered"`, centred on the face, with `cut=True` 
 
 The free region of the accumulated map can have holes (free-standing pillars), so `Scene` carries both the region's rings and the primitives:
 
-| Interface | Source | Role |
-| --- | --- | --- |
-| `margin(xy)` | signed distance to the region boundary; in 3D by default also min'ed with the primitive rectangles | the witness's geometric clearance check |
-| `value(states)` | **primitives**: `V₀` queries, min over faces | HJ value (used by the `hj` / `hj_backup` modes) |
-| `hj_control(states)` | sign of `∂V/∂θ` of the nearest primitive | HJ candidate |
-| `frames` | primitive rectangles (center, half_len, half_wid, β) | plotting, checks |
-| `clearance`, `T` | 1.5 cells from the profile; horizon | sampling margin; rollout length |
+| Interface              | Source                                                                                             | Role                                               |
+| ---------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `margin(xy)`         | signed distance to the region boundary; in 3D by default also min'ed with the primitive rectangles | the witness's geometric clearance check            |
+| `value(states)`      | **primitives**: `V₀` queries, min over faces                                              | HJ value (used by the`hj` / `hj_backup` modes) |
+| `hj_control(states)` | sign of`∂V/∂θ` of the nearest primitive                                                       | HJ candidate                                       |
+| `frames`             | primitive rectangles (center, half_len, half_wid, β)                                              | plotting, checks                                   |
+| `clearance`, `T`   | 1.5 cells from the profile; horizon                                                                | sampling margin; rollout length                    |
 
 The region is the basic geometry of the witness certificate. The Burger by default also adds the primitive rectangles to `margin`, which only shrinks the accepted area further; the QBot defaults to `rect_margin=False`, because with a large footprint the rectangles are too conservative. The HJ values drive the proposals and the search order.
 
@@ -133,11 +162,11 @@ BackupFilter(profile,
              use_hj=True)           # HJ candidate first
 ```
 
-| Parameter | Burger value | Meaning |
-| --- | --- | --- |
-| `clearance` | 1.5 cells = 3 cm = 0.3 model units | covers the grid-resolution error: the marching-squares level set can lie about 1 cell beyond the true free space |
-| `horizon` | 2.0 model units = 2.0 s | witness rollout length, K = 40 steps |
-| loiter radius R | 1 model unit = 0.1 m | equal to the turning radius |
+| Parameter       | Burger value                       | Meaning                                                                                                          |
+| --------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `clearance`   | 1.5 cells = 3 cm = 0.3 model units | covers the grid-resolution error: the marching-squares level set can lie about 1 cell beyond the true free space |
+| `horizon`     | 2.0 model units = 2.0 s            | witness rollout length, K = 40 steps                                                                             |
+| loiter radius R | 1 model unit = 0.1 m               | equal to the turning radius                                                                                      |
 
 The two values of `primitives`:
 
@@ -169,11 +198,11 @@ With a 0.3 m range, all 23 runs of the occluded world end in `init_failed` (the 
 
 ## 5.7 Failure states
 
-| State | Trigger | Meaning |
-| --- | --- | --- |
-| `init_failed` | no witness at the start in the first period (`backup`, `hj_backup`) | the start cannot be certified; the robot does not start |
-| `filter_error` | the filter raises `RuntimeError` in a later period | e.g. the robot ended up outside the region |
-| `unsupported` | `NotImplementedError` | the profile uses dynamics not yet wired in (Dubins 3D / 4D are supported) |
+| State            | Trigger                                                                 | Meaning                                                                   |
+| ---------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `init_failed`  | no witness at the start in the first period (`backup`, `hj_backup`) | the start cannot be certified; the robot does not start                   |
+| `filter_error` | the filter raises`RuntimeError` in a later period                     | e.g. the robot ended up outside the region                                |
+| `unsupported`  | `NotImplementedError`                                                 | the profile uses dynamics not yet wired in (Dubins 3D / 4D are supported) |
 
 None of these **degrades silently**; the episode stops and records the reason, so "not checked" is never mistaken for "safe".
 
@@ -181,12 +210,12 @@ None of these **degrades silently**; the episode stops and records the reason, s
 
 Code: `backup` in [`backup_filter.py`](../nav_core/nav_core/safety/backup_filter.py), `hj` and `hj_backup` in [`hj_filter.py`](../nav_core/nav_core/safety/hj_filter.py), `hj_cbf` in [`cbf_filter.py`](../nav_core/nav_core/safety/cbf_filter.py). All four share [`scene.py`](../nav_core/nav_core/safety/scene.py) and are built by `make_filter(profile, kind)`.
 
-| mode | What it does each period | Safety |
-| --- | --- | --- |
-| `backup` | a witness exists after the nominal step → pass; otherwise execute the committed witness | guaranteed (geometric) |
-| `hj` | predict the n_sub sub-steps of the nominal period; all **distance margins** above `margin` → pass; otherwise execute `u* = w_max·sign(∂V/∂θ)` of the nearest primitive (re-queried every sub-step) | **not guaranteed** |
-| `hj_backup` | first get this period's candidate from `hj` (nominal or `u*`), then hand it to backup: a witness exists after the candidate → execute it; otherwise execute the committed witness | guaranteed (backup as safety net) |
-| `hj_cbf` | at every sub-step, among a finite set of control candidates, pick the one that meets the discrete barrier condition and is closest to the nominal | smoother in experiments, but no full guarantee |
+| mode          | What it does each period                                                                                                                                                                                         | Safety                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `backup`    | a witness exists after the nominal step → pass; otherwise execute the committed witness                                                                                                                         | guaranteed (geometric)                         |
+| `hj`        | predict the n_sub sub-steps of the nominal period; all**distance margins** above `margin` → pass; otherwise execute `u* = w_max·sign(∂V/∂θ)` of the nearest primitive (re-queried every sub-step) | **not guaranteed**                       |
+| `hj_backup` | first get this period's candidate from`hj` (nominal or `u*`), then hand it to backup: a witness exists after the candidate → execute it; otherwise execute the committed witness                            | guaranteed (backup as safety net)              |
+| `hj_cbf`    | at every sub-step, among a finite set of control candidates, pick the one that meets the discrete barrier condition and is closest to the nominal                                                                | smoother in experiments, but no full guarantee |
 
 **Distance margin** (`Scene.hj_margin`, fast-brt's `PrimitiveV0.margin`): each face's value is first converted back to the linear encoding (quadratic: `z = (√(L²+4V) − L)/2`) and divided by `max(1, √α)`, giving a length. The linear ℓ is √α-Lipschitz in position; under the same control, trajectories from two states that differ only by a translation differ by the same translation, so V is √α-Lipschitz too. A margin d therefore means: every state with the same heading within distance d is outside the BRT. Both encodings mean the same, and `margin` is given in metres.
 
@@ -196,26 +225,26 @@ Code: `backup` in [`backup_filter.py`](../nav_core/nav_core/safety/backup_filter
 
 Margin sweep in the default Burger world (pursuit, (−0.8, −0.8, 0.2) → (0.7, 0.2)) (`hj`: outcome, interventions, minimum clearance; `hj_backup`: outcome, HJ interventions / backup interventions, minimum clearance):
 
-| margin | `hj` | `hj` + robust | `hj_backup` | `hj_backup` + robust |
-| --- | --- | --- | --- | --- |
-| 0 | reached, 8, 1.3 cm | **collision**, 55 | reached, 0 / 10, 4.3 cm (= `backup`) | reached, 53 / 14 |
-| 1 cm | reached, 33, 1.4 cm | timeout, 117 | reached, 20 / 16 | timeout, 105 / 12 |
-| 2 cm | reached, 48, 1.3 cm | timeout, 123 | reached, 24 / 17 (default) | reached, 98 / 7 |
-| 5 cm | timeout, 115 | timeout, 137 | reached, 83 / 19 | reached, 106 / 10 |
-| 10 cm | timeout, 139 | timeout, 142 | reached, 109 / 9 | timeout, 132 / 10 |
+| margin | `hj`              | `hj` + robust         | `hj_backup`                         | `hj_backup` + robust |
+| ------ | ------------------- | ----------------------- | ------------------------------------- | ---------------------- |
+| 0      | reached, 8, 1.3 cm  | **collision**, 55 | reached, 0 / 10, 4.3 cm (=`backup`) | reached, 53 / 14       |
+| 1 cm   | reached, 33, 1.4 cm | timeout, 117            | reached, 20 / 16                      | timeout, 105 / 12      |
+| 2 cm   | reached, 48, 1.3 cm | timeout, 123            | reached, 24 / 17 (default)            | reached, 98 / 7        |
+| 5 cm   | timeout, 115        | timeout, 137            | reached, 83 / 19                      | reached, 106 / 10      |
+| 10 cm  | timeout, 139        | timeout, 142            | reached, 109 / 9                      | timeout, 132 / 10      |
 
 `hj_backup` had no collisions in this sweep; a larger margin makes HJ step in earlier, and too large a margin causes timeouts. A larger margin **does not make `hj` safe**: it stays in escape mode, and `u*` only avoids the nearest face and gets trapped at corners (diagnosis below).
 
 Batch comparison (`experiments/filter_batch.py --filters backup hj hj_backup --nominals pursuit mppi`, unknown occupied, default `V₀`, default margins, **no corner correction**, robot radius 0.124 m, 2026-11-23); reached / collisions / timeouts, intervention rate in brackets; raw data [`figures/batch_filter_modes.csv`](figures/batch_filter_modes.csv):
 
-| World | nominal | `backup` | `hj` | `hj_backup` (margin 2 cm) |
-| --- | --- | --- | --- | --- |
-| hj (26 runs) | pursuit | 15 / 0 / 11 (0.26) | 17 / **9** / 0 (0.20) | 15 / 0 / 11 (0.45) |
-| | MPPI | 15 / 0 / 11 (0.080) | 19 / **7** / 0 (0.029) | 15 / 0 / 11 (0.34) |
-| pillar (28 runs) | pursuit | 28 / 0 / 0 (0.072) | 27 / **1** / 0 (0.069) | 28 / 0 / 0 (0.22) |
-| | MPPI | 28 / 0 / 0 (0.015) | 28 / 0 / 0 (0.003) | 28 / 0 / 0 (0.19) |
-| occluded (23 runs) | pursuit | 19 / 0 / 4 (0.19) | 20 / **3** / 0 (0.16) | 13 / 0 / 10 (0.46) |
-| | MPPI | 17 / 0 / 6 (0.048) | 22 / **1** / 0 (0.019) | 15 / 0 / 8 (0.34) |
+| World              | nominal | `backup`          | `hj`                      | `hj_backup` (margin 2 cm) |
+| ------------------ | ------- | ------------------- | --------------------------- | --------------------------- |
+| hj (26 runs)       | pursuit | 15 / 0 / 11 (0.26)  | 17 /**9** / 0 (0.20)  | 15 / 0 / 11 (0.45)          |
+|                    | MPPI    | 15 / 0 / 11 (0.080) | 19 /**7** / 0 (0.029) | 15 / 0 / 11 (0.34)          |
+| pillar (28 runs)   | pursuit | 28 / 0 / 0 (0.072)  | 27 /**1** / 0 (0.069) | 28 / 0 / 0 (0.22)           |
+|                    | MPPI    | 28 / 0 / 0 (0.015)  | 28 / 0 / 0 (0.003)          | 28 / 0 / 0 (0.19)           |
+| occluded (23 runs) | pursuit | 19 / 0 / 4 (0.19)   | 20 /**3** / 0 (0.16)  | 13 / 0 / 10 (0.46)          |
+|                    | MPPI    | 17 / 0 / 6 (0.048)  | 22 /**1** / 0 (0.019) | 15 / 0 / 8 (0.34)           |
 
 - **`hj` collides**: in the hj and occluded worlds, and pursuit collides once even in the pillar world (a single free-standing obstacle). It never times out and is the fastest (6–20 ms/step, vs 19–35 ms for backup). This is the case the local update has to fix.
 - **Both backup modes recorded zero collisions**: no collisions in any of the three worlds, and about as many arrivals as `backup` (2–6 fewer in the occluded world). Its intervention rate is high (0.19–0.46) because HJ starts avoiding 2 cm outside the BRT, and every HJ escape counts as an intervention.
@@ -225,11 +254,11 @@ Batch comparison (`experiments/filter_batch.py --filters backup hj hj_backup --n
 
 For each collision of MPPI + `hj` in the hj and occluded worlds, find the period in which the robot **enters the true BRT** (from then on every control collides within T = 2; checked with 315 rollouts: keep w₁ for k steps, then switch to w₂, exact arcs), and look at that state:
 
-| Class | Criterion | margin 0 | margin 0 + robust |
-| --- | --- | --- | --- |
-| **leaking corner** | `U > 0`, and **every face alone** (only its rectangle) still allows an escape, but together they do not | **9** | **27** |
-| single face (`V₀` too small) | `U > 0`, but one face alone already allows no escape | 1 (`U = +0.051`) | 0 |
-| filter already knew | `U ≤ 0`, the escape came too late | 1 | 1 |
+| Class                           | Criterion                                                                                                       | margin 0           | margin 0 + robust |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------- |
+| **leaking corner**        | `U > 0`, and **every face alone** (only its rectangle) still allows an escape, but together they do not | **9**        | **27**      |
+| single face (`V₀` too small) | `U > 0`, but one face alone already allows no escape                                                          | 1 (`U = +0.051`) | 0                 |
+| filter already knew             | `U ≤ 0`, the escape came too late                                                                            | 1                  | 1                 |
 
 - When the robot enters the true BRT, `U` is mostly between +0.05 and +1.8 (+0.2 to +2.8 with robust), so the filter thinks it is safe; the collision comes 4–12 periods (0.8–2.4 s) later;
 - after entering, "the nearest face" switches between 2–6 faces: the robot is stuck in a corner, and `u*` only avoids the nearest face each time;
@@ -244,14 +273,14 @@ For each collision of MPPI + `hj` in the hj and occluded worlds, find the period
 
 The proposal is the nominal command in `backup` and the output of [HJ switching](../nav_core/nav_core/safety/hj_filter.py) in `hj_backup`. In both, `use_hj=True` also places an HJ candidate first in the witness search. Setting it to false removes that candidate only. Neither search uses MPPI's sampled trajectories. The [witness code](../nav_core/nav_core/safety/witness.py) batches the candidates and takes the first feasible one by priority.
 
-| [SceneFilter defaults](../nav_core/nav_core/safety/scene.py) | Burger | QBot |
-| --- | --- | --- |
-| Control period / physical sub-step | 0.20 / 0.05 s | 0.10 / 0.05 s |
-| Proposal length `n_sub` | 4 | 2 |
-| Model time unit | 1 s | 2 s |
-| `horizon / sub_dt` in model units | 2 / 0.05 | 2 / 0.025 |
-| `K = round(horizon / sub_dt)` | 40 (2 s) | 80 (4 s maximum) |
-| Default `clearance` (1.5 cells) | 0.03 m | 0.06 m |
+| [SceneFilter defaults](../nav_core/nav_core/safety/scene.py) | Burger        | QBot             |
+| ----------------------------------------------------------- | ------------- | ---------------- |
+| Control period / physical sub-step                          | 0.20 / 0.05 s | 0.10 / 0.05 s    |
+| Proposal length`n_sub`                                    | 4             | 2                |
+| Model time unit                                             | 1 s           | 2 s              |
+| `horizon / sub_dt` in model units                         | 2 / 0.05      | 2 / 0.025        |
+| `K = round(horizon / sub_dt)`                             | 40 (2 s)      | 80 (4 s maximum) |
+| Default`clearance` (1.5 cells)                            | 0.03 m        | 0.06 m           |
 
 - **Burger** — HJ feedback at each step, then constant maximum left, maximum right, straight, then straight for 5, 10, …, 35 steps followed by either maximum turn. These 18 plans each need a free terminal circle (left or right, 0.10 m radius, 72 samples per side). A clear 2 s segment ending in a dead end fails.
 - **QBot** — All six plans use `a = clip(-v / sub_dt, -a_max, a_max)` in consistent units. Steering uses HJ feedback first, then `[1, -1, 0, 0.5, -0.5] * w_max`. The speed must reach zero within K steps. At 0.8 m/s and 0.5 m/s², straight braking takes 32 steps (1.6 s, 0.64 m). At rest the remaining controls are zero. This also handles reverse motion.
