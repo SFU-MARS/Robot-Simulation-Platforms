@@ -1,0 +1,112 @@
+# 02 Online detection: LiDAR to primitive geometry
+
+Updated: 2026-12-24.
+
+The robot starts with an unknown map. Detection converts accumulated scan evidence into fitted C-space faces, then inward rectangles for cached-primitive reuse. It does not reconstruct unseen physical obstacles. **Unknown defaults to free** for current runtime and frozen-detection A1; historical occupied-policy results remain archived.
+
+## 1. Terms and data flow
+
+| Term | Meaning |
+|---|---|
+| Physical obstacle | Actual map geometry, used for synthetic sensing and evaluation |
+| Physical C-space obstacle boundary | Physical obstacle inflated by the robot footprint |
+| Detected physical face | Enclosing fitted face from observed occupancy, with zero footprint offset |
+| Detected C-space obstacle boundary | Face fitted with robot-radius offset; orange in the current gallery |
+| Rectangle approximation | Finite-thickness inward geometry used to instantiate $V_0$ |
+| Frontier | Observed/unobserved boundary; not automatically an obstacle |
+
+![Detection pipeline](figures/detect_pipeline.png)
+
+```text
+scan + timestamped sensor pose
+  → occupancy evidence: FREE / OCCUPIED / UNKNOWN
+  → obstacle components and FREE/non-FREE contours
+  → obstacle-labelled runs → simplified, enclosing faces
+  → footprint offset + endpoints → C-space faces
+  → inward rectangles → actual cached V0 queries
+```
+
+Both MPPI and HJ use the accumulated observed map. Neither is supplied an initially complete obstacle map during navigation. Simulator ground truth is used for ray casting, scenario feasibility checks and scoring.
+
+## 2. From a scan to occupancy evidence
+
+Rays update traversed free cells and finite-range hit cells, accounting for sensor range and pose. UNKNOWN remains a distinct state. The ROS integration associates scan timestamps with pose history; sensor mounting offset and angular samples belong to the robot/sensor profile. See [mapping reference](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/03_mapping.md) and [ROS interface](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/06_simulation_and_ros.md).
+
+`unknown=free` is a query/geometry policy, not a deletion of UNKNOWN evidence. With explicit `unknown=occupied`, the frontier additionally enters the modeled obstacle boundary; historical study manifests record that choice explicitly.
+
+## 3. Face extraction, in execution order
+
+| Stage | Operation | Important limit |
+|---|---|---|
+| Components | Dilate occupied mask for bridge matching, 8-connected labeling, retain original occupied cells | Close objects can share an ID |
+| Contour | Marching squares on FREE mask at 0.5 | Boundary is between FREE and non-FREE samples, not a CAD edge |
+| Labels/runs | Attribute contour to occupied component or frontier; bridge short same-object gaps | Occlusion can split or join runs |
+| Simplification | Douglas–Peucker, corner snapping, shallow-turn merging | Fewer segments can require larger enclosing shifts |
+| Enclosing lines | Assign contour samples to segments and shift toward free space | A line-side property, not global physical coverage |
+| Offset/endpoints | Add footprint offset; intersect adjacent shifted lines; extend open ends | Finite segments and corner treatment matter |
+
+For a segment anchored at $a$, outward/free-space normal $n$, assigned contour samples $p_j$ and footprint offset $r$,
+
+$$
+\delta=\max\{0,\max_j n^\top(p_j-a)\}+r.
+$$
+
+The line moves by $\delta n$. For those assigned samples, this supplies a local enclosing half-plane relation. It does **not** prove that the final finite union of thin rectangles contains every observed occupied cell, every physical C-space boundary point, or an unobserved portion of the obstacle. Endpoint joining, labels, removed short faces and subsequent placement must also be considered.
+
+| Parameter | Detector default | Role |
+|---|---:|---|
+| `bridge` | 1 cell | Join components across small evidence gaps |
+| `max_gap` | 4 contour vertices | Bridge short frontier gaps of the same obstacle |
+| `tol` | 1.5 cells | Fit tolerance; callers can override |
+| `min_turn_deg` | 20° | Corner / shallow-merge threshold |
+| `min_len` | 1 cell | Remove shorter faces |
+| `offset` | 0 or radius | Physical vs C-space extraction |
+| `short_face_support` | Explicit option | Refit short chords using neighboring contour support |
+
+The complete original pseudocode, endpoint construction and worked one-/multi-obstacle examples are retained in the [earlier detection chapter in Git](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/18_obstacle_detection.md). Code: [obstacles.py](../nav_core/nav_core/mapping/obstacles.py).
+
+## 4. Footprint, short faces and placement
+
+`extract_obstacles(grid, offset=0)` and `extract_obstacles(grid, offset=radius)` each fit geometry from the grid. Open endpoints are extended tangentially by the offset; joined lines can yield square corners rather than the rounded Minkowski boundary of a circular footprint. These differences can close a narrow passage before any PDE update occurs.
+
+Short-face support changes the fitted chord direction using contour support while retaining the enclosing construction. It is separate from the primitive minimum-length extension. Historical normal-QBot experiments used `6 cm + short_face_support`; 6 cm corresponds to 1.5 cells at 4-cm resolution, not a universal tolerance for Burger's 2-cm grid.
+
+Inward placement aligns a rectangle's free-facing edge to the detected C-space face. Length, thickness, minimum-length extension and long-face collapse are described in [primitive](01_primitive.md). More accurate fitting can increase segment count, candidate pairs and PDE work; compare coverage and passage errors alongside computation.
+
+## 5. Frontier policy and geometry changes
+
+Current free policy omits frontier primitives. Occupied policy can close space at range limits or occlusions; some historical passage failures came from that model rather than from a physical wall. Free policy can expose the robot to late discovery, so sensing range, dynamics, occlusion and publication delay still need paired navigation evaluation.
+
+Geometry is extracted again from the accumulated map. `ObstacleTracker` matches components by occupied-cell overlap and records new, merged, split, updated and removed events. A stable obstacle ID does not freeze its faces. The ROS tracker describes physical faces; `SceneFilter` tracks its C-space geometry separately.
+
+Local-update jobs are **not** triggered solely by tracker events. Current placed faces are paired, grouped into windows and compared with reusable window geometry. Unchanged associated geometry can reuse a result within tolerance. New observations, refitting, normals, endpoint changes and frontier disappearance can change the field even for a static physical object. See [candidate windows](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/46_candidate_windows.md) and [online conditions](03_local_update.md#local-execution).
+
+Detector corners join consecutive faces of one contour. Local-update candidates also include pairs across runs/obstacles, near endpoints and crossing segments. Do not treat the detector's corner list as the complete PDE seed list.
+
+## 6. How accuracy is evaluated
+
+- **Geometry diagnostics:** compare observed contour samples, fitted faces, true C-space boundary and placed rectangles; separate under-coverage, excess coverage and artificial passage closure.
+- **Frozen A1:** replay one initial scan and freeze its geometry before solver comparison. All 32 scan/geometry replays and independent cached-query checks are retained, but the solver pass count is not a detection-coverage theorem.
+- **Navigation diagnostics:** hold the robot state fixed across map/window revisions to distinguish perception jumps from query-window switches; then inspect actual command/trajectory effects.
+
+![Curved boundaries and fitted faces](figures/detect_curve_zoom.png)
+
+Historical curve experiments produce several tangent-like segments, but selected noisy polygons/curves do not establish arbitrary-position coverage. Any future coverage benchmark must define visibility, masks, robot footprint, geometric distance/coverage criteria and corner/end treatment separately from BRT consistency. See [physical reference audit](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/45_a1_reference_audit.md).
+
+## 7. Reproduction and further evidence
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+$PY scripts/detect_demo.py --seed 0 --polygons 6 --shapes poly \
+  --views 30 --scans 5 --range 1.5 --rays 360 --noise 0.01 \
+  --res 0.02 --offset 0.124 --out outputs/detection/polygons.png
+$PY scripts/detect_demo.py --seed 0 --polygons 6 --shapes curve \
+  --views 30 --scans 5 --range 1.5 --rays 360 --noise 0.01 \
+  --res 0.02 --offset 0.124 --out outputs/detection/curves.png
+```
+
+These geometry demos use explicit noise/range settings; they are not the noiseless A1 manifest. Current frozen-detection commands and all case images are in [A1](04_experiment_a1.md#reproduction) and its [gallery](05_experiment_a1_gallery.md).
+
+The [normal-QBot geometry audit](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/29_qbot_geometry.md), [fit comparison](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/30_qbot_fit.md), [controller/feedback comparisons](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/35_qbot_feedback.md) and [Burger fitting control](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/39_burger_feedback.md) retain their original configurations. Their success rates must not be relabeled as current max/min pipeline results.
