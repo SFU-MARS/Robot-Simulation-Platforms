@@ -1,0 +1,337 @@
+{
+  "cases": [
+    {
+      "robot": "burger",
+      "mode": "legacy",
+      "source": "../fast-brt/results/v0/v0_dubins_3d_linear_alpha20_low.npz",
+      "sha256": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+      "export_meta": {
+        "format": "fast_brt.v0",
+        "version": 1,
+        "alpha": 20.0,
+        "encoding": "linear",
+        "accuracy": "low",
+        "target_set_mode": "brt",
+        "horizon": 2.0,
+        "dynamics": "dubins_3d",
+        "dynamics_params": {
+          "v": 1,
+          "wMax": 1,
+          "uMode": "max"
+        },
+        "solve_seconds": 3.706,
+        "solver_steps": 124,
+        "created": "2026-11-22T22:16:42",
+        "config": {
+          "grid_min": [
+            -6.0,
+            -6.0,
+            -3.141592653589793
+          ],
+          "grid_max": [
+            6.0,
+            6.0,
+            3.141592653589793
+          ],
+          "grid_points": [
+            241,
+            241,
+            60
+          ],
+          "periodic_dims": [
+            2
+          ],
+          "dynamics": "dubins_3d",
+          "dynamics_params": {
+            "v": 1,
+            "wMax": 1,
+            "uMode": "max"
+          },
+          "lookback_length": 2.0,
+          "t_step": 0.016,
+          "leaking_mode": "smallest",
+          "threshold": 1e-06,
+          "grow_within_step": false,
+          "cache_dir": "kernels",
+          "local_update_margin": 0,
+          "target_set_mode": "brt",
+          "local_update_impl": "hcl",
+          "name": "v0_dubins_3d"
+        }
+      },
+      "shape": [
+        241,
+        241,
+        1,
+        60
+      ],
+      "solve": {
+        "steps": 124,
+        "dt": 0.016145537253656736,
+        "horizon": 2.0,
+        "seconds": 2.355634875013493,
+        "dtype": "float32",
+        "xy_boundary": "sign_ghost",
+        "speed_boundary": "sign_ghost_global_LF",
+        "equal_steps": false
+      },
+      "comparison": {
+        "samples": 3484860,
+        "max_abs": 2.86102294921875e-06,
+        "mean_abs": 1.529563675717327e-08,
+        "min_difference": -2.86102294921875e-06,
+        "max_difference": 2.86102294921875e-06,
+        "miss": 0,
+        "extra": 0,
+        "miss_robust": 0,
+        "extra_robust": 0
+      },
+      "roi": {
+        "samples": 144060,
+        "max_abs": 4.76837158203125e-07,
+        "mean_abs": 2.583679936662975e-09,
+        "min_difference": -4.76837158203125e-07,
+        "max_difference": 4.76837158203125e-07,
+        "miss": 0,
+        "extra": 0,
+        "miss_robust": 0,
+        "extra_robust": 0
+      },
+      "speed_slices": {
+        "0": {
+          "samples": 144060,
+          "max_abs": 4.76837158203125e-07,
+          "mean_abs": 2.583679936662975e-09,
+          "min_difference": -4.76837158203125e-07,
+          "max_difference": 4.76837158203125e-07,
+          "miss": 0,
+          "extra": 0,
+          "miss_robust": 0,
+          "extra_robust": 0
+        }
+      }
+    },
+    {
+      "robot": "burger",
+      "mode": "speed_only",
+      "source": "../fast-brt/results/v0/v0_dubins_3d_linear_alpha20_low.npz",
+      "sha256": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+      "export_meta": {
+        "format": "fast_brt.v0",
+        "version": 1,
+        "alpha": 20.0,
+        "encoding": "linear",
+        "accuracy": "low",
+        "target_set_mode": "brt",
+        "horizon": 2.0,
+        "dynamics": "dubins_3d",
+        "dynamics_params": {
+          "v": 1,
+          "wMax": 1,
+          "uMode": "max"
+        },
+        "solve_seconds": 3.706,
+        "solver_steps": 124,
+        "created": "2026-11-22T22:16:42",
+        "config": {
+          "grid_min": [
+            -6.0,
+            -6.0,
+            -3.141592653589793
+          ],
+          "grid_max": [
+            6.0,
+            6.0,
+            3.141592653589793
+          ],
+          "grid_points": [
+            241,
+            241,
+            60
+          ],
+          "periodic_dims": [
+            2
+          ],
+          "dynamics": "dubins_3d",
+          "dynamics_params": {
+            "v": 1,
+            "wMax": 1,
+            "uMode": "max"
+          },
+          "lookback_length": 2.0,
+          "t_step": 0.016,
+          "leaking_mode": "smallest",
+          "threshold": 1e-06,
+          "grow_within_step": false,
+          "cache_dir": "kernels",
+          "local_update_margin": 0,
+          "target_set_mode": "brt",
+          "local_update_impl": "hcl",
+          "name": "v0_dubins_3d"
+        }
+      },
+      "shape": [
+        241,
+        241,
+        1,
+        60
+      ],
+      "solve": {
+        "steps": 124,
+        "dt": 0.016145537253656736,
+        "horizon": 2.0,
+        "seconds": 2.1025649580406025,
+        "dtype": "float32",
+        "xy_boundary": "sign_ghost",
+        "speed_boundary": "constrained",
+        "equal_steps": false
+      },
+      "comparison": {
+        "samples": 3484860,
+        "max_abs": 2.86102294921875e-06,
+        "mean_abs": 1.529563675717327e-08,
+        "min_difference": -2.86102294921875e-06,
+        "max_difference": 2.86102294921875e-06,
+        "miss": 0,
+        "extra": 0,
+        "miss_robust": 0,
+        "extra_robust": 0
+      },
+      "roi": {
+        "samples": 144060,
+        "max_abs": 4.76837158203125e-07,
+        "mean_abs": 2.583679936662975e-09,
+        "min_difference": -4.76837158203125e-07,
+        "max_difference": 4.76837158203125e-07,
+        "miss": 0,
+        "extra": 0,
+        "miss_robust": 0,
+        "extra_robust": 0
+      },
+      "speed_slices": {
+        "0": {
+          "samples": 144060,
+          "max_abs": 4.76837158203125e-07,
+          "mean_abs": 2.583679936662975e-09,
+          "min_difference": -4.76837158203125e-07,
+          "max_difference": 4.76837158203125e-07,
+          "miss": 0,
+          "extra": 0,
+          "miss_robust": 0,
+          "extra_robust": 0
+        }
+      }
+    },
+    {
+      "robot": "burger",
+      "mode": "reference",
+      "source": "../fast-brt/results/v0/v0_dubins_3d_linear_alpha20_low.npz",
+      "sha256": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+      "export_meta": {
+        "format": "fast_brt.v0",
+        "version": 1,
+        "alpha": 20.0,
+        "encoding": "linear",
+        "accuracy": "low",
+        "target_set_mode": "brt",
+        "horizon": 2.0,
+        "dynamics": "dubins_3d",
+        "dynamics_params": {
+          "v": 1,
+          "wMax": 1,
+          "uMode": "max"
+        },
+        "solve_seconds": 3.706,
+        "solver_steps": 124,
+        "created": "2026-11-22T22:16:42",
+        "config": {
+          "grid_min": [
+            -6.0,
+            -6.0,
+            -3.141592653589793
+          ],
+          "grid_max": [
+            6.0,
+            6.0,
+            3.141592653589793
+          ],
+          "grid_points": [
+            241,
+            241,
+            60
+          ],
+          "periodic_dims": [
+            2
+          ],
+          "dynamics": "dubins_3d",
+          "dynamics_params": {
+            "v": 1,
+            "wMax": 1,
+            "uMode": "max"
+          },
+          "lookback_length": 2.0,
+          "t_step": 0.016,
+          "leaking_mode": "smallest",
+          "threshold": 1e-06,
+          "grow_within_step": false,
+          "cache_dir": "kernels",
+          "local_update_margin": 0,
+          "target_set_mode": "brt",
+          "local_update_impl": "hcl",
+          "name": "v0_dubins_3d"
+        }
+      },
+      "shape": [
+        241,
+        241,
+        1,
+        60
+      ],
+      "solve": {
+        "steps": 124,
+        "dt": 0.016145537253656736,
+        "horizon": 2.0,
+        "seconds": 2.1826829169876873,
+        "dtype": "float32",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained",
+        "equal_steps": false
+      },
+      "comparison": {
+        "samples": 3484860,
+        "max_abs": 4.67265510559082,
+        "mean_abs": 0.027528701350092888,
+        "min_difference": -1.9073486328125e-06,
+        "max_difference": 4.67265510559082,
+        "miss": 0,
+        "extra": 0,
+        "miss_robust": 0,
+        "extra_robust": 0
+      },
+      "roi": {
+        "samples": 144060,
+        "max_abs": 4.76837158203125e-07,
+        "mean_abs": 2.583679936662975e-09,
+        "min_difference": -4.76837158203125e-07,
+        "max_difference": 4.76837158203125e-07,
+        "miss": 0,
+        "extra": 0,
+        "miss_robust": 0,
+        "extra_robust": 0
+      },
+      "speed_slices": {
+        "0": {
+          "samples": 144060,
+          "max_abs": 4.76837158203125e-07,
+          "mean_abs": 2.583679936662975e-09,
+          "min_difference": -4.76837158203125e-07,
+          "max_difference": 4.76837158203125e-07,
+          "miss": 0,
+          "extra": 0,
+          "miss_robust": 0,
+          "extra_robust": 0
+        }
+      }
+    }
+  ]
+}

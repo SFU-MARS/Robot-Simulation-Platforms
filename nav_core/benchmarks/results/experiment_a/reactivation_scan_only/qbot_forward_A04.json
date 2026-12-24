@@ -1,0 +1,94 @@
+{
+  "case": "qbot_forward_A04",
+  "date": "2026-12-22",
+  "grid": [
+    89,
+    89,
+    11,
+    30
+  ],
+  "sweep_budget": 8000,
+  "variants": [
+    {
+      "name": "queue_only",
+      "stats": {
+        "sweeps": 1457,
+        "point_updates": 130138834,
+        "initial_region": 412500,
+        "seconds": 6.263817166094668,
+        "converged": false,
+        "prioritized": 0,
+        "unique_nodes": null,
+        "queue_empty": true,
+        "residual_max": 0.009180068969726562,
+        "residual_above_tol": 41962,
+        "residual_checks": 1,
+        "residual_evaluations": 2265120,
+        "residual_seconds": 0.04406575008761138,
+        "reactivations": 0,
+        "stop_reason": "queue_empty_with_residual"
+      },
+      "wall_s": 6.366206709062681,
+      "independent_residual": {
+        "maximum": 0.009180068969726562,
+        "above_tol": 41962,
+        "fixed_bounds": [
+          -2.7242062091827393,
+          2.7242062091827393
+        ],
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "physical_reference": {
+        "miss": 371,
+        "extra": 7544
+      }
+    },
+    {
+      "name": "reactivation",
+      "stats": {
+        "sweeps": 1831,
+        "point_updates": 131721887,
+        "initial_region": 412500,
+        "seconds": 8.401899166987278,
+        "converged": true,
+        "prioritized": 0,
+        "unique_nodes": null,
+        "queue_empty": true,
+        "residual_max": 9.999051690101624e-05,
+        "residual_above_tol": 0,
+        "residual_checks": 40,
+        "residual_evaluations": 90604800,
+        "residual_seconds": 1.7419418311910704,
+        "reactivations": 39,
+        "stop_reason": "residual_tolerance"
+      },
+      "wall_s": 8.512949666939676,
+      "independent_residual": {
+        "maximum": 9.999051690101624e-05,
+        "above_tol": 0,
+        "fixed_bounds": [
+          -2.7242062091827393,
+          2.7242062091827393
+        ],
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "physical_reference": {
+        "miss": 369,
+        "extra": 7547
+      }
+    }
+  ],
+  "input_sha256": {
+    "outputs/experiment_a1_terminal_cap/qbot_forward_A04.npz": "31e35fd19f0029979b3a54226e5349dc9f96d663f16c585fcf235e4d397d7b0d",
+    "outputs/experiment_a1_overlay/qbot_forward_A04.npz": "90ff2d5736d7b236f7bbd7e2bdc309a9dcfdf8de6ef4e1a051f1d210b1897343"
+  },
+  "historical_arrays_unchanged": true,
+  "scope": "Same detected snapshot/terminal/grid/frozen values/global CFL. Physical-reference counts are approach-side discrete sample sign disagreements; no A2 rerun.",
+  "source_sha256": {
+    "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_reactivation.py": "17d75cbc50c7d6b2cde31a077b00e083e27ffc6352942e3199092c77fe1fe8a4",
+    "../fast-brt/fast_brt/corner.py": "3eeea410e2cfe5f542828d9d006fe5e171728b3e466f855490cb80cc69584b14",
+    "../fast-brt/fast_brt/corner_numba.py": "85658b5843d731ff2878cbc7807773e411b21772c93be8cc681734e3ebaac164",
+    "benchmarks/a1_terminal_cap.py": "dd6706997f5b05eea2dc19125f150cc4e6c74e485d893b50e69840e929cd02b3",
+    "benchmarks/a1_window_walkthrough.py": "47205ea7a3cc798fd973a8a035ad66274531f6a7fb120f300d65781d97b66a99"
+  }
+}

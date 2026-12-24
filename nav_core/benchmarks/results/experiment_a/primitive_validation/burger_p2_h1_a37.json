@@ -1,0 +1,71 @@
+{
+  "robot": "burger",
+  "angle": 37,
+  "level": 1,
+  "length": 1.0,
+  "grid": {
+    "shape": [
+      65,
+      65,
+      1,
+      48
+    ],
+    "dx": 0.10000000000000009,
+    "dtheta": 0.1308996938995747,
+    "speeds": [
+      1.0
+    ],
+    "half": 3.2,
+    "horizon": 1.0
+  },
+  "V0_solve": {
+    "steps": 35,
+    "dt": 0.02857142857142857,
+    "horizon": 1.0,
+    "seconds": 0.0758036250481382,
+    "dtype": "float64",
+    "xy_boundary": "terminal_dirichlet",
+    "speed_boundary": "constrained"
+  },
+  "direct_solve": {
+    "steps": 35,
+    "dt": 0.02857142857142857,
+    "horizon": 1.0,
+    "seconds": 0.06746812490746379,
+    "dtype": "float64",
+    "xy_boundary": "terminal_dirichlet",
+    "speed_boundary": "constrained"
+  },
+  "stationary_solve": {
+    "sweeps": 150,
+    "evaluations": 28576800,
+    "seconds": 0.32884541596286,
+    "residual_down": 6.981844435927087e-09,
+    "residual_F": 6.981844435927087e-09,
+    "residual_per_dt": 2.412178141307635e-07,
+    "converged": true,
+    "max_proposed_increase": 7.105427357601002e-15,
+    "minimum": -0.5,
+    "maximum": 19.54161658470114
+  },
+  "comparison": {
+    "samples": 57624,
+    "max_abs": 0.138473551265699,
+    "mean_abs": 0.008664063868318929,
+    "min_difference": -0.138473551265699,
+    "max_difference": 0.12125300042322468,
+    "miss": 84,
+    "extra": 258,
+    "miss_robust": 84,
+    "extra_robust": 258
+  },
+  "ordering": {
+    "min_U_minus_J": -0.17213695035690646,
+    "below_J_1e4": 5460,
+    "below_terminal_min": 0,
+    "min_terminal_grid": -0.5,
+    "min_terminal_continuous": -0.5,
+    "samples": 30000
+  },
+  "sampling": "Common XY [-1.2,1.2] step .05; theta 24; QBot v [.125,.5625,1]. No fallback. Ordering on native ROI after terminal cap, J tol 1e-8."
+}

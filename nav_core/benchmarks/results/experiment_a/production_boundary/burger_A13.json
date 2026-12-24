@@ -1,0 +1,304 @@
+{
+  "id": "burger_A13",
+  "robot": "burger",
+  "case": {
+    "id": "burger_A13",
+    "robot": "burger",
+    "world": "wall",
+    "room_half": 1.35,
+    "boxes": [
+      {
+        "center": [
+          0.014225396885618193,
+          -0.017432386051445866
+        ],
+        "half": [
+          0.21148020514992233,
+          0.022500000000000003
+        ],
+        "yaw": -2.4571518483042447
+      }
+    ],
+    "faces": [
+      [
+        [
+          0.08545134953758934,
+          0.22977803209283945
+        ],
+        [
+          -0.24224683521018095,
+          -0.03763439917023617
+        ],
+        [
+          -0.6322398615830307,
+          0.7747727133975939
+        ]
+      ]
+    ],
+    "focus": [
+      -0.0783977428362958,
+      0.09607181646130164
+    ],
+    "angle_deg": null,
+    "arm_m": 0.3845094639089497,
+    "rotation": 2.2552371320804454,
+    "approach": "direct",
+    "offset_deg": 5.456421316801391,
+    "start": [
+      -0.29643465659482027,
+      0.39365059272974656,
+      -0.8301199148814051
+    ],
+    "goal": [
+      0.6187256577054616,
+      -0.7817988262977902
+    ],
+    "scenario_seed": 4180387043,
+    "mppi_seed": 3395178487,
+    "lidar_seed": 213626485,
+    "attempt": 1,
+    "reference": [
+      4,
+      2,
+      2,
+      2,
+      3,
+      1,
+      2,
+      2,
+      1,
+      1,
+      2,
+      1,
+      2,
+      3,
+      1,
+      3,
+      1,
+      2,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      0
+    ],
+    "chord_clearance_m": -0.14511446246961052,
+    "reference_m": 1.6159606125589328
+  },
+  "grid": {
+    "shape": [
+      85,
+      85,
+      1,
+      30
+    ],
+    "lo": [
+      -4.983977428362958,
+      -3.2392818353869837,
+      -3.141592653589793
+    ],
+    "dx": [
+      0.1,
+      0.1,
+      0.20943951023931953
+    ],
+    "half": 4.2,
+    "physical_length_per_model": 0.1,
+    "dt": 0.032291073945695074,
+    "cfl": 0.8,
+    "center_weight_min": 0.3897825749027727,
+    "speeds": [
+      1
+    ],
+    "roi_half_model": 1.4
+  },
+  "rectangles": [
+    {
+      "center": [
+        -0.501231166646015,
+        0.6142292737592199
+      ],
+      "half_length": 2.114802051499223,
+      "half_width": 0.4472135954999579,
+      "beta": 0.6844408052855487
+    }
+  ],
+  "provenance": {
+    "date": "2026-12-23",
+    "sources": {
+      "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a_production_boundary.py": "e054869772e10d1cae4448ab6d289734b6ce1d8313eb01c320f8e5ae1116e9c2",
+      "../fast-brt/fast_brt/corner.py": "5defae82ae3bbfdd82598f79667b0b82e9c8e9f63517cd09b98de4fcce32f9e7",
+      "../fast-brt/fast_brt/corner_numba.py": "c56a4b3755efc2c6bc927befb179d06046a50a18e3f315091a52ac35a7789fd6",
+      "../fast-brt/fast_brt/theory_reference.py": "91bee53597fbba0185f6df8fc76ab77393436dbdacac38751c568d2ce4e8c582",
+      "../fast-brt/fast_brt/query.py": "541c697d440a7be03e58fc4f7abb1b3fbfa00e215ae34b368f36ce9ccd1f8b40",
+      "benchmarks/a_v0_reuse.py": "aea3379606e1c0f0fa51dc167d101934a68e3d63b11c8242fac9748ab8301f14"
+    },
+    "v0": {
+      "burger": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+      "qbot_forward": "6b534604ad63a957c468f84e3736562fb943c628185512ed87cc4cf1099a89c5"
+    }
+  },
+  "settings": {
+    "tolerance": 1e-06,
+    "max_sweeps": 30000,
+    "edge": 1,
+    "commit_small_changes": false,
+    "execution": "complete-domain active queue, all interior nodes seeded, exhaustive residual closure; float32 production"
+  },
+  "reference_stats": {
+    "sweeps": 147,
+    "evaluations": 30380490,
+    "seconds": 0.3975017500342801,
+    "residual_down": 7.881850869750906e-07,
+    "residual_F": 7.881850869750906e-07,
+    "residual_per_dt": 2.4408760399254807e-05,
+    "converged": true,
+    "max_proposed_increase": 7.105427357601002e-15,
+    "minimum": -1.9514480868490713,
+    "maximum": 26.427876407971052
+  },
+  "cases": [
+    {
+      "mode": "legacy",
+      "stats": {
+        "cold": {
+          "sweeps": 152,
+          "point_updates": 9151758,
+          "initial_region": 206670,
+          "seconds": 0.2634905830491334,
+          "converged": true,
+          "prioritized": 0,
+          "unique_nodes": null,
+          "queue_empty": true,
+          "residual_max": 9.98377799987793e-07,
+          "residual_above_tol": 0,
+          "residual_checks": 1,
+          "residual_evaluations": 206670,
+          "residual_seconds": 0.004093999974429607,
+          "reactivations": 0,
+          "stop_reason": "residual_tolerance",
+          "small_changes_committed": false,
+          "small_change_policy": "never"
+        },
+        "reuse": {
+          "sweeps": 234,
+          "point_updates": 12036625,
+          "initial_region": 206670,
+          "seconds": 0.3875365830026567,
+          "converged": true,
+          "prioritized": 0,
+          "unique_nodes": null,
+          "queue_empty": true,
+          "residual_max": 9.98377799987793e-07,
+          "residual_above_tol": 0,
+          "residual_checks": 1,
+          "residual_evaluations": 206670,
+          "residual_seconds": 0.0056072500301525,
+          "reactivations": 0,
+          "stop_reason": "residual_tolerance",
+          "small_changes_committed": false,
+          "small_change_policy": "never"
+        }
+      },
+      "residuals": {
+        "cold": {
+          "full_F": 9.98377799987793e-07,
+          "up": 0.0,
+          "down": 9.98377799987793e-07
+        },
+        "reuse": {
+          "full_F": 4.223176002502441,
+          "up": 4.223176002502441,
+          "down": 9.98377799987793e-07
+        }
+      },
+      "initializer_ordering": {
+        "min_U_minus_cold": -8.944272994995117,
+        "below_cold_1e4": 60177
+      },
+      "reuse_vs_cold": {
+        "interior": {
+          "samples": 206670,
+          "max_abs": 8.944272994995117,
+          "mean_abs": 1.4312013387680054,
+          "min_difference": -8.944272994995117,
+          "max_difference": 2.384185791015625e-06,
+          "miss": 0,
+          "extra": 265,
+          "reference_negative": 16226,
+          "sign_disagreement_reference_abs_max": 0.10749173909425735,
+          "reference_abs_quantiles": [
+            2.4825341896963506e-16,
+            0.006662581299431624,
+            0.07385390736162663,
+            0.738148593902588,
+            4.953831911087036,
+            25.798641204833984
+          ]
+        },
+        "roi": {
+          "samples": 23550,
+          "max_abs": 0.17642724514007568,
+          "mean_abs": 0.013246306218206882,
+          "min_difference": -0.17642724514007568,
+          "max_difference": 1.9073486328125e-06,
+          "miss": 0,
+          "extra": 61,
+          "reference_negative": 10278,
+          "sign_disagreement_reference_abs_max": 0.10749173909425735,
+          "reference_abs_quantiles": [
+            2.4825341896963506e-16,
+            0.0026056868955492973,
+            0.033361196517944336,
+            0.31052201986312866,
+            1.280660629272461,
+            6.25638484954834
+          ]
+        }
+      },
+      "cold_vs_reference": {
+        "samples": 206670,
+        "max_abs": 4.724586805338049e-05,
+        "mean_abs": 8.440888146403336e-06,
+        "min_difference": -9.433204652964378e-07,
+        "max_difference": 4.724586805338049e-05,
+        "miss": 1,
+        "extra": 0,
+        "reference_negative": 16227,
+        "sign_disagreement_reference_abs_max": 4.640271031973106e-06,
+        "reference_abs_quantiles": [
+          2.482534153247273e-16,
+          0.006658313007216738,
+          0.07385025993077497,
+          0.7381487206287805,
+          4.9538170060859095,
+          25.798641255400312
+        ]
+      },
+      "reuse_vs_reference": {
+        "samples": 206670,
+        "max_abs": 8.944272384669638,
+        "mean_abs": 1.4311931600903878,
+        "min_difference": -8.944272384669638,
+        "max_difference": 2.0138657228052637e-05,
+        "miss": 0,
+        "extra": 264,
+        "reference_negative": 16227,
+        "sign_disagreement_reference_abs_max": 0.10746958567326304,
+        "reference_abs_quantiles": [
+          2.482534153247273e-16,
+          0.006658313007216738,
+          0.07385025993077497,
+          0.7381487206287805,
+          4.9538170060859095,
+          25.798641255400312
+        ]
+      }
+    }
+  ],
+  "seconds": 1.0983536670682952
+}

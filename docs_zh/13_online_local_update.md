@@ -1,5 +1,22 @@
 # 13 在线修 leaking corner：稳态 local update
 
+**Initializer ordering：** [49 §9.5](49_theory_first_a1.md) 给出 common-grid/operator/boundary single-face construction 的归纳证明，并用四步实验隔离 spacing、phase、rotation 和 finite boundary。仅无 rotation、分辨率更细或 integer spacing ratio 都不够保证 `J_h<=U`。
+
+**Speed-boundary 选项（2026-12-23）：** `corner_speed_boundary="constrained"` 通过共同 window solver 入口传给 NumPy/Numba/packed 4D stencil，去掉 speed sign-ghost / initializer-dependent dissipation，在合法 speed endpoints 使用单侧更新；默认仍为 `"legacy"`。要求 maximizing control，grid speed endpoints 与 dynamics limits 一致。[49 §9.4](49_theory_first_a1.md) 将此修正与 actual-V₀ initializer incompatibility 分开，记录完整-domain A1 对照。这是 PDE 修改，不是新的 primitive interpolation。
+
+```python
+from nav_core.safety import make_filter
+
+gate = make_filter(profile, "hj_cbf", v0, corners=True,
+                   corner_speed_boundary="constrained")
+```
+
+**T0/T1/T2 reference 验证：** [49](49_theory_first_a1.md) 已补齐 operator/active-set 证明，完成 32 个静态 A1 cases 的 tolerance refinement 和 7 个 cases 的加严检查。结果支持给定完整 grid 上的离散理论；不能据此认证 production speed ghost、exported V₀ 或有限 windows。
+
+**当前实现（2026-12-22）：** 在构造 frozen nodes 和 4D bounds 前，window initializer 已改为 `W0=min(U_raw,ell)`。这修复上界 ordering，不证明原本尚未验证的 `J<=U_raw`。下方历史实验保留原 arrays；修改与配对 regression 见 [47](47_deployment_correctness.md)。
+
+**Stopping 后续进展：** [48](48_stopping_reactivation.md) 要求全窗 unfrozen downward residual 达标才设 `converged=True`，并在总 budget 内重新激活遗漏区域。保留原 initial pass；closure 阶段不提交小于等于 activation tolerance 的 proposal，使每次写入均触发邻居检查。下方 Jacobi 公式描述 proposal；历史结果使用旧 stopping rule。
+
 当前 candidate corners / local windows 的完整实现说明见 [46](46_candidate_windows.md)：包含配对、grouping、三种半径、seeds、冻结边界、stopping、查询以及残余 miss 的证据。
 
 **CFL 的直观含义。** CFL 全称是 **Courant–Friedrichs–Lewy condition（数值稳定性条件）**，限制显式 PDE 更新的步长，使信息传播与 grid、stencil 相容。一维网格间距 `dx=0.05 m`、传播速度 `1 m/s`、CFL factor `0.8` 时，步长为 `0.04 s`；下面的多维 HJ 公式还要叠加所有 state 方向的传播率。`0.8` 是无量纲系数。这里的步长是 pseudo-time，不是机器人 control period 或 solver 的 wall time。Global CFL 在一个 local window 内共用保守步长，Local CFL 使用依赖 state 的步长。两者都不表示地图大小或 sync / asynchronous 的执行方式；数值稳定性也不是闭环安全保证。
@@ -10,7 +27,7 @@
 
 ### 一个网格节点发生了什么？
 
-这里的时间是算法的**伪时间 pseudo-time**。每轮 sweep 让数值场向稳态靠近，机器人和 LiDAR 的物理时钟都不前进。初始场 `U` 来自本次重新放置的 primitives 的最小值。在一次 Jacobi sweep 内，所有节点都读取同一份旧场，单个节点的更新为
+这里的时间是算法的**伪时间 pseudo-time**。每轮 sweep 让数值场向稳态靠近，机器人和 LiDAR 的物理时钟都不前进。先查询本次重新放置的 primitive minimum `U_raw`；cold/active_set 模式再以 `W0=min(U_raw,ell)` 初始化。在一次 Jacobi sweep 内，所有节点都读取同一份旧场，单个节点的更新为
 
 ```text
 V_i(next) = min(V_i, l_i, V_i + dt_i * F_i(V))
@@ -121,11 +138,13 @@ V_BRT = max_u min_t ℓ(x(t))  ≤  min_t max_u ℓ(x(t)) = min_t V_BRS(t)
 2. 若 `W^k<=Z^k`，则 `W^(k+1)<=F(W^k)<=F(Z^k)=Z^(k+1)`。
 3. 因此每轮 `J<=W^k<=Z^k`，右侧趋向 J，夹逼给出 `W^k→J`。
 
-一个充分的 initialization 是：每个 `V_i=F_i^(N_i)(ell_i)`，其中 `F_i(W)=min(ell_i,S_h(W))` 使用相同 grid、传播算子与兼容边界，`N_i>=0` 为任意有限步数。由 `J<=ell_i`、`J=F(J)<=F_i(J)` 和单调性，得到 `J<=V_i<=ell_i`，故 `J<=min_i V_i<=ell`。**因此完全收敛的单面 fields 是一种充分构造，而非必要条件。** 若还满足 `F_i(V_i)=V_i`，可进一步推出 `F(U)<=U`，此时额外的 descending cap 不改变完整 F 迭代序列。
+一个充分的 initialization 是：每个 `V_i=F_i^(N_i)(ell_i)`，其中 `F_i(W)=min(ell_i,S_h(W))` 使用相同 grid、传播算子与兼容边界，`N_i>=0` 为任意有限步数。由 `J<=ell_i`、`J=F(J)<=F_i(J)` 和单调性，得到 `J<=V_i<=ell_i`，故 `J<=min_i V_i<=ell`。**因此完全收敛的单面 fields 是一种充分构造，而非必要条件。** 实际上，terminal-start 序列下降，所以有限 N_i 已满足 `F_i(V_i)<=V_i`。由每个 i 都有 `F(U)<=F_i(U)<=F_i(V_i)<=V_i`，得到 `F(U)<=U`；精确算术下额外的 descending cap 不改变完整 F 迭代序列。
 
 这里要补全旧表述的一个前提：只知道单面 field 是某个 fixed point，并不足以推出 `J<=V_i`；必须说明它来自兼容 terminal-start iteration 的解，或独立证明该 ordering。不能把 arbitrary fixed point 与所需 BRT reference 混为一谈。
 
 Active-set execution 还需保证初始遗漏节点已满足相应更新条件，dependency 改变后充分重新激活；非零阈值、冻结节点、有限窗口和 sweep cap 都需要另外检查。若 `J<=U<=ell` 没有建立，仅有 `G(W)=W` 只能推出 `F(W)>=W`，不能推出 `F(W)=W` 或 `W=J`。4D fixed derivative bounds 和 ghost boundary treatment 也须保留 order-preserving 性质。新的实际例子和 terminal/frozen 符号反例见 [46 §17](46_candidate_windows.md#theory-gaps)。
+
+明确的非负权重 reference operator 和 fair active-set convergence 证明见 [49 §§6–7](49_theory_first_a1.md)。后者的关键是：连续性与公平 reactivation 使下降极限 W* 满足 `W*<=F(W*)`；再由 `W*<=ell` 得到 `W*<=F^k(ell)->J`，结合下界 J 推出 `W*=J`。这要求相同完整 domain 和兼容 boundary。Offline reference 特意替换了 production speed ghost，不能视为已经认证 production 实现。
 
 原型（L 形凹角，101² × 48 网格，同一个求解器算的 V_i）：
 

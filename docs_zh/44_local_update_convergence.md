@@ -2,6 +2,8 @@
 
 更新：2026-12-20
 
+**后续进展：** [48](48_stopping_reactivation.md) 已用 residual-checked closure 替换下方旧 queue-only stopping rule。[49](49_theory_first_a1.md) 记录当前 theory-first 验证优先级与 production 4D boundary 的 continuity 反例。本篇数值结果仍保留为历史记录。
+
 本文区分 discrete convergence theorem、active-set 实现和 A1 停止条件诊断。本次不改变 solver defaults，也不覆盖已冻结的 A1/A2 结果。
 
 ## `S_h(W)` 具体计算什么
@@ -42,7 +44,7 @@ G_\ell(W)=\min(W,F_\ell(W)).
 
 对于同一个下降迭代，`W_early >= W_late`，因此继续迭代只能扩大预测的 unsafe set。过早停止不能解释 stationary calculation 为何可能比 primitive export 时刻的 finite-horizon reference 得到更大的 BRT；两者的目标本身不同。较小的 downward residual 也无法纠正已经偏低的 initializer。
 
-## 当前停止条件
+## Residual closure 之前的历史停止条件
 
 Queue 为空，或者达到 `max_sweeps`，就停止。节点即使只有很小的变化也会被写入；只有变化超过 `tol=1e-4`，才会重新激活它自身和 stencil neighbors。本研究通常使用 Burger 2,000 sweeps、forward-only QBot 8,000 sweeps 的上限。
 

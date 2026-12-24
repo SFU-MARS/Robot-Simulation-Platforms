@@ -109,7 +109,7 @@ def generate_launch_description():
         ("robot", "burger"),
         ("world", ""), ("x_pose", ""), ("y_pose", ""), ("yaw_pose", ""),   # "": the robot's defaults
         ("goal", ""), ("goal_radius", ""),
-        ("nominal", "mppi"), ("filter", "hj_backup"), ("unknown", "occupied"), ("primitives", "faces"), ("v0", ""),
+        ("nominal", "mppi"), ("filter", "hj_backup"), ("unknown", "free"), ("primitives", "faces"), ("v0", ""),
         ("face_tol_cells", "0.0"), ("short_face_support", "false"),
         ("corners", "auto"), ("corner_mode", "thread"), ("corner_queue", "fifo"),
         ("corner_grouping", "cover"), ("cbf_monitor", "false"), ("margin", "-1.0"),

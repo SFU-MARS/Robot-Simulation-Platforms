@@ -36,6 +36,34 @@ PILLAR = World(ROOM + [Box((0.0, 0.0), (0.1, 0.1))])
 AROUND = [(0.5, 0.5, 0.0), (-0.5, -0.5, 0.0), (0.5, -0.5, 0.0), (-0.5, 0.5, 0.0)]
 
 
+@pytest.mark.parametrize("boxes", [[], [Box((0.3, 0.0), (0.025, 0.2))]])
+def test_default_free_omits_frontiers_without_erasing_observations(boxes, fake_v0):
+    from nav_core.mapping import UNKNOWN
+    from nav_core.safety import HJFilter
+    p = load_profile("burger")
+    grid = OccupancyGrid((-1., -1.), (2., 2.), .02)
+    state = np.array([0., 0., 0.])
+    angles = np.arange(720) * 2 * np.pi / 720
+    grid.integrate_scan(state, angles, World(boxes).raycast(state[:2], angles, .6), .6)
+    evidence = grid.state().copy()
+    assert np.any(evidence == UNKNOWN)
+    default = HJFilter(p, fake_v0, corners=False)
+    conservative = HJFilter(p, fake_v0, corners=False, unknown="occupied")
+    free_scene = default.scene(state, grid)
+    occupied_scene = conservative.scene(state, grid)
+    assert default.unknown == "free"
+    n = default._n_obstacle_faces
+    assert n == conservative._n_obstacle_faces
+    assert (n > 0) == bool(boxes)
+    assert len(free_scene.faces) == n < len(occupied_scene.faces)
+    for field in ("center", "beta", "length", "half_len", "half_wid", "collapse", "shift"):
+        np.testing.assert_array_equal(getattr(free_scene.faces, field),
+                                      getattr(occupied_scene.faces, field)[:n])
+    np.testing.assert_array_equal(grid.state(), evidence)
+    default.close()
+    conservative.close()
+
+
 def test_free_region_returns_free_standing_obstacles():
     p, g = scanned(PILLAR, AROUND)
     poly, holes = free_region(g, (0.5, 0.5), footprint_radius=0.05)
@@ -406,7 +434,10 @@ def test_modelled_solve_time_is_reproducible(v0):
             periods += 1
         w = gate.corner_windows(faces, xy)[0]
         a, b, c = SOLVE_TIME_MODEL["dubins3d"]
-        model = scale * (a * w.stats.point_updates + b * float(np.prod(w.grid.shape)) + c)
+        model = scale * (a * (w.stats.point_updates + w.stats.residual_evaluations)
+                         + b * float(np.prod(w.grid.shape)) + c)
+        assert w.stats.residual_evaluations > 0
+        assert gate.corner_residual_evaluations == w.stats.residual_evaluations
         assert gate.corner_delay_seconds == pytest.approx(model)
         return periods, model
 

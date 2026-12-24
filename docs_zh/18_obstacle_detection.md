@@ -1,5 +1,10 @@
 # 18 从 Occupancy Grid 到 Obstacle Faces（含 Frontier）
 
+**Unknown policy 更新（2026-12-23）：默认 `unknown=free`。** Python safety-filter API、`run_sim.py`、ROS2 node/launch 和新的 detection-A1 runner 使用 free；occupancy map 仍保留 UNKNOWN，只有已检测的 obstacle faces 进入默认 primitive/BRT。Frontier 只表示 observation boundary，不自动作为 physical obstacle。MPPI 本来就把 unknown 当作可通行。Free 不是“未知区域已证明安全”；需要在后续 A2 中检查 sensing range、occlusion 和 dynamics 的组合。`--unknown occupied` 仍可显式选择保守策略。Frozen `benchmarks/study.yaml` 与既有 scenario manifests 保留显式 occupied 以复现旧结果；新的 A1 runner 在相同 cases 上显式 override policy 并写入独立目录。
+
+
+**阅读范围：** 本篇讲 LiDAR / occupancy 到 faces 的 detection，不包含完整 PDE 求解过程。Candidate / window / seed 构造见 [46](46_candidate_windows.md)，原始 seed pass 和 stopping / reactivation 见 [48](48_stopping_reactivation.md)。当前优先执行的静态 theory-first A1 验证协议见 [49](49_theory_first_a1.md)。
+
 2026-11-30。本文解释 navigation 如何把累积的 LiDAR 地图转换成 safety filter 使用的直线 `faces`。重点是建立直觉：代码到底输出了什么、三种边界有什么区别，以及 face length 为什么通常会偏长。
 
 更完整的数学定义见 [03 §3.0](03_mapping.md)。对应代码主要在：

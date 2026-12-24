@@ -116,7 +116,7 @@ def main():
     ap.add_argument("--filter", default="hj_backup", choices=["none", "backup", "hj", "hj_backup", "hj_cbf"],
                     help="backup: the backup filter; hj: the classic HJ filter; hj_backup: HJ, with the backup filter "
                          "as a safety net (all need the profile's V0 file)")
-    ap.add_argument("--unknown", default="occupied", choices=["occupied", "free"],
+    ap.add_argument("--unknown", default="free", choices=["occupied", "free"],
                     help="filter: treat unknown space as occupied (frontier edges are obstacles) or free")
     ap.add_argument("--corner-warm", choices=["active_set", "cold", "value"], default="active_set",
                     help="initialization when the chosen filter uses corner repair")

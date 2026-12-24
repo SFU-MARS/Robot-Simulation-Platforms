@@ -1,0 +1,102 @@
+{
+  "robot": "qbot_forward",
+  "date": "2026-12-23",
+  "method": "upward from actual cached union; exact outward supersolution check",
+  "inputs": "U, ell, stored operator and boundary only; no direct or joint reference input",
+  "trace": [
+    {
+      "sweeps": 1,
+      "seconds": 0.2474282500334084,
+      "certified": false,
+      "positive_residual": 0.013533353698173767,
+      "violating_nodes": 181020
+    },
+    {
+      "sweeps": 8,
+      "seconds": 1.2008896250044927,
+      "certified": false,
+      "positive_residual": 0.00378212665081884,
+      "violating_nodes": 206563
+    },
+    {
+      "sweeps": 32,
+      "seconds": 4.24386058410164,
+      "certified": false,
+      "positive_residual": 0.0006070443142320858,
+      "violating_nodes": 232932
+    },
+    {
+      "sweeps": 128,
+      "seconds": 15.83986245910637,
+      "certified": false,
+      "positive_residual": 3.1053585434870357e-05,
+      "violating_nodes": 237434
+    },
+    {
+      "sweeps": 256,
+      "seconds": 31.374412334058434,
+      "certified": false,
+      "positive_residual": 6.705481064017693e-07,
+      "violating_nodes": 224605
+    },
+    {
+      "sweeps": 512,
+      "seconds": 62.568571125972085,
+      "certified": false,
+      "positive_residual": 2.0750207108122254e-11,
+      "violating_nodes": 108494
+    },
+    {
+      "sweeps": 836,
+      "seconds": 102.04110254195984,
+      "certified": true,
+      "positive_residual": 0.0,
+      "violating_nodes": 0
+    }
+  ],
+  "source": {
+    "contract_sha256": "0f6df558cdbf4dd963732ebc97bd5004dd431b53f30261149259633ffc3b8215",
+    "arrays_sha256": "3931ebc1ada52b5d56266cbafcd808d5492886c82994865330825cd8dea75d5b",
+    "code": {
+      "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/primitive_upward_certificate.py": "fb377d45dbf1622199b4dee1a3608d116a90ccbd3d1b51aede2c5a130e4e1664",
+      "../fast-brt/fast_brt/initializer_certificate.py": "9a0be688a6d17fabdc06ce41ccbb5a4d8021cf4e3b29ca1c428bd616c53d332f",
+      "../fast-brt/fast_brt/upper_envelope.py": "ed35b78352869d70a8eb3cc0fff4a13976971ada07ce4025a5d0e9d54fea22d2",
+      "../fast-brt/fast_brt/theory_reference.py": "91bee53597fbba0185f6df8fc76ab77393436dbdacac38751c568d2ce4e8c582"
+    }
+  },
+  "max_correction": 0.08123823202108699,
+  "mean_correction": 0.00020734828518637633,
+  "unchanged_fraction_1e6": 0.9399921654215283,
+  "exact_unchanged_fraction": 0.7110347239710121,
+  "vs_reference": {
+    "max_abs": 0.8293406641909316,
+    "mean_abs": 0.009597100866000229,
+    "max_lower_gap": 0.0,
+    "below_1e6": 0,
+    "miss": 15198,
+    "extra": 0
+  },
+  "below_reference_lower_max": 0.0,
+  "joint_update": {
+    "solve": {
+      "sweeps": 1207,
+      "evaluations": 4313697300,
+      "seconds": 51.751138666062616,
+      "residual_down": 9.353517960164481e-12,
+      "residual_F": 9.353517960164481e-12,
+      "residual_per_dt": 1.1693685402876117e-09,
+      "converged": true,
+      "max_proposed_increase": 2.6645352591003757e-15,
+      "minimum": -0.5,
+      "maximum": 4.866563145999496
+    },
+    "error": {
+      "max_abs": 2.1280199824502688e-11,
+      "mean_abs": 4.562659795357406e-15,
+      "max_lower_gap": 5.171751915611367e-12,
+      "below_1e6": 0,
+      "miss": 0,
+      "extra": 0
+    }
+  }
+}

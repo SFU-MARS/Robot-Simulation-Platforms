@@ -1,6 +1,113 @@
 # Experiment A1 — Geometry 与 BRT 图集
 
+<!-- DETECTION_FREE_GALLERY_START -->
+## 当前图集：unknown=free: detection + complete max/min update
+
+**进度：32/32 已完成，31 个通过 solver 验收，0 个待完成。** Practical agreement：32/32；采用本轮结果观察后确定的 max discrepancy ≤ 1e-3、miss=extra=0，并要求 max certificate 通过。 A11 的 4.51e-4 是与尚未收敛的 upper reference iterate 的差异；reference bracket 仍为 0.755，不能当成到 fixed J_h 的误差界。 未通过（不能声称收敛）：qbot_forward_A11.
+
+本节链接是新 solver 重新计算的结果，不是给历史图换标签。完整流程和验收见 [49 §9.11](49_theory_first_a1.md)。
+
+主流程现已与 physical diagnostics 拆分；后续 solver-only cases 不等待 physical PDE，也不伪造 physical overlay。已有 diagnostics 保留其独立验收状态。
+
+| Dynamics | Completed / 16 | Passed | Max error | Final miss / extra |
+|---|---:|---:|---:|---:|
+| Burger | 16 / 16 | 16 | 1.42e-10 | 0 / 0 |
+| forward-only QBot | 16 / 16 | 15 | 0.000451 | 0 / 0 |
+
+四图：A physical scene；B true/detected C-space geometry；C terminal-capped primitive union；D complete max/min update。沿用配色：橙色 detected boundaries，灰色 frontier（只标观测边界，不进入 BRT），紫色 method zero contour，teal 虚线 **stationary physical numerical reference**。B–D 同一 world-coordinate Detail view，图中明确 nearest grid heading/speed；与 actual initial state 可能略有差异，部分 Burger initial positions 在 archived PDE domain 外，仅在 A 图完整标出。
+
+图中 physical reference 的 geometry / encoding / boundary 数值不同。是否算对要看 same-detected-geometry reference 的验收；不要把紫色未覆盖 teal 的所有区域都解释成 PDE 未收敛。旧图的 finite-horizon reference 和 window solver 保留在下面的历史部分。
+
+**未通过独立收敛验收的 physical reference 已隐藏，并在图内注明 `Physical overlay WITHHELD`。Method field 和 same-geometry solver 验收不受影响；完整验收状态见 [49](49_theory_first_a1.md)。**
+
+| Case | Burger: max error / figure | forward-only QBot: max error / figure |
+|---|---|---|
+| A01 | [6.94e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A01.png) | [3.98e-10](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A01.png) |
+| A02 | [4.67e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A02.png) | [1.55e-09](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A02.png) |
+| A03 | [5.66e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A03.png) | [5.93e-10](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A03.png) |
+| A04 | [5.81e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A04.png) | [4.73e-10](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A04.png) |
+| A05 | [3.96e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A05.png) | [1.4e-09](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A05.png) |
+| A06 | [6.19e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A06.png) | [1.25e-09](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A06.png) |
+| A07 | [6.24e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A07.png) | [1.56e-09](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A07.png) |
+| A08 | [3.91e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A08.png) | [6.85e-10](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A08.png) |
+| A09 | [3.8e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A09.png) | [5.93e-10](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A09.png) |
+| A10 | [3.79e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A10.png) | [5.68e-10](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A10.png) |
+| A11 | [3.47e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A11.png) | [0.000451](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A11.png) **practical only** |
+| A12 | [4.63e-12](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A12.png) | [1.02e-09](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A12.png) |
+| A13 | [4.02e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A13.png) | [9.32e-10](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A13.png) |
+| A14 | [4.38e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A14.png) | [1.44e-09](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A14.png) |
+| A15 | [1.42e-10](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A15.png) | [4.68e-10](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A15.png) |
+| A16 | [7.22e-12](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A16.png) | [1.58e-09](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A16.png) |
+
+![burger_A09](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A09.png)
+
+![burger_A15](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A15.png)
+
+![qbot_forward_A04](../nav_core/benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A04.png)
+
+[All completed cases](../nav_core/benchmarks/results/experiment_a/a1_detection_free/published_summary.json) · [Aggregate](../nav_core/benchmarks/results/experiment_a/a1_detection_free/aggregate.json) · [Physical-free slices](../nav_core/benchmarks/results/experiment_a/a1_detection_free/physical_free_slice_comparison.json)
+
+## 以下为历史 gallery（原文与旧图保留）
+<!-- DETECTION_FREE_GALLERY_END -->
+
+<!-- DETECTION_GALLERY_START -->
+**Occupied baseline 状态补充：** Burger 16/16 已通过；QBot A01–A04 的 descending update 已触及 30,000 sweeps 上限但未收敛，references 仍在计算。不是“只剩等待就已经通过”，也不证明 theory 不收敛；它说明目前的 iteration budget 不足以完成这组实际离散问题。Frontier 是否是主要原因需要和 free 组配对检查。
+
+| Case | Descending sweeps | Full F residual | Converged |
+|---|---:|---:|---|
+| qbot_forward_A01 | 30000 | 3.7871284e-06 | False |
+| qbot_forward_A02 | 30000 | 3.6834947e-06 | False |
+| qbot_forward_A03 | 30000 | 3.3510025e-06 | False |
+| qbot_forward_A04 | 30000 | 3.9139592e-06 | False |
+
+## Occupied baseline：Frozen detection + complete max/min update
+
+**进度：16/32 已完成，16 个通过 solver 验收，16 个待完成。** QBot 完整求解仍在运行；不能把 pending cases 算作通过。这个区域由 batch publisher 随结果更新。
+
+本节链接是新 solver 重新计算的结果，不是给历史图换标签。完整流程和验收见 [49 §9.10](49_theory_first_a1.md)。
+
+| Dynamics | Completed / 16 | Passed | Max error | Final miss / extra |
+|---|---:|---:|---:|---:|
+| Burger | 16 / 16 | 16 | 1.1e-10 | 0 / 0 |
+| forward-only QBot | 0 / 16 | Pending | — | — |
+
+四图：A physical scene；B true/detected C-space geometry；C terminal-capped primitive union；D complete max/min update。沿用配色：橙色 detected boundaries，灰色 frontier，紫色 method zero contour，teal 虚线 **stationary physical numerical reference**。B–D 同一 world-coordinate Detail view，图中明确 nearest grid heading/speed；与 actual initial state 可能略有差异，部分 Burger initial positions 在 archived PDE domain 外，仅在 A 图完整标出。
+
+图中 physical reference 的 geometry / encoding / boundary 数值不同。是否算对要看 same-detected-geometry reference 的验收；不要把紫色未覆盖 teal 的所有区域都解释成 PDE 未收敛。旧图的 finite-horizon reference 和 window solver 保留在下面的历史部分。
+
+| Case | Burger: max error / figure | forward-only QBot: max error / figure |
+|---|---|---|
+| A01 | [5.77e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A01.png) | Pending |
+| A02 | [5.52e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A02.png) | Pending |
+| A03 | [5.87e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A03.png) | Pending |
+| A04 | [5.03e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A04.png) | Pending |
+| A05 | [8.45e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A05.png) | Pending |
+| A06 | [7.03e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A06.png) | Pending |
+| A07 | [6.24e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A07.png) | Pending |
+| A08 | [3.89e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A08.png) | Pending |
+| A09 | [5.4e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A09.png) | Pending |
+| A10 | [5.79e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A10.png) | Pending |
+| A11 | [3.17e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A11.png) | Pending |
+| A12 | [5.12e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A12.png) | Pending |
+| A13 | [6.74e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A13.png) | Pending |
+| A14 | [1.1e-10](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A14.png) | Pending |
+| A15 | [7.61e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A15.png) | Pending |
+| A16 | [4.46e-11](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A16.png) | Pending |
+
+![burger_A09](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A09.png)
+
+![burger_A15](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/burger_A15.png)
+
+[All completed cases](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/published_summary.json) · [Aggregate](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/aggregate.json) · [Physical-free slices](../nav_core/benchmarks/results/experiment_a/a1_detection_certificate/physical_free_slice_comparison.json)
+
+## 以下为历史 gallery（原文与旧图保留）
+<!-- DETECTION_GALLERY_END -->
+
+**2026-12-23 theory-stage 更新：** [49 §9.9](49_theory_first_a1.md) 已记录新的 32/32 actual-V₀ max/min convergence 验证和全部 case figures。新测试冻结 ideal represented geometry；本 gallery 保留原 detection / geometry provenance，不把历史图重新标注为新 solver 的结果。
+
 更新：2026-12-21
+
+**结果 provenance：** 本图集保留 terminal-cap 修复前的归档 fields。初始化修复及新的四例/A15 对照单独记录在 [47 Deployment correctness](47_deployment_correctness.md)；不能把本图集视作修复后的 benchmark。
 
 本图集包含 **16 个冻结 cases × 2 种 dynamics = 32 张四图 figures**：Burger 与 forward-only QBot 各 16 张。全部采用已确认的四图布局，用 **initial-scan detected geometry** 重新计算 primitive-union BRT 与 local-update BRT，并在两者上叠加同一份 physical-obstacle numerical reference。
 
@@ -106,7 +213,7 @@ export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache XDG_CACHE_HOME=/private/tmp/rsp-f
 
 <a id="burger-a01"></a>
 
-## Burger A01
+## 历史结果 — Burger A01
 
 `L, angle=74.1°` · initial `(x, y)=(-0.318, -0.525) m`, `heading=58.5°`, `speed=0.100 m/s`.
 
@@ -118,7 +225,7 @@ Initial scan 检出 **7** 个 obstacle faces；local-update windows：**5**；qu
 
 <a id="burger-a02"></a>
 
-## Burger A02
+## 历史结果 — Burger A02
 
 `L, angle=70.0°` · initial `(x, y)=(-0.735, -0.280) m`, `heading=0.3°`, `speed=0.100 m/s`.
 
@@ -130,7 +237,7 @@ Initial scan 检出 **6** 个 obstacle faces；local-update windows：**4**；qu
 
 <a id="burger-a03"></a>
 
-## Burger A03
+## 历史结果 — Burger A03
 
 `L, angle=64.7°` · initial `(x, y)=(0.667, -0.512) m`, `heading=146.4°`, `speed=0.100 m/s`.
 
@@ -142,7 +249,7 @@ Initial scan 检出 **6** 个 obstacle faces；local-update windows：**4**；qu
 
 <a id="burger-a04"></a>
 
-## Burger A04
+## 历史结果 — Burger A04
 
 `L, angle=79.5°` · initial `(x, y)=(0.615, 0.765) m`, `heading=-97.0°`, `speed=0.100 m/s`.
 
@@ -154,7 +261,7 @@ Initial scan 检出 **6** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="burger-a05"></a>
 
-## Burger A05
+## 历史结果 — Burger A05
 
 `L, angle=91.5°` · initial `(x, y)=(-0.445, 0.432) m`, `heading=-12.4°`, `speed=0.100 m/s`.
 
@@ -166,7 +273,7 @@ Initial scan 检出 **2** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="burger-a06"></a>
 
-## Burger A06
+## 历史结果 — Burger A06
 
 `L, angle=81.3°` · initial `(x, y)=(0.178, 0.690) m`, `heading=-99.9°`, `speed=0.100 m/s`.
 
@@ -178,7 +285,7 @@ Initial scan 检出 **5** 个 obstacle faces；local-update windows：**3**；qu
 
 <a id="burger-a07"></a>
 
-## Burger A07
+## 历史结果 — Burger A07
 
 `L, angle=89.0°` · initial `(x, y)=(0.491, -0.687) m`, `heading=111.7°`, `speed=0.100 m/s`.
 
@@ -190,7 +297,7 @@ Initial scan 检出 **5** 个 obstacle faces；local-update windows：**3**；qu
 
 <a id="burger-a08"></a>
 
-## Burger A08
+## 历史结果 — Burger A08
 
 `L, angle=96.5°` · initial `(x, y)=(0.005, -0.999) m`, `heading=84.3°`, `speed=0.100 m/s`.
 
@@ -202,7 +309,7 @@ Initial scan 检出 **3** 个 obstacle faces；local-update windows：**0**；qu
 
 <a id="burger-a09"></a>
 
-## Burger A09
+## 历史结果 — Burger A09
 
 `L, angle=119.6°` · initial `(x, y)=(0.338, 0.483) m`, `heading=-134.3°`, `speed=0.100 m/s`.
 
@@ -214,7 +321,7 @@ Initial scan 检出 **2** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="burger-a10"></a>
 
-## Burger A10
+## 历史结果 — Burger A10
 
 `L, angle=102.7°` · initial `(x, y)=(0.338, -0.559) m`, `heading=90.3°`, `speed=0.100 m/s`.
 
@@ -226,7 +333,7 @@ Initial scan 检出 **4** 个 obstacle faces；local-update windows：**2**；qu
 
 <a id="burger-a11"></a>
 
-## Burger A11
+## 历史结果 — Burger A11
 
 `L, angle=106.0°` · initial `(x, y)=(0.147, 0.894) m`, `heading=-91.2°`, `speed=0.100 m/s`.
 
@@ -238,7 +345,7 @@ Initial scan 检出 **4** 个 obstacle faces；local-update windows：**0**；qu
 
 <a id="burger-a12"></a>
 
-## Burger A12
+## 历史结果 — Burger A12
 
 `L, angle=111.5°` · initial `(x, y)=(-1.040, -0.079) m`, `heading=16.7°`, `speed=0.100 m/s`.
 
@@ -250,7 +357,7 @@ Initial scan 检出 **1** 个 obstacle faces；local-update windows：**0**；qu
 
 <a id="burger-a13"></a>
 
-## Burger A13
+## 历史结果 — Burger A13
 
 `wall` · initial `(x, y)=(-0.296, 0.394) m`, `heading=-47.6°`, `speed=0.100 m/s`.
 
@@ -262,7 +369,7 @@ Initial scan 检出 **2** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="burger-a14"></a>
 
-## Burger A14
+## 历史结果 — Burger A14
 
 `convex` · initial `(x, y)=(0.004, 0.695) m`, `heading=-89.3°`, `speed=0.100 m/s`.
 
@@ -274,7 +381,7 @@ Initial scan 检出 **3** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="burger-a15"></a>
 
-## Burger A15
+## 历史结果 — Burger A15
 
 
 **A15 诊断补充：** initial snapshot 的窄口包含 frontier 与入口 fitting 两种贡献；追加 observation 后还发现 local-grid numerical conservativeness 可真正封住 fixed-heading slice。[查看可行 witness 与 resolution 对照](45_a1_reference_audit.md#burger-a15-audit)。
@@ -290,7 +397,7 @@ Initial scan 检出 **6** 个 obstacle faces；local-update windows：**3**；qu
 
 <a id="burger-a16"></a>
 
-## Burger A16
+## 历史结果 — Burger A16
 
 `separated` · initial `(x, y)=(-0.679, -0.804) m`, `heading=42.5°`, `speed=0.100 m/s`.
 
@@ -302,7 +409,7 @@ Initial scan 检出 **2** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a01"></a>
 
-## forward-only QBot A01
+## 历史结果 — forward-only QBot A01
 
 `L, angle=74.7°` · initial `(x, y)=(2.302, 0.080) m`, `heading=-180.0°`, `speed=0.116 m/s`.
 
@@ -314,7 +421,7 @@ Initial scan 检出 **6** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a02"></a>
 
-## forward-only QBot A02
+## 历史结果 — forward-only QBot A02
 
 `L, angle=69.1°` · initial `(x, y)=(-1.738, -1.305) m`, `heading=7.8°`, `speed=0.402 m/s`.
 
@@ -326,7 +433,7 @@ Initial scan 检出 **8** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a03"></a>
 
-## forward-only QBot A03
+## 历史结果 — forward-only QBot A03
 
 `L, angle=64.2°` · initial `(x, y)=(-0.101, 2.294) m`, `heading=-83.8°`, `speed=0.539 m/s`.
 
@@ -338,7 +445,7 @@ Initial scan 检出 **5** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a04"></a>
 
-## forward-only QBot A04
+## 历史结果 — forward-only QBot A04
 
 `L, angle=77.9°` · initial `(x, y)=(-0.932, 1.423) m`, `heading=-22.6°`, `speed=0.669 m/s`.
 
@@ -350,7 +457,7 @@ Initial scan 检出 **6** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a05"></a>
 
-## forward-only QBot A05
+## 历史结果 — forward-only QBot A05
 
 `L, angle=94.4°` · initial `(x, y)=(-1.717, -0.106) m`, `heading=30.4°`, `speed=0.111 m/s`.
 
@@ -362,7 +469,7 @@ Initial scan 检出 **4** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a06"></a>
 
-## forward-only QBot A06
+## 历史结果 — forward-only QBot A06
 
 `L, angle=84.8°` · initial `(x, y)=(-1.501, -1.827) m`, `heading=55.2°`, `speed=0.392 m/s`.
 
@@ -374,7 +481,7 @@ Initial scan 检出 **5** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a07"></a>
 
-## forward-only QBot A07
+## 历史结果 — forward-only QBot A07
 
 `L, angle=85.7°` · initial `(x, y)=(0.101, -1.384) m`, `heading=74.2°`, `speed=0.532 m/s`.
 
@@ -386,7 +493,7 @@ Initial scan 检出 **4** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a08"></a>
 
-## forward-only QBot A08
+## 历史结果 — forward-only QBot A08
 
 `L, angle=95.1°` · initial `(x, y)=(1.753, 0.777) m`, `heading=-160.5°`, `speed=0.657 m/s`.
 
@@ -398,7 +505,7 @@ Initial scan 检出 **3** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a09"></a>
 
-## forward-only QBot A09
+## 历史结果 — forward-only QBot A09
 
 `L, angle=116.8°` · initial `(x, y)=(-0.057, 1.724) m`, `heading=-92.9°`, `speed=0.235 m/s`.
 
@@ -410,7 +517,7 @@ Initial scan 检出 **5** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a10"></a>
 
-## forward-only QBot A10
+## 历史结果 — forward-only QBot A10
 
 `L, angle=103.6°` · initial `(x, y)=(2.302, -0.663) m`, `heading=130.1°`, `speed=0.438 m/s`.
 
@@ -422,7 +529,7 @@ Initial scan 检出 **4** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a11"></a>
 
-## forward-only QBot A11
+## 历史结果 — forward-only QBot A11
 
 `L, angle=109.9°` · initial `(x, y)=(1.412, -1.613) m`, `heading=135.0°`, `speed=0.463 m/s`.
 
@@ -434,7 +541,7 @@ Initial scan 检出 **4** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a12"></a>
 
-## forward-only QBot A12
+## 历史结果 — forward-only QBot A12
 
 `L, angle=112.9°` · initial `(x, y)=(0.100, -1.841) m`, `heading=125.4°`, `speed=0.725 m/s`.
 
@@ -446,7 +553,7 @@ Initial scan 检出 **5** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a13"></a>
 
-## forward-only QBot A13
+## 历史结果 — forward-only QBot A13
 
 `wall` · initial `(x, y)=(1.655, -0.428) m`, `heading=166.1°`, `speed=0.112 m/s`.
 
@@ -458,7 +565,7 @@ Initial scan 检出 **2** 个 obstacle faces；local-update windows：**0**；qu
 
 <a id="qbot-forward-a14"></a>
 
-## forward-only QBot A14
+## 历史结果 — forward-only QBot A14
 
 `convex` · initial `(x, y)=(-1.163, -1.251) m`, `heading=50.3°`, `speed=0.427 m/s`.
 
@@ -470,7 +577,7 @@ Initial scan 检出 **4** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a15"></a>
 
-## forward-only QBot A15
+## 历史结果 — forward-only QBot A15
 
 `corridor` · initial `(x, y)=(1.983, -0.601) m`, `heading=156.4°`, `speed=0.546 m/s`.
 
@@ -482,11 +589,25 @@ Initial scan 检出 **8** 个 obstacle faces；local-update windows：**1**；qu
 
 <a id="qbot-forward-a16"></a>
 
-## forward-only QBot A16
+## 历史结果 — forward-only QBot A16
 
 `separated` · initial `(x, y)=(1.437, -1.443) m`, `heading=128.1°`, `speed=0.759 m/s`.
 
 Initial scan 检出 **6** 个 obstacle faces；local-update windows：**1**；queue-empty windows：**1/1**。
+
+**此图是历史 `unknown=occupied` + 旧 local-window solver 的结果，不是当前 `unknown=free` + max/min complete update。** D 只记录 1 个窗口 queue empty，不是新的 complete-domain convergence certificate。Teal 虚线/浅蓝区域来自完整 physical obstacles 的 finite-horizon numerical reference（requested T=3.2 s）；紫色来自单帧 detected rectangles + frontier 和旧 local update。两者 geometry、horizon 与求解流程不同，蓝色未被紫色覆盖不能全部归因为 leaking-corner update failure。当前新 A16 进度见本页顶部表格，不能用此旧图代替新结果。
+
+**新增 physical-reference 反例（2026-12-23）：中间 gap 可以直行穿过，旧蓝色并非精确 ground truth。** 两障碍的 physical gap 为 **0.760 m**，robot diameter 为 **0.570 m**，C-space 净余宽 **0.190 m**。在旧图一个实际存储的 XY sample `(0.304343, -0.390749) m`，取与图相同的 `theta=128.06°`、`v=0.758503 m/s`，旧 reference 为 **−0.0185063**；但 admissible control `a=0, omega=0` 的 exact straight trajectory，在其完整 **3.223820 s** horizon 内、包括 room walls，continuous-time footprint clearance 下界为 **+0.0784173 m**。
+
+验证用 `dt_sample≤0.0005 s`；由于 signed obstacle distance 是 1-Lipschitz，整条直线的 clearance 下界为 `min(sampled clearance) − v*max(dt_sample)/2`，不是仅凭采样点没有碰撞。对应连续问题的 value 至少为 `0.0784173/1.6=+0.0490108`，与旧数值 reference 的负号矛盾。因此旧图包含可证实的 **false-unsafe / over-conservative numerical classification**；不能要求我们的方法覆盖全部旧蓝色，再把未覆盖部分全算作真实 unsafe miss。
+
+这条 witness 从 gap 前上述状态出发，不是从原 scenario initial position 直接沿原 heading 走；后者恒定 control 会碰撞。也只验证旧图的 finite horizon，不是 infinite-horizon viability。Gap 原点 `(0,0)` 的旧 reference bilinear query 约为 **+0.0048676**，所以图中不是每个 gap 点都为负。旧 reference 的 spatial spacing 为 **0.08 m**、30 heading nodes（一格 12°）、11 speed nodes，且使用旧 LF / speed-boundary 路径；后续受控审计已定位：8 cm → 4 cm spatial refinement 消除了这个 witness 的负号；单独修正 speed boundary、细化 theta/speed 或减小 time step 都没有消除。直接 PDE nodes 上也存在 false-unsafe，不只是 query interpolation。完整证据和图见 [45：A16 reference 审计](45_a1_reference_audit.md)。
+
+完整 max/min 收敛到指定 discrete `J_h` 与逼近连续物理 BRT 是两层不同验证。本反例针对旧 physical-reference 的物理准确性，不推翻同一 grid/operator 下的 convergence 检查，也不宣称新 stationary reference 已有同样的问题。
+
+[Witness 数据](../nav_core/benchmarks/results/experiment_a/a1_reference_witness/qbot_forward_A16.json) · [复现脚本](../nav_core/benchmarks/a16_straight_witness.py)
+
+![A16 safe straight passage versus archived numerical reference](../nav_core/benchmarks/results/experiment_a/a1_reference_witness/qbot_forward_A16.png)
 
 ![forward-only QBot A16: physical scene, detected geometry, primitive-union and local-update BRTs](../docs/figures/a1_overlay/qbot_forward_A16.png)
 

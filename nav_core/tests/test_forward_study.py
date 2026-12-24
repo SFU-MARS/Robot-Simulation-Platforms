@@ -68,7 +68,8 @@ def test_first_divergence_uses_fifo_clock():
         divergence(left, right, .1)
 
 
-def test_forward_solve_uses_horizon_seed_and_separate_grid(monkeypatch):
+@pytest.mark.parametrize("speed_boundary", ["legacy", "constrained"])
+def test_forward_solve_uses_horizon_seed_and_separate_grid(monkeypatch, speed_boundary):
     from nav_core.robots import ROBOTS_DIR
     from nav_core.safety import make_filter, load_v0
     p = load_profile('qbot_forward')
@@ -77,10 +78,11 @@ def test_forward_solve_uses_horizon_seed_and_separate_grid(monkeypatch):
         pytest.skip('optional forward V0')
     cfg = forward_config(common_study(feedback='shifted'))
     kind, opts = options(cfg, p.name, 'M5')
-    gate = make_filter(p, kind, load_v0(path), **opts)
+    gate = make_filter(p, kind, load_v0(path), corner_speed_boundary=speed_boundary, **opts)
     assert gate.corner_reach == pytest.approx(.8)
     assert gate._max_half() == pytest.approx(3.2)
     monkeypatch.setattr(gate._corner, 'solve_window', lambda *args, **kw: kw)
     kw = gate._solve_window(None, None, None)
+    assert kw.get('speed_boundary', 'legacy') == speed_boundary
     assert kw['reach'] == pytest.approx(1.6)
     assert kw['max_sweeps'] == 8000 and kw['warm_start'] == 'active_set'

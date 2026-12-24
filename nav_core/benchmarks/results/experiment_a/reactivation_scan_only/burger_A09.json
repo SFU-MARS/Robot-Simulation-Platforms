@@ -1,0 +1,100 @@
+{
+  "case": "burger_A09",
+  "date": "2026-12-22",
+  "grid": [
+    71,
+    71,
+    30
+  ],
+  "sweep_budget": 2000,
+  "variants": [
+    {
+      "name": "queue_only",
+      "stats": {
+        "sweeps": 228,
+        "point_updates": 4787765,
+        "initial_region": 5430,
+        "seconds": 0.18796424998436123,
+        "converged": false,
+        "prioritized": 0,
+        "unique_nodes": null,
+        "queue_empty": true,
+        "residual_max": 0.006566554307937622,
+        "residual_above_tol": 1118,
+        "residual_checks": 1,
+        "residual_evaluations": 114510,
+        "residual_seconds": 0.0033528750063851476,
+        "reactivations": 0,
+        "stop_reason": "queue_empty_with_residual"
+      },
+      "wall_s": 0.1903787920018658,
+      "independent_residual": {
+        "maximum": 0.006566554307937622,
+        "above_tol": 1118,
+        "fixed_bounds": null,
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "physical_reference": {
+        "miss": 193,
+        "extra": 2583
+      }
+    },
+    {
+      "name": "reactivation",
+      "stats": {
+        "sweeps": 374,
+        "point_updates": 4821953,
+        "initial_region": 5430,
+        "seconds": 0.25473066698759794,
+        "converged": true,
+        "prioritized": 0,
+        "unique_nodes": null,
+        "queue_empty": true,
+        "residual_max": 9.985268115997314e-05,
+        "residual_above_tol": 0,
+        "residual_checks": 20,
+        "residual_evaluations": 2290200,
+        "residual_seconds": 0.06462482886854559,
+        "reactivations": 19,
+        "stop_reason": "residual_tolerance"
+      },
+      "wall_s": 0.257003334001638,
+      "independent_residual": {
+        "maximum": 9.985268115997314e-05,
+        "above_tol": 0,
+        "fixed_bounds": null,
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "physical_reference": {
+        "miss": 193,
+        "extra": 2583
+      }
+    },
+    {
+      "name": "full_jacobi",
+      "stats": {
+        "sweeps": 212,
+        "converged": true,
+        "residual_max": 9.304285049438477e-05,
+        "wall_s": 0.6503595410613343,
+        "scope": "Full Jacobi from the same W0, fixed bounds and frozen values; not a physical BRT reference.",
+        "max_abs_difference_to_active": 0.003596365451812744,
+        "p99_abs_difference_to_active": 0.0017683018743991775,
+        "native_sign_disagreements": 8
+      }
+    }
+  ],
+  "input_sha256": {
+    "outputs/experiment_a1_terminal_cap/burger_A09.npz": "63842010e945ced9edae50f0ce0747d189059246be3f485f89e78edd923bbea9",
+    "outputs/experiment_a1_overlay/burger_A09.npz": "1f12efb12b634fb75feebc6d58ea7e088d28a64dd843a9b597700d753986a319"
+  },
+  "historical_arrays_unchanged": true,
+  "scope": "Same detected snapshot/terminal/grid/frozen values/global CFL. Physical-reference counts are approach-side discrete sample sign disagreements; no A2 rerun.",
+  "source_sha256": {
+    "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_reactivation.py": "17d75cbc50c7d6b2cde31a077b00e083e27ffc6352942e3199092c77fe1fe8a4",
+    "../fast-brt/fast_brt/corner.py": "3eeea410e2cfe5f542828d9d006fe5e171728b3e466f855490cb80cc69584b14",
+    "../fast-brt/fast_brt/corner_numba.py": "85658b5843d731ff2878cbc7807773e411b21772c93be8cc681734e3ebaac164",
+    "benchmarks/a1_terminal_cap.py": "dd6706997f5b05eea2dc19125f150cc4e6c74e485d893b50e69840e929cd02b3",
+    "benchmarks/a1_window_walkthrough.py": "47205ea7a3cc798fd973a8a035ad66274531f6a7fb120f300d65781d97b66a99"
+  }
+}

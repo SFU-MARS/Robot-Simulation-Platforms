@@ -1,0 +1,268 @@
+{
+  "date": "2026-12-22",
+  "cases": [
+    {
+      "case": "burger_A09",
+      "grid": [
+        71,
+        71,
+        30
+      ],
+      "initial_upper_violation_gt_tol": 1911,
+      "initial_max_upper_excess": 0.05009967088699341,
+      "capped_upper_violation": 0,
+      "frozen_positive_before": 31,
+      "frozen_positive_after": 0,
+      "native_scene_positive_before": 31,
+      "native_scene_positive_after": 0,
+      "native_scene_positive_above_1e_10_after": 0,
+      "physical_reference_before": {
+        "miss": 196,
+        "extra": 2583
+      },
+      "physical_reference_after": {
+        "miss": 193,
+        "extra": 2583
+      },
+      "residual_before": {
+        "maximum": 0.006566554307937622,
+        "above_tol": 1126,
+        "fixed_bounds": null,
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "residual_after": {
+        "maximum": 0.006566554307937622,
+        "above_tol": 1118,
+        "fixed_bounds": null,
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "window_increases_gt_tol": 27,
+      "window_decreases_gt_tol": 4254,
+      "new_stats": {
+        "sweeps": 228,
+        "point_updates": 4787765,
+        "initial_region": 5430,
+        "seconds": 0.1575878750300035,
+        "converged": true,
+        "prioritized": 0,
+        "unique_nodes": null
+      },
+      "new_wall_s": 0.16012050001882017,
+      "scope": "Frozen snapshot, identical geometry/grid/seeds/tolerance. Original archived field versus terminal-capped solve. Physical-reference counts use the approach-side mask, not formal ideal A1 counts."
+    },
+    {
+      "case": "qbot_forward_A04",
+      "grid": [
+        89,
+        89,
+        11,
+        30
+      ],
+      "initial_upper_violation_gt_tol": 82533,
+      "initial_max_upper_excess": 0.027280867099761963,
+      "capped_upper_violation": 0,
+      "frozen_positive_before": 483,
+      "frozen_positive_after": 0,
+      "native_scene_positive_before": 471,
+      "native_scene_positive_after": 0,
+      "native_scene_positive_above_1e_10_after": 0,
+      "physical_reference_before": {
+        "miss": 378,
+        "extra": 7532
+      },
+      "physical_reference_after": {
+        "miss": 371,
+        "extra": 7544
+      },
+      "residual_before": {
+        "maximum": 0.014623045921325684,
+        "above_tol": 44671,
+        "fixed_bounds": [
+          -2.7242062091827393,
+          2.7242062091827393
+        ],
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "residual_after": {
+        "maximum": 0.009180068969726562,
+        "above_tol": 41962,
+        "fixed_bounds": [
+          -2.7242062091827393,
+          2.7242062091827393
+        ],
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "window_increases_gt_tol": 74216,
+      "window_decreases_gt_tol": 113458,
+      "new_stats": {
+        "sweeps": 1457,
+        "point_updates": 130138834,
+        "initial_region": 412500,
+        "seconds": 5.708056833012961,
+        "converged": true,
+        "prioritized": 0,
+        "unique_nodes": null
+      },
+      "new_wall_s": 5.815392583957873,
+      "scope": "Frozen snapshot, identical geometry/grid/seeds/tolerance. Original archived field versus terminal-capped solve. Physical-reference counts use the approach-side mask, not formal ideal A1 counts."
+    },
+    {
+      "case": "qbot_forward_A05",
+      "grid": [
+        89,
+        89,
+        11,
+        30
+      ],
+      "initial_upper_violation_gt_tol": 70714,
+      "initial_max_upper_excess": 0.02786797285079956,
+      "capped_upper_violation": 0,
+      "frozen_positive_before": 0,
+      "frozen_positive_after": 0,
+      "native_scene_positive_before": 0,
+      "native_scene_positive_after": 0,
+      "native_scene_positive_above_1e_10_after": 0,
+      "physical_reference_before": {
+        "miss": 320,
+        "extra": 3157
+      },
+      "physical_reference_after": {
+        "miss": 319,
+        "extra": 3159
+      },
+      "residual_before": {
+        "maximum": 0.01871134340763092,
+        "above_tol": 42127,
+        "fixed_bounds": [
+          -2.7223095893859863,
+          2.7223095893859863
+        ],
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "residual_after": {
+        "maximum": 0.007631778717041016,
+        "above_tol": 44445,
+        "fixed_bounds": [
+          -2.7223095893859863,
+          2.7223095893859863
+        ],
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "window_increases_gt_tol": 129469,
+      "window_decreases_gt_tol": 80453,
+      "new_stats": {
+        "sweeps": 3014,
+        "point_updates": 231820438,
+        "initial_region": 232980,
+        "seconds": 10.105803749989718,
+        "converged": true,
+        "prioritized": 0,
+        "unique_nodes": null
+      },
+      "new_wall_s": 10.18485291604884,
+      "scope": "Frozen snapshot, identical geometry/grid/seeds/tolerance. Original archived field versus terminal-capped solve. Physical-reference counts use the approach-side mask, not formal ideal A1 counts."
+    },
+    {
+      "case": "qbot_forward_A06",
+      "grid": [
+        85,
+        85,
+        11,
+        30
+      ],
+      "initial_upper_violation_gt_tol": 76298,
+      "initial_max_upper_excess": 0.02764713764190674,
+      "capped_upper_violation": 0,
+      "frozen_positive_before": 135,
+      "frozen_positive_after": 0,
+      "native_scene_positive_before": 135,
+      "native_scene_positive_after": 0,
+      "native_scene_positive_above_1e_10_after": 0,
+      "physical_reference_before": {
+        "miss": 102,
+        "extra": 5265
+      },
+      "physical_reference_after": {
+        "miss": 102,
+        "extra": 5265
+      },
+      "residual_before": {
+        "maximum": 0.01241987943649292,
+        "above_tol": 41044,
+        "fixed_bounds": [
+          -2.7078137397766113,
+          2.7078137397766113
+        ],
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "residual_after": {
+        "maximum": 0.01241987943649292,
+        "above_tol": 47005,
+        "fixed_bounds": [
+          -2.7078137397766113,
+          2.7078137397766113
+        ],
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "window_increases_gt_tol": 58154,
+      "window_decreases_gt_tol": 173262,
+      "new_stats": {
+        "sweeps": 4734,
+        "point_updates": 231558173,
+        "initial_region": 301620,
+        "seconds": 9.892044082982466,
+        "converged": true,
+        "prioritized": 0,
+        "unique_nodes": null
+      },
+      "new_wall_s": 9.975006124936044,
+      "scope": "Frozen snapshot, identical geometry/grid/seeds/tolerance. Original archived field versus terminal-capped solve. Physical-reference counts use the approach-side mask, not formal ideal A1 counts."
+    }
+  ],
+  "corridor": {
+    "case": "burger_A15",
+    "snapshot_advance_m": 0.2,
+    "variants": [
+      {
+        "variant": "archived_before",
+        "center_margin_m": -0.0014078616580919226,
+        "closed_cross_sections": 344,
+        "closed_s_range": [
+          -0.644,
+          -0.301
+        ]
+      },
+      {
+        "variant": "terminal_cap",
+        "center_margin_m": -0.0014249572850021392,
+        "closed_cross_sections": 344,
+        "closed_s_range": [
+          -0.644,
+          -0.301
+        ]
+      }
+    ],
+    "witness_clearance_lower_bound_m": 0.03259226163770872,
+    "scope": "Known feasible corridor negative control; obstacle-only queries, default grid. Initialization fix is not expected to remove numerical conservativeness."
+  },
+  "input_and_source_sha256": {
+    "outputs/experiment_a1_audit/burger_A09.json": "d32de450726dbc34e6523c9396d4f0b1a6679607ac9b34c665724757d6573a05",
+    "outputs/experiment_a1_audit/burger_A09_window0.npz": "6b2629222393fb465b05733cf95543fc05aae47d70bd47ad3bc28215e5f928ef",
+    "outputs/experiment_a1_overlay/burger_A09.npz": "1f12efb12b634fb75feebc6d58ea7e088d28a64dd843a9b597700d753986a319",
+    "outputs/experiment_a1_audit/qbot_forward_A04.json": "37571f0f3da7521ea0d27bf4294913bb143fc604b35b78b7356a107f53ac4dfe",
+    "outputs/experiment_a1_audit/qbot_forward_A04_window0.npz": "2dba16c55cc2bf8298ed5146e5992fa7da382f5ceeeb94a18261e97c98eaa877",
+    "outputs/experiment_a1_overlay/qbot_forward_A04.npz": "90ff2d5736d7b236f7bbd7e2bdc309a9dcfdf8de6ef4e1a051f1d210b1897343",
+    "outputs/experiment_a1_audit/qbot_forward_A05.json": "9d6a5a82174bc16c6a961e6133caeadb90755be7339f74e6d7e1b11ae2721ab7",
+    "outputs/experiment_a1_audit/qbot_forward_A05_window0.npz": "9f9570549f367e73d01de4a25c40e76cc6f1c22ad115b673f08ab277b1bdd79d",
+    "outputs/experiment_a1_overlay/qbot_forward_A05.npz": "8ac735b0abc09aae9c4b766fb174c548bcdeefd548ed12fbe6b20c741b8539a0",
+    "outputs/experiment_a1_audit/qbot_forward_A06.json": "a43b9cde0035885b2a93e7b4ad9b7a22cc89039f8eb6e94717635fef52786f8f",
+    "outputs/experiment_a1_audit/qbot_forward_A06_window0.npz": "8e2f21317970d85eb65ea885520c9c6667e291a0c38c96cc61756a30d07e24a6",
+    "outputs/experiment_a1_overlay/qbot_forward_A06.npz": "538a9bc5edf4cb1cd2a18856c8222c6741b06a3bed5a42c5c2ba13f44e618bb8",
+    "outputs/experiment_a1_audit/burger_A15_resolution.npz": "40967ef247d73a3f060c5af935360ce1c0bcf84f84bf1787eba62eaf33780b1c",
+    "../fast-brt/fast_brt/corner.py": "d610652427cda67b7adf01139b46adbc84a0b1200427b9ddf986553bca89b365",
+    "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_terminal_cap.py": "dd6706997f5b05eea2dc19125f150cc4e6c74e485d893b50e69840e929cd02b3",
+    "benchmarks/a1_window_walkthrough.py": "47205ea7a3cc798fd973a8a035ad66274531f6a7fb120f300d65781d97b66a99",
+    "benchmarks/a1_audit.py": "4685f06d698e422d8e86ea26bbfc7886df4adfe7325cf518a80f35c3121655c4"
+  },
+  "historical_arrays_unchanged": true
+}

@@ -1,6 +1,93 @@
 # A1 reference, counting protocol and detected-geometry local-update audit
 
-Updated: 2026-12-21
+Updated: 2026-12-23
+
+## Separate finite-horizon pilot completed
+
+Primary A1 no longer computes stationary physical references; see [49 §9.12](49_theory_first_a1.md). The independent pilot uses [physical_reference.yaml](../nav_core/benchmarks/physical_reference.yaml) to solve a fixed-horizon field from complete physical geometry. Its results neither initialize the method nor serve as horizon-matched error comparisons with stationary method fields.
+
+| Case | Horizon | XY refinement | Certified-safe straight witnesses | False-unsafe witnesses, coarse → fine | Two PDE solve times |
+|---|---:|---|---:|---:|---:|
+| Burger A15 | 2.0 s | 1 → 0.5 cm | 235 | 0 → 0 | 1.53 + 9.05 s |
+| forward-only QBot A04 | 3.2 s | 8 → 4 cm | 120 | 0 → 0 | 6.17 + 39.79 s |
+| forward-only QBot A16 | 3.2 s | 8 → 4 cm | 35 | **2 → 1** | 8.25 + 50.15 s |
+
+Witness queries use fixed `17×17` world-coordinate positions plus the actual initial position, with the previously established A16 test point added there. Each case uses its actual initial heading/speed and zero controls. A 1-Lipschitz clearance bound verifies the whole finite-horizon trajectory. These are specific finite counterexample checks, **not full-state misclassification rates or new navigation cases**.
+
+At 4 cm, the previous A16 witness now has value `+0.00128678`. Another point, `(0.229891, -0.231210) m`, still has value `−5.8873e-5`, despite a continuous clearance lower bound of **+0.0369865 m** along its entire 3.2 s straight trajectory. Independent evidence therefore confirms a false-unsafe classification even though the negative value is small. Fixing one point at 4 cm does not validate the entire reference.
+
+Every case records `completed=true, accuracy_certified=false`. Even A15/A04, with no sign counterexamples in this witness set, retain discrepancies from admissible-trajectory value lower bounds. Two resolution levels do not establish a global convergence/error certificate. Further refinement, witness controls and domain checks belong to this separate diagnostic and must not block primary A1 again.
+
+[Pilot summary](../nav_core/benchmarks/results/experiment_a/a1_physical_finite/summary.json) · [Burger A15](../nav_core/benchmarks/results/experiment_a/a1_physical_finite/burger_A15.png) · [QBot A04](../nav_core/benchmarks/results/experiment_a/a1_physical_finite/qbot_forward_A04.png)
+
+![A16 independent finite-horizon pilot](../nav_core/benchmarks/results/experiment_a/a1_physical_finite/qbot_forward_A16.png)
+
+## A16 physical-reference misclassification audit (2026-12-23)
+
+**Confirmed: the archived blue physical numerical reference has a false-unsafe classification in A16 and cannot serve as exact physical ground truth. Controlled runs identify coarse spatial discretization / numerical diffusion as a key factor for this witness, beyond plotting, query interpolation or the speed ghost.** Earlier results below are retained, but physical-reference sign disagreements are not automatically true unsafe misses.
+
+### Controls at the same state, geometry, domain and horizon
+
+The test state is `(x,y,theta,v)=(0.304343,-0.390749,2.235041,0.758503)` in physical units. The 0.760 m gap and 0.570 m robot diameter leave **0.190 m** of center clearance width. The exact `a=omega=0` trajectory has continuous clearance at least **+0.0784173 m** throughout approximately **3.223820 s**, including room walls. Under the same distance encoding, the continuous value is therefore at least **+0.0490108**. This admissible-control lower bound does not depend on another PDE reference.
+
+| Control | XY spacing | Heading / speed nodes | Value at test state |
+|---|---:|---:|---:|
+| Full legacy-kernel replay | 8 cm | 30 / 11 | −0.0185063 |
+| Constrained speed stencil only | 8 cm | 30 / 11 | −0.0180907 |
+| Theta refinement on corrected stencil | 8 cm | 60 / 11 | −0.0139170 |
+| Speed refinement on corrected stencil | 8 cm | 30 / 21 | −0.0189162 |
+| XY refinement on corrected stencil | **4 cm** | 30 / 11 | **+0.00123492** |
+| Keep 8 cm; match the 4 cm run's time step | 8 cm | 30 / 11 | −0.0180553 |
+
+Spatial grids are nested with the same domain and origin. Refinement preserves the total horizon; float32 accumulation changes elapsed time by less than `1.4e-7 s`. The 4 cm and time-step-only controls have identical 200-step elapsed horizons, excluding a smaller `dt` alone as the explanation for the sign change. These are finite-horizon controls, not extra stationary sweeps.
+
+Evidence:
+
+- **Plot/replay:** the entire archived `301×301` display array is reproduced with maximum difference **0**. The negative value is stored numerical data, not a visual inference.
+- **Initial geometry:** the exact terminal value is `+0.1843311`, versus coarse-grid terminal query `+0.1850671`; the point was not initially inside the obstacle.
+- **Interpolation:** of the 16 PDE nodes contributing to this query, **10** have directly stored negative values despite positive-clearance straight witnesses, for both legacy and corrected kernels. Nodal errors exist before query interpolation.
+- **Speed boundary:** correction raises the query by only about `4.16e-4` without fixing its sign. The previously identified speed ghost is real, but is not the main explanation here.
+- **Kernel/precision/remote XY boundary:** an independent float64 vectorized stencil with fixed XY terminal data differs from the corrected float32 kernel with extrapolated XY boundaries by just **8.35e-12** at this query. This local control gives no evidence that kernel algebra or roundoff explains the `~1e-2` discrepancy; it is not a global boundary-equivalence claim.
+
+### Why can the spatial grid fill a traversable passage with blue?
+
+The first-order LF spatial contribution reduces to upwind neighbor mixing. For example, with `f_x>0`, its x contribution is `dt*f_x*(W[x+dx]-W[x])/dx`. At finite spacing, this introduces **numerical diffusion** as well as transport: neighboring low values can affect a state that has a precise safe trajectory. Here, the 19 cm net passage spans only **2.375 coarse 8 cm spacings**. Theta discretization also matters, but doubling theta resolution alone did not remove this misclassification.
+
+**4 cm corrects this witness's sign; it does not establish reference accuracy.** Its `+0.00123492` is still below the independently established continuous-value lower bound `+0.0490108`, leaving at least approximately `0.04778` value discrepancy. A refined result is not automatically ground truth, and this counterexample does not prove the entire coarse BRT is a conservative outer approximation.
+
+![A16 reference controlled audit](../nav_core/benchmarks/results/experiment_a/a1_reference_witness/reference_audit.png)
+
+### Consequences for A1 comparisons
+
+Keep three questions separate:
+
+1. `W_updated ≈ J_detected,h`: **discrete solver consistency** for identical detected rectangles, grid, operator, terminal and boundary. Existing max-certificate/full-min-update passes remain meaningful; the old physical-overlay counterexample does not directly invalidate them.
+2. Signs of `J_detected,h` versus `J_physical,h`: geometry, encoding, boundary and both discretization errors contribute. These differences cannot all be assigned to detection or local-update faults.
+3. `J_physical,h,T` versus the continuous physical BRT: requires independent trajectory witnesses and grid/time/domain checks. A16 disproves the archived reference's accuracy at this level.
+
+**The new stationary physical overlays also had insufficiently prominent acceptance reporting.** At this audit snapshot, the new free-policy batch had completed 16 Burger and 11 forward-only QBot cases, all passing the same-detected-geometry solver checks. Burger physical references passed discrete convergence 16/16; QBot physical references passed **0/11**. QBot upper solves reached 30,000 sweeps with upper/lower bracket widths approximately `0.67–0.72`. These are not accepted stationary references. See [49](49_theory_first_a1.md) for live progress beyond this snapshot.
+
+The publisher/renderer now withholds blue overlays when physical-reference acceptance fails and labels the figure **`Physical overlay WITHHELD`**. Those cases are excluded from accepted physical-reference count tables. Raw arrays and diagnostic counts remain available with explicit acceptance metadata. Categorical shading no longer interpolates class labels, avoiding a manufactured blue class-1 edge between classes 0 and 2. Historical figures are preserved.
+
+Next, fix the physical-reference horizon and acceptance protocol, continue resolution/witness checks, then restore physical miss/extra interpretation. Merely increasing the stationary iteration budget does not fix continuum discretization error. Historical rectangle-A1 counts `13,954 → 16` / `3,083 → 27` remain reproducible discrete sign differences, not continuous safety evidence.
+
+Reproduce from the repository root:
+
+```bash
+cd nav_core
+export PYTHONPATH=.:../fast-brt
+export NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a16_straight_witness
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a16_reference_audit
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.plot_a16_reference_audit
+```
+
+[Audit script](../nav_core/benchmarks/a16_reference_audit.py) · [Witness](../nav_core/benchmarks/results/experiment_a/a1_reference_witness/qbot_forward_A16.json) · [XY refinement](../nav_core/benchmarks/results/experiment_a/a1_reference_witness/audit_xy_half.json) · [Time-step control](../nav_core/benchmarks/results/experiment_a/a1_reference_witness/audit_time_fine.json)
+
+## Earlier audit retained below
+
+**Follow-up:** the terminal-cap runtime fix and new paired regressions are recorded in [47](47_deployment_correctness.md). The fields, expansion/refinement controls and figures in this audit remain pre-fix archives.
 
 This audit investigates **Burger A09 and forward-only QBot A04/A05/A06**, where M5 does not cover parts of the physical reference in the four-panel gallery. Original A1/A2 results, gallery fields and runtime defaults are preserved. Residual reactivation, window enlargement and reference refinement below are separate offline diagnostics.
 

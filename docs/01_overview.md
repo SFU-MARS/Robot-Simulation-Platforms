@@ -1,5 +1,8 @@
 # 01 Architecture
 
+**Unknown-policy update (2026-12-23): `unknown=free` is now the default.** The Python safety-filter API, `run_sim.py`, ROS2 node/launch and new detection-A1 runner use free. Occupancy maps retain UNKNOWN labels; only detected obstacle faces enter default primitive/BRT construction. A frontier is an observation boundary, not automatically a physical obstacle. MPPI already treats unknown as traversable. Free does not certify unseen space as safe; A2 must assess sensing range, occlusion and dynamics together. `--unknown occupied` remains available explicitly. Frozen `benchmarks/study.yaml` and existing scenario manifests retain their explicit occupied policy for historical reproducibility; the new A1 runner overrides policy on the same cases and writes a separate directory.
+
+
 This document answers three questions: what the system does in each control period, how `fast-brt` and this repo split the work, and how far the safety claim of each filter mode goes.
 
 ## 1.1 The problem
@@ -79,8 +82,8 @@ This rule has a structural limit: circling needs about 0.49 m of free width (cir
 
 | Mode | Unknown space | Safety |
 | --- | --- | --- |
-| `unknown="occupied"` (default) | treated as obstacle; frontier edges also get primitives | fails closed on unseen space, but needs a LiDAR range large enough to hold the backup |
-| `unknown="free"` | treated as drivable; only detected obstacles count | more aggressive; safe only if every obstacle is seen before it enters the BRT |
+| `unknown="occupied"` (explicit option) | treated as obstacle; frontier edges also get primitives | fails closed on unseen space, but needs a LiDAR range large enough to hold the backup |
+| `unknown="free"` (default) | treated as drivable; only detected obstacles count | optimistic known-map model; no guarantee for unseen obstacles |
 
 Results in [08](08_results.md): with a 0.3 m range, `free` collides, while `occupied` cannot even start (which is also safe).
 

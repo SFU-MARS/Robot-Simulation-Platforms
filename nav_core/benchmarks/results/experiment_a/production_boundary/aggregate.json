@@ -1,0 +1,210 @@
+{
+  "groups": [
+    {
+      "robot": "burger",
+      "mode": "legacy",
+      "cases": 16,
+      "all_reference_converged": true,
+      "all_downward_converged": true,
+      "cold_full_F_max": 9.998911991715431e-07,
+      "cold_full_F_pass": 16,
+      "reuse_full_F_min": 2.9932122230529785,
+      "reuse_full_F_max": 4.223300933837891,
+      "reuse_full_F_pass": 0,
+      "cold_vs_reference_max": 0.00014530520938837999,
+      "cold_vs_reference_miss": 1,
+      "cold_vs_reference_extra": 0,
+      "initializer_below_cold_cases": 16,
+      "cold_seconds": [
+        0.30668525001965463,
+        0.3044377079932019,
+        0.3185602080775425,
+        0.4084495840361342,
+        0.40311625006143004,
+        0.2989835840417072,
+        0.30166983394883573,
+        0.2938335830112919,
+        0.3493353750091046,
+        0.33418737503234297,
+        0.29686862498056144,
+        0.4046543330186978,
+        0.2634905830491334,
+        0.4454400419490412,
+        0.650140666984953,
+        0.8611070420593023
+      ],
+      "reuse_seconds": [
+        0.4535961670335382,
+        0.45631649997085333,
+        0.4707133750198409,
+        0.5997219999553636,
+        0.5864201249787584,
+        0.42389195901341736,
+        0.4769138749688864,
+        0.4503542920574546,
+        0.5662261659745127,
+        0.6052541660610586,
+        0.43492124998010695,
+        0.8005582080222666,
+        0.3875365830026567,
+        0.6592085000593215,
+        0.7958578750258312,
+        1.0900305829709396
+      ],
+      "reuse_vs_cold_interior": {
+        "samples": 4156800,
+        "miss": 0,
+        "extra": 9703
+      },
+      "reuse_vs_cold_roi": {
+        "samples": 376560,
+        "miss": 0,
+        "extra": 2117
+      }
+    },
+    {
+      "robot": "qbot_forward",
+      "mode": "legacy",
+      "cases": 16,
+      "all_reference_converged": true,
+      "all_downward_converged": true,
+      "cold_full_F_max": 0.057354990392923355,
+      "cold_full_F_pass": 0,
+      "reuse_full_F_min": 0.19333648681640625,
+      "reuse_full_F_max": 2.798076629638672,
+      "reuse_full_F_pass": 0,
+      "cold_vs_reference_max": 4.566450983128208,
+      "cold_vs_reference_miss": 4,
+      "cold_vs_reference_extra": 8310,
+      "initializer_below_cold_cases": 16,
+      "cold_seconds": [
+        16.812599333003163,
+        18.311193124973215,
+        17.121246958966367,
+        17.39361337502487,
+        16.877717124996707,
+        18.382418915978633,
+        16.920298249926418,
+        17.72474804194644,
+        17.11386412498541,
+        17.390255832928233,
+        18.617705666925758,
+        16.902436416014098,
+        14.837572833057493,
+        18.082211415981874,
+        16.925065084011294,
+        14.4905818750849
+      ],
+      "reuse_seconds": [
+        13.630589458043687,
+        13.535239915945567,
+        13.551297124940902,
+        12.344136083964258,
+        14.198229875066318,
+        13.407291000010446,
+        14.489507915917784,
+        13.00908679200802,
+        14.039520749938674,
+        13.818461291957647,
+        13.584722791914828,
+        14.107660625013523,
+        10.485563708934933,
+        13.284079374978319,
+        12.356766624958254,
+        14.520166417001747
+      ],
+      "reuse_vs_cold_interior": {
+        "samples": 49679520,
+        "miss": 2366,
+        "extra": 22549
+      },
+      "reuse_vs_cold_roi": {
+        "samples": 1705440,
+        "miss": 1036,
+        "extra": 16737
+      }
+    },
+    {
+      "robot": "qbot_forward",
+      "mode": "constrained",
+      "cases": 16,
+      "all_reference_converged": true,
+      "all_downward_converged": true,
+      "cold_full_F_max": 9.999312169384211e-07,
+      "cold_full_F_pass": 16,
+      "reuse_full_F_min": 0.19333648681640625,
+      "reuse_full_F_max": 2.798076629638672,
+      "reuse_full_F_pass": 0,
+      "cold_vs_reference_max": 0.00033023790924867347,
+      "cold_vs_reference_miss": 77,
+      "cold_vs_reference_extra": 0,
+      "initializer_below_cold_cases": 16,
+      "cold_seconds": [
+        16.89987183304038,
+        18.388055042014457,
+        17.08550354198087,
+        17.540439042029902,
+        16.863611542037688,
+        18.380841708974913,
+        16.92540679196827,
+        17.618700750055723,
+        16.921556666959077,
+        17.333799625048414,
+        18.482141375076026,
+        16.86846087500453,
+        14.681668040924706,
+        18.488713167025708,
+        16.389357417006977,
+        13.992745542083867
+      ],
+      "reuse_seconds": [
+        13.32229262497276,
+        13.182542665977962,
+        13.448430999997072,
+        12.119998208014295,
+        14.150179333984852,
+        13.272956750006415,
+        14.269630207912996,
+        12.768453333992511,
+        13.866985041066073,
+        13.57000391697511,
+        13.251048124977387,
+        13.720652707968839,
+        10.563654124969617,
+        13.203172291978262,
+        12.168147500022314,
+        14.377057667006738
+      ],
+      "reuse_vs_cold_interior": {
+        "samples": 49679520,
+        "miss": 0,
+        "extra": 26594
+      },
+      "reuse_vs_cold_roi": {
+        "samples": 1705440,
+        "miss": 0,
+        "extra": 19519
+      }
+    }
+  ],
+  "provenance": {
+    "date": "2026-12-23",
+    "sources": {
+      "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a_production_boundary.py": "e054869772e10d1cae4448ab6d289734b6ce1d8313eb01c320f8e5ae1116e9c2",
+      "../fast-brt/fast_brt/corner.py": "5defae82ae3bbfdd82598f79667b0b82e9c8e9f63517cd09b98de4fcce32f9e7",
+      "../fast-brt/fast_brt/corner_numba.py": "c56a4b3755efc2c6bc927befb179d06046a50a18e3f315091a52ac35a7789fd6",
+      "../fast-brt/fast_brt/theory_reference.py": "91bee53597fbba0185f6df8fc76ab77393436dbdacac38751c568d2ce4e8c582",
+      "../fast-brt/fast_brt/query.py": "541c697d440a7be03e58fc4f7abb1b3fbfa00e215ae34b368f36ce9ccd1f8b40",
+      "benchmarks/a_v0_reuse.py": "aea3379606e1c0f0fa51dc167d101934a68e3d63b11c8242fac9748ab8301f14"
+    },
+    "v0": {
+      "burger": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+      "qbot_forward": "6b534604ad63a957c468f84e3736562fb943c628185512ed87cc4cf1099a89c5"
+    }
+  },
+  "notes": [
+    "Complete-domain active execution, float32 production; rG pass is not rF pass.",
+    "Legacy keeps initializer-dependent derivative bounds; its baseline is same-mode, not strictly same-operator.",
+    "No detection or local-window truncation; sign counts are state samples, not collisions."
+  ]
+}

@@ -2,6 +2,8 @@
 
 Updated: 2026-12-20
 
+**Follow-ups:** [48](48_stopping_reactivation.md) replaces the archived queue-only stopping rule below with residual-checked closure. [49](49_theory_first_a1.md) sets the current theory-first validation priority and records a production 4D boundary continuity counterexample. The numerical results in this note remain historical.
+
 This note separates the discrete convergence theorem, the active-set implementation and the A1 stopping diagnostic. It does not change solver defaults or the frozen A1/A2 results.
 
 ## What `S_h(W)` computes
@@ -42,7 +44,7 @@ This is not an unconditional result for the exported/interpolated primitive tabl
 
 For a fixed descending iteration, `W_early >= W_late`, so its predicted unsafe set can only grow with further iterations. Early stopping does not explain why a stationary calculation can predict a larger BRT than the finite-horizon primitive-export reference. The targets themselves differ. A small downward residual also cannot correct an initializer that is already too low.
 
-## Current stopping rule
+## Archived stopping rule before residual closure
 
 The queue stops when empty or when `max_sweeps` is reached. A processed node is written even when its change is small; only a change exceeding `tol=1e-4` reactivates the node and its stencil neighbors. The usual caps in this study are 2,000 sweeps for Burger and 8,000 for forward-only QBot.
 

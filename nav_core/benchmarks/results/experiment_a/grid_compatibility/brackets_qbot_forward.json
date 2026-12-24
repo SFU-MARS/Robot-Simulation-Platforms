@@ -1,0 +1,113 @@
+{
+  "cases": [
+    {
+      "id": "qbot_forward_nested_h005_to_h01",
+      "solve": {
+        "sweeps": 570,
+        "evaluations": 423067680,
+        "seconds": 5.211755333002657,
+        "residual_down": 5.329070518200751e-15,
+        "residual_F": 9.139178303030349e-11,
+        "residual_per_dt": 3.7969627442180354e-13,
+        "converged": true,
+        "max_proposed_increase": 2.0859936846022995,
+        "minimum": -0.5,
+        "maximum": 10.233126291998992
+      },
+      "max_bracket_width_roi": 1.1631807073086975e-08,
+      "min_bracket_width_roi": -2.7755575615628914e-17,
+      "below_lower_iterate_1e6": 32472,
+      "max_U_below_lower_iterate": 0.08384342384439664,
+      "witness": {
+        "roi_flat_index": 79278,
+        "U": -0.21362850279015516,
+        "lower_iterate": -0.12978507894575853,
+        "upper_iterate": -0.1297850789457573
+      },
+      "theorem": "Exact arithmetic: ell.min() with joint boundary <= J; monotone F preserves this lower bound at every finite step. Float64 arithmetic is not interval-certified."
+    },
+    {
+      "id": "qbot_forward_half_translation",
+      "solve": {
+        "sweeps": 568,
+        "evaluations": 421583232,
+        "seconds": 4.9332240000367165,
+        "residual_down": 5.329070518200751e-15,
+        "residual_F": 8.915490568028872e-11,
+        "residual_per_dt": 3.7969627442180354e-13,
+        "converged": true,
+        "max_proposed_increase": 2.0859936846022995,
+        "minimum": -0.276393202250021,
+        "maximum": 10.45673308974897
+      },
+      "max_bracket_width_roi": 1.0974701147858923e-08,
+      "min_bracket_width_roi": -1.1102230246251565e-16,
+      "below_lower_iterate_1e6": 4652,
+      "max_U_below_lower_iterate": 0.16317489714003447,
+      "witness": {
+        "roi_flat_index": 113868,
+        "U": -0.4395680993900555,
+        "lower_iterate": -0.276393202250021,
+        "upper_iterate": -0.276393202250021
+      },
+      "theorem": "Exact arithmetic: ell.min() with joint boundary <= J; monotone F preserves this lower bound at every finite step. Float64 arithmetic is not interval-certified."
+    },
+    {
+      "id": "qbot_forward_rotation_37",
+      "solve": {
+        "sweeps": 581,
+        "evaluations": 431232144,
+        "seconds": 5.023022374953143,
+        "residual_down": 3.552713678800501e-15,
+        "residual_F": 8.502887283157179e-11,
+        "residual_per_dt": 2.531308496145357e-13,
+        "converged": true,
+        "max_proposed_increase": 2.9213309678517483,
+        "minimum": -0.5,
+        "maximum": 14.531212438525856
+      },
+      "max_bracket_width_roi": 4.491096161629571e-09,
+      "min_bracket_width_roi": -2.220446049250313e-16,
+      "below_lower_iterate_1e6": 14556,
+      "max_U_below_lower_iterate": 0.14172886469794774,
+      "witness": {
+        "roi_flat_index": 70541,
+        "U": -0.21215671585568646,
+        "lower_iterate": -0.07042785115773872,
+        "upper_iterate": -0.07042785115773832
+      },
+      "theorem": "Exact arithmetic: ell.min() with joint boundary <= J; monotone F preserves this lower bound at every finite step. Float64 arithmetic is not interval-certified."
+    },
+    {
+      "id": "qbot_forward_rotated_pair_37",
+      "solve": {
+        "sweeps": 798,
+        "evaluations": 592294752,
+        "seconds": 6.888874958036467,
+        "residual_down": 2.6645352591003757e-15,
+        "residual_F": 9.52480178062487e-11,
+        "residual_per_dt": 1.8984813721090177e-13,
+        "converged": true,
+        "max_proposed_increase": 1.0438933833873745,
+        "minimum": -0.40690173489523135,
+        "maximum": 7.030838621739812
+      },
+      "max_bracket_width_roi": 3.4125115518091054e-08,
+      "min_bracket_width_roi": -2.220446049250313e-16,
+      "below_lower_iterate_1e6": 18415,
+      "max_U_below_lower_iterate": 0.1505540818170627,
+      "witness": {
+        "roi_flat_index": 35933,
+        "U": -0.14084943333713834,
+        "lower_iterate": 0.009704648479924367,
+        "upper_iterate": 0.009704648481328067
+      },
+      "theorem": "Exact arithmetic: ell.min() with joint boundary <= J; monotone F preserves this lower bound at every finite step. Float64 arithmetic is not interval-certified."
+    }
+  ],
+  "sources": {
+    "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/grid_compatibility_brackets.py": "dc0550ba547769b3f1c41037682c6d7eeea7e5633ea14e229b3176ac3a6faa25",
+    "benchmarks/primitive_grid_compatibility.py": "02a5707e5a40929084d5b9867d6546ee9e5d9db54905af42f852c02f2336281f",
+    "../fast-brt/fast_brt/theory_reference.py": "91bee53597fbba0185f6df8fc76ab77393436dbdacac38751c568d2ce4e8c582"
+  }
+}

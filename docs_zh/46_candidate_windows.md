@@ -1,6 +1,10 @@
 # Candidate corners 与 local windows：当前实现逐步说明
 
-更新：2026-12-21
+更新：2026-12-22
+
+**Runtime 后续进展：** 初始化已改为在 frozen nodes 和 4D bounds 之前执行 `W0=min(U_raw,ell)`。下方 worked arrays 和配图保留修复前数值，包括 §17.2 的正值 frozen nodes。修复、配对 regression 与剩余 correctness 计划见 [47](47_deployment_correctness.md)。
+
+**Stopping 后续进展：** [48](48_stopping_reactivation.md) 已替换下方归档例子的 queue-only completion rule。当前 `converged=True` 必须通过 whole-window unfrozen residual 检查，遗漏 nodes 在同一总 budget 下重新激活；它不认证 window boundary 或 value error。
 
 本篇固定 detection 的输出，专门回答 **local update 在哪里启动、更新哪些 states、何时停止、在哪里使用，以及为什么仍可能没有覆盖 reference-negative states**。它记录当前实现，不把窗口/seed heuristics 写成已经满足理论充分条件。理论条件见 [13](13_online_local_update.md)，已有数值审计见 [45](45_a1_reference_audit.md)。§14–17 新增实际例子、配图、前三轮 Jacobi replay 与 initialization 检查；没有改变 runtime defaults 或重跑完整 benchmark。
 
@@ -196,13 +200,13 @@ Global CFL step：
 
 这是 model pseudo-time step，不是 wall-clock computation time；active nodes 的更新次数不同，不能把 `sweeps*dt` 视为一个全域统一 finite horizon。
 
-4D 的 `dV/dv` global derivative bounds 从 fresh `U` 计算一次，用于 LF speed dissipation 的 control bounds。Full-grid reference 的 bounds 处理必须单独对齐，不能只说“同一个 kernel”就认为算子完全一致。已审计三个 QBot cases 的 bounds 初末均跨零，尚无证据表明这一 control-sign regime 变化导致当前缺口。
+4D 的 `dV/dv` global derivative bounds 从 initializer 计算一次，用于 LF speed dissipation 的 control bounds：归档例子是 fresh `U`，当前代码是 terminal-capped `W0`。Full-grid reference 的 bounds 处理必须单独对齐，不能只说“同一个 kernel”就认为算子完全一致。已归档三个 QBot cases 的 bounds 初末均跨零，尚无证据表明这一 control-sign regime 变化导致当前缺口。
 
 Numba 编译加速同一 active-queue algorithm；当前 `corner_local_cfl=False`，没有采用 experimental Local CFL 或 packed backend。Numba 能加速计算，不能自动补齐 seed coverage 或 boundary 条件。
 
 ## 9. 冻结哪些 nodes？怎么传播？何时停止？
 
-冻结两类 nodes：
+冻结两类 nodes（下方 U 指归档例子的初值；当前代码对应 terminal-capped W0）：
 
 - `ell<=0` 的 rectangle interiors/boundary，保留初始 `U`，并非每次写回 `ell`。
 - XY 四侧最外两层 grid nodes，保留初始 `U`。Theta 与 speed axes 不按这条 XY 规则冻结。
@@ -532,7 +536,7 @@ J <= W^k <= F^k(ell)
 
 这些是 **modeled rectangles 上的原生 PDE state nodes**，不是 physical collision 次数，也不是 gallery 的 `miss` mask。数值余量很小；它们不足以解释所有可见 BRT 缺口，但说明“rectangle 内反正已经 negative，所以冻结没关系”这个实现前提并不总成立。
 
-**应优先做的 regression：** 初始化和 frozen obstacle values 必须与当前 terminal 相容；例如评估先 `U=min(U,ell)` 再构造 frozen values。这个操作可以恢复上界 `U<=ell`，且在已有 `J<=U` 和 `J<=ell` 时保留下界；它**不能证明当前 interpolated U 原本就满足 `J<=U`**，更不是完整 correctness 修复。本次尚未改 runtime。
+**已实施的后续修复：** 初始化在 freezing 前执行 `W0=min(U_raw,ell)`，恢复上界 ordering，且在已有 `J<=U_raw` 和 `J<=ell` 时保留下界；它**不能证明当前 interpolated U_raw 原本就满足 `J<=U_raw`**，更不是完整 correctness 修复。上表仍是修复前归档；[47](47_deployment_correctness.md) 记录修复后正值 frozen nodes 归零，以及仍存在的 reference misses。
 
 ### 17.3 Candidate / seed coverage 仍没有充分性保证
 

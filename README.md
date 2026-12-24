@@ -1,6 +1,39 @@
 # Robot Simulation Platforms
 
+<!-- DETECTION_FREE_STATUS_START -->
+**unknown=free detection A1 (2026-12-24): 32/32 complete, 32/32 practical agreement, 31/32 strict acceptance.** Actual initial scan → cached V₀ → strict upward certificate → complete descending update. Practical agreement uses the post-hoc 1e-3 value-discrepancy threshold and zero sign differences. A11 remains strictly unconverged; its 4.51e-4 discrepancy is not a fixed-point error bound. Physical-reference acceptance is separate. [Protocol and live results](docs/49_theory_first_a1.md); [gallery](docs/experiment_a1_gallery.md).
+<!-- DETECTION_FREE_STATUS_END -->
+
+**Unknown-policy update (2026-12-23): `unknown=free` is now the default.** The Python safety-filter API, `run_sim.py`, ROS2 node/launch and new detection-A1 runner use free. Occupancy maps retain UNKNOWN labels; only detected obstacle faces enter default primitive/BRT construction. A frontier is an observation boundary, not automatically a physical obstacle. MPPI already treats unknown as traversable. Free does not certify unseen space as safe; A2 must assess sensing range, occlusion and dynamics together. `--unknown occupied` remains available explicitly. Frozen `benchmarks/study.yaml` and existing scenario manifests retain their explicit occupied policy for historical reproducibility; the new A1 runner overrides policy on the same cases and writes a separate directory.
+
+
+<!-- DETECTION_STATUS_START -->
+**Occupied baseline A1 (2026-12-23): 16/32 complete, 16 pass.** Actual initial scan → cached V₀ → strict upward certificate → complete descending update. Pending cases are not passes. [Protocol and live results](docs/49_theory_first_a1.md); [gallery](docs/experiment_a1_gallery.md).
+<!-- DETECTION_STATUS_END -->
+
+**A1 stage closure (2026-12-23, §9.9):** all 32 frozen cases pass actual cached V₀ → reference-free upward certificate → complete descending update. Burger / forward-only QBot maximum full-interior errors are 5.76e-11 / 3.59e-10; final sign misses/extras are zero. All original initializer hashes match. Includes 32 case figures and a concrete distinction between a lower-order defect and a leaking-corner sign miss. This closes the fixed represented-geometry/common-operator stage, not online-window or detection validation. [English](docs/49_theory_first_a1.md) · [中文](docs_zh/49_theory_first_a1.md).
+
+**Reference-free initializer bounds (2026-12-23, §9.8):** hybrid controls isolate the oblique cached face, rather than the min operation, as the source of the large ordering deficit. Two constructions now pass: an anytime cold envelope and a warm upward projection starting from the actual V₀ union. Both 37° warm cases pass an outward-rounded supersolution certificate and then recover the matched J_h within 2.13e-11. The positive-speed/fixed-boundary comparison proof is explicit. QBot certification still takes 102 s with full sweeps; prioritize sparse acceleration, not an unproved epsilon. Navigation defaults are unchanged. [English](docs/49_theory_first_a1.md) · [中文](docs_zh/49_theory_first_a1.md).
+
+**Cached-union convergence (2026-12-23, §9.7):** all 8 reference-assisted ordering controls, derived from actual V₀ unions, converge to the specified discrete reference within 4.26e-11 over the complete calculation domain. Unchanged aligned unions retain float32-scale error; 37° pairs retain larger lower-order violations. The scalar controls diagnose the theorem premise and are not deployable initializer corrections. Proof, convergence curves and one-step transfer diagnostics: [English](docs/49_theory_first_a1.md) · [中文](docs_zh/49_theory_first_a1.md).
+
+**Actual-V₀ aligned prototype (2026-12-23, §9.6):** the opt-in local grid inherits actual canonical nodes, with state/dynamics/gradient transforms verified. Single, parallel and orthogonal frozen-boundary checks agree with their matched numerical references at about 1e-7; a 37° second face still violates lower ordering (Burger 0.1224 / forward-only QBot 0.0811). Boundary controls and figures are included. Navigation defaults are unchanged; next focus is oblique transfer and boundary compatibility. [Results](docs/49_theory_first_a1.md) · [中文](docs_zh/49_theory_first_a1.md).
+
+**Grid compatibility controls (2026-12-23, §9.5):** 24 controlled configurations, domain/joint-translation controls and independent reference brackets are complete. Matched grids pass; exact nested-node restriction can violate ordering even without rotation or interpolation. Common-grid/operator/boundary single-face minima remain valid controls. Sufficient conditions and counterexamples are documented; no new mars-14 export is requested. [Results and figures](docs/49_theory_first_a1.md) · [中文](docs_zh/49_theory_first_a1.md).
+
+**Production speed correction (2026-12-23):** opt-in constrained-speed stencil and all 32 frozen A1 checks are complete. QBot terminal-start now passes full-F residual checks in 16/16 cases; actual V₀ initializer compatibility remains unresolved. Separate XY/theta refinement and figures: [§9.4](docs/49_theory_first_a1.md) · [中文](docs_zh/49_theory_first_a1.md). No new ODP export is needed yet.
+
+**Primitive validation (2026-12-23):** local length shifts pass to roundoff; native ODP-export replay agrees within 2.87e-6. Rotation ordering and QBot speed-ghost incompatibilities are isolated. [Experiments and four figures, §9.3](docs/49_theory_first_a1.md) · [中文](docs_zh/49_theory_first_a1.md).
+
+**Actual V₀ reuse update (2026-12-23):** the 32-case initializer-only ablation found lower-order violations (`U<J_h`); full-domain descending updates do not recover the common joint reference. See [results and figures, §9.2](docs/49_theory_first_a1.md) / [中文](docs_zh/49_theory_first_a1.md). Initializer compatibility is the next priority.
+
 [English documentation](docs/README.md) · [中文文档](docs_zh/README.md) · [Project progress report（中文）](docs_zh/project_progress_report.md). Both documentation directories are version-controlled and updated together.
+
+**Theory-first static A1:** completed T0 operator/active-set proofs and T1/T2 checks on all 32 cases, with tolerance refinement and seven tighter checks. These support the specified discrete reference, not production/continuous-time safety. [Results](docs/49_theory_first_a1.md) · [中文](docs_zh/49_theory_first_a1.md)
+
+**[Deployment correctness audit](docs/47_deployment_correctness.md)** · Local-window initialization now applies `W0=min(U_raw,ell)` before freezing nodes. Four detected-geometry regressions remove positive frozen obstacle values, but reference misses and the A15 false closure remain. The audit separates initialization, window coverage, unknown frontier, geometry revisions and containment; historical A1/A2 figures remain pre-fix results. [中文](docs_zh/47_deployment_correctness.md)
+
+**[Stopping and reactivation](docs/48_stopping_reactivation.md)** · Queue exhaustion now triggers a full unfrozen-grid residual check. Closure preserves the original seed pass, only lowers its field and tracks every subsequent write. All four audited windows pass `tol=1e-4` with two checks each and similar measured solve times. Physical-reference misses and the A15 closure remain; full-Jacobi controls show why residual tolerance is not a value-error bound. [中文](docs_zh/48_stopping_reactivation.md)
 
 **Terminology:** primitive = offline canonical HJ value function `V₀`; `V_i` is a placed primitive instance; the rectangle is its obstacle geometry. “2D” describes the spatial geometry, while `V₀` is defined on the full state space. See [the primitive definitions and placement formula](docs/10_primitive_alpha_accuracy.md).
 

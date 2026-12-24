@@ -1,0 +1,396 @@
+{
+  "date": "2026-12-23",
+  "cases": [
+    {
+      "id": "burger_A09",
+      "witness": {
+        "index": [
+          62,
+          41,
+          0,
+          7
+        ],
+        "model_state": [
+          2.4423207224003414,
+          0.827963424189067,
+          -1.6755160819145565
+        ],
+        "U": -1.704983074983395,
+        "ell_min": -1.6636382913575307,
+        "U_minus_ell_min": -0.041344783625864245,
+        "interpolated_winner": true,
+        "below_bound_count": 32
+      },
+      "baseline": {
+        "samples": 248430,
+        "max_abs": 8.944271909999163,
+        "mean_abs": 2.0809902837036782,
+        "min_difference": -8.944271909999163,
+        "max_difference": 2.220446049250313e-16,
+        "miss": 0,
+        "extra": 986,
+        "reference_negative": 23858,
+        "sign_disagreement_reference_abs_max": 1.0383032036431945,
+        "reference_abs_quantiles": [
+          0.0,
+          0.004763737078052415,
+          0.054124389583574864,
+          0.5691106153451002,
+          3.7119847265869392,
+          20.45270714426465
+        ]
+      },
+      "fallback_reset": {
+        "description": "Set U=ell only where the original min-winning face used fallback. Diagnostic; no proof of J<=U.",
+        "levels": [
+          {
+            "tolerance": 1e-06,
+            "stats": {
+              "sweeps": 175,
+              "evaluations": 41585250,
+              "seconds": 1.0537221669219434,
+              "residual_down": 7.895109401800937e-07,
+              "residual_F": 0.5441586691517091,
+              "residual_per_dt": 2.444981983280703e-05,
+              "converged": true,
+              "max_proposed_increase": 1.2719008973938148,
+              "minimum": -1.704983074983395,
+              "maximum": 20.45270714426465
+            },
+            "comparison": {
+              "all": {
+                "samples": 248430,
+                "max_abs": 2.6516082630194404,
+                "mean_abs": 0.01408659481838374,
+                "min_difference": -2.6516082630194404,
+                "max_difference": 2.842170943040401e-14,
+                "miss": 0,
+                "extra": 368,
+                "reference_negative": 23858,
+                "sign_disagreement_reference_abs_max": 0.1289587328561021,
+                "reference_abs_quantiles": [
+                  0.0,
+                  0.004763737078052415,
+                  0.054124389583574864,
+                  0.5691106153451002,
+                  3.7119847265869392,
+                  20.45270714426465
+                ]
+              },
+              "interpolated_winner": {
+                "samples": 130228,
+                "max_abs": 2.6516082630194404,
+                "mean_abs": 0.02205860701904153,
+                "min_difference": -2.6516082630194404,
+                "max_difference": 8.881784197001252e-16,
+                "miss": 0,
+                "extra": 368,
+                "reference_negative": 23858,
+                "sign_disagreement_reference_abs_max": 0.1289587328561021,
+                "reference_abs_quantiles": [
+                  0.0,
+                  0.002291772668684189,
+                  0.02728589589102126,
+                  0.28845264970539786,
+                  1.8099938401471776,
+                  15.827675448560102
+                ]
+              },
+              "fallback_winner": {
+                "samples": 107402,
+                "max_abs": 2.142870448422137,
+                "mean_abs": 0.005836804490189498,
+                "min_difference": -2.142870448422137,
+                "max_difference": 2.842170943040401e-14,
+                "miss": 0,
+                "extra": 0,
+                "reference_negative": 0,
+                "sign_disagreement_reference_abs_max": 0.0,
+                "reference_abs_quantiles": [
+                  0.20809179510450865,
+                  0.5947740883531228,
+                  1.3085148307378265,
+                  2.606224015730418,
+                  4.740601741778633,
+                  19.99820254105877
+                ]
+              }
+            }
+          },
+          {
+            "tolerance": 1e-08,
+            "stats": {
+              "sweeps": 33,
+              "evaluations": 7841790,
+              "seconds": 0.11433841602411121,
+              "residual_down": 7.35416705310854e-09,
+              "residual_F": 0.5441586691517091,
+              "residual_per_dt": 2.277461277836803e-07,
+              "converged": true,
+              "max_proposed_increase": 0.5441586691517091,
+              "minimum": -1.704983074983395,
+              "maximum": 20.45270714426465
+            },
+            "comparison": {
+              "all": {
+                "samples": 248430,
+                "max_abs": 2.6516082630194404,
+                "mean_abs": 0.014086600380948814,
+                "min_difference": -2.6516082630194404,
+                "max_difference": 3.552713678800501e-15,
+                "miss": 0,
+                "extra": 368,
+                "reference_negative": 23858,
+                "sign_disagreement_reference_abs_max": 0.1289587328561021,
+                "reference_abs_quantiles": [
+                  0.0,
+                  0.004763737078052415,
+                  0.054124389583574864,
+                  0.5691106153451002,
+                  3.7119847265869392,
+                  20.45270714426465
+                ]
+              },
+              "interpolated_winner": {
+                "samples": 130228,
+                "max_abs": 2.6516082630194404,
+                "mean_abs": 0.022058610642986327,
+                "min_difference": -2.6516082630194404,
+                "max_difference": 8.881784197001252e-16,
+                "miss": 0,
+                "extra": 368,
+                "reference_negative": 23858,
+                "sign_disagreement_reference_abs_max": 0.1289587328561021,
+                "reference_abs_quantiles": [
+                  0.0,
+                  0.002291772668684189,
+                  0.02728589589102126,
+                  0.28845264970539786,
+                  1.8099938401471776,
+                  15.827675448560102
+                ]
+              },
+              "fallback_winner": {
+                "samples": 107402,
+                "max_abs": 2.142870448422137,
+                "mean_abs": 0.00583681296274083,
+                "min_difference": -2.142870448422137,
+                "max_difference": 3.552713678800501e-15,
+                "miss": 0,
+                "extra": 0,
+                "reference_negative": 0,
+                "sign_disagreement_reference_abs_max": 0.0,
+                "reference_abs_quantiles": [
+                  0.20809179510450865,
+                  0.5947740883531228,
+                  1.3085148307378265,
+                  2.606224015730418,
+                  4.740601741778633,
+                  19.99820254105877
+                ]
+              }
+            }
+          }
+        ],
+        "changed_nodes": 107402
+      },
+      "reference": "Archived joint iterate at 1e-6, not exact J; tighter trial residual is not a reference-error bound."
+    },
+    {
+      "id": "qbot_forward_A04",
+      "witness": {
+        "index": [
+          45,
+          49,
+          10,
+          21
+        ],
+        "model_state": [
+          -0.3557998662301296,
+          0.23658809570298445,
+          1.0,
+          1.2566370614359172
+        ],
+        "U": -0.19001738984039038,
+        "ell_min": -0.15416034452920244,
+        "U_minus_ell_min": -0.03585704531118794,
+        "interpolated_winner": true,
+        "below_bound_count": 756
+      },
+      "baseline": {
+        "samples": 3234330,
+        "max_abs": 5.159636061308044,
+        "mean_abs": 0.006799988041853172,
+        "min_difference": -5.159636061308044,
+        "max_difference": 5.636812234754984e-07,
+        "miss": 0,
+        "extra": 1444,
+        "reference_negative": 17041,
+        "sign_disagreement_reference_abs_max": 0.05382532285122522,
+        "reference_abs_quantiles": [
+          1.8619006149354548e-16,
+          0.01089267707645607,
+          0.11409387124943038,
+          0.9249133066694375,
+          2.6923817549564317,
+          10.163269591319812
+        ]
+      },
+      "fallback_reset": {
+        "description": "Set U=ell only where the original min-winning face used fallback. Diagnostic; no proof of J<=U.",
+        "levels": [
+          {
+            "tolerance": 1e-06,
+            "stats": {
+              "sweeps": 446,
+              "evaluations": 1384816620,
+              "seconds": 17.36869891709648,
+              "residual_down": 9.645671932290156e-07,
+              "residual_F": 0.26588611155865927,
+              "residual_per_dt": 7.120961020425487e-05,
+              "converged": true,
+              "max_proposed_increase": 0.26588611155865927,
+              "minimum": -0.19001738984039038,
+              "maximum": 10.163269591319812
+            },
+            "comparison": {
+              "all": {
+                "samples": 3234330,
+                "max_abs": 1.394254884129718,
+                "mean_abs": 0.005623505898346183,
+                "min_difference": -1.394254884129718,
+                "max_difference": 5.636812234754984e-07,
+                "miss": 0,
+                "extra": 1444,
+                "reference_negative": 17041,
+                "sign_disagreement_reference_abs_max": 0.05382532285122522,
+                "reference_abs_quantiles": [
+                  1.8619006149354548e-16,
+                  0.01089267707645607,
+                  0.11409387124943038,
+                  0.9249133066694375,
+                  2.6923817549564317,
+                  10.163269591319812
+                ]
+              },
+              "interpolated_winner": {
+                "samples": 3104640,
+                "max_abs": 1.394254884129718,
+                "mean_abs": 0.005853132340381688,
+                "min_difference": -1.394254884129718,
+                "max_difference": 5.636812234754984e-07,
+                "miss": 0,
+                "extra": 1444,
+                "reference_negative": 17041,
+                "sign_disagreement_reference_abs_max": 0.05382532285122522,
+                "reference_abs_quantiles": [
+                  1.8619006149354548e-16,
+                  0.010327487831293974,
+                  0.10949967788109868,
+                  0.9005869553216841,
+                  2.6223447181628994,
+                  9.940728172393579
+                ]
+              },
+              "fallback_winner": {
+                "samples": 330,
+                "max_abs": 0.919780715935822,
+                "mean_abs": 0.0497122513800121,
+                "min_difference": -0.919780715935822,
+                "max_difference": 0.0,
+                "miss": 0,
+                "extra": 0,
+                "reference_negative": 0,
+                "sign_disagreement_reference_abs_max": 0.0,
+                "reference_abs_quantiles": [
+                  5.180734348769292,
+                  5.226548042250989,
+                  5.476215810462657,
+                  6.096422144895696,
+                  6.571391460412785,
+                  6.5749610926430675
+                ]
+              }
+            }
+          },
+          {
+            "tolerance": 1e-08,
+            "stats": {
+              "sweeps": 165,
+              "evaluations": 512320050,
+              "seconds": 6.203937083948404,
+              "residual_down": 9.69084457125291e-09,
+              "residual_F": 0.26588611155865927,
+              "residual_per_dt": 7.15430992587257e-07,
+              "converged": true,
+              "max_proposed_increase": 0.26588611155865927,
+              "minimum": -0.19001738984039038,
+              "maximum": 10.163269591319812
+            },
+            "comparison": {
+              "all": {
+                "samples": 3234330,
+                "max_abs": 1.394254884129718,
+                "mean_abs": 0.00562366295231728,
+                "min_difference": -1.394254884129718,
+                "max_difference": 8.881784197001252e-16,
+                "miss": 0,
+                "extra": 1444,
+                "reference_negative": 17041,
+                "sign_disagreement_reference_abs_max": 0.05382532285122522,
+                "reference_abs_quantiles": [
+                  1.8619006149354548e-16,
+                  0.01089267707645607,
+                  0.11409387124943038,
+                  0.9249133066694375,
+                  2.6923817549564317,
+                  10.163269591319812
+                ]
+              },
+              "interpolated_winner": {
+                "samples": 3104640,
+                "max_abs": 1.394254884129718,
+                "mean_abs": 0.005853295954875728,
+                "min_difference": -1.394254884129718,
+                "max_difference": 8.881784197001252e-16,
+                "miss": 0,
+                "extra": 1444,
+                "reference_negative": 17041,
+                "sign_disagreement_reference_abs_max": 0.05382532285122522,
+                "reference_abs_quantiles": [
+                  1.8619006149354548e-16,
+                  0.010327487831293974,
+                  0.10949967788109868,
+                  0.9005869553216841,
+                  2.6223447181628994,
+                  9.940728172393579
+                ]
+              },
+              "fallback_winner": {
+                "samples": 330,
+                "max_abs": 0.919780715935822,
+                "mean_abs": 0.04971225219083166,
+                "min_difference": -0.919780715935822,
+                "max_difference": 0.0,
+                "miss": 0,
+                "extra": 0,
+                "reference_negative": 0,
+                "sign_disagreement_reference_abs_max": 0.0,
+                "reference_abs_quantiles": [
+                  5.180734348769292,
+                  5.226548042250989,
+                  5.476215810462657,
+                  6.096422144895696,
+                  6.571391460412785,
+                  6.5749610926430675
+                ]
+              }
+            }
+          }
+        ],
+        "changed_nodes": 330
+      },
+      "reference": "Archived joint iterate at 1e-6, not exact J; tighter trial residual is not a reference-error bound."
+    }
+  ]
+}

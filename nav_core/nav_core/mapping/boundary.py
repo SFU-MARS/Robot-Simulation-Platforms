@@ -3,7 +3,7 @@ Boundary of the known free space as straight edges, each labelled by what
 lies behind it:
 
   obstacle -- an observed occupied cell (its length estimates the obstacle side);
-  frontier -- unknown space (treated as occupied by the safety filter).
+  frontier -- observation boundary (an obstacle only with unknown="occupied").
 
 The free space is first shrunk by the robot footprint (cells closer than
 ``footprint_radius`` to any non-free cell are dropped), so the edges are for

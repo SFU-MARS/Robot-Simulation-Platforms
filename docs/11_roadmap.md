@@ -1,5 +1,36 @@
 # 11 Roadmap: current status and next steps
 
+<!-- DETECTION_FREE_STATUS_START -->
+**unknown=free detection A1 (2026-12-24): 32/32 complete, 32/32 practical agreement, 31/32 strict acceptance.** Actual initial scan → cached V₀ → strict upward certificate → complete descending update. Practical agreement uses the post-hoc 1e-3 value-discrepancy threshold and zero sign differences. A11 remains strictly unconverged; its 4.51e-4 discrepancy is not a fixed-point error bound. Physical-reference acceptance is separate. [Protocol and live results](49_theory_first_a1.md); [gallery](experiment_a1_gallery.md).
+<!-- DETECTION_FREE_STATUS_END -->
+
+**Unknown-policy update (2026-12-23): `unknown=free` is now the default.** The Python safety-filter API, `run_sim.py`, ROS2 node/launch and new detection-A1 runner use free. Occupancy maps retain UNKNOWN labels; only detected obstacle faces enter default primitive/BRT construction. A frontier is an observation boundary, not automatically a physical obstacle. MPPI already treats unknown as traversable. Free does not certify unseen space as safe; A2 must assess sensing range, occlusion and dynamics together. `--unknown occupied` remains available explicitly. Frozen `benchmarks/study.yaml` and existing scenario manifests retain their explicit occupied policy for historical reproducibility; the new A1 runner overrides policy on the same cases and writes a separate directory.
+
+
+<!-- DETECTION_STATUS_START -->
+**Historical occupied baseline stopped (2026-12-23): 26/32 complete, 16 pass, 10 fail strict acceptance, 6 unfinished.** Completed artifacts are preserved. Current work uses unknown=free solver-only validation and separate finite-horizon physical diagnostics; see [49 §9.12](49_theory_first_a1.md).
+<!-- DETECTION_STATUS_END -->
+
+**A1 stage closure (2026-12-23, §9.9):** all 32 frozen cases pass actual cached V₀ → reference-free upward certificate → complete descending update. Burger / forward-only QBot maximum full-interior errors are 5.76e-11 / 3.59e-10; final sign misses/extras are zero. All original initializer hashes match. Includes 32 case figures and a concrete distinction between a lower-order defect and a leaking-corner sign miss. This closes the fixed represented-geometry/common-operator stage, not online-window or detection validation. [49](49_theory_first_a1.md).
+
+**Reference-free initializer bounds (2026-12-23, §9.8):** hybrid controls isolate the oblique cached face, rather than the min operation, as the source of the large ordering deficit. Two constructions now pass: an anytime cold envelope and a warm upward projection starting from the actual V₀ union. Both 37° warm cases pass an outward-rounded supersolution certificate and then recover the matched J_h within 2.13e-11. The positive-speed/fixed-boundary comparison proof is explicit. QBot certification still takes 102 s with full sweeps; prioritize sparse acceleration, not an unproved epsilon. Navigation defaults are unchanged. [49](49_theory_first_a1.md).
+
+**Cached-union convergence (2026-12-23, §9.7):** 8/8 actual-V₀, reference-assisted ordering controls converge to the matched discrete reference; maximum full-domain error 4.26e-11. Raw aligned unions retain about 2e-7 error; raw 37° pairs retain 0.1224 / 0.0811. The squeeze proof and nonexpansive error bound are documented. Next priority remains reference-free oblique initializer bounds and boundary compatibility; retain cached V₀ and the local-update mechanism. These scalar controls are diagnostics, not a production epsilon. [49](49_theory_first_a1.md).
+
+**Actual-V₀ aligned prototype (2026-12-23, §9.6):** completed native-node continuation and parallel/orthogonal/37° pair checks for Burger and forward-only QBot. Single/aligned configurations agree at about 1e-7 under a common cached boundary; 37° lower-order gaps remain 0.1224 / 0.0811. Keep the opt-in prototype and target oblique second-face transfer and boundary compatibility next. No online defaults or mars-14 assets changed. [49](49_theory_first_a1.md).
+
+**Grid compatibility controls (2026-12-23, §9.5):** 24 controlled configurations, domain/joint-translation controls and independent reference brackets are complete. Matched grids pass; exact nested-node restriction can violate ordering even without rotation or interpolation. Common-grid/operator/boundary single-face minima remain valid controls. Sufficient conditions and counterexamples are documented; no new mars-14 export is requested. [49](49_theory_first_a1.md).
+
+**Production correction and independent refinement (2026-12-23, §9.4):** constrained speed is integrated as an opt-in and all 32 frozen A1 cases are complete. Terminal-start reaches full-F residual tolerance in 16/16 forward-only QBot cases; actual V₀ initializer compatibility remains unresolved. Separate XY/theta refinement, figures and commands are included. No mars-14 recomputation is requested yet. [49](49_theory_first_a1.md).
+
+**Primitive validation (2026-12-23):** [49 §9.3](49_theory_first_a1.md) completes local length shifts, rotation refinement, native ODP-export replay and speed-boundary controls. Length shifts agree to float64 roundoff; legacy export replay differs by at most 2.87e-6. General-angle reuse still breaks ordering, and QBot speed sign-ghost separately breaks shifts. Production correction is now tested in §9.4; rotation/grid-compatible initialization remains next.
+
+**Actual V₀ reuse (2026-12-23):** [49 §9.2](49_theory_first_a1.md#92-actual-exported-v₀-reuse-initializer-only-ablation) completes the same 32 cases with only initialization changed and full-domain updates. Final miss counts are zero, but Burger / forward-only QBot retain 9,705 / 26,542 extra state samples and nonzero full fixed-point residuals; strict `U<J_h` counterexamples are documented. Resolve initializer compatibility before detection/windows; four new case figures are included.
+
+**T0/T1/T2 reference validation:** [49](49_theory_first_a1.md) now contains explicit operator/active-set proofs and all 32 static A1 cases with tolerance refinement, plus seven tighter checks. This supports the specified complete-grid discrete theory; the production speed ghost, exported V₀ and finite windows are not certified by these results. Acceleration remains deferred; the actual reuse result and next priority are above.
+
+**Runtime fixes retained:** [47](47_deployment_correctness.md) enforces the terminal upper cap; [48](48_stopping_reactivation.md) adds residual-checked closure. The four cases and A15 windows pass the residual check, but misses/false closure remain. Preserve these fixes and historical A1/A2 data; do not present them as completed theory validation.
+
 The [full MPPI comparison](27_filter_benchmark.md) covers M0–M7 and B_hj on the same 240 cases, totaling 2,160 runs. It explains global CFL, FIFO scheduling and 12,773 local solves, with outcomes by map.
 
 The [held-out M4/M5 benchmark](26_heldout_benchmark.md) covers 120 pairs per robot across three map families. All 480 runs are included. Next, check real worker timing in Gazebo.
@@ -12,7 +43,7 @@ Navigation uses `active_set` when repair is enabled. Frozen benchmark v1 keeps `
 
 [Warm-start audit and research priorities](22_warm_start.md) cover QBot 001, 017 and 021. Keep [Option A](20_benchmark.md) as the baseline. The [Burger 028 replay and archived soft-cost experiment](21_collision_and_guidance.md) document earlier results. DualGuard is the planned sampling comparison.
 
-Updated: 2026-12-15.
+Updated: 2026-12-22.
 
 This document only tracks current decisions and unfinished work. Historical discussions from the implementation are kept in [09](09_fast_brt_integration.md), [10](10_primitive_alpha_accuracy.md), [12](12_local_update_brt.md) and [13](13_online_local_update.md).
 
@@ -48,7 +79,7 @@ Evaluations must report together:
 | ------------------------ | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Nominal controller       | `mppi`                                                    | completes the task better than pursuit; pursuit is kept as a stress-test baseline                                                                                                                                                       |
 | Safety filter            | `hj_backup`                                               | HJ provides the avoidance proposal, the backup witness the fail-closed boundary                                                                                                                                                         |
-| Unknown policy           | `occupied`                                                | unobserved space enters the safety model; refuses to start if the range is too short                                                                                                                                                    |
+| Unknown policy | `free` | Only detected obstacles enter the default model; unknown remains unobserved, not certified safe |
 | Primitive source         | `faces`                                                   | matches the detected obstacle geometry directly; frontier added with unknown occupied                                                                                                                                                   |
 | Placement                | `inward`                                                  | the primitive's free-facing side coincides with the C-space face                                                                                                                                                                        |
 | Offline`V₀`           | linear,`accuracy="low"`, α=20, BRT                       | same scheme order as the stationary local update                                                                                                                                                                                        |

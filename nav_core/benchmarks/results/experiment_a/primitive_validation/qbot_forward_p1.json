@@ -1,0 +1,105 @@
+{
+  "robot": "qbot_forward",
+  "grid": {
+    "shape": [
+      49,
+      49,
+      7,
+      48
+    ],
+    "dx": 0.10000000000000009,
+    "dtheta": 0.1308996938995747,
+    "speeds": [
+      0.125,
+      0.27083333333333337,
+      0.4166666666666667,
+      0.5625,
+      0.7083333333333334,
+      0.8541666666666667,
+      1.0
+    ],
+    "half": 2.4,
+    "horizon": 0.8
+  },
+  "V0_solve": {
+    "steps": 37,
+    "dt": 0.021621621621621623,
+    "horizon": 0.8,
+    "seconds": 0.2898019580170512,
+    "dtype": "float64",
+    "xy_boundary": "terminal_dirichlet",
+    "speed_boundary": "constrained"
+  },
+  "lengths": [
+    {
+      "length": 0.4,
+      "comparison": {
+        "samples": 806736,
+        "max_abs": 9.769962616701378e-15,
+        "mean_abs": 1.2266010328370933e-16,
+        "min_difference": -9.769962616701378e-15,
+        "max_difference": 6.217248937900877e-15,
+        "miss": 0,
+        "extra": 0,
+        "miss_robust": 0,
+        "extra_robust": 0
+      },
+      "solve": {
+        "steps": 37,
+        "dt": 0.021621621621621623,
+        "horizon": 0.8,
+        "seconds": 0.28791349998209625,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      }
+    },
+    {
+      "length": 1.0,
+      "comparison": {
+        "samples": 806736,
+        "max_abs": 1.2434497875801753e-14,
+        "mean_abs": 1.7756130587175624e-16,
+        "min_difference": -1.0658141036401503e-14,
+        "max_difference": 1.2434497875801753e-14,
+        "miss": 28,
+        "extra": 0,
+        "miss_robust": 0,
+        "extra_robust": 0
+      },
+      "solve": {
+        "steps": 37,
+        "dt": 0.021621621621621623,
+        "horizon": 0.8,
+        "seconds": 0.29231270798482,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      }
+    },
+    {
+      "length": 2.0,
+      "comparison": {
+        "samples": 806736,
+        "max_abs": 1.4210854715202004e-14,
+        "mean_abs": 2.65742103896096e-16,
+        "min_difference": -1.0658141036401503e-14,
+        "max_difference": 1.4210854715202004e-14,
+        "miss": 56,
+        "extra": 0,
+        "miss_robust": 0,
+        "extra_robust": 0
+      },
+      "solve": {
+        "steps": 37,
+        "dt": 0.021621621621621623,
+        "horizon": 0.8,
+        "seconds": 0.2889714159537107,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      }
+    }
+  ],
+  "boundary": "Terminal Dirichlet also shifts by -L/2."
+}

@@ -1,6 +1,35 @@
 # Robot-Simulation-Platforms 代码文档
 
+<!-- DETECTION_FREE_STATUS_START -->
+**unknown=free detection A1（2026-12-24）：32/32 已完成，32/32 practical agreement，31/32 strict acceptance。** 使用真实初始 scan → actual V₀ → 严格 max certificate → 完整 min update；practical 标准为观察结果后确定的 discrepancy ≤ 1e-3 且零符号差异。A11 尚未严格收敛，4.51e-4 不是 fixed-point error bound；physical reference 独立验收。[流程与当前结果](49_theory_first_a1.md) · [图集](experiment_a1_gallery.md)。
+<!-- DETECTION_FREE_STATUS_END -->
+
+**Unknown policy 更新（2026-12-23）：默认 `unknown=free`。** Python safety-filter API、`run_sim.py`、ROS2 node/launch 和新的 detection-A1 runner 使用 free；occupancy map 仍保留 UNKNOWN，只有已检测的 obstacle faces 进入默认 primitive/BRT。Frontier 只表示 observation boundary，不自动作为 physical obstacle。MPPI 本来就把 unknown 当作可通行。Free 不是“未知区域已证明安全”；需要在后续 A2 中检查 sensing range、occlusion 和 dynamics 的组合。`--unknown occupied` 仍可显式选择保守策略。Frozen `benchmarks/study.yaml` 与既有 scenario manifests 保留显式 occupied 以复现旧结果；新的 A1 runner 在相同 cases 上显式 override policy 并写入独立目录。
+
+
+<!-- DETECTION_STATUS_START -->
+**旧 occupied baseline 已停止（2026-12-23）：26/32 已完成，16 通过，10 未通过严格验收，6 未完成。** 已完成数据保留；当前工作转到 unknown=free 的 solver-only 主验证与独立 finite-horizon physical diagnostics，见 [49 §9.12](49_theory_first_a1.md)。
+<!-- DETECTION_STATUS_END -->
+
+**A1 stage wrap-up（2026-12-23，§9.9）：** 32/32 frozen cases 全部通过 actual cached V₀ → reference-free upward certificate → 完整 descending update。Burger / forward-only QBot 的 full-interior 最大误差为 5.76e-11 / 3.59e-10，最终 sign miss / extra 均为 0；所有原 initializer hashes 一致。新增 32 张 case figures，并用具体例子区分 lower-order violation 与 leaking-corner sign miss。可以收敛本阶段的固定 represented geometry / common operator 验证；不代表 detection 或 online windows 已完成验证。 [49](49_theory_first_a1.md).
+
+**Reference-free initializer bounds（2026-12-23，§9.8）：** Hybrid controls 将主要 ordering deficit 定位到 oblique cached face，而非 min 操作。已验证 anytime cold envelope 和直接从 actual V₀ union 出发的 warm upward projection；两个 37° warm cases 均通过 outward-rounded supersolution certificate，随后收敛到 matched J_h，最大误差 2.13e-11。已给出 positive-speed / fixed-boundary comparison proof。QBot 完整 sweeps 的 certificate 仍需 102 s，下一步优先做 sparse acceleration；不猜 epsilon，navigation defaults 不变。 [49](49_theory_first_a1.md)。
+
+**Grid compatibility 四步验证（2026-12-23，§9.5）：** 完成 24 个受控主配置、domain/共同平移 controls 和独立 reference brackets。完全匹配通过；没有 rotation/interpolation 的嵌套抽样也可破坏 ordering。共同 grid/operator/boundary 上的 single-face min 构造仍通过，充分条件与反例已写清楚。暂不需要新的 mars-14 export。 [49](49_theory_first_a1.md).
+
+**Production correction 与独立 refinement（2026-12-23，§9.4）：** 已接入 constrained-speed opt-in，完成 32 个 frozen A1 cases。Forward-only QBot 的 terminal-start 在 16/16 cases 达到 full-F residual 容差；actual V₀ reuse 的 initializer compatibility 仍未解决。独立 XY / theta refinement、对照图和复现命令已补齐，暂不需要 mars-14 重算。 [49](49_theory_first_a1.md).
+
+**Primitive 专项验证（2026-12-23）：** [49 §9.3](49_theory_first_a1.md) 已完成本地长度平移、rotation refinement、原始 ODP 文件 replay 和 speed-boundary controls。长度平移达到 float64 roundoff；ODP replay 最大差≤2.87e-6。37° rotation 仍破坏 ordering，QBot speed sign-ghost 另有平移不兼容。下一步分开验证 production speed-boundary correction 与 rotation-compatible initialization。
+
+**实际 V₀ reuse（2026-12-23）：** [49 §9.2](49_theory_first_a1.md#92-实际-exported-v₀-reuse只替换-initializer) 已完成同一 32 cases 的 initializer-only / full-domain 对照。最终 miss 均为 0，但 Burger / forward-only QBot 分别仍有 9,705 / 26,542 个 extra state samples；full fixed-point residual 未消失，并发现 `U<J_h` 的严格反例。先处理 initializer compatibility，再恢复 detection/windows；文中保留四个 case 的新图。
+
 本目录与[英文文档](../docs/README.md)一起纳入 Git 跟踪、commit 和 push；修改 settings、results 或 commands 时同步更新两边。总览见持续维护的 [Project progress report](project_progress_report.md)。
+
+**T0/T1/T2 reference 验证：** [49](49_theory_first_a1.md) 已补齐 operator/active-set 证明，完成 32 个静态 A1 cases 的 tolerance refinement 和 7 个 cases 的加严检查。结果支持给定完整 grid 上的离散理论；不能据此认证 production speed ghost、exported V₀ 或有限 windows。
+
+[47：Deployment correctness](47_deployment_correctness.md) 记录五个问题的核查、terminal-cap 初始化修复、四例配对 regression、仍存在的 A15 closure 和后续验收计划。旧 A1/A2 图表保留修复前 provenance。
+
+[48：Stopping / reactivation](48_stopping_reactivation.md) 修复 queue-empty convergence，验证四例与 A15 的 residual closure，对比完整 Jacobi，并记录计时和剩余数值问题。
 
 当前 candidate corners / local windows 的完整实现说明见 [46](46_candidate_windows.md)：包含配对、grouping、三种半径、seeds、冻结边界、stopping、查询以及残余 miss 的证据。
 

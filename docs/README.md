@@ -1,6 +1,35 @@
 # Robot-Simulation-Platforms documentation
 
+<!-- DETECTION_FREE_STATUS_START -->
+**unknown=free detection A1 (2026-12-24): 32/32 complete, 32/32 practical agreement, 31/32 strict acceptance.** Actual initial scan → cached V₀ → strict upward certificate → complete descending update. Practical agreement uses the post-hoc 1e-3 value-discrepancy threshold and zero sign differences. A11 remains strictly unconverged; its 4.51e-4 discrepancy is not a fixed-point error bound. Physical-reference acceptance is separate. [Protocol and live results](49_theory_first_a1.md); [gallery](experiment_a1_gallery.md).
+<!-- DETECTION_FREE_STATUS_END -->
+
+**Unknown-policy update (2026-12-23): `unknown=free` is now the default.** The Python safety-filter API, `run_sim.py`, ROS2 node/launch and new detection-A1 runner use free. Occupancy maps retain UNKNOWN labels; only detected obstacle faces enter default primitive/BRT construction. A frontier is an observation boundary, not automatically a physical obstacle. MPPI already treats unknown as traversable. Free does not certify unseen space as safe; A2 must assess sensing range, occlusion and dynamics together. `--unknown occupied` remains available explicitly. Frozen `benchmarks/study.yaml` and existing scenario manifests retain their explicit occupied policy for historical reproducibility; the new A1 runner overrides policy on the same cases and writes a separate directory.
+
+
+<!-- DETECTION_STATUS_START -->
+**Historical occupied baseline stopped (2026-12-23): 26/32 complete, 16 pass, 10 fail strict acceptance, 6 unfinished.** Completed artifacts are preserved. Current work uses unknown=free solver-only validation and separate finite-horizon physical diagnostics; see [49 §9.12](49_theory_first_a1.md).
+<!-- DETECTION_STATUS_END -->
+
+**A1 stage closure (2026-12-23, §9.9):** all 32 frozen cases pass actual cached V₀ → reference-free upward certificate → complete descending update. Burger / forward-only QBot maximum full-interior errors are 5.76e-11 / 3.59e-10; final sign misses/extras are zero. All original initializer hashes match. Includes 32 case figures and a concrete distinction between a lower-order defect and a leaking-corner sign miss. This closes the fixed represented-geometry/common-operator stage, not online-window or detection validation. [49](49_theory_first_a1.md).
+
+**Reference-free initializer bounds (2026-12-23, §9.8):** hybrid controls isolate the oblique cached face, rather than the min operation, as the source of the large ordering deficit. Two constructions now pass: an anytime cold envelope and a warm upward projection starting from the actual V₀ union. Both 37° warm cases pass an outward-rounded supersolution certificate and then recover the matched J_h within 2.13e-11. The positive-speed/fixed-boundary comparison proof is explicit. QBot certification still takes 102 s with full sweeps; prioritize sparse acceleration, not an unproved epsilon. Navigation defaults are unchanged. [49](49_theory_first_a1.md).
+
+**Grid compatibility controls (2026-12-23, §9.5):** 24 controlled configurations, domain/joint-translation controls and independent reference brackets are complete. Matched grids pass; exact nested-node restriction can violate ordering even without rotation or interpolation. Common-grid/operator/boundary single-face minima remain valid controls. Sufficient conditions and counterexamples are documented; no new mars-14 export is requested. [49](49_theory_first_a1.md).
+
+**Production correction and independent refinement (2026-12-23, §9.4):** constrained speed is integrated as an opt-in and all 32 frozen A1 cases are complete. Terminal-start reaches full-F residual tolerance in 16/16 forward-only QBot cases; actual V₀ initializer compatibility remains unresolved. Separate XY/theta refinement, figures and commands are included. No mars-14 recomputation is requested yet. [49](49_theory_first_a1.md).
+
+**Primitive validation (2026-12-23):** [49 §9.3](49_theory_first_a1.md) completes local length shifts, rotation refinement, native ODP-export replay and speed-boundary controls. Length shifts agree to float64 roundoff; legacy export replay differs by at most 2.87e-6. General-angle reuse still breaks ordering, and QBot speed sign-ghost separately breaks shifts. Next isolate production speed-boundary correction and rotation-compatible initialization.
+
+**Actual V₀ reuse (2026-12-23):** [49 §9.2](49_theory_first_a1.md#92-actual-exported-v₀-reuse-initializer-only-ablation) completes the same 32 cases with only initialization changed and full-domain updates. Final miss counts are zero, but Burger / forward-only QBot retain 9,705 / 26,542 extra state samples and nonzero full fixed-point residuals; strict `U<J_h` counterexamples are documented. Resolve initializer compatibility before detection/windows; four new case figures are included.
+
 [中文文档](../docs_zh/README.md) and the [Chinese project progress report](../docs_zh/project_progress_report.md) are tracked alongside these English docs. Update both languages together when settings, results or commands change.
+
+**T0/T1/T2 reference validation:** [49](49_theory_first_a1.md) now contains explicit operator/active-set proofs and all 32 static A1 cases with tolerance refinement, plus seven tighter checks. This supports the specified complete-grid discrete theory; the production speed ghost, exported V₀ and finite windows are not certified by these results.
+
+[47: Deployment correctness](47_deployment_correctness.md) records five verified concerns, the terminal-cap initialization fix, four paired snapshot regressions, the remaining A15 closure and the next validation steps. Earlier A1/A2 figures retain their pre-fix provenance.
+
+[48: Stopping and reactivation](48_stopping_reactivation.md) fixes queue-empty convergence, validates residual closure on four snapshots and A15, compares full Jacobi, and records timing and remaining numerical limitations.
 
 See [46: candidate corners and local windows](46_candidate_windows.md) for the complete implementation: pairing, grouping, three radii, seeds, frozen boundaries, stopping, queries and residual-miss evidence.
 

@@ -1,0 +1,114 @@
+{
+  "case": "qbot_forward_A04",
+  "date": "2026-12-22",
+  "grid": [
+    89,
+    89,
+    11,
+    30
+  ],
+  "sweep_budget": 8000,
+  "variants": [
+    {
+      "name": "queue_only",
+      "stats": {
+        "sweeps": 1457,
+        "point_updates": 130138834,
+        "initial_region": 412500,
+        "seconds": 5.903928166953847,
+        "converged": false,
+        "prioritized": 0,
+        "unique_nodes": null,
+        "queue_empty": true,
+        "residual_max": 0.009180068969726562,
+        "residual_above_tol": 41962,
+        "residual_checks": 1,
+        "residual_evaluations": 2265120,
+        "residual_seconds": 0.04424816695973277,
+        "reactivations": 0,
+        "stop_reason": "queue_empty_with_residual",
+        "small_changes_committed": true,
+        "small_change_policy": "always"
+      },
+      "wall_s": 6.014698666986078,
+      "independent_residual": {
+        "maximum": 0.009180068969726562,
+        "above_tol": 41962,
+        "fixed_bounds": [
+          -2.7242062091827393,
+          2.7242062091827393
+        ],
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "physical_reference": {
+        "miss": 371,
+        "extra": 7544
+      }
+    },
+    {
+      "name": "reactivation",
+      "stats": {
+        "sweeps": 1507,
+        "point_updates": 130746712,
+        "initial_region": 412500,
+        "seconds": 5.661362915998325,
+        "converged": true,
+        "prioritized": 0,
+        "unique_nodes": null,
+        "queue_empty": true,
+        "residual_max": 9.99942421913147e-05,
+        "residual_above_tol": 0,
+        "residual_checks": 2,
+        "residual_evaluations": 4530240,
+        "residual_seconds": 0.08784275106154382,
+        "reactivations": 1,
+        "stop_reason": "residual_tolerance",
+        "small_changes_committed": null,
+        "small_change_policy": "initial_only"
+      },
+      "wall_s": 5.765118624898605,
+      "independent_residual": {
+        "maximum": 9.99942421913147e-05,
+        "above_tol": 0,
+        "fixed_bounds": [
+          -2.7242062091827393,
+          2.7242062091827393
+        ],
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "physical_reference": {
+        "miss": 371,
+        "extra": 7545
+      }
+    },
+    {
+      "name": "full_jacobi",
+      "stats": {
+        "sweeps": 1527,
+        "converged": true,
+        "residual_max": 9.942054748535156e-05,
+        "wall_s": 68.42018374998588,
+        "scope": "Full Jacobi from the same W0, fixed bounds and frozen values; not a physical BRT reference.",
+        "max_abs_difference_to_active": 0.03272426128387451,
+        "p99_abs_difference_to_active": 0.011015088558196995,
+        "native_sign_disagreements": 356
+      }
+    }
+  ],
+  "input_sha256": {
+    "outputs/experiment_a1_terminal_cap/qbot_forward_A04.npz": "31e35fd19f0029979b3a54226e5349dc9f96d663f16c585fcf235e4d397d7b0d",
+    "outputs/experiment_a1_overlay/qbot_forward_A04.npz": "90ff2d5736d7b236f7bbd7e2bdc309a9dcfdf8de6ef4e1a051f1d210b1897343"
+  },
+  "historical_arrays_unchanged": true,
+  "scope": "Same detected snapshot/terminal/grid/frozen values/global CFL. Physical-reference counts are approach-side discrete sample sign disagreements; no A2 rerun.",
+  "small_change_policy": "initial_only",
+  "source_sha256": {
+    "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_reactivation.py": "a648686684b7a6aff2497972b21c5d71e40b3e2c1fe4acb2bb0c96e2c0d596e4",
+    "../fast-brt/fast_brt/corner.py": "b96ff31d1475aff7ad525da37ad077275e7f493c7060a9be0d9f3699f185e676",
+    "../fast-brt/fast_brt/corner_numba.py": "3587fd1b761e9d1bb7c9f910a51cefbe0677e912c6511849a44742ef48350df6",
+    "benchmarks/a1_terminal_cap.py": "93be60ef1ddf17977cc85747e94e771b6937b5fac3bf37e7f5b03bb14c4c4ce0",
+    "benchmarks/a1_window_walkthrough.py": "47205ea7a3cc798fd973a8a035ad66274531f6a7fb120f300d65781d97b66a99",
+    "benchmarks/a1_audit.py": "4685f06d698e422d8e86ea26bbfc7886df4adfe7325cf518a80f35c3121655c4",
+    "nav_core/safety/scene.py": "0a9713a5893c3492f238f372a473b290193208f4b5e2c8f8384ce9684c3ad546"
+  }
+}

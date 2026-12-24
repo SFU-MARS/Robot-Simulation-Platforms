@@ -7,6 +7,23 @@ __pycache__/
 *.egg-info/
 nav_core/outputs/
 
+# Reproducible full-state arrays for the theory gallery; keep PNG/JSON tracked.
+nav_core/benchmarks/results/experiment_a/theory_visualization/*.npz
+nav_core/benchmarks/results/experiment_a/v0_reuse/*.npz
+nav_core/benchmarks/results/experiment_a/primitive_validation/*.npz
+nav_core/benchmarks/results/experiment_a/primitive_axis_refinement/*.npz
+nav_core/benchmarks/results/experiment_a/production_boundary/*.npz
+nav_core/benchmarks/results/experiment_a/grid_compatibility/*.npz
+nav_core/benchmarks/results/experiment_a/primitive_aligned/*.npz
+nav_core/benchmarks/results/experiment_a/primitive_convergence/*.npz
+nav_core/benchmarks/results/experiment_a/primitive_initializer_bound/*.npz
+nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/*.npz
+nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/*_checkpoint.json
+nav_core/benchmarks/results/experiment_a/a1_detection_certificate/*.npz
+nav_core/benchmarks/results/experiment_a/a1_detection_certificate/*_checkpoint.json
+nav_core/benchmarks/results/experiment_a/a1_detection_free/*.npz
+nav_core/benchmarks/results/experiment_a/a1_detection_free/*_checkpoint.json
+
 # macOS metadata
 .DS_Store
 

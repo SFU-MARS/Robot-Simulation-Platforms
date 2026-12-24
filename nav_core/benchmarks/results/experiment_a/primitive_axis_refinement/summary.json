@@ -1,0 +1,1059 @@
+{
+  "date": "2026-12-23",
+  "angle_degrees": 37,
+  "length": 1.0,
+  "sampling": "XY [-1.2,1.2] step .05; 24 theta; QBot v [.125,.5625,1]; all common and no fallback",
+  "scope": "Finite horizon, float64 reference solver, fixed speed axis; fine direct is a numerical comparison, not continuum truth.",
+  "sources": {
+    "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/primitive_axis_refinement.py": "613878e3aca3fc447ff80042ea016869ef736b3eda3ecf71f135b94f804d3dd3",
+    "../fast-brt/fast_brt/theory_reference.py": "91bee53597fbba0185f6df8fc76ab77393436dbdacac38751c568d2ce4e8c582",
+    "../fast-brt/fast_brt/primitive_audit.py": "20576cf8d6b9c0c9794b014eb3b1cd679e3aae7384754a6a68e8030dd3e12ce2",
+    "../fast-brt/fast_brt/query.py": "541c697d440a7be03e58fc4f7abb1b3fbfa00e215ae34b368f36ce9ccd1f8b40"
+  },
+  "cases": [
+    {
+      "robot": "burger",
+      "key": "burger_dx0.1_nt24",
+      "dx": 0.1,
+      "nt": 24,
+      "grid": {
+        "shape": [
+          65,
+          65,
+          1,
+          24
+        ],
+        "dx": 0.1,
+        "dtheta": 0.2617993877991494,
+        "speeds": [
+          1.0
+        ],
+        "half": 3.2,
+        "horizon": 1.0
+      },
+      "comparison": {
+        "samples": 57624,
+        "max_abs": 0.18205998093289721,
+        "mean_abs": 0.011769114170923982,
+        "min_difference": -0.15649038196901402,
+        "max_difference": 0.18205998093289721,
+        "miss": 182,
+        "extra": 230,
+        "miss_robust": 182,
+        "extra_robust": 230
+      },
+      "shift_error": 5.329070518200751e-15,
+      "canonical_solve": {
+        "steps": 30,
+        "dt": 0.03333333333333333,
+        "horizon": 1.0,
+        "seconds": 0.26766420796047896,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "rotated_solve": {
+        "steps": 30,
+        "dt": 0.03333333333333333,
+        "horizon": 1.0,
+        "seconds": 0.03079891693778336,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "against_fixed_fine_direct": {
+        "samples": 57624,
+        "max_abs": 0.3768369954930061,
+        "mean_abs": 0.04221189895846639,
+        "min_difference": -0.20168849305789482,
+        "max_difference": 0.3768369954930061,
+        "miss": 648,
+        "extra": 16,
+        "miss_robust": 648,
+        "extra_robust": 16
+      },
+      "direct_against_fixed_fine_direct": {
+        "samples": 57624,
+        "max_abs": 0.21907562702354405,
+        "mean_abs": 0.038449848938349206,
+        "min_difference": -0.2120454030397365,
+        "max_difference": 0.21907562702354405,
+        "miss": 680,
+        "extra": 0,
+        "miss_robust": 680,
+        "extra_robust": 0
+      },
+      "reuse_against_fixed_fine_reuse": {
+        "samples": 57624,
+        "max_abs": 0.3259463619040024,
+        "mean_abs": 0.04119005599188907,
+        "min_difference": -0.20192217346030983,
+        "max_difference": 0.3259463619040024,
+        "miss": 640,
+        "extra": 4,
+        "miss_robust": 640,
+        "extra_robust": 4
+      }
+    },
+    {
+      "robot": "burger",
+      "key": "burger_dx0.1_nt48",
+      "dx": 0.1,
+      "nt": 48,
+      "grid": {
+        "shape": [
+          65,
+          65,
+          1,
+          48
+        ],
+        "dx": 0.1,
+        "dtheta": 0.1308996938995747,
+        "speeds": [
+          1.0
+        ],
+        "half": 3.2,
+        "horizon": 1.0
+      },
+      "comparison": {
+        "samples": 57624,
+        "max_abs": 0.13847355126569905,
+        "mean_abs": 0.008664063868318935,
+        "min_difference": -0.13847355126569905,
+        "max_difference": 0.12125300042322465,
+        "miss": 84,
+        "extra": 258,
+        "miss_robust": 84,
+        "extra_robust": 258
+      },
+      "shift_error": 6.217248937900877e-15,
+      "canonical_solve": {
+        "steps": 35,
+        "dt": 0.02857142857142857,
+        "horizon": 1.0,
+        "seconds": 0.06352479208726436,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "rotated_solve": {
+        "steps": 35,
+        "dt": 0.02857142857142857,
+        "horizon": 1.0,
+        "seconds": 0.06349220802076161,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "against_fixed_fine_direct": {
+        "samples": 57624,
+        "max_abs": 0.22124679190863017,
+        "mean_abs": 0.02249153656844201,
+        "min_difference": -0.07517325687434173,
+        "max_difference": 0.22124679190863017,
+        "miss": 494,
+        "extra": 8,
+        "miss_robust": 494,
+        "extra_robust": 8
+      },
+      "direct_against_fixed_fine_direct": {
+        "samples": 57624,
+        "max_abs": 0.15982408216339866,
+        "mean_abs": 0.021483094467095926,
+        "min_difference": -0.0757918675222582,
+        "max_difference": 0.15982408216339866,
+        "miss": 660,
+        "extra": 0,
+        "miss_robust": 660,
+        "extra_robust": 0
+      },
+      "reuse_against_fixed_fine_reuse": {
+        "samples": 57624,
+        "max_abs": 0.17335354002552317,
+        "mean_abs": 0.02194572770302918,
+        "min_difference": -0.07543788263383266,
+        "max_difference": 0.17335354002552317,
+        "miss": 490,
+        "extra": 0,
+        "miss_robust": 490,
+        "extra_robust": 0
+      }
+    },
+    {
+      "robot": "burger",
+      "key": "burger_dx0.1_nt96",
+      "dx": 0.1,
+      "nt": 96,
+      "grid": {
+        "shape": [
+          65,
+          65,
+          1,
+          96
+        ],
+        "dx": 0.1,
+        "dtheta": 0.06544984694978735,
+        "speeds": [
+          1.0
+        ],
+        "half": 3.2,
+        "horizon": 1.0
+      },
+      "comparison": {
+        "samples": 57624,
+        "max_abs": 0.13410083157245978,
+        "mean_abs": 0.008347191230044402,
+        "min_difference": -0.13410083157245978,
+        "max_difference": 0.12707349425155193,
+        "miss": 78,
+        "extra": 254,
+        "miss_robust": 78,
+        "extra_robust": 254
+      },
+      "shift_error": 7.105427357601002e-15,
+      "canonical_solve": {
+        "steps": 45,
+        "dt": 0.022222222222222223,
+        "horizon": 1.0,
+        "seconds": 0.1731323329731822,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "rotated_solve": {
+        "steps": 45,
+        "dt": 0.022222222222222223,
+        "horizon": 1.0,
+        "seconds": 0.18272387504111975,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "against_fixed_fine_direct": {
+        "samples": 57624,
+        "max_abs": 0.18093856348463502,
+        "mean_abs": 0.015013115656657609,
+        "min_difference": -0.04636830512291027,
+        "max_difference": 0.18093856348463502,
+        "miss": 464,
+        "extra": 4,
+        "miss_robust": 464,
+        "extra_robust": 4
+      },
+      "direct_against_fixed_fine_direct": {
+        "samples": 57624,
+        "max_abs": 0.1317052250564288,
+        "mean_abs": 0.015815373790575064,
+        "min_difference": -0.01506968345613613,
+        "max_difference": 0.1317052250564288,
+        "miss": 636,
+        "extra": 0,
+        "miss_robust": 636,
+        "extra_robust": 0
+      },
+      "reuse_against_fixed_fine_reuse": {
+        "samples": 57624,
+        "max_abs": 0.134493197698485,
+        "mean_abs": 0.015156381863321296,
+        "min_difference": -0.013915930631911877,
+        "max_difference": 0.134493197698485,
+        "miss": 464,
+        "extra": 0,
+        "miss_robust": 464,
+        "extra_robust": 0
+      }
+    },
+    {
+      "robot": "burger",
+      "key": "burger_dx0.2_nt48",
+      "dx": 0.2,
+      "nt": 48,
+      "grid": {
+        "shape": [
+          33,
+          33,
+          1,
+          48
+        ],
+        "dx": 0.2,
+        "dtheta": 0.1308996938995747,
+        "speeds": [
+          1.0
+        ],
+        "half": 3.2,
+        "horizon": 1.0
+      },
+      "comparison": {
+        "samples": 57624,
+        "max_abs": 0.2174785645060304,
+        "mean_abs": 0.01912082055121459,
+        "min_difference": -0.21581490420249216,
+        "max_difference": 0.2174785645060304,
+        "miss": 498,
+        "extra": 50,
+        "miss_robust": 498,
+        "extra_robust": 50
+      },
+      "shift_error": 3.552713678800501e-15,
+      "canonical_solve": {
+        "steps": 23,
+        "dt": 0.043478260869565216,
+        "horizon": 1.0,
+        "seconds": 0.009990499936975539,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "rotated_solve": {
+        "steps": 23,
+        "dt": 0.043478260869565216,
+        "horizon": 1.0,
+        "seconds": 0.010076750069856644,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "against_fixed_fine_direct": {
+        "samples": 57624,
+        "max_abs": 0.4217871411099983,
+        "mean_abs": 0.05398701285358481,
+        "min_difference": -0.07853375042973809,
+        "max_difference": 0.4217871411099983,
+        "miss": 1794,
+        "extra": 0,
+        "miss_robust": 1794,
+        "extra_robust": 0
+      },
+      "direct_against_fixed_fine_direct": {
+        "samples": 57624,
+        "max_abs": 0.35060121451191495,
+        "mean_abs": 0.053077397585141746,
+        "min_difference": -0.07898906238641068,
+        "max_difference": 0.35060121451191495,
+        "miss": 1346,
+        "extra": 0,
+        "miss_robust": 1346,
+        "extra_robust": 0
+      },
+      "reuse_against_fixed_fine_reuse": {
+        "samples": 57624,
+        "max_abs": 0.3760871314824513,
+        "mean_abs": 0.05417716588021666,
+        "min_difference": -0.0788017326677144,
+        "max_difference": 0.3760871314824513,
+        "miss": 1798,
+        "extra": 0,
+        "miss_robust": 1798,
+        "extra_robust": 0
+      }
+    },
+    {
+      "robot": "burger",
+      "key": "burger_dx0.05_nt48",
+      "dx": 0.05,
+      "nt": 48,
+      "grid": {
+        "shape": [
+          129,
+          129,
+          1,
+          48
+        ],
+        "dx": 0.05,
+        "dtheta": 0.1308996938995747,
+        "speeds": [
+          1.0
+        ],
+        "half": 3.2,
+        "horizon": 1.0
+      },
+      "comparison": {
+        "samples": 57624,
+        "max_abs": 0.10102692753728171,
+        "mean_abs": 0.004199235312768501,
+        "min_difference": -0.10102692753728171,
+        "max_difference": 0.07606444294348258,
+        "miss": 94,
+        "extra": 62,
+        "miss_robust": 94,
+        "extra_robust": 62
+      },
+      "shift_error": 9.769962616701378e-15,
+      "canonical_solve": {
+        "steps": 60,
+        "dt": 0.016666666666666666,
+        "horizon": 1.0,
+        "seconds": 0.4438343750080094,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "rotated_solve": {
+        "steps": 60,
+        "dt": 0.016666666666666666,
+        "horizon": 1.0,
+        "seconds": 0.44678858295083046,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "against_fixed_fine_direct": {
+        "samples": 57624,
+        "max_abs": 0.11337717685396276,
+        "mean_abs": 0.013540468464398632,
+        "min_difference": -0.10230945361643574,
+        "max_difference": 0.11337717685396276,
+        "miss": 144,
+        "extra": 78,
+        "miss_robust": 144,
+        "extra_robust": 78
+      },
+      "direct_against_fixed_fine_direct": {
+        "samples": 57624,
+        "max_abs": 0.07278710591518056,
+        "mean_abs": 0.010345089423690152,
+        "min_difference": -0.07278710591518056,
+        "max_difference": 0.05443629530817673,
+        "miss": 62,
+        "extra": 28,
+        "miss_robust": 62,
+        "extra_robust": 28
+      },
+      "reuse_against_fixed_fine_reuse": {
+        "samples": 57624,
+        "max_abs": 0.07250818587204755,
+        "mean_abs": 0.010584152178658305,
+        "min_difference": -0.07250818587204755,
+        "max_difference": 0.06009927588474451,
+        "miss": 80,
+        "extra": 10,
+        "miss_robust": 80,
+        "extra_robust": 10
+      }
+    },
+    {
+      "robot": "burger",
+      "key": "burger_dx0.05_nt96",
+      "dx": 0.05,
+      "nt": 96,
+      "grid": {
+        "shape": [
+          129,
+          129,
+          1,
+          96
+        ],
+        "dx": 0.05,
+        "dtheta": 0.06544984694978735,
+        "speeds": [
+          1.0
+        ],
+        "half": 3.2,
+        "horizon": 1.0
+      },
+      "comparison": {
+        "samples": 57624,
+        "max_abs": 0.10180151057842275,
+        "mean_abs": 0.003984342177638008,
+        "min_difference": -0.10180151057842275,
+        "max_difference": 0.07455349031309494,
+        "miss": 78,
+        "extra": 82,
+        "miss_robust": 78,
+        "extra_robust": 82
+      },
+      "shift_error": 7.105427357601002e-15,
+      "canonical_solve": {
+        "steps": 70,
+        "dt": 0.014285714285714285,
+        "horizon": 1.0,
+        "seconds": 1.0994709170190617,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "rotated_solve": {
+        "steps": 70,
+        "dt": 0.014285714285714285,
+        "horizon": 1.0,
+        "seconds": 1.1523785419994965,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "against_fixed_fine_direct": {
+        "samples": 57624,
+        "max_abs": 0.10180151057842275,
+        "mean_abs": 0.003984342177638008,
+        "min_difference": -0.10180151057842275,
+        "max_difference": 0.07455349031309494,
+        "miss": 78,
+        "extra": 82,
+        "miss_robust": 78,
+        "extra_robust": 82
+      },
+      "direct_against_fixed_fine_direct": {
+        "samples": 57624,
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "min_difference": 0.0,
+        "max_difference": 0.0,
+        "miss": 0,
+        "extra": 0,
+        "miss_robust": 0,
+        "extra_robust": 0
+      },
+      "reuse_against_fixed_fine_reuse": {
+        "samples": 57624,
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "min_difference": 0.0,
+        "max_difference": 0.0,
+        "miss": 0,
+        "extra": 0,
+        "miss_robust": 0,
+        "extra_robust": 0
+      }
+    },
+    {
+      "robot": "qbot_forward",
+      "key": "qbot_forward_dx0.1_nt24",
+      "dx": 0.1,
+      "nt": 24,
+      "grid": {
+        "shape": [
+          49,
+          49,
+          7,
+          24
+        ],
+        "dx": 0.1,
+        "dtheta": 0.2617993877991494,
+        "speeds": [
+          0.125,
+          0.27083333333333337,
+          0.4166666666666667,
+          0.5625,
+          0.7083333333333334,
+          0.8541666666666667,
+          1.0
+        ],
+        "half": 2.4,
+        "horizon": 0.8
+      },
+      "comparison": {
+        "samples": 172872,
+        "max_abs": 0.12982021973787086,
+        "mean_abs": 0.006536753365458059,
+        "min_difference": -0.12982021973787086,
+        "max_difference": 0.12446993500232734,
+        "miss": 220,
+        "extra": 530,
+        "miss_robust": 220,
+        "extra_robust": 530
+      },
+      "shift_error": 1.3322676295501878e-14,
+      "canonical_solve": {
+        "steps": 33,
+        "dt": 0.024242424242424242,
+        "horizon": 0.8,
+        "seconds": 0.12842091592028737,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "rotated_solve": {
+        "steps": 33,
+        "dt": 0.024242424242424242,
+        "horizon": 0.8,
+        "seconds": 0.12750000006053597,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "against_fixed_fine_direct": {
+        "samples": 172872,
+        "max_abs": 0.1962199881185196,
+        "mean_abs": 0.016906337581551065,
+        "min_difference": -0.06946046110414272,
+        "max_difference": 0.1962199881185196,
+        "miss": 870,
+        "extra": 14,
+        "miss_robust": 870,
+        "extra_robust": 14
+      },
+      "direct_against_fixed_fine_direct": {
+        "samples": 172872,
+        "max_abs": 0.12156386623799387,
+        "mean_abs": 0.014492643987131423,
+        "min_difference": -0.07270553958340464,
+        "max_difference": 0.12156386623799387,
+        "miss": 1172,
+        "extra": 6,
+        "miss_robust": 1172,
+        "extra_robust": 6
+      },
+      "reuse_against_fixed_fine_reuse": {
+        "samples": 172872,
+        "max_abs": 0.15120138728782018,
+        "mean_abs": 0.015689150177103976,
+        "min_difference": -0.06953003187502116,
+        "max_difference": 0.15120138728782018,
+        "miss": 728,
+        "extra": 2,
+        "miss_robust": 728,
+        "extra_robust": 2
+      }
+    },
+    {
+      "robot": "qbot_forward",
+      "key": "qbot_forward_dx0.1_nt48",
+      "dx": 0.1,
+      "nt": 48,
+      "grid": {
+        "shape": [
+          49,
+          49,
+          7,
+          48
+        ],
+        "dx": 0.1,
+        "dtheta": 0.1308996938995747,
+        "speeds": [
+          0.125,
+          0.27083333333333337,
+          0.4166666666666667,
+          0.5625,
+          0.7083333333333334,
+          0.8541666666666667,
+          1.0
+        ],
+        "half": 2.4,
+        "horizon": 0.8
+      },
+      "comparison": {
+        "samples": 172872,
+        "max_abs": 0.1237363128766963,
+        "mean_abs": 0.005231376275543458,
+        "min_difference": -0.1237363128766963,
+        "max_difference": 0.120053331060444,
+        "miss": 168,
+        "extra": 558,
+        "miss_robust": 168,
+        "extra_robust": 558
+      },
+      "shift_error": 1.2434497875801753e-14,
+      "canonical_solve": {
+        "steps": 37,
+        "dt": 0.021621621621621623,
+        "horizon": 0.8,
+        "seconds": 0.2841774169355631,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "rotated_solve": {
+        "steps": 37,
+        "dt": 0.021621621621621623,
+        "horizon": 0.8,
+        "seconds": 0.28444462490733713,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "against_fixed_fine_direct": {
+        "samples": 172872,
+        "max_abs": 0.17753601311761613,
+        "mean_abs": 0.011572583666048108,
+        "min_difference": -0.0399754897796087,
+        "max_difference": 0.17753601311761613,
+        "miss": 822,
+        "extra": 10,
+        "miss_robust": 822,
+        "extra_robust": 10
+      },
+      "direct_against_fixed_fine_direct": {
+        "samples": 172872,
+        "max_abs": 0.12156386623799392,
+        "mean_abs": 0.009982872805807674,
+        "min_difference": -0.02355240779044987,
+        "max_difference": 0.12156386623799392,
+        "miss": 1202,
+        "extra": 0,
+        "miss_robust": 1202,
+        "extra_robust": 0
+      },
+      "reuse_against_fixed_fine_reuse": {
+        "samples": 172872,
+        "max_abs": 0.11561219991963578,
+        "mean_abs": 0.010431674985087283,
+        "min_difference": -0.023472768391195054,
+        "max_difference": 0.11561219991963578,
+        "miss": 682,
+        "extra": 0,
+        "miss_robust": 682,
+        "extra_robust": 0
+      }
+    },
+    {
+      "robot": "qbot_forward",
+      "key": "qbot_forward_dx0.1_nt96",
+      "dx": 0.1,
+      "nt": 96,
+      "grid": {
+        "shape": [
+          49,
+          49,
+          7,
+          96
+        ],
+        "dx": 0.1,
+        "dtheta": 0.06544984694978735,
+        "speeds": [
+          0.125,
+          0.27083333333333337,
+          0.4166666666666667,
+          0.5625,
+          0.7083333333333334,
+          0.8541666666666667,
+          1.0
+        ],
+        "half": 2.4,
+        "horizon": 0.8
+      },
+      "comparison": {
+        "samples": 172872,
+        "max_abs": 0.12472164530347149,
+        "mean_abs": 0.005154867493882969,
+        "min_difference": -0.12163185916022817,
+        "max_difference": 0.12472164530347149,
+        "miss": 174,
+        "extra": 562,
+        "miss_robust": 174,
+        "extra_robust": 562
+      },
+      "shift_error": 1.2434497875801753e-14,
+      "canonical_solve": {
+        "steps": 44,
+        "dt": 0.018181818181818184,
+        "horizon": 0.8,
+        "seconds": 0.7041377499699593,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "rotated_solve": {
+        "steps": 44,
+        "dt": 0.018181818181818184,
+        "horizon": 0.8,
+        "seconds": 0.7049425409641117,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "against_fixed_fine_direct": {
+        "samples": 172872,
+        "max_abs": 0.1712289865979289,
+        "mean_abs": 0.009707393488549326,
+        "min_difference": -0.03825715729620234,
+        "max_difference": 0.1712289865979289,
+        "miss": 824,
+        "extra": 8,
+        "miss_robust": 824,
+        "extra_robust": 8
+      },
+      "direct_against_fixed_fine_direct": {
+        "samples": 172872,
+        "max_abs": 0.12156386623799387,
+        "mean_abs": 0.008359463656533502,
+        "min_difference": -0.004128894531307381,
+        "max_difference": 0.12156386623799387,
+        "miss": 1204,
+        "extra": 0,
+        "miss_robust": 1204,
+        "extra_robust": 0
+      },
+      "reuse_against_fixed_fine_reuse": {
+        "samples": 172872,
+        "max_abs": 0.10758620746900932,
+        "mean_abs": 0.008649279653733213,
+        "min_difference": -0.0041189724204890865,
+        "max_difference": 0.10758620746900932,
+        "miss": 686,
+        "extra": 0,
+        "miss_robust": 686,
+        "extra_robust": 0
+      }
+    },
+    {
+      "robot": "qbot_forward",
+      "key": "qbot_forward_dx0.2_nt48",
+      "dx": 0.2,
+      "nt": 48,
+      "grid": {
+        "shape": [
+          25,
+          25,
+          7,
+          48
+        ],
+        "dx": 0.2,
+        "dtheta": 0.1308996938995747,
+        "speeds": [
+          0.125,
+          0.27083333333333337,
+          0.4166666666666667,
+          0.5625,
+          0.7083333333333334,
+          0.8541666666666667,
+          1.0
+        ],
+        "half": 2.4,
+        "horizon": 0.8
+      },
+      "comparison": {
+        "samples": 172872,
+        "max_abs": 0.20481027248546899,
+        "mean_abs": 0.013491467053325476,
+        "min_difference": -0.20481027248546899,
+        "max_difference": 0.18904296418726624,
+        "miss": 1244,
+        "extra": 48,
+        "miss_robust": 1244,
+        "extra_robust": 48
+      },
+      "shift_error": 8.881784197001252e-15,
+      "canonical_solve": {
+        "steps": 27,
+        "dt": 0.02962962962962963,
+        "horizon": 0.8,
+        "seconds": 0.05055970908142626,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "rotated_solve": {
+        "steps": 27,
+        "dt": 0.02962962962962963,
+        "horizon": 0.8,
+        "seconds": 0.05008299998007715,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "against_fixed_fine_direct": {
+        "samples": 172872,
+        "max_abs": 0.3362405595922789,
+        "mean_abs": 0.033419502929298385,
+        "min_difference": -0.023542035700007347,
+        "max_difference": 0.3362405595922789,
+        "miss": 3776,
+        "extra": 0,
+        "miss_robust": 3776,
+        "extra_robust": 0
+      },
+      "direct_against_fixed_fine_direct": {
+        "samples": 172872,
+        "max_abs": 0.26695210311933865,
+        "mean_abs": 0.030930803164371405,
+        "min_difference": -0.023689612313487096,
+        "max_difference": 0.26695210311933865,
+        "miss": 2580,
+        "extra": 0,
+        "miss_robust": 2580,
+        "extra_robust": 0
+      },
+      "reuse_against_fixed_fine_reuse": {
+        "samples": 172872,
+        "max_abs": 0.28527106555680887,
+        "mean_abs": 0.03238949442517873,
+        "min_difference": -0.023611606470885782,
+        "max_difference": 0.28527106555680887,
+        "miss": 3646,
+        "extra": 0,
+        "miss_robust": 3646,
+        "extra_robust": 0
+      }
+    },
+    {
+      "robot": "qbot_forward",
+      "key": "qbot_forward_dx0.05_nt48",
+      "dx": 0.05,
+      "nt": 48,
+      "grid": {
+        "shape": [
+          97,
+          97,
+          7,
+          48
+        ],
+        "dx": 0.05,
+        "dtheta": 0.1308996938995747,
+        "speeds": [
+          0.125,
+          0.27083333333333337,
+          0.4166666666666667,
+          0.5625,
+          0.7083333333333334,
+          0.8541666666666667,
+          1.0
+        ],
+        "half": 2.4,
+        "horizon": 0.8
+      },
+      "comparison": {
+        "samples": 172872,
+        "max_abs": 0.08580414240632361,
+        "mean_abs": 0.0023915102453001885,
+        "min_difference": -0.08580414240632361,
+        "max_difference": 0.07136470744488427,
+        "miss": 206,
+        "extra": 86,
+        "miss_robust": 206,
+        "extra_robust": 86
+      },
+      "shift_error": 1.5987211554602254e-14,
+      "canonical_solve": {
+        "steps": 57,
+        "dt": 0.014035087719298246,
+        "horizon": 0.8,
+        "seconds": 1.8327516670105979,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "rotated_solve": {
+        "steps": 57,
+        "dt": 0.014035087719298246,
+        "horizon": 0.8,
+        "seconds": 1.7764082920039073,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "against_fixed_fine_direct": {
+        "samples": 172872,
+        "max_abs": 0.08599312087394864,
+        "mean_abs": 0.004811484318083764,
+        "min_difference": -0.08599312087394864,
+        "max_difference": 0.07727277516925124,
+        "miss": 224,
+        "extra": 92,
+        "miss_robust": 224,
+        "extra_robust": 92
+      },
+      "direct_against_fixed_fine_direct": {
+        "samples": 172872,
+        "max_abs": 0.02339700572753678,
+        "mean_abs": 0.0026614146871324186,
+        "min_difference": -0.02339700572753678,
+        "max_difference": 0.017114273979088157,
+        "miss": 28,
+        "extra": 16,
+        "miss_robust": 28,
+        "extra_robust": 16
+      },
+      "reuse_against_fixed_fine_reuse": {
+        "samples": 172872,
+        "max_abs": 0.023317428911883376,
+        "mean_abs": 0.0026935234285130924,
+        "min_difference": -0.023317428911883376,
+        "max_difference": 0.017933487078849453,
+        "miss": 18,
+        "extra": 16,
+        "miss_robust": 18,
+        "extra_robust": 16
+      }
+    },
+    {
+      "robot": "qbot_forward",
+      "key": "qbot_forward_dx0.05_nt96",
+      "dx": 0.05,
+      "nt": 96,
+      "grid": {
+        "shape": [
+          97,
+          97,
+          7,
+          96
+        ],
+        "dx": 0.05,
+        "dtheta": 0.06544984694978735,
+        "speeds": [
+          0.125,
+          0.27083333333333337,
+          0.4166666666666667,
+          0.5625,
+          0.7083333333333334,
+          0.8541666666666667,
+          1.0
+        ],
+        "half": 2.4,
+        "horizon": 0.8
+      },
+      "comparison": {
+        "samples": 172872,
+        "max_abs": 0.08487634063681973,
+        "mean_abs": 0.002320825973943221,
+        "min_difference": -0.08487634063681973,
+        "max_difference": 0.06953916267277466,
+        "miss": 208,
+        "extra": 78,
+        "miss_robust": 208,
+        "extra_robust": 78
+      },
+      "shift_error": 1.509903313490213e-14,
+      "canonical_solve": {
+        "steps": 64,
+        "dt": 0.0125,
+        "horizon": 0.8,
+        "seconds": 4.178535333951004,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "rotated_solve": {
+        "steps": 64,
+        "dt": 0.0125,
+        "horizon": 0.8,
+        "seconds": 4.154203917016275,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "against_fixed_fine_direct": {
+        "samples": 172872,
+        "max_abs": 0.08487634063681973,
+        "mean_abs": 0.002320825973943221,
+        "min_difference": -0.08487634063681973,
+        "max_difference": 0.06953916267277466,
+        "miss": 208,
+        "extra": 78,
+        "miss_robust": 208,
+        "extra_robust": 78
+      },
+      "direct_against_fixed_fine_direct": {
+        "samples": 172872,
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "min_difference": 0.0,
+        "max_difference": 0.0,
+        "miss": 0,
+        "extra": 0,
+        "miss_robust": 0,
+        "extra_robust": 0
+      },
+      "reuse_against_fixed_fine_reuse": {
+        "samples": 172872,
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "min_difference": 0.0,
+        "max_difference": 0.0,
+        "miss": 0,
+        "extra": 0,
+        "miss_robust": 0,
+        "extra_robust": 0
+      }
+    }
+  ]
+}

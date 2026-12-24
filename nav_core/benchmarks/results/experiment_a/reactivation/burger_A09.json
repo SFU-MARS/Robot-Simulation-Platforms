@@ -1,0 +1,107 @@
+{
+  "case": "burger_A09",
+  "date": "2026-12-22",
+  "grid": [
+    71,
+    71,
+    30
+  ],
+  "sweep_budget": 2000,
+  "variants": [
+    {
+      "name": "queue_only",
+      "stats": {
+        "sweeps": 228,
+        "point_updates": 4787765,
+        "initial_region": 5430,
+        "seconds": 0.17703429202083498,
+        "converged": false,
+        "prioritized": 0,
+        "unique_nodes": null,
+        "queue_empty": true,
+        "residual_max": 0.006566554307937622,
+        "residual_above_tol": 1118,
+        "residual_checks": 1,
+        "residual_evaluations": 114510,
+        "residual_seconds": 0.0034020839957520366,
+        "reactivations": 0,
+        "stop_reason": "queue_empty_with_residual",
+        "small_changes_committed": true,
+        "small_change_policy": "always"
+      },
+      "wall_s": 0.17966237501241267,
+      "independent_residual": {
+        "maximum": 0.006566554307937622,
+        "above_tol": 1118,
+        "fixed_bounds": null,
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "physical_reference": {
+        "miss": 193,
+        "extra": 2583
+      }
+    },
+    {
+      "name": "reactivation",
+      "stats": {
+        "sweeps": 253,
+        "point_updates": 4810228,
+        "initial_region": 5430,
+        "seconds": 0.1630838749697432,
+        "converged": true,
+        "prioritized": 0,
+        "unique_nodes": null,
+        "queue_empty": true,
+        "residual_max": 9.994208812713623e-05,
+        "residual_above_tol": 0,
+        "residual_checks": 2,
+        "residual_evaluations": 229020,
+        "residual_seconds": 0.006908999057486653,
+        "reactivations": 1,
+        "stop_reason": "residual_tolerance",
+        "small_changes_committed": null,
+        "small_change_policy": "initial_only"
+      },
+      "wall_s": 0.16664120799396187,
+      "independent_residual": {
+        "maximum": 9.994208812713623e-05,
+        "above_tol": 0,
+        "fixed_bounds": null,
+        "scope": "Independent NumPy downward residual on unfrozen nodes; raw value units, tolerance 1e-4."
+      },
+      "physical_reference": {
+        "miss": 193,
+        "extra": 2583
+      }
+    },
+    {
+      "name": "full_jacobi",
+      "stats": {
+        "sweeps": 212,
+        "converged": true,
+        "residual_max": 9.304285049438477e-05,
+        "wall_s": 0.6907649170607328,
+        "scope": "Full Jacobi from the same W0, fixed bounds and frozen values; not a physical BRT reference.",
+        "max_abs_difference_to_active": 0.003793090581893921,
+        "p99_abs_difference_to_active": 0.0019372862577438175,
+        "native_sign_disagreements": 8
+      }
+    }
+  ],
+  "input_sha256": {
+    "outputs/experiment_a1_terminal_cap/burger_A09.npz": "63842010e945ced9edae50f0ce0747d189059246be3f485f89e78edd923bbea9",
+    "outputs/experiment_a1_overlay/burger_A09.npz": "1f12efb12b634fb75feebc6d58ea7e088d28a64dd843a9b597700d753986a319"
+  },
+  "historical_arrays_unchanged": true,
+  "scope": "Same detected snapshot/terminal/grid/frozen values/global CFL. Physical-reference counts are approach-side discrete sample sign disagreements; no A2 rerun.",
+  "small_change_policy": "initial_only",
+  "source_sha256": {
+    "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_reactivation.py": "a648686684b7a6aff2497972b21c5d71e40b3e2c1fe4acb2bb0c96e2c0d596e4",
+    "../fast-brt/fast_brt/corner.py": "b96ff31d1475aff7ad525da37ad077275e7f493c7060a9be0d9f3699f185e676",
+    "../fast-brt/fast_brt/corner_numba.py": "3587fd1b761e9d1bb7c9f910a51cefbe0677e912c6511849a44742ef48350df6",
+    "benchmarks/a1_terminal_cap.py": "93be60ef1ddf17977cc85747e94e771b6937b5fac3bf37e7f5b03bb14c4c4ce0",
+    "benchmarks/a1_window_walkthrough.py": "47205ea7a3cc798fd973a8a035ad66274531f6a7fb120f300d65781d97b66a99",
+    "benchmarks/a1_audit.py": "4685f06d698e422d8e86ea26bbfc7886df4adfe7325cf518a80f35c3121655c4",
+    "nav_core/safety/scene.py": "0a9713a5893c3492f238f372a473b290193208f4b5e2c8f8384ce9684c3ad546"
+  }
+}

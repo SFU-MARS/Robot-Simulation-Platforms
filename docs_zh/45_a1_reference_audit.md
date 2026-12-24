@@ -1,6 +1,93 @@
 # A1 Reference、统计口径与 detected-geometry local update 审计
 
-更新：2026-12-21
+更新：2026-12-23
+
+## 拆分后的 finite-horizon pilot 已完成
+
+主 A1 不再计算 stationary physical reference，详见 [49 §9.12](49_theory_first_a1.md)。独立 pilot 使用 [physical_reference.yaml](../nav_core/benchmarks/physical_reference.yaml)，从完整 physical geometry 计算固定时域 field；其结果不会输入主方法，也不与 stationary method 做不同 horizon 的误差比较。
+
+| Case | Horizon | XY refinement | 可证明安全的 straight witnesses | False-unsafe witnesses，coarse → fine | 两次 PDE 耗时 |
+|---|---:|---|---:|---:|---:|
+| Burger A15 | 2.0 s | 1 → 0.5 cm | 235 | 0 → 0 | 1.53 + 9.05 s |
+| forward-only QBot A04 | 3.2 s | 8 → 4 cm | 120 | 0 → 0 | 6.17 + 39.79 s |
+| forward-only QBot A16 | 3.2 s | 8 → 4 cm | 35 | **2 → 1** | 8.25 + 50.15 s |
+
+Witness queries 为固定 `17×17` world-coordinate positions 加 actual initial position；A16 另加入上一轮已验证的测试点。所有 queries 使用各 case 的 actual initial heading/speed，并保持零 control。通过 1-Lipschitz clearance bound 验证整条有限时域轨迹。它们是有限个明确的 counterexample checks，**不是全 state-space 的误判率，也不是新 navigation cases**。
+
+A16 的旧 witness 在 4 cm 下 value 已变成 `+0.00128678`。但另一点 `(0.229891, -0.231210) m` 仍为 `−5.8873e-5`，其整段 3.2 s straight trajectory 的 clearance 下界为 **+0.0369865 m**。因此即使符号误差看起来很小，也有独立证据说明它是 false-unsafe。不能把“4 cm 修好了一个点”解释为整张 reference 已正确。
+
+每例结果均标记 `completed=true, accuracy_certified=false`。包括没有 sign counterexamples 的 A15/A04，其 value 与 admissible-trajectory lower bounds 仍有 discrepancy；两级 refinement 不是 global convergence/error certificate。当前先保留这些 diagnostics，后续再选择更细 grids / 更多 witness controls / domain checks，不重新阻塞主 A1。
+
+[Pilot summary](../nav_core/benchmarks/results/experiment_a/a1_physical_finite/summary.json) · [Burger A15](../nav_core/benchmarks/results/experiment_a/a1_physical_finite/burger_A15.png) · [QBot A04](../nav_core/benchmarks/results/experiment_a/a1_physical_finite/qbot_forward_A04.png)
+
+![A16 independent finite-horizon pilot](../nav_core/benchmarks/results/experiment_a/a1_physical_finite/qbot_forward_A16.png)
+
+## A16 physical-reference 误判的定位（2026-12-23）
+
+**确认：旧蓝色 physical numerical reference 在 A16 存在 false-unsafe，不能作为精确 physical ground truth。受控测试定位到 coarse spatial discretization / numerical diffusion 是这个反例的关键因素；不是单纯的配色、query interpolation 或 speed ghost。** 下面的旧实验数据继续保留，但相对于 physical reference 的 sign differences 不能自动解释为真实 unsafe misses。
+
+### 同一 state、geometry、domain 和 horizon 的对照
+
+测试 state 为 `(x,y,theta,v)=(0.304343,-0.390749,2.235041,0.758503)`，物理单位 m/rad/s。Physical gap 为 0.760 m，robot diameter 为 0.570 m，中心可通过的净宽为 **0.190 m**。`a=omega=0` 的 exact straight trajectory 在约 **3.223820 s** 内，包括 room walls，continuous clearance 下界为 **+0.0784173 m**；相同 signed-distance encoding 下，连续问题的 value 至少为 **+0.0490108**。这是一个 admissible-control lower bound，不需要依赖另一份 PDE reference。
+
+| 对照 | XY spacing | Heading / speed nodes | 测试 state 的 value |
+|---|---:|---:|---:|
+| 旧 kernel 完整重放 | 8 cm | 30 / 11 | −0.0185063 |
+| 仅改为 constrained speed stencil | 8 cm | 30 / 11 | −0.0180907 |
+| 在 corrected stencil 上仅细化 theta | 8 cm | 60 / 11 | −0.0139170 |
+| 在 corrected stencil 上仅细化 speed | 8 cm | 30 / 21 | −0.0189162 |
+| 在 corrected stencil 上细化 XY | **4 cm** | 30 / 11 | **+0.00123492** |
+| 保留 8 cm，仅匹配 4 cm run 的 time step | 8 cm | 30 / 11 | −0.0180553 |
+
+XY grids 为相同 domain、origin 的 nested grids。Refinement 对照保持总 horizon；float32 time-step 累积差小于 `1.4e-7 s`。4 cm 和 time-step-only 两项恰好使用相同 200 steps / elapsed horizon，因此符号改善不能归因于单独减小 `dt`。这些是有限时域对照，不是把 stationary iterate 多运行一些 sweep。
+
+排查证据：
+
+- **绘图/重放：** 旧 kernel 对完整 `301×301` display array 的重放差异为 **0**；测试值来自真实存储 field，不是看图猜测。
+- **初始 geometry：** 测试点解析 terminal 为 `+0.1843311`，其 coarse-grid terminal query 为 `+0.1850671`，不是一开始就被划进 obstacle。
+- **插值：** 组成该 query 的 16 个邻接 PDE nodes 中，旧 kernel 与 corrected kernel 均有 **10 个**节点的直接存储 value 为负，但各自存在正 clearance 的直行 witness。误判已经发生在 nodes，不能只修 interpolation。
+- **speed boundary：** 修正使该点仅提高约 `4.16e-4`，没有消除负号。Speed ghost 是此前发现的真实问题，但不是这个 A16 反例的主要来源。
+- **kernel/precision/远端 XY boundary：** 独立 float64 vectorized stencil、固定 XY terminal boundary，与 corrected float32 kernel（extrapolated XY boundary）在该 query 仅差 **8.35e-12**。这个局部对照没有发现 kernel 代数或浮点精度能解释 `~1e-2` 误差的证据；不推广为全域 boundary equivalence。
+
+### 为什么 spatial grid 能把通道涂蓝？
+
+这个一阶 LF spatial term 可写成 upwind neighbor mixing。例如 `f_x>0` 时，其 x contribution 为 `dt*f_x*(W[x+dx]-W[x])/dx`。有限 `dx` 下，它除了 transport，也带来 **numerical diffusion**：邻近 states 的低 value 会影响本来存在精确避障轨迹的 state。这里 19 cm 的净通道仅相当于 **2.375 个 8 cm spacing**，对这种扩散非常敏感。Theta discretization 也会影响结果，但单独加倍 theta nodes 没有解决本例误判。
+
+**4 cm 只纠正了这个 witness 的符号，不等于 reference 已准确。** 它的 `+0.00123492` 仍低于独立 witness 给出的连续 value 下界 `+0.0490108`，因此这个点仍至少有约 `0.04778` 的 value discrepancy。不能把最新一次 grid refinement 再直接命名为 ground truth；也不能推出整张 coarse BRT 都是连续 BRT 的保守外包。
+
+![A16 reference controlled audit](../nav_core/benchmarks/results/experiment_a/a1_reference_witness/reference_audit.png)
+
+### 对当前 A1 比较的影响
+
+必须分别回答三个问题：
+
+1. `W_updated ≈ J_detected,h`：同 detected rectangles / grid / operator / terminal / boundary 的 **discrete solver consistency**。现有 max certificate + full min update 的通过结果仍有意义，不受这份旧 physical overlay 的反例直接否定。
+2. `J_detected,h` 与 `J_physical,h` 的 sign differences：还包括 geometry、encoding、boundary 及两者的 discretization error。不能直接全部算成 detection/local-update 错误。
+3. `J_physical,h,T` 与连续 physical BRT：需要独立 trajectory witnesses 和 grid/time/domain checks。A16 已证明旧 reference 在这一层不够准确。
+
+**本轮还发现新 stationary physical overlay 的独立验收没有被展示充分。** 检查时，新 `unknown=free` 已完成 16 个 Burger 和 11 个 forward-only QBot：same-detected-geometry solver 全通过；Burger physical references 16/16 通过 discrete convergence，而 QBot physical references **0/11** 通过。QBot upper solve 达到 30,000 sweeps，upper/lower bracket 仍约 `0.67–0.72`；这不是一个已经获得可信 stationary reference 的结果。该统计是本次快照，最新进度以 [49](49_theory_first_a1.md) 为准。
+
+已修正 publisher/renderer：未通过 physical-reference 验收时，不画蓝色 overlay，图内标明 **`Physical overlay WITHHELD`**；这些 cases 不纳入有效 physical-reference count 表。Raw arrays 和原始诊断 counts 保留，新增 acceptance 标记。分类填充也改为不插值的 categorical shading，避免把类别 0 到 2 的过渡错误染成类别 1 的蓝色细边。历史图不覆盖。
+
+下一步应先固定 physical-reference horizon 和验收标准，继续 reference resolution/witness 检查，再恢复 physical miss/extra 的解释；不要仅通过提高 stationary iteration budget 来声称已经修正 continuum error。旧 rectangle A1 的 `13,954 → 16` / `3,083 → 27` 仍是可复算的离散符号差异，不因此成为连续安全性证据。
+
+复现（repo root 下）：
+
+```bash
+cd nav_core
+export PYTHONPATH=.:../fast-brt
+export NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a16_straight_witness
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a16_reference_audit
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.plot_a16_reference_audit
+```
+
+[Audit script](../nav_core/benchmarks/a16_reference_audit.py) · [Witness](../nav_core/benchmarks/results/experiment_a/a1_reference_witness/qbot_forward_A16.json) · [XY refinement](../nav_core/benchmarks/results/experiment_a/a1_reference_witness/audit_xy_half.json) · [Time-step control](../nav_core/benchmarks/results/experiment_a/a1_reference_witness/audit_time_fine.json)
+
+## 以下保留此前审计
+
+**后续进展：** terminal-cap runtime 修复和新配对 regression 见 [47](47_deployment_correctness.md)。本篇 fields、扩大窗口/refinement 对照及图片仍是修复前归档。
 
 本次针对 **Burger A09、forward-only QBot A04/A05/A06**，检查四图图集中 M5 没有覆盖 physical reference 的部分。保留原始 A1/A2、gallery fields 和 runtime defaults；下面的补 residual、扩大窗口和 reference refinement 都是独立 offline diagnostics。
 

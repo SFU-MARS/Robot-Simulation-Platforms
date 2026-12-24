@@ -1,4 +1,21 @@
-# 13 Online leaking-corner repair: the stationary local update
+# 13 Online leaking-corner local update: the stationary solve
+
+**Initializer ordering:** [49 §9.5](49_theory_first_a1.md) proves the common-grid/operator/boundary single-face construction and isolates spacing, phase, rotation and finite-boundary effects. Absence of rotation, finer primitives or integer spacing ratios do not guarantee `J_h<=U`.
+
+**Speed-boundary option (2026-12-23):** `corner_speed_boundary="constrained"` forwards to the NumPy/Numba/packed 4D stencil through the shared window-solver entry. It removes speed sign-ghost / initializer-dependent dissipation, with one-sided legal speed endpoints; default `"legacy"` is retained. This requires maximizing control and grid speed endpoints matching the dynamics limits. [49 §9.4](49_theory_first_a1.md) separates this correction from actual-V₀ initializer incompatibility and documents full-domain A1 comparisons. This is a PDE change, not a new primitive interpolator.
+
+```python
+from nav_core.safety import make_filter
+
+gate = make_filter(profile, "hj_cbf", v0, corners=True,
+                   corner_speed_boundary="constrained")
+```
+
+**T0/T1/T2 reference validation:** [49](49_theory_first_a1.md) now contains explicit operator/active-set proofs and all 32 static A1 cases with tolerance refinement, plus seven tighter checks. This supports the specified complete-grid discrete theory; the production speed ghost, exported V₀ and finite windows are not certified by these results.
+
+**Current implementation (2026-12-22):** the window initializer is now terminal-capped, `W0=min(U_raw,ell)`, before frozen nodes and 4D bounds are constructed. This repairs the upper ordering, not the unproved lower bound `J<=U_raw`. Historical experiments below retain their original arrays; see [47](47_deployment_correctness.md) for the change and paired regressions.
+
+**Stopping follow-up:** [48](48_stopping_reactivation.md) requires a full unfrozen-grid downward residual check before setting `converged=True`, reactivating missed regions within the total budget. The original initial pass is preserved; during closure, proposals no larger than the activation tolerance are held so every write triggers neighbour checks. The Jacobi formula below describes the proposal; historical results use the older stopping rule.
 
 See [46: candidate corners and local windows](46_candidate_windows.md) for the complete implementation: pairing, grouping, three radii, seeds, frozen boundaries, stopping, queries and residual-miss evidence.
 
@@ -10,7 +27,7 @@ See [46: candidate corners and local windows](46_candidate_windows.md) for the c
 
 ### What changes at a grid point?
 
-The time variable here is artificial **pseudo-time**. A sweep moves the numerical field towards stationarity. It does not advance the robot or the simulated LiDAR. Start with the newly placed primitive minimum `U`. With the current field held fixed for one Jacobi sweep, a proposed update is
+The time variable here is artificial **pseudo-time**. A sweep moves the numerical field towards stationarity. It does not advance the robot or the simulated LiDAR. Query the newly placed primitive minimum `U_raw`, then initialize with `W0=min(U_raw,ell)` in cold/active_set mode. With the current field held fixed for one Jacobi sweep, a proposed update is
 
 ```text
 V_i(next) = min(V_i, l_i, V_i + dt_i * F_i(V))
@@ -121,11 +138,13 @@ On a fixed finite grid with compatible boundaries, assume F is continuous and or
 2. If `W^k<=Z^k`, then `W^(k+1)<=F(W^k)<=F(Z^k)=Z^(k+1)`.
 3. Therefore `J<=W^k<=Z^k` at every step. Since the right side tends to J, the sandwich yields `W^k→J`.
 
-One sufficient initialization is `V_i=F_i^(N_i)(ell_i)`, where `F_i(W)=min(ell_i,S_h(W))` uses the same grid, propagation and compatible boundaries, for any finite `N_i>=0`. From `J<=ell_i`, `J=F(J)<=F_i(J)` and monotonicity, `J<=V_i<=ell_i`, hence `J<=min_i V_i<=ell`. **Fully converged single-face fields are thus a sufficient construction, not a requirement.** If also `F_i(V_i)=V_i`, comparison gives `F(U)<=U`, and the additional descending cap changes no iterate of full F iteration.
+One sufficient initialization is `V_i=F_i^(N_i)(ell_i)`, where `F_i(W)=min(ell_i,S_h(W))` uses the same grid, propagation and compatible boundaries, for any finite `N_i>=0`. From `J<=ell_i`, `J=F(J)<=F_i(J)` and monotonicity, `J<=V_i<=ell_i`, hence `J<=min_i V_i<=ell`. **Fully converged single-face fields are thus a sufficient construction, not a requirement.** In fact, descending terminal-start iteration already gives `F_i(V_i)<=V_i` for finite N_i. Therefore `F(U)<=F_i(U)<=F_i(V_i)<=V_i` for every i, so `F(U)<=U`; the additional descending cap changes no iterate of full F iteration in exact arithmetic.
 
 The older shorthand needs this qualification: an arbitrary single-face fixed point does not alone imply `J<=V_i`. Identify it as the result of compatible terminal-start iteration, or establish that ordering separately. An arbitrary fixed point is not automatically the required BRT reference.
 
 Active-set execution additionally requires initially omitted nodes to satisfy their update conditions and sufficient reactivation after dependency changes. Positive thresholds, frozen nodes, finite windows and sweep caps require separate checks. Without establishing `J<=U<=ell`, `G(W)=W` implies only `F(W)>=W`, not `F(W)=W` or `W=J`. Fixed 4D derivative bounds and ghost boundaries must also preserve comparison. Worked examples and terminal/frozen sign counterexamples are in [46 §17](46_candidate_windows.md#theory-gaps).
+
+The explicit nonnegative-weight reference operator and a proof of fair active-set convergence are now given in [49 §§6–7](49_theory_first_a1.md). For the latter, a descending limit W* above J satisfies `W*<=F(W*)` under continuity and fair reactivation; `W*<=ell` then gives `W*<=F^k(ell)->J`, hence `W*=J`. This uses the same complete domain and compatible boundary. The offline reference deliberately replaces the production speed ghost and is not a certification of that production implementation.
 
 Prototype (L-shaped concave corner, 101² × 48 grid, V_i from the same solver):
 

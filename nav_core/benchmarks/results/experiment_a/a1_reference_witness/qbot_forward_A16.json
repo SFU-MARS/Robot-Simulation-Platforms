@@ -1,0 +1,33 @@
+{
+  "case": "qbot_forward_A16",
+  "source_archive": "outputs/experiment_a1_overlay/qbot_forward_A16.npz",
+  "archive_sha256": "6788c52285c0302708652430bf52134834ddd5432ce2a1a8c01902f2fc92c03d",
+  "source_sha256": "cfaee6da6642c89a90e080c0c87e267e87447ebcf1dcc64b7bc82cfe5a87c068",
+  "physical_gap_m": 0.76,
+  "robot_diameter_m": 0.57,
+  "center_gap_width_m": 0.19000000000000006,
+  "physical_horizon_s": 3.2238203710148774,
+  "state_xy_theta_v": [
+    0.3043430295469398,
+    -0.3907492183504948,
+    2.2350408274743714,
+    0.7585032018813799
+  ],
+  "control_a_omega": [
+    0.0,
+    0.0
+  ],
+  "stored_plot_indices_yx": [
+    120,
+    174
+  ],
+  "archived_reference_value": -0.018506274711155984,
+  "sample_dt_s": 0.0004999721419070013,
+  "sampled_min_clearance_m": 0.07860689550078526,
+  "between_sample_bound_m": 0.00018961523524397607,
+  "continuous_clearance_lower_bound_m": 0.07841728026554128,
+  "continuous_value_lower_bound_model": 0.04901080016596329,
+  "archive_origin_value_bilinear": 0.004867600839733076,
+  "actual_start_straight_min_clearance_m": -0.16439489207495844,
+  "scope": "Finite archived physical horizon only. Known physical geometry including room walls, circular footprint, admissible constant controls. This witness begins before the gap at the recorded point, not at the original scenario start. It disproves the archived numerical unsafe classification there, not convergence to a specified discrete J_h. No claim about infinite-horizon viability or sole numerical error source."
+}

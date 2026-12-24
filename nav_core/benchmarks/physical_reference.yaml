@@ -1,0 +1,12 @@
+# Independent finite-horizon accuracy pilot; never a dependency of solver A1.
+cases: [burger_A15, qbot_forward_A04, qbot_forward_A16]
+horizon_s: {burger: 2.0, qbot_forward: 3.2}
+spatial_refinement: [1, 2]
+heading_nodes: 30
+speed_nodes: 11
+cfl: 0.8
+witness_sample_dt_s: 0.005
+witness_xy_nodes: 17
+display_nodes: 201
+boundary: fixed_physical_terminal
+speed_boundary: constrained_self_neighbor

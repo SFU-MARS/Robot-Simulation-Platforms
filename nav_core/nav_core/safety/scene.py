@@ -428,6 +428,9 @@ class SceneFilter:
     edge (no difference in safety in the batches of docs/13, 23-32 % more solve time: the frontier moves every scan).
     ``corner_mode``: "sync" (solve at once), "delayed" (simulation: the result is usable once the measured solve
     time has passed in simulated time, solves queue on one simulated worker) or "thread" (a background thread).
+    ``corner_speed_boundary``: "legacy" (default) or "constrained" (opt-in 4D max-control
+    one-sided speed stencil; grid speed endpoints must equal dynamics limits).
+    This changes the PDE boundary, not primitive query interpolation.
     ``corner_local_cfl`` is an experimental stationary pseudo-time approximation. Leave off
     for the reference solver. ``corner_stale_here`` counts stale requested windows whose
     usable XY domain currently contains the robot, reset each decision.
@@ -457,7 +460,7 @@ class SceneFilter:
 
     uses_region = True                         # filters that only use the primitives set False: no region is built
 
-    def __init__(self, profile, v0=None, unknown: str = "occupied", primitives: str = "faces",
+    def __init__(self, profile, v0=None, unknown: str = "free", primitives: str = "faces",
                  placement: str = "inward", cut: bool = False, horizon: float = 2.0, sub_dt: "float | None" = None,
                  clearance: "float | None" = None, h_max: "float | None" = None, corners: bool = False,
                  corner_dx: "float | None" = None, corner_reuse: "float | None" = None, corner_frontier: bool = False,
@@ -465,7 +468,8 @@ class SceneFilter:
                  corner_grouping: str = "cover", corner_convex: str = "all", corner_queue: str = "fifo",
                  corner_max_scale: float = 2.0, corner_delay: str = "measured", corner_delay_scale: float = 1.0,
                  rect_margin: "bool | None" = None, corner_local_cfl: bool = False,
-                 face_tol_cells: "float | None" = None, short_face_support: bool = False):
+                 face_tol_cells: "float | None" = None, short_face_support: bool = False,
+                 corner_speed_boundary: str = "legacy"):
         profile.require_ready()
         if profile.dynamics not in ("dubins3d", "dubins4d"):
             raise NotImplementedError(f"{type(self).__name__} for dynamics {profile.dynamics!r}")
@@ -544,10 +548,15 @@ class SceneFilter:
         if corner_warm not in ("cold", "active_set", "value"):
             raise ValueError(f"invalid corner_warm {corner_warm!r}")
         self.corner_frontier, self.corner_theta, self.corner_warm = corner_frontier, corner_theta, corner_warm
+        if corner_speed_boundary not in ("legacy", "constrained"):
+            raise ValueError("corner_speed_boundary must be legacy or constrained")
+        self.corner_speed_boundary = corner_speed_boundary
         self.corner_local_cfl = corner_local_cfl
         self.corner_warm_solves = 0
         self.corner_prioritized = 0
         self.corner_point_updates = 0
+        self.corner_residual_evaluations = 0
+        self.corner_reactivations = 0
         self.corner_unconverged = 0
         self._n_obstacle_faces = None
         self._corner = import_corner() if corners else None
@@ -707,13 +716,18 @@ class SceneFilter:
             seconds = measured
         else:
             a, b, c = SOLVE_TIME_MODEL[self.profile.dynamics]
-            seconds = self.corner_delay_scale * (a * window.stats.point_updates + b * float(np.prod(window.grid.shape))
+            # Count read-only residual stencils too. This remains a deterministic
+            # work proxy; the old coefficients need re-calibration for this solver.
+            work = window.stats.point_updates + window.stats.residual_evaluations
+            seconds = self.corner_delay_scale * (a * work + b * float(np.prod(window.grid.shape))
                                                  + c)
         self.corner_delay_seconds += seconds
         return seconds
 
     def _solve_window(self, faces, spec, previous):
         extra = {"local_cfl": True} if self.corner_local_cfl else {}
+        if self.corner_speed_boundary != "legacy":
+            extra["speed_boundary"] = self.corner_speed_boundary
         if self.corner_reach is not None:
             # Seed the full horizon within this grid. The size heuristic alone
             # misses sign changes in the large-domain comparison (forward_windows).
@@ -729,6 +743,8 @@ class SceneFilter:
         self.corner_seconds += seconds
         self.corner_prioritized += window.stats.prioritized
         self.corner_point_updates += window.stats.point_updates
+        self.corner_residual_evaluations += window.stats.residual_evaluations
+        self.corner_reactivations += window.stats.reactivations
         self.corner_unconverged += int(not window.stats.converged)
 
     def _submit(self, slot, faces, spec, mine, now) -> None:
@@ -765,6 +781,12 @@ class SceneFilter:
                 tick=self._period, submit_s=now, begin_s=begin, ready_s=self._worker_free,
                 wall_s=seconds, sweep_s=float(stats.seconds), sweeps=int(stats.sweeps),
                 point_updates=int(stats.point_updates), converged=bool(stats.converged),
+                queue_empty=bool(stats.queue_empty), stop_reason=stats.stop_reason,
+                residual_max=stats.residual_max, residual_above_tol=stats.residual_above_tol,
+                residual_checks=int(stats.residual_checks), residual_evaluations=int(stats.residual_evaluations),
+                residual_seconds=float(stats.residual_seconds), reactivations=int(stats.reactivations),
+                small_changes_committed=stats.small_changes_committed,
+                small_change_policy=stats.small_change_policy,
                 shape=list(map(int, spec.grid.shape)), pairs=len(spec.pairs), faces=len(spec.faces),
                 previous=previous is not None, prioritized=int(stats.prioritized),
                 center_m=(np.asarray(spec.grid.center)*self.units.length).tolist()))

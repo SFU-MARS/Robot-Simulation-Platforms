@@ -1,6 +1,39 @@
 # Project Progress Report
 
-**更新日期：2026-12-20**
+<!-- DETECTION_FREE_STATUS_START -->
+**unknown=free detection A1（2026-12-24）：32/32 已完成，32/32 practical agreement，31/32 strict acceptance。** 使用真实初始 scan → actual V₀ → 严格 max certificate → 完整 min update；practical 标准为观察结果后确定的 discrepancy ≤ 1e-3 且零符号差异。A11 尚未严格收敛，4.51e-4 不是 fixed-point error bound；physical reference 独立验收。[流程与当前结果](49_theory_first_a1.md) · [图集](experiment_a1_gallery.md)。
+<!-- DETECTION_FREE_STATUS_END -->
+
+**Unknown policy 更新（2026-12-23）：默认 `unknown=free`。** Python safety-filter API、`run_sim.py`、ROS2 node/launch 和新的 detection-A1 runner 使用 free；occupancy map 仍保留 UNKNOWN，只有已检测的 obstacle faces 进入默认 primitive/BRT。Frontier 只表示 observation boundary，不自动作为 physical obstacle。MPPI 本来就把 unknown 当作可通行。Free 不是“未知区域已证明安全”；需要在后续 A2 中检查 sensing range、occlusion 和 dynamics 的组合。`--unknown occupied` 仍可显式选择保守策略。Frozen `benchmarks/study.yaml` 与既有 scenario manifests 保留显式 occupied 以复现旧结果；新的 A1 runner 在相同 cases 上显式 override policy 并写入独立目录。
+
+
+<!-- DETECTION_STATUS_START -->
+**旧 occupied baseline 已停止（2026-12-23）：26/32 已完成，16 通过，10 未通过严格验收，6 未完成。** 已完成数据保留；当前工作转到 unknown=free 的 solver-only 主验证与独立 finite-horizon physical diagnostics，见 [49 §9.12](49_theory_first_a1.md)。
+<!-- DETECTION_STATUS_END -->
+
+**更新日期：2026-12-23**
+
+**A1 stage wrap-up（2026-12-23，§9.9）：** 32/32 frozen cases 全部通过 actual cached V₀ → reference-free upward certificate → 完整 descending update。Burger / forward-only QBot 的 full-interior 最大误差为 5.76e-11 / 3.59e-10，最终 sign miss / extra 均为 0；所有原 initializer hashes 一致。新增 32 张 case figures，并用具体例子区分 lower-order violation 与 leaking-corner sign miss。可以收敛本阶段的固定 represented geometry / common operator 验证；不代表 detection 或 online windows 已完成验证。 [49](49_theory_first_a1.md).
+
+**Reference-free initializer bounds（2026-12-23，§9.8）：** Hybrid controls 将主要 ordering deficit 定位到 oblique cached face，而非 min 操作。已验证 anytime cold envelope 和直接从 actual V₀ union 出发的 warm upward projection；两个 37° warm cases 均通过 outward-rounded supersolution certificate，随后收敛到 matched J_h，最大误差 2.13e-11。已给出 positive-speed / fixed-boundary comparison proof。QBot 完整 sweeps 的 certificate 仍需 102 s，下一步优先做 sparse acceleration；不猜 epsilon，navigation defaults 不变。 [49](49_theory_first_a1.md)。
+
+**Cached union 的条件性收敛验证：** [49 §9.7](49_theory_first_a1.md) 已完成 8 个 full-domain traces 对照。使用 actual V₀ union、再以明确依赖 reference 的 scalar diagnostic 恢复 ordering 后，8/8 均收敛，最大误差 4.26e-11；未经修改的 aligned union 仍有 float32-scale 误差，37° pair 则有 0.1224 / 0.0811 的误差下限。附 squeeze proof、convergence/residual curves、precision witnesses 和一步 transfer/operator 对照。保留 offline V₀ + online local update 主线；reference-assisted scalar 不是可部署的修复方案。
+
+**实际 V₀ aligned prototype：** [49 §9.6](49_theory_first_a1.md) 已直接用现有 ODP V₀ 完成 grid contract、native-node continuation、state/dynamics/gradient 转换与双-face 验证。共同 cached boundary 下，single / parallel / orthogonal 与 numerical reference 相差约 1e-7；37° 第二个 face 仍有 Burger 0.1224 / forward-only QBot 0.0811 的 lower-order gap。附三张图及 boundary controls。保留 aligned prototype，下一步只集中处理 oblique transfer 与 boundary compatibility；尚未切换 navigation defaults。
+
+**Grid compatibility 四步验证（2026-12-23，§9.5）：** 完成 24 个受控主配置、domain/共同平移 controls 和独立 reference brackets。完全匹配通过；没有 rotation/interpolation 的嵌套抽样也可破坏 ordering。共同 grid/operator/boundary 上的 single-face min 构造仍通过，充分条件与反例已写清楚。暂不需要新的 mars-14 export。 [49](49_theory_first_a1.md)。
+
+**Production speed correction 与独立 refinement：** [49 §9.4](49_theory_first_a1.md) 已接入 constrained-speed opt-in，完成 32 个 frozen A1 cases。Forward-only QBot terminal-start 在 16/16 cases 达到完整 fixed-point residual 容差；actual V₀ initializer 的不兼容仍存在。已补独立 XY / theta refinement 和对照图片，保留 multilinear interpolation；暂不要求 mars-14 重算。
+
+**Primitive 专项验证（2026-12-23）：** [49 §9.3](49_theory_first_a1.md) 已完成本地长度平移、rotation refinement、原始 ODP 文件 replay 和 speed-boundary controls。长度平移达到 float64 roundoff；ODP replay 最大差≤2.87e-6。37° rotation 仍破坏 ordering，QBot speed sign-ghost 另有平移不兼容。Production correction 现已在 §9.4 验证；下一步集中处理 rotation/grid-compatible initialization。
+
+**实际 V₀ reuse（2026-12-23）：** [49 §9.2](49_theory_first_a1.md#92-实际-exported-v₀-reuse只替换-initializer) 已完成同一 32 cases 的 initializer-only / full-domain 对照。最终 miss 均为 0，但 Burger / forward-only QBot 分别仍有 9,705 / 26,542 个 extra state samples；full fixed-point residual 未消失，并发现 `U<J_h` 的严格反例。先处理 initializer compatibility，再恢复 detection/windows；文中保留四个 case 的新图。
+
+**T0/T1/T2 reference 验证：** [49](49_theory_first_a1.md) 已补齐 operator/active-set 证明，完成 32 个静态 A1 cases 的 tolerance refinement 和 7 个 cases 的加严检查。结果支持给定完整 grid 上的离散理论；不能据此认证 production speed ghost、exported V₀ 或有限 windows。 主要结果：tol=1e-6 时 T1 两种 dynamics 均无符号不一致；T2 Burger 为 0、forward-only QBot 仍有 60 个 miss。细节与加严结果见 49 §9，不替换历史 A1/gallery 计数。
+
+[Deployment correctness](47_deployment_correctness.md) 的 P0 已修复 local window 初始化违反 `U<=ell` 并将正值 obstacle nodes 冻结的问题；四例 regression 清除了这些正值，但仍有 reference miss，A15 feasible passage 的 numerical closure 也未解决。下文原 A1/A2/navigation 数字和图片仍是修复前归档。
+
+[Stopping / reactivation](48_stopping_reactivation.md) 已完成：保留原 initial pass，再做全窗 residual 检查与 closure；四例的 `count(r>1e-4)` 从 `1,118 / 41,962 / 44,445 / 47,005` 全部降为 0，每窗两次 checks，配对耗时接近旧流程。Physical-reference misses 保持 `193 / 371 / 319 / 102`，A15 closure 仍在。完整同窗 Jacobi 对照显示 residual tolerance 不能直接当成 value-error bound。
 
 <a id="outline"></a>
 
@@ -335,7 +368,9 @@ normal-QBot 的历史 sizing 使用制动距离启发式，model reach 为 0.6�
 
 ### 04.4　Fresh U、active-set warm start 与 stationary PDE
 
-每次新任务从当前几何的 `U = min_i V_i` 初始化，不把旧几何的 value field 直接写进新问题。`corner_warm="active_set"` 利用旧 active set 排优先级，同时保留完整的新 seed queue。这样 warm start 不会因为旧场偏低而替换掉当前应有的初值。
+每次新任务查询当前几何的 `U_raw = min_i V_i`，再以 `W0 = min(U_raw, ell)` 初始化；terminal cap 必须在 frozen nodes 和 4D derivative bounds 之前执行。`corner_warm="active_set"` 不把旧几何 value field 写进新问题，只利用旧 active set 排优先级，同时保留完整的新 seed queue。
+
+这一步恢复 `W0<=ell`，但不证明 interpolated `U_raw` 原先满足 `J<=U_raw`，也不解决有限 window、seed coverage 和 numerical error。Burger A09 / forward-only QBot A04/A06 的 positive frozen obstacle nodes 从 `31 / 483 / 135` 降为 `0 / 0 / 0`；对应 physical-reference misses 为 `196→193 / 378→371 / 102→102`。A05 为 `320→319`。这些是新 snapshot diagnostics，不替换下文原 ideal A1 汇总；定义、A15 negative control 与复现见 [47](47_deployment_correctness.md)。
 
 Seed 位于 corner 的动力学范围内，结合两个 face 的 terminal 值接近程度定位相互作用区域，再对 heading / speed 和邻居进行激活。当前实现使用 first-order Lax–Friedrichs stencil、float32 和 Jacobi sweep。每轮读取上一轮的 V，完成后统一提交。
 
@@ -344,7 +379,7 @@ V_new = min(V_old, terminal, V_old + dt_pde * H_num(V_old))
 |V_new − V_old| > 1e−4 → 重新激活相关节点与邻居
 ```
 
-Placed rectangles 内部节点和外侧两层 XY 边界冻结，局部解通过数值更新向 seed 外传播。Burger sweep cap 为 2,000，forward-only QBot 为 8,000。`converged=True` 只表示 active queue 清空，不代表全窗 downward residual 达标；四案例审计已确认两者有差异。需要分别检查 queue-empty、cap-hit 和独立 residual scan，不能只看 solver 返回了数组。
+Placed rectangles 内部节点和外侧两层 XY 边界冻结，局部解通过数值更新向 seed 外传播。Burger sweep cap 为 2,000，forward-only QBot 为 8,000，所有 reactivation passes 共用该 cap。历史 `converged=True` 只表示 active queue 清空；当前必须通过全窗 unfrozen downward residual 检查。未达标且 budget 尚有余量时重新激活所有 `r>tol` nodes；closure 阶段仅提交超过 activation tolerance 的 proposal，并激活邻居，避免小写入造成遗漏。`queue_empty`、`stop_reason`、residual 和 scan cost 单列记录，见 [48](48_stopping_reactivation.md)。上面的公式表示每次 proposal，不意味着 closure 必须写回每个 sub-tolerance proposal。
 
 这里 **global CFL** 指同一个局部网格内使用统一稳定的 pseudo-time step，不指全地图 global HJ。Local CFL 暂未进入这组默认实验。Packed backend 也保留 global CFL，区别见[第 06.7 节](#experiment-a-speed)。
 

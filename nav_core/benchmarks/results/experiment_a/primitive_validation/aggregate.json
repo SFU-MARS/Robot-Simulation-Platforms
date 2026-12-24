@@ -1,0 +1,1962 @@
+{
+  "p1": {
+    "burger": {
+      "robot": "burger",
+      "grid": {
+        "shape": [
+          65,
+          65,
+          1,
+          48
+        ],
+        "dx": 0.10000000000000009,
+        "dtheta": 0.1308996938995747,
+        "speeds": [
+          1.0
+        ],
+        "half": 3.2,
+        "horizon": 1.0
+      },
+      "V0_solve": {
+        "steps": 35,
+        "dt": 0.02857142857142857,
+        "horizon": 1.0,
+        "seconds": 0.40937141701579094,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "lengths": [
+        {
+          "length": 0.4,
+          "comparison": {
+            "samples": 202800,
+            "max_abs": 5.329070518200751e-15,
+            "mean_abs": 1.1769083227083082e-16,
+            "min_difference": -5.329070518200751e-15,
+            "max_difference": 5.329070518200751e-15,
+            "miss": 0,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "solve": {
+            "steps": 35,
+            "dt": 0.02857142857142857,
+            "horizon": 1.0,
+            "seconds": 0.06464274995960295,
+            "dtype": "float64",
+            "xy_boundary": "terminal_dirichlet",
+            "speed_boundary": "constrained"
+          }
+        },
+        {
+          "length": 1.0,
+          "comparison": {
+            "samples": 202800,
+            "max_abs": 7.105427357601002e-15,
+            "mean_abs": 1.410899836178982e-16,
+            "min_difference": -7.105427357601002e-15,
+            "max_difference": 5.329070518200751e-15,
+            "miss": 4,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "solve": {
+            "steps": 35,
+            "dt": 0.02857142857142857,
+            "horizon": 1.0,
+            "seconds": 0.06386412493884563,
+            "dtype": "float64",
+            "xy_boundary": "terminal_dirichlet",
+            "speed_boundary": "constrained"
+          }
+        },
+        {
+          "length": 2.0,
+          "comparison": {
+            "samples": 202800,
+            "max_abs": 7.105427357601002e-15,
+            "mean_abs": 1.9070642857787467e-16,
+            "min_difference": -7.105427357601002e-15,
+            "max_difference": 6.217248937900877e-15,
+            "miss": 8,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "solve": {
+            "steps": 35,
+            "dt": 0.02857142857142857,
+            "horizon": 1.0,
+            "seconds": 0.06466529099270701,
+            "dtype": "float64",
+            "xy_boundary": "terminal_dirichlet",
+            "speed_boundary": "constrained"
+          }
+        }
+      ],
+      "boundary": "Terminal Dirichlet also shifts by -L/2."
+    },
+    "qbot_forward": {
+      "robot": "qbot_forward",
+      "grid": {
+        "shape": [
+          49,
+          49,
+          7,
+          48
+        ],
+        "dx": 0.10000000000000009,
+        "dtheta": 0.1308996938995747,
+        "speeds": [
+          0.125,
+          0.27083333333333337,
+          0.4166666666666667,
+          0.5625,
+          0.7083333333333334,
+          0.8541666666666667,
+          1.0
+        ],
+        "half": 2.4,
+        "horizon": 0.8
+      },
+      "V0_solve": {
+        "steps": 37,
+        "dt": 0.021621621621621623,
+        "horizon": 0.8,
+        "seconds": 0.2898019580170512,
+        "dtype": "float64",
+        "xy_boundary": "terminal_dirichlet",
+        "speed_boundary": "constrained"
+      },
+      "lengths": [
+        {
+          "length": 0.4,
+          "comparison": {
+            "samples": 806736,
+            "max_abs": 9.769962616701378e-15,
+            "mean_abs": 1.2266010328370933e-16,
+            "min_difference": -9.769962616701378e-15,
+            "max_difference": 6.217248937900877e-15,
+            "miss": 0,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "solve": {
+            "steps": 37,
+            "dt": 0.021621621621621623,
+            "horizon": 0.8,
+            "seconds": 0.28791349998209625,
+            "dtype": "float64",
+            "xy_boundary": "terminal_dirichlet",
+            "speed_boundary": "constrained"
+          }
+        },
+        {
+          "length": 1.0,
+          "comparison": {
+            "samples": 806736,
+            "max_abs": 1.2434497875801753e-14,
+            "mean_abs": 1.7756130587175624e-16,
+            "min_difference": -1.0658141036401503e-14,
+            "max_difference": 1.2434497875801753e-14,
+            "miss": 28,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "solve": {
+            "steps": 37,
+            "dt": 0.021621621621621623,
+            "horizon": 0.8,
+            "seconds": 0.29231270798482,
+            "dtype": "float64",
+            "xy_boundary": "terminal_dirichlet",
+            "speed_boundary": "constrained"
+          }
+        },
+        {
+          "length": 2.0,
+          "comparison": {
+            "samples": 806736,
+            "max_abs": 1.4210854715202004e-14,
+            "mean_abs": 2.65742103896096e-16,
+            "min_difference": -1.0658141036401503e-14,
+            "max_difference": 1.4210854715202004e-14,
+            "miss": 56,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "solve": {
+            "steps": 37,
+            "dt": 0.021621621621621623,
+            "horizon": 0.8,
+            "seconds": 0.2889714159537107,
+            "dtype": "float64",
+            "xy_boundary": "terminal_dirichlet",
+            "speed_boundary": "constrained"
+          }
+        }
+      ],
+      "boundary": "Terminal Dirichlet also shifts by -L/2."
+    }
+  },
+  "p2": {
+    "burger": [
+      {
+        "robot": "burger",
+        "angle": 37,
+        "level": 0,
+        "length": 1.0,
+        "grid": {
+          "shape": [
+            33,
+            33,
+            1,
+            24
+          ],
+          "dx": 0.20000000000000018,
+          "dtheta": 0.2617993877991494,
+          "speeds": [
+            1.0
+          ],
+          "half": 3.2,
+          "horizon": 1.0
+        },
+        "V0_solve": {
+          "steps": 18,
+          "dt": 0.05555555555555555,
+          "horizon": 1.0,
+          "seconds": 0.2591780419461429,
+          "dtype": "float64",
+          "xy_boundary": "terminal_dirichlet",
+          "speed_boundary": "constrained"
+        },
+        "direct_solve": {
+          "steps": 18,
+          "dt": 0.05555555555555555,
+          "horizon": 1.0,
+          "seconds": 0.005055958987213671,
+          "dtype": "float64",
+          "xy_boundary": "terminal_dirichlet",
+          "speed_boundary": "constrained"
+        },
+        "stationary_solve": {
+          "sweeps": 95,
+          "evaluations": 2191080,
+          "seconds": 0.029592290986329317,
+          "residual_down": 6.82094913884157e-09,
+          "residual_F": 6.82094913884157e-09,
+          "residual_per_dt": 1.1782949739627082e-07,
+          "converged": true,
+          "max_proposed_increase": 3.552713678800501e-15,
+          "minimum": -0.5,
+          "maximum": 19.54161658470114
+        },
+        "comparison": {
+          "samples": 57624,
+          "max_abs": 0.2344731953605998,
+          "mean_abs": 0.02188886923246564,
+          "min_difference": -0.22080367219668084,
+          "max_difference": 0.2344731953605998,
+          "miss": 544,
+          "extra": 54,
+          "miss_robust": 544,
+          "extra_robust": 54
+        },
+        "ordering": {
+          "min_U_minus_J": -0.17387256664714779,
+          "below_J_1e4": 454,
+          "below_terminal_min": 0,
+          "min_terminal_grid": -0.5,
+          "min_terminal_continuous": -0.5,
+          "samples": 4056
+        },
+        "sampling": "Common XY [-1.2,1.2] step .05; theta 24; QBot v [.125,.5625,1]. No fallback. Ordering on native ROI after terminal cap, J tol 1e-8.",
+        "zero_contour_distance": 0.09851328841758604,
+        "direct_vs_finest": {
+          "samples": 57624,
+          "max_abs": 0.39098984481067833,
+          "mean_abs": 0.06378720607841047,
+          "min_difference": -0.2207900913408567,
+          "max_difference": 0.39098984481067833,
+          "miss": 1360,
+          "extra": 0,
+          "miss_robust": 1360,
+          "extra_robust": 0
+        }
+      },
+      {
+        "robot": "burger",
+        "angle": 37,
+        "level": 1,
+        "length": 1.0,
+        "grid": {
+          "shape": [
+            65,
+            65,
+            1,
+            48
+          ],
+          "dx": 0.10000000000000009,
+          "dtheta": 0.1308996938995747,
+          "speeds": [
+            1.0
+          ],
+          "half": 3.2,
+          "horizon": 1.0
+        },
+        "V0_solve": {
+          "steps": 35,
+          "dt": 0.02857142857142857,
+          "horizon": 1.0,
+          "seconds": 0.0758036250481382,
+          "dtype": "float64",
+          "xy_boundary": "terminal_dirichlet",
+          "speed_boundary": "constrained"
+        },
+        "direct_solve": {
+          "steps": 35,
+          "dt": 0.02857142857142857,
+          "horizon": 1.0,
+          "seconds": 0.06746812490746379,
+          "dtype": "float64",
+          "xy_boundary": "terminal_dirichlet",
+          "speed_boundary": "constrained"
+        },
+        "stationary_solve": {
+          "sweeps": 150,
+          "evaluations": 28576800,
+          "seconds": 0.32884541596286,
+          "residual_down": 6.981844435927087e-09,
+          "residual_F": 6.981844435927087e-09,
+          "residual_per_dt": 2.412178141307635e-07,
+          "converged": true,
+          "max_proposed_increase": 7.105427357601002e-15,
+          "minimum": -0.5,
+          "maximum": 19.54161658470114
+        },
+        "comparison": {
+          "samples": 57624,
+          "max_abs": 0.138473551265699,
+          "mean_abs": 0.008664063868318929,
+          "min_difference": -0.138473551265699,
+          "max_difference": 0.12125300042322468,
+          "miss": 84,
+          "extra": 258,
+          "miss_robust": 84,
+          "extra_robust": 258
+        },
+        "ordering": {
+          "min_U_minus_J": -0.17213695035690646,
+          "below_J_1e4": 5460,
+          "below_terminal_min": 0,
+          "min_terminal_grid": -0.5,
+          "min_terminal_continuous": -0.5,
+          "samples": 30000
+        },
+        "sampling": "Common XY [-1.2,1.2] step .05; theta 24; QBot v [.125,.5625,1]. No fallback. Ordering on native ROI after terminal cap, J tol 1e-8.",
+        "zero_contour_distance": 0.034117167416032324,
+        "direct_vs_finest": {
+          "samples": 57624,
+          "max_abs": 0.159824082163405,
+          "mean_abs": 0.021483094467096123,
+          "min_difference": -0.07579186752225109,
+          "max_difference": 0.159824082163405,
+          "miss": 660,
+          "extra": 0,
+          "miss_robust": 660,
+          "extra_robust": 0
+        }
+      },
+      {
+        "robot": "burger",
+        "angle": 37,
+        "level": 2,
+        "length": 1.0,
+        "grid": {
+          "shape": [
+            129,
+            129,
+            1,
+            96
+          ],
+          "dx": 0.04999999999999982,
+          "dtheta": 0.06544984694978735,
+          "speeds": [
+            1.0
+          ],
+          "half": 3.2,
+          "horizon": 1.0
+        },
+        "V0_solve": {
+          "steps": 70,
+          "dt": 0.014285714285714285,
+          "horizon": 1.0,
+          "seconds": 1.0919572500279173,
+          "dtype": "float64",
+          "xy_boundary": "terminal_dirichlet",
+          "speed_boundary": "constrained"
+        },
+        "direct_solve": {
+          "steps": 70,
+          "dt": 0.014285714285714285,
+          "horizon": 1.0,
+          "seconds": 1.1024630829924718,
+          "dtype": "float64",
+          "xy_boundary": "terminal_dirichlet",
+          "speed_boundary": "constrained"
+        },
+        "stationary_solve": {
+          "sweeps": 229,
+          "evaluations": 354579936,
+          "seconds": 3.993720500031486,
+          "residual_down": 8.49888515119801e-09,
+          "residual_F": 8.49888515119801e-09,
+          "residual_per_dt": 5.872610074699188e-07,
+          "converged": true,
+          "max_proposed_increase": 7.105427357601002e-15,
+          "minimum": -0.5,
+          "maximum": 19.54161658470114
+        },
+        "comparison": {
+          "samples": 57624,
+          "max_abs": 0.10180151057842313,
+          "mean_abs": 0.00398434217763805,
+          "min_difference": -0.10180151057842313,
+          "max_difference": 0.07455349031309505,
+          "miss": 78,
+          "extra": 82,
+          "miss_robust": 78,
+          "extra_robust": 82
+        },
+        "ordering": {
+          "min_U_minus_J": -0.12536878557541853,
+          "below_J_1e4": 38322,
+          "below_terminal_min": 0,
+          "min_terminal_grid": -0.5,
+          "min_terminal_continuous": -0.5,
+          "samples": 230496
+        },
+        "sampling": "Common XY [-1.2,1.2] step .05; theta 24; QBot v [.125,.5625,1]. No fallback. Ordering on native ROI after terminal cap, J tol 1e-8.",
+        "zero_contour_distance": 0.015676916206080138
+      }
+    ],
+    "qbot_forward": [
+      {
+        "robot": "qbot_forward",
+        "angle": 37,
+        "level": 0,
+        "length": 1.0,
+        "grid": {
+          "shape": [
+            25,
+            25,
+            5,
+            24
+          ],
+          "dx": 0.20000000000000018,
+          "dtheta": 0.2617993877991494,
+          "speeds": [
+            0.125,
+            0.34375,
+            0.5625,
+            0.78125,
+            1.0
+          ],
+          "half": 2.4,
+          "horizon": 0.8
+        },
+        "V0_solve": {
+          "steps": 20,
+          "dt": 0.04,
+          "horizon": 0.8,
+          "seconds": 0.012371082906611264,
+          "dtype": "float64",
+          "xy_boundary": "terminal_dirichlet",
+          "speed_boundary": "constrained"
+        },
+        "direct_solve": {
+          "steps": 20,
+          "dt": 0.04,
+          "horizon": 0.8,
+          "seconds": 0.01240487489849329,
+          "dtype": "float64",
+          "xy_boundary": "terminal_dirichlet",
+          "speed_boundary": "constrained"
+        },
+        "stationary_solve": {
+          "sweeps": 147,
+          "evaluations": 9331560,
+          "seconds": 0.10365662502590567,
+          "residual_down": 8.60835314142605e-09,
+          "residual_F": 8.60835314142605e-09,
+          "residual_per_dt": 2.101945096224554e-07,
+          "converged": true,
+          "max_proposed_increase": 1.7763568394002505e-15,
+          "minimum": -0.5,
+          "maximum": 14.531212438525854
+        },
+        "comparison": {
+          "samples": 172872,
+          "max_abs": 0.21431575189827812,
+          "mean_abs": 0.01473022953066903,
+          "min_difference": -0.21431575189827812,
+          "max_difference": 0.1926207607354415,
+          "miss": 1254,
+          "extra": 64,
+          "miss_robust": 1254,
+          "extra_robust": 64
+        },
+        "ordering": {
+          "min_U_minus_J": -0.13094887370462605,
+          "below_J_1e4": 1022,
+          "below_terminal_min": 0,
+          "min_terminal_grid": -0.5,
+          "min_terminal_continuous": -0.5,
+          "samples": 20280
+        },
+        "sampling": "Common XY [-1.2,1.2] step .05; theta 24; QBot v [.125,.5625,1]. No fallback. Ordering on native ROI after terminal cap, J tol 1e-8.",
+        "zero_contour_distance": 0.07303076467541526,
+        "direct_vs_finest": {
+          "samples": 172872,
+          "max_abs": 0.26664337146922507,
+          "mean_abs": 0.035092931099152756,
+          "min_difference": -0.07902143796507488,
+          "max_difference": 0.26664337146922507,
+          "miss": 2556,
+          "extra": 0,
+          "miss_robust": 2556,
+          "extra_robust": 0
+        }
+      },
+      {
+        "robot": "qbot_forward",
+        "angle": 37,
+        "level": 1,
+        "length": 1.0,
+        "grid": {
+          "shape": [
+            49,
+            49,
+            7,
+            48
+          ],
+          "dx": 0.10000000000000009,
+          "dtheta": 0.1308996938995747,
+          "speeds": [
+            0.125,
+            0.27083333333333337,
+            0.4166666666666667,
+            0.5625,
+            0.7083333333333334,
+            0.8541666666666667,
+            1.0
+          ],
+          "half": 2.4,
+          "horizon": 0.8
+        },
+        "V0_solve": {
+          "steps": 37,
+          "dt": 0.021621621621621623,
+          "horizon": 0.8,
+          "seconds": 0.28798695805016905,
+          "dtype": "float64",
+          "xy_boundary": "terminal_dirichlet",
+          "speed_boundary": "constrained"
+        },
+        "direct_solve": {
+          "steps": 37,
+          "dt": 0.021621621621621623,
+          "horizon": 0.8,
+          "seconds": 0.2876305829267949,
+          "dtype": "float64",
+          "xy_boundary": "terminal_dirichlet",
+          "speed_boundary": "constrained"
+        },
+        "stationary_solve": {
+          "sweeps": 216,
+          "evaluations": 160320384,
+          "seconds": 1.8945582499727607,
+          "residual_down": 8.586086508444168e-09,
+          "residual_F": 8.586086508444168e-09,
+          "residual_per_dt": 3.886370333081599e-07,
+          "converged": true,
+          "max_proposed_increase": 5.329070518200751e-15,
+          "minimum": -0.5,
+          "maximum": 14.531212438525854
+        },
+        "comparison": {
+          "samples": 172872,
+          "max_abs": 0.1237363128766962,
+          "mean_abs": 0.005231376275543439,
+          "min_difference": -0.1237363128766962,
+          "max_difference": 0.12005333106044405,
+          "miss": 168,
+          "extra": 558,
+          "miss_robust": 168,
+          "extra_robust": 558
+        },
+        "ordering": {
+          "min_U_minus_J": -0.14179757317697414,
+          "below_J_1e4": 13598,
+          "below_terminal_min": 0,
+          "min_terminal_grid": -0.5,
+          "min_terminal_continuous": -0.5,
+          "samples": 210000
+        },
+        "sampling": "Common XY [-1.2,1.2] step .05; theta 24; QBot v [.125,.5625,1]. No fallback. Ordering on native ROI after terminal cap, J tol 1e-8.",
+        "zero_contour_distance": 0.02450785965520333,
+        "direct_vs_finest": {
+          "samples": 172872,
+          "max_abs": 0.12156386623799392,
+          "mean_abs": 0.010950959763690428,
+          "min_difference": -0.031020718277289916,
+          "max_difference": 0.12156386623799392,
+          "miss": 1204,
+          "extra": 0,
+          "miss_robust": 1204,
+          "extra_robust": 0
+        }
+      },
+      {
+        "robot": "qbot_forward",
+        "angle": 37,
+        "level": 2,
+        "length": 1.0,
+        "grid": {
+          "shape": [
+            97,
+            97,
+            11,
+            96
+          ],
+          "dx": 0.04999999999999982,
+          "dtheta": 0.06544984694978735,
+          "speeds": [
+            0.125,
+            0.2125,
+            0.3,
+            0.38749999999999996,
+            0.475,
+            0.5625,
+            0.6499999999999999,
+            0.7374999999999999,
+            0.825,
+            0.9125,
+            1.0
+          ],
+          "half": 2.4,
+          "horizon": 0.8
+        },
+        "V0_solve": {
+          "steps": 70,
+          "dt": 0.011428571428571429,
+          "horizon": 0.8,
+          "seconds": 7.434595207916573,
+          "dtype": "float64",
+          "xy_boundary": "terminal_dirichlet",
+          "speed_boundary": "constrained"
+        },
+        "direct_solve": {
+          "steps": 70,
+          "dt": 0.011428571428571429,
+          "horizon": 0.8,
+          "seconds": 7.530293083982542,
+          "dtype": "float64",
+          "xy_boundary": "terminal_dirichlet",
+          "speed_boundary": "constrained"
+        },
+        "stationary_solve": {
+          "sweeps": 344,
+          "evaluations": 3278457600,
+          "seconds": 40.15653683396522,
+          "residual_down": 9.28417143164495e-09,
+          "residual_F": 9.28417143164495e-09,
+          "residual_per_dt": 8.073119602503998e-07,
+          "converged": true,
+          "max_proposed_increase": 5.329070518200751e-15,
+          "minimum": -0.5,
+          "maximum": 14.531212438525854
+        },
+        "comparison": {
+          "samples": 172872,
+          "max_abs": 0.08515728283215304,
+          "mean_abs": 0.0023082659650016596,
+          "min_difference": -0.08515728283215304,
+          "max_difference": 0.06977549813810935,
+          "miss": 210,
+          "extra": 84,
+          "miss_robust": 210,
+          "extra_robust": 84
+        },
+        "ordering": {
+          "min_U_minus_J": -0.1080399032818708,
+          "below_J_1e4": 147414,
+          "below_terminal_min": 0,
+          "min_terminal_grid": -0.5,
+          "min_terminal_continuous": -0.5,
+          "samples": 2535456
+        },
+        "sampling": "Common XY [-1.2,1.2] step .05; theta 24; QBot v [.125,.5625,1]. No fallback. Ordering on native ROI after terminal cap, J tol 1e-8.",
+        "zero_contour_distance": 0.01567691620607997
+      }
+    ]
+  },
+  "p3_boundary": {
+    "burger": {
+      "robot": "burger",
+      "grid": {
+        "shape": [
+          65,
+          65,
+          1,
+          48
+        ],
+        "dx": 0.10000000000000009,
+        "dtheta": 0.1308996938995747,
+        "speeds": [
+          1.0
+        ],
+        "half": 3.2,
+        "horizon": 2.0
+      },
+      "length": 1.0,
+      "cases": [
+        {
+          "mode": "fixed_constrained",
+          "V0_solve": {
+            "steps": 70,
+            "dt": 0.028944149875782296,
+            "horizon": 2.0,
+            "seconds": 0.32298845902550966,
+            "dtype": "float32",
+            "xy_boundary": "terminal_dirichlet",
+            "speed_boundary": "constrained",
+            "equal_steps": false
+          },
+          "direct_solve": {
+            "steps": 70,
+            "dt": 0.028944149875782296,
+            "horizon": 2.0,
+            "seconds": 0.09287945891264826,
+            "dtype": "float32",
+            "xy_boundary": "terminal_dirichlet",
+            "speed_boundary": "constrained",
+            "equal_steps": false
+          },
+          "comparison": {
+            "samples": 202800,
+            "max_abs": 1.9073486328125e-06,
+            "mean_abs": 5.527132174165672e-08,
+            "min_difference": -1.9073486328125e-06,
+            "max_difference": 1.430511474609375e-06,
+            "miss": 4,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "interior": {
+            "samples": 178608,
+            "max_abs": 1.430511474609375e-06,
+            "mean_abs": 6.045036116120173e-08,
+            "min_difference": -1.430511474609375e-06,
+            "max_difference": 1.430511474609375e-06,
+            "miss": 4,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "speed_slices": {
+            "0": {
+              "samples": 202800,
+              "max_abs": 1.9073486328125e-06,
+              "mean_abs": 5.527132174165672e-08,
+              "min_difference": -1.9073486328125e-06,
+              "max_difference": 1.430511474609375e-06,
+              "miss": 4,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            }
+          }
+        },
+        {
+          "mode": "ghost_constrained",
+          "V0_solve": {
+            "steps": 70,
+            "dt": 0.028944149875782296,
+            "horizon": 2.0,
+            "seconds": 0.07219350000377744,
+            "dtype": "float32",
+            "xy_boundary": "sign_ghost",
+            "speed_boundary": "constrained",
+            "equal_steps": false
+          },
+          "direct_solve": {
+            "steps": 70,
+            "dt": 0.028944149875782296,
+            "horizon": 2.0,
+            "seconds": 0.07162112498190254,
+            "dtype": "float32",
+            "xy_boundary": "sign_ghost",
+            "speed_boundary": "constrained",
+            "equal_steps": false
+          },
+          "comparison": {
+            "samples": 202800,
+            "max_abs": 2.86102294921875e-06,
+            "mean_abs": 5.827494931054389e-08,
+            "min_difference": -1.9073486328125e-06,
+            "max_difference": 2.86102294921875e-06,
+            "miss": 4,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "interior": {
+            "samples": 178608,
+            "max_abs": 1.9073486328125e-06,
+            "mean_abs": 5.978478867518788e-08,
+            "min_difference": -1.9073486328125e-06,
+            "max_difference": 1.430511474609375e-06,
+            "miss": 4,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "speed_slices": {
+            "0": {
+              "samples": 202800,
+              "max_abs": 2.86102294921875e-06,
+              "mean_abs": 5.827494931054389e-08,
+              "min_difference": -1.9073486328125e-06,
+              "max_difference": 2.86102294921875e-06,
+              "miss": 4,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            }
+          }
+        }
+      ]
+    },
+    "qbot_forward": {
+      "robot": "qbot_forward",
+      "grid": {
+        "shape": [
+          49,
+          49,
+          7,
+          48
+        ],
+        "dx": 0.10000000000000009,
+        "dtheta": 0.1308996938995747,
+        "speeds": [
+          0.125,
+          0.27083333333333337,
+          0.4166666666666667,
+          0.5625,
+          0.7083333333333334,
+          0.8541666666666667,
+          1.0
+        ],
+        "half": 2.4,
+        "horizon": 1.6
+      },
+      "length": 1.0,
+      "cases": [
+        {
+          "mode": "fixed_constrained",
+          "V0_solve": {
+            "steps": 73,
+            "dt": 0.022092816238346937,
+            "horizon": 1.6,
+            "seconds": 0.31766287493519485,
+            "dtype": "float32",
+            "xy_boundary": "terminal_dirichlet",
+            "speed_boundary": "constrained",
+            "equal_steps": false
+          },
+          "direct_solve": {
+            "steps": 73,
+            "dt": 0.022092816238346937,
+            "horizon": 1.6,
+            "seconds": 0.3170050419867039,
+            "dtype": "float32",
+            "xy_boundary": "terminal_dirichlet",
+            "speed_boundary": "constrained",
+            "equal_steps": false
+          },
+          "comparison": {
+            "samples": 806736,
+            "max_abs": 2.86102294921875e-06,
+            "mean_abs": 5.517581058711585e-08,
+            "min_difference": -1.430511474609375e-06,
+            "max_difference": 2.86102294921875e-06,
+            "miss": 28,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "interior": {
+            "samples": 680400,
+            "max_abs": 2.86102294921875e-06,
+            "mean_abs": 5.927918067527571e-08,
+            "min_difference": -1.430511474609375e-06,
+            "max_difference": 2.86102294921875e-06,
+            "miss": 28,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "speed_slices": {
+            "0": {
+              "samples": 115248,
+              "max_abs": 2.86102294921875e-06,
+              "mean_abs": 6.876607017147762e-08,
+              "min_difference": -1.430511474609375e-06,
+              "max_difference": 2.86102294921875e-06,
+              "miss": 4,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            },
+            "3": {
+              "samples": 115248,
+              "max_abs": 2.384185791015625e-06,
+              "mean_abs": 5.3113733855525425e-08,
+              "min_difference": -9.5367431640625e-07,
+              "max_difference": 2.384185791015625e-06,
+              "miss": 4,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            },
+            "6": {
+              "samples": 115248,
+              "max_abs": 1.9073486328125e-06,
+              "mean_abs": 4.7593417207281163e-08,
+              "min_difference": -9.5367431640625e-07,
+              "max_difference": 1.9073486328125e-06,
+              "miss": 4,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            }
+          }
+        },
+        {
+          "mode": "ghost_constrained",
+          "V0_solve": {
+            "steps": 73,
+            "dt": 0.022092816238346937,
+            "horizon": 1.6,
+            "seconds": 0.31737600010819733,
+            "dtype": "float32",
+            "xy_boundary": "sign_ghost",
+            "speed_boundary": "constrained",
+            "equal_steps": false
+          },
+          "direct_solve": {
+            "steps": 73,
+            "dt": 0.022092816238346937,
+            "horizon": 1.6,
+            "seconds": 0.3179667079821229,
+            "dtype": "float32",
+            "xy_boundary": "sign_ghost",
+            "speed_boundary": "constrained",
+            "equal_steps": false
+          },
+          "comparison": {
+            "samples": 806736,
+            "max_abs": 1.9073486328125e-06,
+            "mean_abs": 5.612624676132327e-08,
+            "min_difference": -1.430511474609375e-06,
+            "max_difference": 1.9073486328125e-06,
+            "miss": 28,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "interior": {
+            "samples": 680400,
+            "max_abs": 1.9073486328125e-06,
+            "mean_abs": 5.794744950549102e-08,
+            "min_difference": -1.430511474609375e-06,
+            "max_difference": 1.9073486328125e-06,
+            "miss": 28,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "speed_slices": {
+            "0": {
+              "samples": 115248,
+              "max_abs": 1.9073486328125e-06,
+              "mean_abs": 6.971976063141483e-08,
+              "min_difference": -1.1920928955078125e-06,
+              "max_difference": 1.9073486328125e-06,
+              "miss": 4,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            },
+            "3": {
+              "samples": 115248,
+              "max_abs": 1.430511474609375e-06,
+              "mean_abs": 5.3344400896548905e-08,
+              "min_difference": -1.430511474609375e-06,
+              "max_difference": 9.5367431640625e-07,
+              "miss": 4,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            },
+            "6": {
+              "samples": 115248,
+              "max_abs": 1.9073486328125e-06,
+              "mean_abs": 5.0874440660209075e-08,
+              "min_difference": -1.430511474609375e-06,
+              "max_difference": 1.9073486328125e-06,
+              "miss": 4,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            }
+          }
+        },
+        {
+          "mode": "fixed_ghost",
+          "V0_solve": {
+            "steps": 73,
+            "dt": 0.022092816238346937,
+            "horizon": 1.6,
+            "seconds": 0.48576612502802163,
+            "dtype": "float32",
+            "xy_boundary": "terminal_dirichlet",
+            "speed_boundary": "sign_ghost_global_LF",
+            "equal_steps": false
+          },
+          "direct_solve": {
+            "steps": 73,
+            "dt": 0.022092816238346937,
+            "horizon": 1.6,
+            "seconds": 0.47946562501601875,
+            "dtype": "float32",
+            "xy_boundary": "terminal_dirichlet",
+            "speed_boundary": "sign_ghost_global_LF",
+            "equal_steps": false
+          },
+          "comparison": {
+            "samples": 806736,
+            "max_abs": 0.08866249024868011,
+            "mean_abs": 7.942166121210903e-05,
+            "min_difference": -1.430511474609375e-06,
+            "max_difference": 0.08866249024868011,
+            "miss": 102,
+            "extra": 0,
+            "miss_robust": 74,
+            "extra_robust": 0
+          },
+          "interior": {
+            "samples": 680400,
+            "max_abs": 0.08866249024868011,
+            "mean_abs": 9.416246030014008e-05,
+            "min_difference": -1.430511474609375e-06,
+            "max_difference": 0.08866249024868011,
+            "miss": 102,
+            "extra": 0,
+            "miss_robust": 74,
+            "extra_robust": 0
+          },
+          "speed_slices": {
+            "0": {
+              "samples": 115248,
+              "max_abs": 0.08866249024868011,
+              "mean_abs": 0.00013539503561332822,
+              "min_difference": -1.430511474609375e-06,
+              "max_difference": 0.08866249024868011,
+              "miss": 26,
+              "extra": 0,
+              "miss_robust": 22,
+              "extra_robust": 0
+            },
+            "3": {
+              "samples": 115248,
+              "max_abs": 0.03076237440109253,
+              "mean_abs": 7.427059608744457e-05,
+              "min_difference": -9.5367431640625e-07,
+              "max_difference": 0.03076237440109253,
+              "miss": 14,
+              "extra": 0,
+              "miss_robust": 10,
+              "extra_robust": 0
+            },
+            "6": {
+              "samples": 115248,
+              "max_abs": 0.009134143590927124,
+              "mean_abs": 3.654173997347243e-05,
+              "min_difference": -9.5367431640625e-07,
+              "max_difference": 0.009134143590927124,
+              "miss": 12,
+              "extra": 0,
+              "miss_robust": 8,
+              "extra_robust": 0
+            }
+          }
+        },
+        {
+          "mode": "ghost_ghost",
+          "V0_solve": {
+            "steps": 73,
+            "dt": 0.022092816238346937,
+            "horizon": 1.6,
+            "seconds": 0.48808787495363504,
+            "dtype": "float32",
+            "xy_boundary": "sign_ghost",
+            "speed_boundary": "sign_ghost_global_LF",
+            "equal_steps": false
+          },
+          "direct_solve": {
+            "steps": 73,
+            "dt": 0.022092816238346937,
+            "horizon": 1.6,
+            "seconds": 0.48648491594940424,
+            "dtype": "float32",
+            "xy_boundary": "sign_ghost",
+            "speed_boundary": "sign_ghost_global_LF",
+            "equal_steps": false
+          },
+          "comparison": {
+            "samples": 806736,
+            "max_abs": 0.08866249024868011,
+            "mean_abs": 7.942306547192857e-05,
+            "min_difference": -1.430511474609375e-06,
+            "max_difference": 0.08866249024868011,
+            "miss": 102,
+            "extra": 0,
+            "miss_robust": 74,
+            "extra_robust": 0
+          },
+          "interior": {
+            "samples": 680400,
+            "max_abs": 0.08866249024868011,
+            "mean_abs": 9.416155080543831e-05,
+            "min_difference": -1.430511474609375e-06,
+            "max_difference": 0.08866249024868011,
+            "miss": 102,
+            "extra": 0,
+            "miss_robust": 74,
+            "extra_robust": 0
+          },
+          "speed_slices": {
+            "0": {
+              "samples": 115248,
+              "max_abs": 0.08866249024868011,
+              "mean_abs": 0.00013539627252612263,
+              "min_difference": -1.1920928955078125e-06,
+              "max_difference": 0.08866249024868011,
+              "miss": 26,
+              "extra": 0,
+              "miss_robust": 22,
+              "extra_robust": 0
+            },
+            "3": {
+              "samples": 115248,
+              "max_abs": 0.03076237440109253,
+              "mean_abs": 7.427141099469736e-05,
+              "min_difference": -1.430511474609375e-06,
+              "max_difference": 0.03076237440109253,
+              "miss": 14,
+              "extra": 0,
+              "miss_robust": 10,
+              "extra_robust": 0
+            },
+            "6": {
+              "samples": 115248,
+              "max_abs": 0.009134143590927124,
+              "mean_abs": 3.654646934592165e-05,
+              "min_difference": -1.430511474609375e-06,
+              "max_difference": 0.009134143590927124,
+              "miss": 12,
+              "extra": 0,
+              "miss_robust": 8,
+              "extra_robust": 0
+            }
+          }
+        }
+      ]
+    }
+  },
+  "p3_export": {
+    "burger": {
+      "cases": [
+        {
+          "robot": "burger",
+          "mode": "legacy",
+          "source": "../fast-brt/results/v0/v0_dubins_3d_linear_alpha20_low.npz",
+          "sha256": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+          "export_meta": {
+            "format": "fast_brt.v0",
+            "version": 1,
+            "alpha": 20.0,
+            "encoding": "linear",
+            "accuracy": "low",
+            "target_set_mode": "brt",
+            "horizon": 2.0,
+            "dynamics": "dubins_3d",
+            "dynamics_params": {
+              "v": 1,
+              "wMax": 1,
+              "uMode": "max"
+            },
+            "solve_seconds": 3.706,
+            "solver_steps": 124,
+            "created": "2026-11-22T22:16:42",
+            "config": {
+              "grid_min": [
+                -6.0,
+                -6.0,
+                -3.141592653589793
+              ],
+              "grid_max": [
+                6.0,
+                6.0,
+                3.141592653589793
+              ],
+              "grid_points": [
+                241,
+                241,
+                60
+              ],
+              "periodic_dims": [
+                2
+              ],
+              "dynamics": "dubins_3d",
+              "dynamics_params": {
+                "v": 1,
+                "wMax": 1,
+                "uMode": "max"
+              },
+              "lookback_length": 2.0,
+              "t_step": 0.016,
+              "leaking_mode": "smallest",
+              "threshold": 1e-06,
+              "grow_within_step": false,
+              "cache_dir": "kernels",
+              "local_update_margin": 0,
+              "target_set_mode": "brt",
+              "local_update_impl": "hcl",
+              "name": "v0_dubins_3d"
+            }
+          },
+          "shape": [
+            241,
+            241,
+            1,
+            60
+          ],
+          "solve": {
+            "steps": 124,
+            "dt": 0.016145537253656736,
+            "horizon": 2.0,
+            "seconds": 2.355634875013493,
+            "dtype": "float32",
+            "xy_boundary": "sign_ghost",
+            "speed_boundary": "sign_ghost_global_LF",
+            "equal_steps": false
+          },
+          "comparison": {
+            "samples": 3484860,
+            "max_abs": 2.86102294921875e-06,
+            "mean_abs": 1.529563675717327e-08,
+            "min_difference": -2.86102294921875e-06,
+            "max_difference": 2.86102294921875e-06,
+            "miss": 0,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "roi": {
+            "samples": 144060,
+            "max_abs": 4.76837158203125e-07,
+            "mean_abs": 2.583679936662975e-09,
+            "min_difference": -4.76837158203125e-07,
+            "max_difference": 4.76837158203125e-07,
+            "miss": 0,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "speed_slices": {
+            "0": {
+              "samples": 144060,
+              "max_abs": 4.76837158203125e-07,
+              "mean_abs": 2.583679936662975e-09,
+              "min_difference": -4.76837158203125e-07,
+              "max_difference": 4.76837158203125e-07,
+              "miss": 0,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            }
+          }
+        },
+        {
+          "robot": "burger",
+          "mode": "speed_only",
+          "source": "../fast-brt/results/v0/v0_dubins_3d_linear_alpha20_low.npz",
+          "sha256": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+          "export_meta": {
+            "format": "fast_brt.v0",
+            "version": 1,
+            "alpha": 20.0,
+            "encoding": "linear",
+            "accuracy": "low",
+            "target_set_mode": "brt",
+            "horizon": 2.0,
+            "dynamics": "dubins_3d",
+            "dynamics_params": {
+              "v": 1,
+              "wMax": 1,
+              "uMode": "max"
+            },
+            "solve_seconds": 3.706,
+            "solver_steps": 124,
+            "created": "2026-11-22T22:16:42",
+            "config": {
+              "grid_min": [
+                -6.0,
+                -6.0,
+                -3.141592653589793
+              ],
+              "grid_max": [
+                6.0,
+                6.0,
+                3.141592653589793
+              ],
+              "grid_points": [
+                241,
+                241,
+                60
+              ],
+              "periodic_dims": [
+                2
+              ],
+              "dynamics": "dubins_3d",
+              "dynamics_params": {
+                "v": 1,
+                "wMax": 1,
+                "uMode": "max"
+              },
+              "lookback_length": 2.0,
+              "t_step": 0.016,
+              "leaking_mode": "smallest",
+              "threshold": 1e-06,
+              "grow_within_step": false,
+              "cache_dir": "kernels",
+              "local_update_margin": 0,
+              "target_set_mode": "brt",
+              "local_update_impl": "hcl",
+              "name": "v0_dubins_3d"
+            }
+          },
+          "shape": [
+            241,
+            241,
+            1,
+            60
+          ],
+          "solve": {
+            "steps": 124,
+            "dt": 0.016145537253656736,
+            "horizon": 2.0,
+            "seconds": 2.1025649580406025,
+            "dtype": "float32",
+            "xy_boundary": "sign_ghost",
+            "speed_boundary": "constrained",
+            "equal_steps": false
+          },
+          "comparison": {
+            "samples": 3484860,
+            "max_abs": 2.86102294921875e-06,
+            "mean_abs": 1.529563675717327e-08,
+            "min_difference": -2.86102294921875e-06,
+            "max_difference": 2.86102294921875e-06,
+            "miss": 0,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "roi": {
+            "samples": 144060,
+            "max_abs": 4.76837158203125e-07,
+            "mean_abs": 2.583679936662975e-09,
+            "min_difference": -4.76837158203125e-07,
+            "max_difference": 4.76837158203125e-07,
+            "miss": 0,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "speed_slices": {
+            "0": {
+              "samples": 144060,
+              "max_abs": 4.76837158203125e-07,
+              "mean_abs": 2.583679936662975e-09,
+              "min_difference": -4.76837158203125e-07,
+              "max_difference": 4.76837158203125e-07,
+              "miss": 0,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            }
+          }
+        },
+        {
+          "robot": "burger",
+          "mode": "reference",
+          "source": "../fast-brt/results/v0/v0_dubins_3d_linear_alpha20_low.npz",
+          "sha256": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+          "export_meta": {
+            "format": "fast_brt.v0",
+            "version": 1,
+            "alpha": 20.0,
+            "encoding": "linear",
+            "accuracy": "low",
+            "target_set_mode": "brt",
+            "horizon": 2.0,
+            "dynamics": "dubins_3d",
+            "dynamics_params": {
+              "v": 1,
+              "wMax": 1,
+              "uMode": "max"
+            },
+            "solve_seconds": 3.706,
+            "solver_steps": 124,
+            "created": "2026-11-22T22:16:42",
+            "config": {
+              "grid_min": [
+                -6.0,
+                -6.0,
+                -3.141592653589793
+              ],
+              "grid_max": [
+                6.0,
+                6.0,
+                3.141592653589793
+              ],
+              "grid_points": [
+                241,
+                241,
+                60
+              ],
+              "periodic_dims": [
+                2
+              ],
+              "dynamics": "dubins_3d",
+              "dynamics_params": {
+                "v": 1,
+                "wMax": 1,
+                "uMode": "max"
+              },
+              "lookback_length": 2.0,
+              "t_step": 0.016,
+              "leaking_mode": "smallest",
+              "threshold": 1e-06,
+              "grow_within_step": false,
+              "cache_dir": "kernels",
+              "local_update_margin": 0,
+              "target_set_mode": "brt",
+              "local_update_impl": "hcl",
+              "name": "v0_dubins_3d"
+            }
+          },
+          "shape": [
+            241,
+            241,
+            1,
+            60
+          ],
+          "solve": {
+            "steps": 124,
+            "dt": 0.016145537253656736,
+            "horizon": 2.0,
+            "seconds": 2.1826829169876873,
+            "dtype": "float32",
+            "xy_boundary": "terminal_dirichlet",
+            "speed_boundary": "constrained",
+            "equal_steps": false
+          },
+          "comparison": {
+            "samples": 3484860,
+            "max_abs": 4.67265510559082,
+            "mean_abs": 0.027528701350092888,
+            "min_difference": -1.9073486328125e-06,
+            "max_difference": 4.67265510559082,
+            "miss": 0,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "roi": {
+            "samples": 144060,
+            "max_abs": 4.76837158203125e-07,
+            "mean_abs": 2.583679936662975e-09,
+            "min_difference": -4.76837158203125e-07,
+            "max_difference": 4.76837158203125e-07,
+            "miss": 0,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "speed_slices": {
+            "0": {
+              "samples": 144060,
+              "max_abs": 4.76837158203125e-07,
+              "mean_abs": 2.583679936662975e-09,
+              "min_difference": -4.76837158203125e-07,
+              "max_difference": 4.76837158203125e-07,
+              "miss": 0,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            }
+          }
+        }
+      ]
+    },
+    "qbot_forward": {
+      "cases": [
+        {
+          "robot": "qbot_forward",
+          "mode": "legacy",
+          "source": "../fast-brt/results/v0/v0_dubins_4d_forward_linear_alpha20_low.npz",
+          "sha256": "6b534604ad63a957c468f84e3736562fb943c628185512ed87cc4cf1099a89c5",
+          "export_meta": {
+            "format": "fast_brt.v0",
+            "version": 1,
+            "alpha": 20.0,
+            "encoding": "linear",
+            "accuracy": "low",
+            "target_set_mode": "brt",
+            "horizon": 1.6,
+            "dynamics": "dubins_4d",
+            "dynamics_params": {
+              "aMax": 1.25,
+              "wMax": 1,
+              "vMin": 0.125,
+              "vMax": 1.0,
+              "uMode": "max"
+            },
+            "solver": "odp",
+            "solve_seconds": 147.795,
+            "solver_steps": 201,
+            "created": "2026-12-16T11:39:09",
+            "config": {
+              "grid_min": [
+                -4.8,
+                -4.8,
+                0.125,
+                -3.141592653589793
+              ],
+              "grid_max": [
+                4.8,
+                4.8,
+                1.0,
+                3.141592653589793
+              ],
+              "grid_points": [
+                385,
+                385,
+                11,
+                36
+              ],
+              "periodic_dims": [
+                3
+              ],
+              "dynamics": "dubins_4d",
+              "dynamics_params": {
+                "aMax": 1.25,
+                "wMax": 1,
+                "vMin": 0.125,
+                "vMax": 1.0,
+                "uMode": "max"
+              },
+              "lookback_length": 1.6,
+              "t_step": 0.0064,
+              "leaking_mode": "smallest",
+              "threshold": 1e-06,
+              "grow_within_step": false,
+              "cache_dir": "kernels",
+              "local_update_margin": 0,
+              "target_set_mode": "brt",
+              "local_update_impl": "hcl",
+              "name": "v0_dubins_4d_forward"
+            }
+          },
+          "shape": [
+            385,
+            385,
+            11,
+            36
+          ],
+          "solve": {
+            "steps": 201,
+            "dt": 0.007998776870642963,
+            "horizon": 1.6,
+            "seconds": 95.09732429205906,
+            "dtype": "float32",
+            "xy_boundary": "sign_ghost",
+            "speed_boundary": "sign_ghost_global_LF",
+            "equal_steps": false
+          },
+          "comparison": {
+            "samples": 58697100,
+            "max_abs": 1.9073486328125e-06,
+            "mean_abs": 5.753601595159807e-09,
+            "min_difference": -1.430511474609375e-06,
+            "max_difference": 1.9073486328125e-06,
+            "miss": 0,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "roi": {
+            "samples": 3725964,
+            "max_abs": 4.76837158203125e-07,
+            "mean_abs": 4.2760621710158375e-09,
+            "min_difference": -4.76837158203125e-07,
+            "max_difference": 4.76837158203125e-07,
+            "miss": 0,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "speed_slices": {
+            "0": {
+              "samples": 338724,
+              "max_abs": 2.384185791015625e-07,
+              "mean_abs": 3.0011235718774287e-09,
+              "min_difference": -2.384185791015625e-07,
+              "max_difference": 2.384185791015625e-07,
+              "miss": 0,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            },
+            "5": {
+              "samples": 338724,
+              "max_abs": 4.76837158203125e-07,
+              "mean_abs": 4.797491293118128e-09,
+              "min_difference": -2.384185791015625e-07,
+              "max_difference": 4.76837158203125e-07,
+              "miss": 0,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            },
+            "10": {
+              "samples": 338724,
+              "max_abs": 4.76837158203125e-07,
+              "mean_abs": 5.778618916707501e-09,
+              "min_difference": -4.76837158203125e-07,
+              "max_difference": 4.76837158203125e-07,
+              "miss": 0,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            }
+          }
+        },
+        {
+          "robot": "qbot_forward",
+          "mode": "speed_only",
+          "source": "../fast-brt/results/v0/v0_dubins_4d_forward_linear_alpha20_low.npz",
+          "sha256": "6b534604ad63a957c468f84e3736562fb943c628185512ed87cc4cf1099a89c5",
+          "export_meta": {
+            "format": "fast_brt.v0",
+            "version": 1,
+            "alpha": 20.0,
+            "encoding": "linear",
+            "accuracy": "low",
+            "target_set_mode": "brt",
+            "horizon": 1.6,
+            "dynamics": "dubins_4d",
+            "dynamics_params": {
+              "aMax": 1.25,
+              "wMax": 1,
+              "vMin": 0.125,
+              "vMax": 1.0,
+              "uMode": "max"
+            },
+            "solver": "odp",
+            "solve_seconds": 147.795,
+            "solver_steps": 201,
+            "created": "2026-12-16T11:39:09",
+            "config": {
+              "grid_min": [
+                -4.8,
+                -4.8,
+                0.125,
+                -3.141592653589793
+              ],
+              "grid_max": [
+                4.8,
+                4.8,
+                1.0,
+                3.141592653589793
+              ],
+              "grid_points": [
+                385,
+                385,
+                11,
+                36
+              ],
+              "periodic_dims": [
+                3
+              ],
+              "dynamics": "dubins_4d",
+              "dynamics_params": {
+                "aMax": 1.25,
+                "wMax": 1,
+                "vMin": 0.125,
+                "vMax": 1.0,
+                "uMode": "max"
+              },
+              "lookback_length": 1.6,
+              "t_step": 0.0064,
+              "leaking_mode": "smallest",
+              "threshold": 1e-06,
+              "grow_within_step": false,
+              "cache_dir": "kernels",
+              "local_update_margin": 0,
+              "target_set_mode": "brt",
+              "local_update_impl": "hcl",
+              "name": "v0_dubins_4d_forward"
+            }
+          },
+          "shape": [
+            385,
+            385,
+            11,
+            36
+          ],
+          "solve": {
+            "steps": 201,
+            "dt": 0.007998776870642963,
+            "horizon": 1.6,
+            "seconds": 62.60289020801429,
+            "dtype": "float32",
+            "xy_boundary": "sign_ghost",
+            "speed_boundary": "constrained",
+            "equal_steps": false
+          },
+          "comparison": {
+            "samples": 58697100,
+            "max_abs": 1.9073486328125e-06,
+            "mean_abs": 9.56025836273966e-09,
+            "min_difference": -1.9073486328125e-06,
+            "max_difference": 1.9073486328125e-06,
+            "miss": 0,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "roi": {
+            "samples": 3725964,
+            "max_abs": 4.76837158203125e-07,
+            "mean_abs": 4.581872214970417e-09,
+            "min_difference": -4.76837158203125e-07,
+            "max_difference": 4.76837158203125e-07,
+            "miss": 0,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "speed_slices": {
+            "0": {
+              "samples": 338724,
+              "max_abs": 2.384185791015625e-07,
+              "mean_abs": 3.1594289406911003e-09,
+              "min_difference": -2.384185791015625e-07,
+              "max_difference": 2.384185791015625e-07,
+              "miss": 0,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            },
+            "5": {
+              "samples": 338724,
+              "max_abs": 4.76837158203125e-07,
+              "mean_abs": 4.8001314034706866e-09,
+              "min_difference": -4.76837158203125e-07,
+              "max_difference": 4.76837158203125e-07,
+              "miss": 0,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            },
+            "10": {
+              "samples": 338724,
+              "max_abs": 4.76837158203125e-07,
+              "mean_abs": 6.867425295098428e-09,
+              "min_difference": -4.76837158203125e-07,
+              "max_difference": 4.76837158203125e-07,
+              "miss": 0,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            }
+          }
+        },
+        {
+          "robot": "qbot_forward",
+          "mode": "reference",
+          "source": "../fast-brt/results/v0/v0_dubins_4d_forward_linear_alpha20_low.npz",
+          "sha256": "6b534604ad63a957c468f84e3736562fb943c628185512ed87cc4cf1099a89c5",
+          "export_meta": {
+            "format": "fast_brt.v0",
+            "version": 1,
+            "alpha": 20.0,
+            "encoding": "linear",
+            "accuracy": "low",
+            "target_set_mode": "brt",
+            "horizon": 1.6,
+            "dynamics": "dubins_4d",
+            "dynamics_params": {
+              "aMax": 1.25,
+              "wMax": 1,
+              "vMin": 0.125,
+              "vMax": 1.0,
+              "uMode": "max"
+            },
+            "solver": "odp",
+            "solve_seconds": 147.795,
+            "solver_steps": 201,
+            "created": "2026-12-16T11:39:09",
+            "config": {
+              "grid_min": [
+                -4.8,
+                -4.8,
+                0.125,
+                -3.141592653589793
+              ],
+              "grid_max": [
+                4.8,
+                4.8,
+                1.0,
+                3.141592653589793
+              ],
+              "grid_points": [
+                385,
+                385,
+                11,
+                36
+              ],
+              "periodic_dims": [
+                3
+              ],
+              "dynamics": "dubins_4d",
+              "dynamics_params": {
+                "aMax": 1.25,
+                "wMax": 1,
+                "vMin": 0.125,
+                "vMax": 1.0,
+                "uMode": "max"
+              },
+              "lookback_length": 1.6,
+              "t_step": 0.0064,
+              "leaking_mode": "smallest",
+              "threshold": 1e-06,
+              "grow_within_step": false,
+              "cache_dir": "kernels",
+              "local_update_margin": 0,
+              "target_set_mode": "brt",
+              "local_update_impl": "hcl",
+              "name": "v0_dubins_4d_forward"
+            }
+          },
+          "shape": [
+            385,
+            385,
+            11,
+            36
+          ],
+          "solve": {
+            "steps": 201,
+            "dt": 0.007998776870642963,
+            "horizon": 1.6,
+            "seconds": 63.96792083303444,
+            "dtype": "float32",
+            "xy_boundary": "terminal_dirichlet",
+            "speed_boundary": "constrained",
+            "equal_steps": false
+          },
+          "comparison": {
+            "samples": 58697100,
+            "max_abs": 1.9525909423828125,
+            "mean_abs": 0.003747763345018029,
+            "min_difference": -1.9073486328125e-06,
+            "max_difference": 1.9525909423828125,
+            "miss": 0,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "roi": {
+            "samples": 3725964,
+            "max_abs": 4.76837158203125e-07,
+            "mean_abs": 4.581872214970417e-09,
+            "min_difference": -4.76837158203125e-07,
+            "max_difference": 4.76837158203125e-07,
+            "miss": 0,
+            "extra": 0,
+            "miss_robust": 0,
+            "extra_robust": 0
+          },
+          "speed_slices": {
+            "0": {
+              "samples": 338724,
+              "max_abs": 2.384185791015625e-07,
+              "mean_abs": 3.1594289406911003e-09,
+              "min_difference": -2.384185791015625e-07,
+              "max_difference": 2.384185791015625e-07,
+              "miss": 0,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            },
+            "5": {
+              "samples": 338724,
+              "max_abs": 4.76837158203125e-07,
+              "mean_abs": 4.8001314034706866e-09,
+              "min_difference": -4.76837158203125e-07,
+              "max_difference": 4.76837158203125e-07,
+              "miss": 0,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            },
+            "10": {
+              "samples": 338724,
+              "max_abs": 4.76837158203125e-07,
+              "mean_abs": 6.867425295098428e-09,
+              "min_difference": -4.76837158203125e-07,
+              "max_difference": 4.76837158203125e-07,
+              "miss": 0,
+              "extra": 0,
+              "miss_robust": 0,
+              "extra_robust": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-22",
+  "grid": [
+    5,
+    5,
+    3,
+    8
+  ],
+  "dv": 0.4375,
+  "dt": 0.05900160223245621,
+  "fixed_bounds": [
+    -1.0,
+    1.0
+  ],
+  "rows": [
+    {
+      "location": "v_min",
+      "epsilon": 0.001,
+      "F": 0.0010000000474974513,
+      "G": 0.0010000000474974513,
+      "compiled_G": 0.0010000000474974513
+    },
+    {
+      "location": "v_min",
+      "epsilon": 1e-05,
+      "F": 9.999999747378752e-06,
+      "G": 9.999999747378752e-06,
+      "compiled_G": 9.999999747378752e-06
+    },
+    {
+      "location": "v_min",
+      "epsilon": 1e-07,
+      "F": 1.0000000116860974e-07,
+      "G": 1.0000000116860974e-07,
+      "compiled_G": 1.0000000116860974e-07
+    },
+    {
+      "location": "v_min",
+      "epsilon": 0.0,
+      "F": -0.06743040680885315,
+      "G": -0.06743040680885315,
+      "compiled_G": -0.06743040680885315
+    },
+    {
+      "location": "v_min",
+      "epsilon": -1e-07,
+      "F": -0.13486088812351227,
+      "G": -0.13486088812351227,
+      "compiled_G": -0.13486088812351227
+    },
+    {
+      "location": "interior",
+      "epsilon": 0.001,
+      "F": -0.1339956670999527,
+      "G": -0.1339956670999527,
+      "compiled_G": -0.1339956670999527
+    },
+    {
+      "location": "interior",
+      "epsilon": 1e-05,
+      "F": -0.13485215604305267,
+      "G": -0.13485215604305267,
+      "compiled_G": -0.13485215604305267
+    },
+    {
+      "location": "interior",
+      "epsilon": 1e-07,
+      "F": -0.13486072421073914,
+      "G": -0.13486072421073914,
+      "compiled_G": -0.13486072421073914
+    },
+    {
+      "location": "interior",
+      "epsilon": 0.0,
+      "F": -0.1348608136177063,
+      "G": -0.1348608136177063,
+      "compiled_G": -0.1348608136177063
+    },
+    {
+      "location": "interior",
+      "epsilon": -1e-07,
+      "F": -0.13486088812351227,
+      "G": -0.13486088812351227,
+      "compiled_G": -0.13486088812351227
+    },
+    {
+      "location": "v_max",
+      "epsilon": 0.001,
+      "F": 0.0010000000474974513,
+      "G": 0.0010000000474974513,
+      "compiled_G": 0.0010000000474974513
+    },
+    {
+      "location": "v_max",
+      "epsilon": 1e-05,
+      "F": 9.999999747378752e-06,
+      "G": 9.999999747378752e-06,
+      "compiled_G": 9.999999747378752e-06
+    },
+    {
+      "location": "v_max",
+      "epsilon": 1e-07,
+      "F": 1.0000000116860974e-07,
+      "G": 1.0000000116860974e-07,
+      "compiled_G": 1.0000000116860974e-07
+    },
+    {
+      "location": "v_max",
+      "epsilon": 0.0,
+      "F": -0.06743040680885315,
+      "G": -0.06743040680885315,
+      "compiled_G": -0.06743040680885315
+    },
+    {
+      "location": "v_max",
+      "epsilon": -1e-07,
+      "F": -0.13486088812351227,
+      "G": -0.13486088812351227,
+      "compiled_G": -0.13486088812351227
+    }
+  ],
+  "F_at_zero_expected": -0.06743040255137853,
+  "conclusion": "The sign-dependent speed ghost is not continuous at this synthetic field. The current global continuity hypothesis is not established for the production operator. This does not disprove the conditional theorem or attribute A1 misses.",
+  "scope": "Synthetic fields constant in XY/theta; terminal=1. Not an admissible primitive initializer construction or physical BRT reference.",
+  "source_sha256": {
+    "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a_theory_operator_audit.py": "15d63c19600fe9d0c2f0205d9dcc1d3693de7bcd8da78cca4beb8d7564772e2b",
+    "../fast-brt/fast_brt/corner.py": "b96ff31d1475aff7ad525da37ad077275e7f493c7060a9be0d9f3699f185e676",
+    "../fast-brt/fast_brt/corner_numba.py": "3587fd1b761e9d1bb7c9f910a51cefbe0677e912c6511849a44742ef48350df6"
+  }
+}

@@ -1,5 +1,8 @@
 # 01 整体架构
 
+**Unknown policy 更新（2026-12-23）：默认 `unknown=free`。** Python safety-filter API、`run_sim.py`、ROS2 node/launch 和新的 detection-A1 runner 使用 free；occupancy map 仍保留 UNKNOWN，只有已检测的 obstacle faces 进入默认 primitive/BRT。Frontier 只表示 observation boundary，不自动作为 physical obstacle。MPPI 本来就把 unknown 当作可通行。Free 不是“未知区域已证明安全”；需要在后续 A2 中检查 sensing range、occlusion 和 dynamics 的组合。`--unknown occupied` 仍可显式选择保守策略。Frozen `benchmarks/study.yaml` 与既有 scenario manifests 保留显式 occupied 以复现旧结果；新的 A1 runner 在相同 cases 上显式 override policy 并写入独立目录。
+
+
 这篇文档回答三个问题：系统每个 control period 做什么、`fast-brt` 与本 repo 怎样分工，以及不同 filter mode 的 safety claim 到哪里为止。
 
 ## 1.1 要解决的问题
@@ -79,8 +82,8 @@
 
 | 模式                           | unknown 空间                        | 安全性                                                   |
 | ------------------------------ | ----------------------------------- | -------------------------------------------------------- |
-| `unknown="occupied"`（默认） | 当作障碍，frontier 边也放 primitive | 对 unseen space fail closed；但要求 lidar 量程足以容纳 backup |
-| `unknown="free"`             | 当作可走，只有 detected 障碍算数    | 更激进；只有在"障碍进入 BRT 前一定被看到"时才安全        |
+| `unknown="occupied"`（显式选项） | 当作障碍，frontier 边也放 primitive | 对 unseen space fail closed；但要求 lidar 量程足以容纳 backup |
+| `unknown="free"`（默认） | 当作可走，只有 detected 障碍算数    | 基于已知地图的 optimistic model；不保证 unseen obstacles 的安全性        |
 
 实验结论见 [08 实验结果](08_results.md)：量程 0.3 m 时 `free` 会撞，`occupied` 则根本启动不了（也是安全的）。
 

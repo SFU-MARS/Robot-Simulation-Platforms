@@ -7,6 +7,7 @@ Shared conventions for working in this repository with Claude Code. The detailed
 - Reply in Chinese with English variable names and technical terminology.
 - Use **local update** consistently for online local HJ computation, including prose, headings, figure labels and future documentation. Preserve existing API/configuration keys and archived filenames.
 - When editing English files under `docs/`, update the matching Chinese files under `docs_zh/` in the same task. Keep commands, defaults, results and caveats consistent. Both directories are tracked in Git; include the matching Chinese documentation in commits and pushes.
+- Update existing documentation in place. Create a new documentation file only when the user explicitly requests one; do not add a new numbered Markdown document for each investigation.
 
 ## Study configuration
 

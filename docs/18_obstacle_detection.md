@@ -1,5 +1,10 @@
 # 18 From Occupancy Grid to Obstacle Faces (including Frontier)
 
+**Unknown-policy update (2026-12-23): `unknown=free` is now the default.** The Python safety-filter API, `run_sim.py`, ROS2 node/launch and new detection-A1 runner use free. Occupancy maps retain UNKNOWN labels; only detected obstacle faces enter default primitive/BRT construction. A frontier is an observation boundary, not automatically a physical obstacle. MPPI already treats unknown as traversable. Free does not certify unseen space as safe; A2 must assess sensing range, occlusion and dynamics together. `--unknown occupied` remains available explicitly. Frozen `benchmarks/study.yaml` and existing scenario manifests retain their explicit occupied policy for historical reproducibility; the new A1 runner overrides policy on the same cases and writes a separate directory.
+
+
+**Reading scope:** this document covers detection from LiDAR/occupancy to faces, not the complete PDE solve. See [46](46_candidate_windows.md) for candidates/windows/seeds, [48](48_stopping_reactivation.md) for the initial pass and stopping/reactivation, and [49](49_theory_first_a1.md) for the current static theory-first A1 protocol.
+
 2026-11-30. This document explains how navigation turns the accumulated LiDAR map into the straight `faces` the safety filter uses. The focus is intuition: what the code actually outputs, how the three kinds of boundary differ, and why face lengths usually come out long.
 
 The full mathematical definition is in [03 §3.0](03_mapping.md). The code is mainly in:

@@ -80,7 +80,7 @@ class FastBrtNav(Node):
         P("spawn", [-0.8, -0.8, 0.2])             # spawn pose (x, y, yaw) = odom origin in the world
         P("nominal", "mppi")                      # pursuit | mppi
         P("filter", "hj_backup")                  # none | backup | hj | hj_backup | hj_cbf
-        P("unknown", "occupied")                  # backup filter mode: occupied | free
+        P("unknown", "free")                  # backup filter mode: occupied | free
         P("primitives", "faces")                  # backup filter primitives: faces | rings
         P("face_tol_cells", 0.0)                 # 0 selects the mapping default
         P("short_face_support", False)           # experimental orientation from local contour support

@@ -1,6 +1,10 @@
 # Candidate corners and local windows: implementation walkthrough
 
-Updated: 2026-12-21
+Updated: 2026-12-22
+
+**Runtime follow-up:** initialization now uses `W0=min(U_raw,ell)` before frozen nodes and 4D bounds. The worked arrays and figures below retain their pre-fix values, including §17.2's positive frozen nodes. See [47](47_deployment_correctness.md) for the fix, paired regressions and remaining correctness plan.
+
+**Stopping follow-up:** [48](48_stopping_reactivation.md) supersedes the queue-only completion rule described in these archived examples. Current `converged=True` requires a full unfrozen-grid residual check; missed nodes are reactivated under one total budget. It does not certify window boundaries or value error.
 
 This document freezes the detection output and explains **where local updates start, which states they update, when they stop, where their results are queried, and why reference-negative states can remain uncovered**. It describes the implementation, not a proof that its window/seed heuristics meet the sufficient conditions in [13](13_online_local_update.md). Existing numerical evidence is in [45](45_a1_reference_audit.md). Sections 14–17 add worked examples, figures, a three-sweep Jacobi replay and initialization checks; no runtime defaults or full benchmark are changed.
 
@@ -192,13 +196,13 @@ Global CFL step:
 
 This is model pseudo-time, not wall-clock computation time. Nodes receive different numbers of updates, so `sweeps*dt` is not a uniform finite horizon across the field.
 
-In 4D, global `dV/dv` derivative bounds are computed once from fresh U for the speed-dissipation control bounds. Reference bounds handling must be aligned separately; sharing a kernel alone does not imply identical operators. In the three audited QBot cases, initial/final bounds straddle zero; a changed control-sign regime has not been shown to cause these gaps.
+In 4D, global `dV/dv` derivative bounds are computed once from the initializer for the speed-dissipation control bounds: fresh U in the archived examples, terminal-capped W0 in the current code. Reference bounds handling must be aligned separately; sharing a kernel alone does not imply identical operators. In the three archived QBot cases, initial/final bounds straddle zero; a changed control-sign regime has not been shown to cause these gaps.
 
 Numba accelerates the same active-queue algorithm. Frozen `corner_local_cfl=False`; experimental Local CFL and packed backend are not used. Compilation does not supply missing seed coverage or boundary conditions.
 
 ## 9. Frozen nodes, propagation and stopping
 
-Two sets remain at their initial U values:
+Two sets remain at their initial values (U in the archived examples, terminal-capped W0 in current code):
 
 - Rectangle interior/boundary nodes with `ell<=0`; they are not repeatedly reset to ell.
 - The outermost two XY grid layers on all four sides. This XY rule does not freeze heading or speed endpoints.
@@ -528,7 +532,7 @@ All suspect nodes are inside the usable inset. Their archived final window value
 
 These are **native PDE state nodes on modeled rectangles**, not physical collisions or the gallery miss mask. Margins are small and do not explain every visible BRT gap. They do disprove the implementation assumption that rectangle-interior values are already negative and can safely be left untouched.
 
-**Priority regression:** make initialization and frozen obstacle values consistent with the current terminal; for example, evaluate applying `U=min(U,ell)` before freezing. This restores `U<=ell`, and preserves the lower bound if both `J<=U` and `J<=ell` already hold. It **does not establish that the interpolated U originally satisfies `J<=U`**, or complete correctness. Runtime is unchanged in this update.
+**Implemented follow-up:** initialization now applies `W0=min(U_raw,ell)` before freezing. This restores the upper ordering and preserves the lower bound if both `J<=U_raw` and `J<=ell` already hold. It **does not establish that the interpolated U_raw originally satisfies `J<=U_raw`**, or complete correctness. The table above remains the pre-fix archive; [47](47_deployment_correctness.md) records zero positive frozen nodes after the fix and the remaining reference misses.
 
 ### 17.3 Candidate and seed completeness remain unproved
 
