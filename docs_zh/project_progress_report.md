@@ -4,19 +4,23 @@
 **A1 — 理论流程的严格数值验证：32/32 strict passes。** 冻结 ideal represented geometry → 实际 cached V₀ 的 length/pose reuse → primitive union → strict max certificate → complete min update → matched discrete J_h。数学证明见 [03](03_local_update.md)，实验不替代证明，也不直接证明 physical coverage。[A1 协议与结果](04_experiment_a1.md) · [图集](05_experiment_a1_gallery.md)。
 <!-- A1_THEORY_STATUS_END -->
 
-**优先级更新：physical geometry coverage 尚未通过。** A01/A09 已找到同 state 的“physical-unsafe、rectangle-safe”独立反例，且 W 与 ODP rectangle-target value 几乎一致。先检查 detection / face fitting / inward rectangle union 的 containment，再推进 online 恢复；不能用更多 PDE iterations 消除 target 本身的差异。[全 A1 gap audit](04_experiment_a1.md#gap-certificates)。
+**优先级更新：physical geometry coverage 尚未通过。** A01/A09 已找到同 state 的“physical-unsafe、rectangle-safe”独立反例，且 W 与 ODP rectangle-target value 几乎一致。先检查 detection / face fitting / inward rectangle union 的 containment，再推进 online 恢复；不能用更多 PDE iterations 消除 target 本身的差异。[全 A1 gap audit](experiment_a1_1_detection.md#gap-certificates)。
 
-**2026-12-24 reference accuracy 核查：** A01/A09 的 physical numerical reference 不是 exact ground truth；已找到 11/23 个 discrepancy states 存在可无限重复的安全圆轨迹，其中 11/20 完全位于 PDE domain 内。更换为 fresh single-face initializer 后，完整 update 与 cached 路径保持一致；theta/XY refinement 减少 reference false-unsafe，但仍有残留。因此 A1 的 matched solver-consistency 成立，不能把所有蓝色-only 区域当作本方法的真实 unsafe misses。[完整对照、图与命令](04_experiment_a1.md#physical-reference-controls)。
+**2026-12-24 reference accuracy 核查：** A01/A09 的 physical numerical reference 不是 exact ground truth；已找到 11/23 个 discrepancy states 存在可无限重复的安全圆轨迹，其中 11/20 完全位于 PDE domain 内。更换为 fresh single-face initializer 后，完整 update 与 cached 路径保持一致；theta/XY refinement 减少 reference false-unsafe，但仍有残留。因此 A1 的 matched solver-consistency 成立，不能把所有蓝色-only 区域当作本方法的真实 unsafe misses。[完整对照、图与命令](experiment_a1_1_detection.md#physical-reference-controls)。
 
-**扩大 independent safety audit：** 对整个初始-heading slice，A01/A09 找到 653/1703 个整圈留在旧 domain 内的永久安全 states；旧 physical-reference 误判 62/84，ODP fine/medium T=4 或 8 s 误判 4/8。旧 reference 甚至误判 clearance 超过 2 cm 的 states。两者均不能称为 exact ground truth。[安全区域判据与配图](04_experiment_a1.md#independent-safety-audit)。
+**扩大 independent safety audit：** 对整个初始-heading slice，A01/A09 找到 653/1703 个整圈留在旧 domain 内的永久安全 states；旧 physical-reference 误判 62/84，ODP fine/medium T=4 或 8 s 误判 4/8。旧 reference 甚至误判 clearance 超过 2 cm 的 states。两者均不能称为 exact ground truth。[安全区域判据与配图](experiment_a1_1_detection.md#independent-safety-audit)。
 
 更新：2026-12-24。
 
 GeoBRT 面向 unknown-environment navigation，核心是 **offline cached primitive $V_0$ 的几何复用 + 联合障碍物的 online local HJ update**。研究目标是让同一个 primitive 适配不同长度、位置和方向的观测面，并处理组合后的 leaking corner；nominal controller 是评估接口，不是这项工作的主要贡献。
 
 <!-- DETECTION_FREE_STATUS_START -->
-**A1.1 detection — unknown=free（2026-12-24）：32/32 已完成，32/32 practical agreement，31/32 strict acceptance。** 使用真实初始 scan → actual V₀ → 严格 max certificate → 完整 min update；practical 标准为观察结果后确定的 discrepancy ≤ 1e-3 且零符号差异。A11 尚未严格收敛，4.51e-4 不是 fixed-point error bound；physical reference 独立验收。[流程与当前结果](04_experiment_a1.md#detection-followup) · [图集](05_experiment_a1_gallery.md#detection-gallery)。
+**A1.1 detection — unknown=free（2026-12-24）：32/32 已完成，32/32 practical agreement，31/32 strict acceptance。** 使用真实初始 scan → actual V₀ → 严格 max certificate → 完整 min update；practical 标准为观察结果后确定的 discrepancy ≤ 1e-3 且零符号差异。A11 尚未严格收敛，4.51e-4 不是 fixed-point error bound；physical reference 独立验收。[流程与当前结果](experiment_a1_1_detection.md#detection-followup) · [图集](experiment_a1_1_detection.md#detection-gallery)。
 <!-- DETECTION_FREE_STATUS_END -->
+
+**A1.1 geometry diagnosis（2026-12-24）：** 32/32 scan snapshots 已复现原 faces。A09 的 faces 共享端点，缺口在有限 inward rectangles 的 endcaps 后方；A04/A11 分属不同 occupancy components，未作 C-space 联合连接；A08 缺 local face。接下来先验证 joint/endcap completion，再处理跨 component 与 sensing scope。[证据、逐 case 统计与图](experiment_a1_1_detection.md#endpoint-diagnosis)。
+
+
 
 当前进展分成三层：长度/pose reuse 的连续数学关系已明确；ideal represented geometry + cached $V_0$ 的 complete-grid max/min 流程完成 A1 strict numerical validation；加入 detection 后的 physical coverage 尚未通过；online window、加速与闭环效果仍需接回这条正确性基线验证。**新的 certified max/min baseline 尚未用于重跑 A2/B。**
 
@@ -249,7 +253,7 @@ A1 主分支不使用 detection；它与检测后的 follow-up 共享 certified 
 
 四列分别为 cached union、certified initializer、complete update、与 matched reference 的差值；两排为 initial heading/speed 与最大 initial ordering deficit 对应的 slices。Orange 是 ideal faces，purple 为 method contour，teal 为同 rectangle target 的 reference contour。全部 32 cases 和协议见 [04](04_experiment_a1.md)，大图见 [primary gallery](05_experiment_a1_gallery.md#theory-gallery)。
 
-**A1.1：加入 detection 后的独立验证。** 一次 scan → 当前 detection → 冻结 inward rectangles → 同一 max/min 流程。保留全部结果：32/32 practical agreement、31/32 strict；QBot A11 仍未严格收敛，其 $4.51\times10^{-4}$ iterate discrepancy 不是 fixed-point error bound。更重要的是，Burger A01/A09 已有 physical-unsafe / rectangle-safe 的独立反例，说明求解器对 represented target 算对，也不能自动得到 physical coverage。下一步优先隔离 detection、face fitting、footprint offset、endpoint joining 与 rectangle representation，见 [detection 计划](02_online_detection.md#coverage-plan) 与 [follow-up 图集](05_experiment_a1_gallery.md#detection-gallery)。
+**A1.1：加入 detection 后的独立验证。** 一次 scan → 当前 detection → 冻结 inward rectangles → 同一 max/min 流程。保留全部结果：32/32 practical agreement、31/32 strict；QBot A11 仍未严格收敛，其 $4.51\times10^{-4}$ iterate discrepancy 不是 fixed-point error bound。更重要的是，Burger A01/A09 已有 physical-unsafe / rectangle-safe 的独立反例，说明求解器对 represented target 算对，也不能自动得到 physical coverage。下一步优先隔离 detection、face fitting、footprint offset、endpoint joining 与 rectangle representation，见 [detection 计划](02_online_detection.md#coverage-plan) 与 [follow-up 图集](experiment_a1_1_detection.md#detection-gallery)。
 
 ### 06.3　Legacy A2：Closed-loop effectiveness
 

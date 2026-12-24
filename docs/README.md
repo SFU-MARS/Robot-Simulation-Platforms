@@ -9,7 +9,7 @@
 Updated: 2026-12-24.
 
 <!-- DETECTION_FREE_STATUS_START -->
-**A1.1 detection — unknown=free (2026-12-24): 32/32 complete, 32/32 practical agreement, 31/32 strict acceptance.** Actual initial scan → cached V₀ → strict upward certificate → complete descending update. Practical agreement uses the post-hoc 1e-3 value-discrepancy threshold and zero sign differences. A11 remains strictly unconverged; its 4.51e-4 discrepancy is not a fixed-point error bound. Physical-reference acceptance is separate. [Protocol and live results](04_experiment_a1.md#detection-followup); [gallery](05_experiment_a1_gallery.md#detection-gallery).
+**A1.1 detection — unknown=free (2026-12-24): 32/32 complete, 32/32 practical agreement, 31/32 strict acceptance.** Actual initial scan → cached V₀ → strict upward certificate → complete descending update. Practical agreement uses the post-hoc 1e-3 value-discrepancy threshold and zero sign differences. A11 remains strictly unconverged; its 4.51e-4 discrepancy is not a fixed-point error bound. Physical-reference acceptance is separate. [Protocol and live results](experiment_a1_1_detection.md#detection-followup); [gallery](experiment_a1_1_detection.md#detection-gallery).
 <!-- DETECTION_FREE_STATUS_END -->
 
 ## Reading order
@@ -22,7 +22,8 @@ Start with the unnumbered [Project Progress Report](../docs_zh/project_progress_
 | 02 | [Online detection](02_online_detection.md) | LiDAR, C-space boundaries, rectangle approximation and geometry revisions |
 | 03 | [Local update](03_local_update.md) | PDE operator, max certificate, min convergence and online conditions |
 | 04 | [Experiment A1](04_experiment_a1.md) | Ideal represented-geometry protocol, acceptance, results and reproduction |
-| 05 | [A1 gallery](05_experiment_a1_gallery.md) | Current figures and explicitly labeled historical comparisons |
+| 05 | [A1 gallery](05_experiment_a1_gallery.md) | Primary ideal-geometry A1 four-panel figures and solver supplements |
+| A1.1 | [Detection / geometry coverage](experiment_a1_1_detection.md) | Former detected-A1, four-panel gallery, physical coverage gaps and diagnostics |
 | 06 | [Navigation experiments](06_navigation_experiments.md) | A2/B design, historical outcomes, paired settings and commands |
 | 07 | [Reproduction & deployment](07_reproduction_and_deployment.md) | Local environment, assets, mars-14, smoke runs and ROS2/Gazebo |
 | 08 | [Roadmap](08_roadmap.md) | Current decisions, completed work and next steps |

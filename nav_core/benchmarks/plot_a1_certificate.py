@@ -5,15 +5,92 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.colors import ListedColormap,SymLogNorm
+from matplotlib.colors import ListedColormap,SymLogNorm,BoundaryNorm
 from matplotlib.lines import Line2D
-from matplotlib.patches import Polygon,Patch
+from matplotlib.patches import Polygon,Patch,Circle,Rectangle
 from benchmarks import a1_plot_style as style
 from benchmarks.plot_theory_cases import vertices
 from benchmarks.a_theory_validation import write_json
 from fast_brt.theory_reference import MonotoneReference
 
 OUT=Path('benchmarks/results/experiment_a/a1_initializer_certificate')
+
+
+def plot_overview(r):
+    """Four-panel reader view; saved fields only, no PDE or record mutation."""
+    from benchmarks.a_scenarios import scene,load_profile
+    name=r['id'];case=r['case'];profile=load_profile(r['robot'])
+    with np.load(OUT/(name+'.npz')) as archive:
+        z={k:archive[k] for k in archive.files}
+    scale=r['grid']['physical_length_per_model'];x=z['x']*scale;y=z['y']*scale
+    start=np.asarray(case['start']);radius=profile.footprint_radius
+    world=scene(case)['w'];X,Y=np.meshgrid(x,y,indexing='ij')
+    region=(z['U_start']<0)|(z['B_start']<0)|(z['J_start']<0)
+    region[[0,-1]]=False;region[:,[0,-1]]=False
+    pts=[vertices(b['center'],*b['half'],b['yaw']) for b in case['boxes']]
+    pts.extend(vertices(np.asarray(b['center'])*scale,b['half_length']*scale,
+                        b['half_width']*scale,b['beta']) for b in r['rectangles'])
+    if region.any():pts.append(np.column_stack([X[region],Y[region]]))
+    pts=np.vstack(pts);pad=radius+.1*scale
+    lo=pts.min(0)-pad;hi=pts.max(0)+pad;center=(lo+hi)/2;half=max(hi-lo)/2
+    lo=np.maximum(center-half,[x[1],y[1]]);hi=np.minimum(center+half,[x[-2],y[-2]])
+    # Geometry-only sampling is independent of the PDE reference field.
+    gx,gy=np.linspace(lo[0],hi[0],401),np.linspace(lo[1],hi[1],401)
+    xx,yy=np.meshgrid(gx,gy,indexing='ij')
+    physical_clearance=(world.distance(np.column_stack([xx.ravel(),yy.ravel()]))-radius).reshape(xx.shape)
+    fig,axs=plt.subplots(2,2,figsize=(13.5,12.6))
+    fig.subplots_adjust(left=.065,right=.975,top=.855,bottom=.205,wspace=.19,hspace=.28)
+    label='Burger' if r['robot']=='burger' else 'forward-only QBot'
+    iv,it=map(int,z['start_indices']);speed=start[3] if len(start)==4 else profile.phys['v']
+    slice_speed=z['speeds'][iv]*profile.units.length/profile.units.time
+    stats=r['comparisons']['updated']['interior']
+    fig.suptitle(f'{label} {name.rsplit("_",1)[-1]} | A1: ideal geometry + max/min update',
+                 x=.065,ha='left',y=.98,fontsize=16,weight='bold',color=style.INK)
+    fig.text(.065,.947,f'Initial state: ({start[0]:.3f}, {start[1]:.3f}) m | heading {np.rad2deg(start[2]):.1f} deg | speed {speed:.3f} m/s | radius {radius:.3f} m',fontsize=10.5)
+    fig.text(.065,.922,f'BRT slice: nearest grid heading {np.rad2deg(z["theta"][it]):.1f} deg, speed {slice_speed:.3f} m/s. B-D share one world-coordinate Detail view.',fontsize=10)
+    fig.text(.065,.896,f'Matched rectangle reference: max error {stats["max_abs"]:.2e}; full-state miss / extra {stats["miss"]} / {stats["extra"]}. Max certificate: {r["projection"]["certified"]}.',fontsize=10,color=style.INK)
+    def setup(ax,title,detail=True):
+        ax.set_title(title,loc='left',fontsize=12,weight='bold',color=style.INK)
+        if detail:ax.set(xlim=(lo[0],hi[0]),ylim=(lo[1],hi[1]))
+        else:ax.set(xlim=(-case['room_half'],case['room_half']),ylim=(-case['room_half'],case['room_half']))
+        ax.set(aspect='equal',xlabel='world x (m)',ylabel='world y (m)')
+        ax.tick_params(labelsize=9)
+        for spine in ax.spines.values():spine.set_color(style.SPINE)
+    def physical(ax):
+        for b in world.boxes:
+            ax.add_patch(Polygon(vertices(b.center,*b.half,b.yaw),facecolor=style.PHYSICAL,edgecolor=style.PHYSICAL,lw=.5,zorder=5))
+    def robot(ax):
+        ax.add_patch(Circle(start[:2],radius,fill=False,edgecolor=style.ROBOT,lw=1.5,zorder=10))
+        ax.plot(*start[:2],'o',ms=3,color=style.ROBOT,zorder=11)
+        ax.annotate('',xy=start[:2]+1.7*radius*np.array([np.cos(start[2]),np.sin(start[2])]),xytext=start[:2],arrowprops=dict(arrowstyle='-|>',color=style.ROBOT,lw=1.7),zorder=11)
+    def placed(ax,fill=False):
+        for b in r['rectangles']:
+            ax.add_patch(Polygon(vertices(np.asarray(b['center'])*scale,b['half_length']*scale,b['half_width']*scale,b['beta']),
+                facecolor=style.DETECTED if fill else 'none',edgecolor=style.DETECTED,alpha=.18 if fill else .65,lw=.7,zorder=6))
+        for a,b,_ in case['faces']:ax.plot(*np.asarray([a,b]).T,color=style.DETECTED,lw=1.7,zorder=8)
+    ax=axs[0,0];setup(ax,'A  Physical scene and initial robot state',False);physical(ax);robot(ax)
+    ax.plot(*case['goal'],'*',color='#12846a',ms=12,zorder=9)
+    ax.add_patch(Rectangle(lo,*(hi-lo),fill=False,ls='--',edgecolor='#333',lw=1.1,zorder=9))
+    ax.text(lo[0],hi[1]+.02*case['room_half'],'Detail view (B-D)',fontsize=9)
+    ax=axs[0,1];setup(ax,'B  C-space geometry and rectangle placement');physical(ax);placed(ax,True);robot(ax)
+    if physical_clearance.min()<0<physical_clearance.max():
+        ax.contour(gx,gy,physical_clearance.T,[0],colors=[style.CSPACE],linewidths=1.7,zorder=7)
+    J=z['J_start']
+    for ax,key,title in zip(axs[1],['U_start','W_start'],['C  Cached primitive union (terminal capped)','D  Complete max/min update']):
+        setup(ax,title);field=z[key];classes=(J<0).astype(int)+2*(field<0).astype(int)
+        ax.pcolormesh(x,y,classes.T,cmap=ListedColormap(style.FILLS),norm=BoundaryNorm([-.5,.5,1.5,2.5,3.5],4),shading='nearest',zorder=0)
+        physical(ax);placed(ax);robot(ax)
+        if field.min()<0<field.max():ax.contour(x,y,field.T,[0],colors=[style.METHOD],linewidths=2,zorder=8)
+        if J.min()<0<J.max():ax.contour(x,y,J.T,[0],colors=[style.REFERENCE],linestyles='--',linewidths=1.6,zorder=9)
+    fig.text(.065,.166,'Method: actual cached V0; ideal faces (NO detection); full-domain max certificate + complete min update; no online deadline.',fontsize=9)
+    fig.text(.065,.143,'Dashed BRT reference: SAME represented rectangles / grid / operator / boundary. It is not the physical-obstacle BRT.',fontsize=9,color=style.INK)
+    fig.text(.065,.120,'Physical geometry in A-B is context, not the PDE target. Certified B, worst-ordering slice and error heatmaps remain in the supplemental diagnostic.',fontsize=9)
+    fig.legend(handles=[Patch(facecolor=style.PHYSICAL,label='Physical obstacles'),Line2D([],[],color=style.CSPACE,label='Physical C-space boundary (B)'),
+        Line2D([],[],color=style.DETECTED,label='Ideal C-space faces (no detection)'),Patch(facecolor=style.DETECTED,alpha=.18,label='Represented rectangles (B)'),
+        Line2D([],[],color=style.METHOD,label='Displayed method BRT boundary'),Line2D([],[],color=style.REFERENCE,ls='--',label='Matched rectangle-reference BRT'),
+        Patch(facecolor=style.FILLS[1],label='Reference only'),Patch(facecolor=style.FILLS[2],label='Method only'),Patch(facecolor=style.FILLS[3],label='Overlap')],
+        loc='lower center',bbox_to_anchor=(.5,.005),ncol=3,frameon=False,fontsize=8.5)
+    fig.savefig(OUT/(name+'_overview.png'),dpi=170);plt.close(fig)
 
 
 def witness():
@@ -165,15 +242,23 @@ def aggregate(records):
 
 
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--witness-only',action='store_true');args=ap.parse_args()
-    witness()
-    if args.witness_only:return
+    ap=argparse.ArgumentParser(description=__doc__)
+    group=ap.add_mutually_exclusive_group()
+    group.add_argument('--witness-only',action='store_true')
+    group.add_argument('--overview-only',action='store_true',help='Render four-panel overviews from saved fields; do not solve PDEs or rewrite records')
+    args=ap.parse_args()
+    if not args.overview_only:
+        witness()
+        if args.witness_only:return
     records=[]
     for p in sorted(OUT.glob('*_A*.json')):
         if p.name.endswith('_checkpoint.json'):continue
         r=json.loads(p.read_text())
-        if 'comparisons' in r:plot_case(r);records.append(r)
-    if records:aggregate(records)
+        if 'comparisons' in r:
+            plot_overview(r)
+            if not args.overview_only:plot_case(r)
+            records.append(r)
+    if records and not args.overview_only:aggregate(records)
 
 
 if __name__=='__main__':main()

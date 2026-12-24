@@ -94,10 +94,34 @@ Detector corners join consecutive faces of one contour. Local-update candidates 
 Historical curve experiments produce several tangent-like segments, but selected noisy polygons/curves do not establish arbitrary-position coverage. Any future coverage benchmark must define visibility, masks, robot footprint, geometric distance/coverage criteria and corner/end treatment separately from BRT consistency. See [physical reference audit](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/45_a1_reference_audit.md).
 
 
+**A1.1 geometry diagnosis (2026-12-24):** All 32 scan snapshots reproduce their recorded faces. A09 has connected faces but a gap behind finite inward endcaps; A04/A11 have separate occupancy components without a joint C-space connection; A08 lacks a local face. Next validate joint/endcap completion, then cross-component geometry and sensing scope. [Evidence, case counts and figures](experiment_a1_1_detection.md#endpoint-diagnosis).
+
+<a id="boundary-brt-inclusion"></a>
+### 6.1 When does boundary coverage imply BRT inclusion?
+
+Distinguish **orange fitted segments** from the **filled rectangle union** actually supplied to the PDE. Let $K_{\rm phys}$ be physical obstacles inflated by the robot footprint and $K_{\rm rep}=\bigcup_iR_i$ the placed-rectangle union. Lift these XY sets to the complete state space by taking their product with the admissible heading/speed axes.
+
+For common dynamics, admissible controls, horizon $T$ and compatible domain/boundary semantics, continuous avoidance BRTs satisfy
+
+$$
+K_{\rm phys}\subseteq K_{\rm rep}
+\quad\Longrightarrow\quad
+\operatorname{BRT}_T(K_{\rm phys})\subseteq
+\operatorname{BRT}_T(K_{\rm rep}).
+$$
+
+Every trajectory entering the physical target also enters the represented target. If all admissible controls fail to avoid the former, they also fail to avoid the latter. Enlarging the collision target therefore enlarges or preserves the unsafe BRT; this does not require equal numerical values.
+
+**A complete boundary barrier is another sufficient condition, with a restricted scope.** If the entire $\partial K_{\rm phys}\subseteq K_{\rm rep}$, a continuous trajectory starting outside $K_{\rm phys}$ must cross that barrier before entering the physical collision set. Inclusion consequently holds for those initial states even if the obstacle interior is not filled by rectangles. If the barrier is a farther-out enclosing closed boundary, initial states must start outside that enclosing region. This uses closed-set collision, including contact; it is not an automatic proof about strictly negative samples on a finite grid.
+
+The current detector returns local, possibly open finite segments, not a certified complete closed barrier. An orange segment lying outward of the true boundary establishes only a local line-side relation. Finite-length/inward-thickness placement can leave traversable endpoint, seam or unobserved gaps. Visual orange coverage thus establishes neither sufficient premise. Unknown=free and an observed-center mask do not supply the missing conditions.
+
+**Check the discrete layer separately.** Geometry inclusion alone does not order values under different encodings. Sufficient discrete conditions include common monotone propagation/grid, $\ell_{\rm rep}\leq\ell_{\rm phys}$ and appropriately ordered boundary values; terminal-start iterations then preserve ordering. A1's max certificate certifies initialization for the specified $\ell_{\rm rep}$ problem, not physical geometry coverage.
+
 <a id="coverage-plan"></a>
 ### A1.1: separate detection coverage from rectangle representation
 
-Primary [A1](04_experiment_a1.md#pipeline) excludes detection and passes 32/32 strict numerical validations for fixed represented rectangles. The detection follow-up exposes a different failure: Burger A01/A09 contain states that are inevitably unsafe for physical obstacles yet admit safe trajectories for the represented rectangles. More PDE iterations cannot remove this target discrepancy, and visually aligned orange boundaries do not establish containment. [Independent counterexamples and figures](04_experiment_a1.md#gap-certificates).
+Primary [A1](04_experiment_a1.md#pipeline) excludes detection and passes 32/32 strict numerical validations for fixed represented rectangles. The detection follow-up exposes a different failure: Burger A01/A09 contain states that are inevitably unsafe for physical obstacles yet admit safe trajectories for the represented rectangles. More PDE iterations cannot remove this target discrepancy, and visually aligned orange boundaries do not establish containment. [Independent counterexamples and figures](experiment_a1_1_detection.md#gap-certificates).
 
 Keep actual cached V₀ and the max/min solver. The following controlled checks are planned, not completed fixes.
 

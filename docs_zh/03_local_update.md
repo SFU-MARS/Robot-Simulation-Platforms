@@ -258,6 +258,51 @@ Halo 包括 heading 和 speed，不仅是 XY。Batching 减少 queue 重建，�
 
 最初优化版 Burger A09/A15 pilot 与 full max/min 逐元素相等。两个 stage 都用 0.5 dense threshold 时，整体约快 1.26–1.37×，但 sparse min 单独反而更慢；单独把 min threshold 改为 0.1 后，其耗时接近 full sweep。以上是机器同时有其他计算时的探索性测量，不是 real-time latency guarantee。完整 32-case run 使用 max/min thresholds 0.5/0.1、`batch_sweeps=1`；未完成 cases 不算通过。
 
-当前结果、命令及 scheduling equivalence 与 fixed-point convergence 的区别见 [A1 execution validation](04_experiment_a1.md#sparse-validation)。
+当前结果、命令及 scheduling equivalence 与 fixed-point convergence 的区别见 [A1 execution validation](03_local_update.md#sparse-validation)。
 
 Pilot 原始记录：[Burger A09](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A09.json) · [Burger A15](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A15.json) · [min-stage density control](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/density_pilot.json)。
+
+<a id="sparse-validation"></a>
+## 10. A1.2：Frozen-detection problem 上的 sparse-execution validation
+
+这一轮重新生成 detection 与 actual cached V₀，并要求 raw/terminal-capped union、terminal、observed map 的 hashes 与原记录相同。在**全部 interior states** 上比较 full/sparse max/min fields，不重新求解 physical/reference PDE。原 detection baseline artifacts 和 strict/practical acceptance flags 不改。
+
+Scheduling 验收要求 max/min fields 逐元素相等（`max_abs=0`、零符号差异）、严格 max certificate、相同 descending sweep count，以及同一 budget 下相同 convergence flags。A11 可以与 30,000-sweep baseline 完全一致，但两者仍未收敛：这通过的是 execution 对照，不是新增的 fixed-point 理论验收。
+
+Runner 分别记录 setup、kernel、queue、final audit 的 wall time，以及 stencil evaluations、dense sweeps、batching。计时前预热 Numba，保存 source/asset/input signatures 和 baseline arrays，只有匹配时才 resume。Full-budget cases 保留原 1e-11 descending tolerance 与 30,000-sweep cap；timings 是记录的 worker concurrency 下的探索性成对测量。
+
+<!-- SPARSE_EXECUTION_STATUS_START -->
+**Sparse scheduling：32/32 完成，32/32 通过 execution-equivalence 对照。** Pending 不计入通过数；这一项不改变detection baseline 的 fixed-point convergence flags。
+
+| Dynamics | Completed / 16 | Median max speedup | Median min speedup | Median total speedup | Median max / min work ratio |
+|---|---:|---:|---:|---:|---:|
+| Burger | 16 | 1.72× | 0.98× | 1.47× | 0.335 / 0.924 |
+| forward-only QBot | 16 | 1.71× | 1.03× | 1.29× | 0.202 / 0.716 |
+
+Speedup > 1 表示更快；work ratio < 1 表示更少 stencil evaluations。计时排除 JIT，包含 setup/queue/final audit；是记录的 concurrency 下的探索性结果，不是 isolated-core latency guarantee。
+
+[Execution summary](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/summary.json)
+
+![Sparse execution comparison](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/scheduling.png)
+<!-- SPARSE_EXECUTION_STATUS_END -->
+
+```bash
+cd nav_core
+export PYTHONPATH=.:../fast-brt
+export NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+
+# All 32 frozen cases; a separate output directory, no original A1 overwrite.
+$PY -m benchmarks.a_sparse_update --workers 4 --batches 1 \
+  --dense-fraction 0.5 --min-dense-fraction 0.1 \
+  --out outputs/a1_sparse_full32
+$PY -m benchmarks.plot_a_sparse_update --source outputs/a1_sparse_full32
+# In a separate terminal while the run is active: publish completed cases and update EN/ZH status.
+$PY -m benchmarks.plot_a_sparse_update --source outputs/a1_sparse_full32 --watch
+
+# Separate batching comparison; settings/source signatures prevent mixed resumes.
+$PY -m benchmarks.a_sparse_update --cases burger_A09 burger_A15 qbot_forward_A04 \
+  --workers 1 --batches 1 2 4 --dense-fraction 0.5 --min-dense-fraction 0.5 \
+  --out outputs/a1_sparse_batching
+```

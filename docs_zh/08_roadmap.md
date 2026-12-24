@@ -7,7 +7,7 @@
 更新：2026-12-24。
 
 <!-- DETECTION_FREE_STATUS_START -->
-**A1.1 detection — unknown=free（2026-12-24）：32/32 已完成，32/32 practical agreement，31/32 strict acceptance。** 使用真实初始 scan → actual V₀ → 严格 max certificate → 完整 min update；practical 标准为观察结果后确定的 discrepancy ≤ 1e-3 且零符号差异。A11 尚未严格收敛，4.51e-4 不是 fixed-point error bound；physical reference 独立验收。[流程与当前结果](04_experiment_a1.md#detection-followup) · [图集](05_experiment_a1_gallery.md#detection-gallery)。
+**A1.1 detection — unknown=free（2026-12-24）：32/32 已完成，32/32 practical agreement，31/32 strict acceptance。** 使用真实初始 scan → actual V₀ → 严格 max certificate → 完整 min update；practical 标准为观察结果后确定的 discrepancy ≤ 1e-3 且零符号差异。A11 尚未严格收敛，4.51e-4 不是 fixed-point error bound；physical reference 独立验收。[流程与当前结果](experiment_a1_1_detection.md#detection-followup) · [图集](experiment_a1_1_detection.md#detection-gallery)。
 <!-- DETECTION_FREE_STATUS_END -->
 
 本页只维护当前决策和未完成任务。主线见[阅读入口](README.md)、[总报告](project_progress_report.md)、[local-update 理论](03_local_update.md)、[当前 A1](04_experiment_a1.md)。早期配置表和 investigation milestones 保留在 [roadmap 归档](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/11_roadmap.md)。
@@ -56,10 +56,12 @@
 
 ## 下一步顺序
 
-**优先级更新：physical geometry coverage 尚未通过。** A01/A09 已找到同 state 的“physical-unsafe、rectangle-safe”独立反例，且 W 与 ODP rectangle-target value 几乎一致。先检查 detection / face fitting / inward rectangle union 的 containment，再推进 online 恢复；不能用更多 PDE iterations 消除 target 本身的差异。[全 A1 gap audit](04_experiment_a1.md#gap-certificates)。
+**A1.1 geometry diagnosis（2026-12-24）：** 32/32 scan snapshots 已复现原 faces。A09 的 faces 共享端点，缺口在有限 inward rectangles 的 endcaps 后方；A04/A11 分属不同 occupancy components，未作 C-space 联合连接；A08 缺 local face。接下来先验证 joint/endcap completion，再处理跨 component 与 sensing scope。[证据、逐 case 统计与图](experiment_a1_1_detection.md#endpoint-diagnosis)。
+
+**优先级更新：physical geometry coverage 尚未通过。** A01/A09 已找到同 state 的“physical-unsafe、rectangle-safe”独立反例，且 W 与 ODP rectangle-target value 几乎一致。先检查 detection / face fitting / inward rectangle union 的 containment，再推进 online 恢复；不能用更多 PDE iterations 消除 target 本身的差异。[全 A1 gap audit](experiment_a1_1_detection.md#gap-certificates)。
 
 1. **A1.1：先定位并修正 geometry coverage。** 固定 A01/A09 的 scan 与独立 physical-unsafe / rectangle-safe witnesses，逐层比较 occupancy、fitted faces、footprint offset、endpoint joining 和 inward rectangle union。明确已观测区域与 unknown 的范围；先做单因素对照，再扩大到全部 32 cases。见 [detection 计划](02_online_detection.md#coverage-plan)。
-2. **A1.2：以完整 baseline 验证新增 opt-in sparse backend。** Compact-list 与 halo-batched kernels 已实现，完整 32-case full-budget paired run 全部匹配 full baseline；尚未接回 online windows（见 [execution validation](04_experiment_a1.md#sparse-validation)）。 覆盖 initial dependencies、每次 committed dependency change 都 reactivation，保留最后的 complete certificate/residual audit。记录 node evaluations 与 end-to-end latency，不只报告 active-node 数量。
+2. **A1.2：以完整 baseline 验证新增 opt-in sparse backend。** Compact-list 与 halo-batched kernels 已实现，完整 32-case full-budget paired run 全部匹配 full baseline；尚未接回 online windows（见 [execution validation](03_local_update.md#sparse-validation)）。 覆盖 initial dependencies、每次 committed dependency change 都 reactivation，保留最后的 complete certificate/residual audit。记录 node evaluations 与 end-to-end latency，不只报告 active-node 数量。
 3. **验证 online windows 与 geometry revisions。** 单独隔离 boundary/coverage、caching 变化，与同一 frozen problem 的 full-domain solve 比较。Padding 或真实障碍物没动不自动保证 numerical equivalence。
 4. **恢复 asynchronous publication，重跑典型 legacy A2 作为 A1.2 的部署诊断。** 分开 observation、submission、completion、publication、query 和 executed-control events，同时检查 field validity 与 controller-filter interaction。
 5. **冻结并运行新 A2 general online navigation。** 每 dynamics 120 feasible pairs、3 maps；固定完整 initial state、position-only goal、seeds/configuration/asset hashes，M0/M4/M5 settings 配对，ablations 分开。
@@ -67,9 +69,9 @@
 
 ## 保留的研究想法与限制
 
-**Physical-reference accuracy gate（2026-12-24）：** A01/A09 的蓝色 discrepancy states 中已找到 11/23 条可无限重复的安全圆轨迹，其中 11/20 完全位于 PDE domain 内；theta/XY refinement 减少但未消除 reference false-unsafe。更换 single-face initializer 不改变 complete-update 结果。继续保留 actual cached V₀ 与 matched solver validation；physical-coverage claims 必须先经过 [reference controls](04_experiment_a1.md#physical-reference-controls)，不能以覆盖所有蓝色为优化目标。
+**Physical-reference accuracy gate（2026-12-24）：** A01/A09 的蓝色 discrepancy states 中已找到 11/23 条可无限重复的安全圆轨迹，其中 11/20 完全位于 PDE domain 内；theta/XY refinement 减少但未消除 reference false-unsafe。更换 single-face initializer 不改变 complete-update 结果。继续保留 actual cached V₀ 与 matched solver validation；physical-coverage claims 必须先经过 [reference controls](experiment_a1_1_detection.md#physical-reference-controls)，不能以覆盖所有蓝色为优化目标。
 
-**扩大 independent safety audit：** 对整个初始-heading slice，A01/A09 找到 653/1703 个整圈留在旧 domain 内的永久安全 states；旧 physical-reference 误判 62/84，ODP fine/medium T=4 或 8 s 误判 4/8。旧 reference 甚至误判 clearance 超过 2 cm 的 states。两者均不能称为 exact ground truth。[安全区域判据与配图](04_experiment_a1.md#independent-safety-audit)。
+**扩大 independent safety audit：** 对整个初始-heading slice，A01/A09 找到 653/1703 个整圈留在旧 domain 内的永久安全 states；旧 physical-reference 误判 62/84，ODP fine/medium T=4 或 8 s 误判 4/8。旧 reference 甚至误判 clearance 超过 2 cm 的 states。两者均不能称为 exact ground truth。[安全区域判据与配图](experiment_a1_1_detection.md#independent-safety-audit)。
 
 - 保留 Local CFL、`epsilon=adaptive`、deadline-aware scheduling；不能代替 ordering/boundary 条件。
 - 如果 planner-filter conflict 值得进一步比较，再独立研究 DualGuard-style sampling。

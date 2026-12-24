@@ -259,6 +259,51 @@ The halo includes heading and speed, not only XY. Batching reduces queue rebuild
 
 Initial optimized Burger A09/A15 pilots were elementwise identical to full max/min. With the same 0.5 dense threshold for both stages, total speedups were about 1.26–1.37×; sparse min alone was slower. A separate 0.1 min-threshold pilot brought min time close to full-sweep time. These are exploratory measurements under concurrent machine load, not real-time latency guarantees. The 32-case run uses max/min thresholds 0.5/0.1 and `batch_sweeps=1`; unfinished cases are not passes.
 
-See [A1 execution validation](04_experiment_a1.md#sparse-validation) for current results, commands and the distinction between scheduling equivalence and fixed-point convergence.
+See [A1 execution validation](03_local_update.md#sparse-validation) for current results, commands and the distinction between scheduling equivalence and fixed-point convergence.
 
 Raw pilot records: [Burger A09](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A09.json) · [Burger A15](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A15.json) · [min-stage density control](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/density_pilot.json)。
+
+<a id="sparse-validation"></a>
+## 10. A1.2: sparse-execution validation on frozen-detection problems
+
+This follow-up reconstructs detection and actual cached V₀ and requires the raw/terminal-capped union, terminal and observed-map hashes to match the original records. It compares full and sparse max/min fields over **all interior states**, without solving a new physical/reference PDE. Original detection-baseline artifacts and strict/practical acceptance flags remain untouched.
+
+Scheduling acceptance requires elementwise equal max/min fields (`max_abs=0`, zero sign differences), a strict max certificate, identical descending sweep counts and matching convergence flags at the same budget. A11 may match the 30,000-sweep baseline exactly while both remain unconverged: that passes the execution comparison, not a new fixed-point theorem test.
+
+The runner records setup, kernel, queue and final-audit wall times, stencil evaluations, dense sweeps and batching. It warms Numba before timing and preserves source/asset/input signatures plus baseline arrays for compatible resumes. Full-budget cases use the original 1e-11 descending tolerance and 30,000-sweep cap. Timings are exploratory paired measurements under the recorded worker concurrency.
+
+<!-- SPARSE_EXECUTION_STATUS_START -->
+**Sparse scheduling: 32/32 complete; 32/32 pass the execution-equivalence comparison.** Pending cases are not passes; this does not change the detection baseline fixed-point convergence flags.
+
+| Dynamics | Completed / 16 | Median max speedup | Median min speedup | Median total speedup | Median max / min work ratio |
+|---|---:|---:|---:|---:|---:|
+| Burger | 16 | 1.72× | 0.98× | 1.47× | 0.335 / 0.924 |
+| forward-only QBot | 16 | 1.71× | 1.03× | 1.29× | 0.202 / 0.716 |
+
+Speedup > 1 is faster; work ratio < 1 means fewer stencil evaluations. Timings exclude JIT and include setup/queue/final audit, under the recorded concurrency; they are not isolated-core latency guarantees.
+
+[Execution summary](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/summary.json)
+
+![Sparse execution comparison](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/scheduling.png)
+<!-- SPARSE_EXECUTION_STATUS_END -->
+
+```bash
+cd nav_core
+export PYTHONPATH=.:../fast-brt
+export NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+
+# All 32 frozen cases; a separate output directory, no original A1 overwrite.
+$PY -m benchmarks.a_sparse_update --workers 4 --batches 1 \
+  --dense-fraction 0.5 --min-dense-fraction 0.1 \
+  --out outputs/a1_sparse_full32
+$PY -m benchmarks.plot_a_sparse_update --source outputs/a1_sparse_full32
+# In a separate terminal while the run is active: publish completed cases and update EN/ZH status.
+$PY -m benchmarks.plot_a_sparse_update --source outputs/a1_sparse_full32 --watch
+
+# Separate batching comparison; settings/source signatures prevent mixed resumes.
+$PY -m benchmarks.a_sparse_update --cases burger_A09 burger_A15 qbot_forward_A04 \
+  --workers 1 --batches 1 2 4 --dense-fraction 0.5 --min-dense-fraction 0.5 \
+  --out outputs/a1_sparse_batching
+```

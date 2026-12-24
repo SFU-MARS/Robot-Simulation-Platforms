@@ -1,0 +1,1276 @@
+{
+  "source_sha256": "8489dedcb296f73f714b716c16a22770cabe0ee5a82bd93b3e1cd85e4b2f6aee",
+  "dependencies_sha256": {
+    "nav_core/mapping/obstacles.py": "6f3e7522b4245983805b9ef0a93a94e1f0d54b04d48a96626bc91fecb742d0d4",
+    "nav_core/mapping/occupancy.py": "125a0dbb2b82e9b5b2b236c5d4a2d329f7b0c7dea643e06512c12f11a836c34b",
+    "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+    "benchmarks/results/experiment_a/a1_gap_certificates/cross_checks.json": "cb5e323346409b84df3cf7f963a5ebee904fc86a8ed0d458131d2bdf029f70b3"
+  },
+  "cases": {
+    "burger_A01": {
+      "input_sha256": "e234f6e84ca170986b1ed11576cf98b8f7a09b02f31b0b0f11a7fd59c9b78a68",
+      "physical_boundary_samples_in_corner_roi": 352,
+      "uncovered_boundary_samples": 48,
+      "max_uncovered_distance_m": 0.02126451423900902,
+      "max_detected_face_outside_rectangle_m": 6.938893903907228e-17,
+      "detector_trace": {
+        "scan_sha256": "df2593ed5ace7075e76a0c417fa4ae118ea7f2be904af2f2ed9885562ab10c4e",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "faces_without_min_length_filter": 7,
+        "face_count": 7,
+        "nearest_focus_faces": [
+          3,
+          4
+        ],
+        "nearest_focus_face_distances_m": [
+          0.03018539948459985,
+          0.03018539948459985
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 5,
+        "safe": 0,
+        "unsafe": 5,
+        "unresolved": 0
+      }
+    },
+    "burger_A02": {
+      "input_sha256": "1bdf3c3efb7b5cb309274b4baa7f926f428ecc780be691003a353997b6c5a0cd",
+      "physical_boundary_samples_in_corner_roi": 342,
+      "uncovered_boundary_samples": 57,
+      "max_uncovered_distance_m": 0.02764527757375737,
+      "max_detected_face_outside_rectangle_m": 2.5673907444456745e-16,
+      "detector_trace": {
+        "scan_sha256": "f9aef44e904cbd85f662b8729e40224d54166befd5dad5ed14326b832e18c015",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "faces_without_min_length_filter": 6,
+        "face_count": 6,
+        "nearest_focus_faces": [
+          1,
+          2
+        ],
+        "nearest_focus_face_distances_m": [
+          0.03459838316888973,
+          0.03459838316888973
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 7,
+        "safe": 0,
+        "unsafe": 7,
+        "unresolved": 0
+      }
+    },
+    "burger_A03": {
+      "input_sha256": "09cc82fd2fd961849b38e20e76d806d5c35aa15c38dbee680c9ef14aca81a655",
+      "physical_boundary_samples_in_corner_roi": 332,
+      "uncovered_boundary_samples": 0,
+      "max_uncovered_distance_m": 0.0,
+      "max_detected_face_outside_rectangle_m": 1.0408340855860843e-16,
+      "detector_trace": {
+        "scan_sha256": "06eb578af5f4b56448b4b06e4c8d9422f6ee9b9bac4806a137392b9de28bbb3d",
+        "map_and_face_parity": true,
+        "components": 3,
+        "face_component_ids": [
+          1,
+          3,
+          3,
+          2,
+          2,
+          2
+        ],
+        "faces_without_min_length_filter": 6,
+        "face_count": 6,
+        "nearest_focus_faces": [
+          2,
+          3
+        ],
+        "nearest_focus_face_distances_m": [
+          0.018485384504689627,
+          0.02079971314431013
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.2707999812855967,
+        "nearest_focus_pair_same_component": false
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 0,
+        "safe": 0,
+        "unsafe": 0,
+        "unresolved": 0
+      }
+    },
+    "burger_A04": {
+      "input_sha256": "99d7237913f609a34922c878f271eecdf4b83b6433c693ee1ec97561be52f031",
+      "physical_boundary_samples_in_corner_roi": 364,
+      "uncovered_boundary_samples": 71,
+      "max_uncovered_distance_m": 0.034958189909299164,
+      "max_detected_face_outside_rectangle_m": 7.632783294297951e-17,
+      "detector_trace": {
+        "scan_sha256": "5455a6d9b2cfdb67758463eca1dff03cacedd2439e311f9622025d8e29f8dc92",
+        "map_and_face_parity": true,
+        "components": 4,
+        "face_component_ids": [
+          3,
+          4,
+          2,
+          2,
+          1,
+          1
+        ],
+        "faces_without_min_length_filter": 6,
+        "face_count": 6,
+        "nearest_focus_faces": [
+          3,
+          4
+        ],
+        "nearest_focus_face_distances_m": [
+          0.010755000156546216,
+          0.08561208853903415
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.07964931426979598,
+        "nearest_focus_pair_same_component": false
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 90,
+        "safe": 4,
+        "unsafe": 55,
+        "unresolved": 31
+      }
+    },
+    "burger_A05": {
+      "input_sha256": "72e452b40e29889d9d28078753f5d20c7a9daac7ec487e6f08d7d1c9e97b75a6",
+      "physical_boundary_samples_in_corner_roi": 392,
+      "uncovered_boundary_samples": 56,
+      "max_uncovered_distance_m": 0.024144107177275553,
+      "max_detected_face_outside_rectangle_m": 2.7755575615628914e-17,
+      "detector_trace": {
+        "scan_sha256": "f0365e04f4b77d6c77019a6bf5ec235b236f278476cbacb689c87edbda028c1b",
+        "map_and_face_parity": true,
+        "components": 1,
+        "face_component_ids": [
+          1,
+          1
+        ],
+        "faces_without_min_length_filter": 2,
+        "face_count": 2,
+        "nearest_focus_faces": [
+          0,
+          1
+        ],
+        "nearest_focus_face_distances_m": [
+          0.04184832337882922,
+          0.04184832337882922
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 13,
+        "safe": 5,
+        "unsafe": 8,
+        "unresolved": 0
+      }
+    },
+    "burger_A06": {
+      "input_sha256": "294c775fde2e70581e31439ca535d4b6c5b148510efdcf0e72bab22f1be7a1d4",
+      "physical_boundary_samples_in_corner_roi": 370,
+      "uncovered_boundary_samples": 41,
+      "max_uncovered_distance_m": 0.01908483598686686,
+      "max_detected_face_outside_rectangle_m": 1.249000902703301e-16,
+      "detector_trace": {
+        "scan_sha256": "41660007ba536ecff6753337b9d5d44fedb95fd0be9e53be8a41db332821643c",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "faces_without_min_length_filter": 5,
+        "face_count": 5,
+        "nearest_focus_faces": [
+          3,
+          2
+        ],
+        "nearest_focus_face_distances_m": [
+          0.02714294706905125,
+          0.027142947069051255
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 6,
+        "safe": 0,
+        "unsafe": 6,
+        "unresolved": 0
+      }
+    },
+    "burger_A07": {
+      "input_sha256": "cd0568bbfb965c48fc509745b2d16be2fdd66951ef88d4b3b25843aa56a09e4f",
+      "physical_boundary_samples_in_corner_roi": 394,
+      "uncovered_boundary_samples": 0,
+      "max_uncovered_distance_m": 0.0,
+      "max_detected_face_outside_rectangle_m": 4.371503159461554e-16,
+      "detector_trace": {
+        "scan_sha256": "d9e3a8f24357602be9e6ceea8b0d57ef5d823a84585becfb68ceeaec33608dca",
+        "map_and_face_parity": true,
+        "components": 3,
+        "face_component_ids": [
+          1,
+          3,
+          3,
+          2,
+          2
+        ],
+        "faces_without_min_length_filter": 5,
+        "face_count": 5,
+        "nearest_focus_faces": [
+          3,
+          2
+        ],
+        "nearest_focus_face_distances_m": [
+          0.01691040497967648,
+          0.020271647752472248
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.21854256805893413,
+        "nearest_focus_pair_same_component": false
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 0,
+        "safe": 0,
+        "unsafe": 0,
+        "unresolved": 0
+      }
+    },
+    "burger_A08": {
+      "input_sha256": "fb37824d87fb4cff52904c8157412a18862376669e4d573c4b0bb4c5a9edd4ef",
+      "physical_boundary_samples_in_corner_roi": 376,
+      "uncovered_boundary_samples": 341,
+      "max_uncovered_distance_m": 0.2471319994038059,
+      "max_detected_face_outside_rectangle_m": 2.7755575615628914e-17,
+      "detector_trace": {
+        "scan_sha256": "477f4743d820731c51cfa9e49a687a21fc57334096785413f4dc14d6ed0c84ad",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          2,
+          1,
+          1
+        ],
+        "faces_without_min_length_filter": 3,
+        "face_count": 3,
+        "nearest_focus_faces": [
+          0,
+          1
+        ],
+        "nearest_focus_face_distances_m": [
+          0.15295394255598438,
+          1.0400148413788517
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.8271063125340504,
+        "nearest_focus_pair_same_component": false
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 147,
+        "safe": 2,
+        "unsafe": 58,
+        "unresolved": 87
+      }
+    },
+    "burger_A09": {
+      "input_sha256": "9b36e251b712e8a8cc4a3709fd9c14aa261bb82094c77ecd55f5d169ca865784",
+      "physical_boundary_samples_in_corner_roi": 324,
+      "uncovered_boundary_samples": 26,
+      "max_uncovered_distance_m": 0.012958122427578267,
+      "max_detected_face_outside_rectangle_m": 4.163336342344337e-17,
+      "detector_trace": {
+        "scan_sha256": "f01df7984a76861cf9e2b64527ea593bb56ca02af7c8bddb7880c725737d07d7",
+        "map_and_face_parity": true,
+        "components": 1,
+        "face_component_ids": [
+          1,
+          1
+        ],
+        "faces_without_min_length_filter": 2,
+        "face_count": 2,
+        "nearest_focus_faces": [
+          0,
+          1
+        ],
+        "nearest_focus_face_distances_m": [
+          0.028909977675709842,
+          0.02890997767570985
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 17,
+        "safe": 7,
+        "unsafe": 4,
+        "unresolved": 6
+      }
+    },
+    "burger_A10": {
+      "input_sha256": "fe4a6b78836baa4358959f96a667a0dad1d6786da6d021cb4b41c893759f7b68",
+      "physical_boundary_samples_in_corner_roi": 358,
+      "uncovered_boundary_samples": 35,
+      "max_uncovered_distance_m": 0.014048659685046316,
+      "max_detected_face_outside_rectangle_m": 2.1510571102112408e-16,
+      "detector_trace": {
+        "scan_sha256": "76a68f6adee8417d2188673674d47632fb11c888c10afcb3bdabfd5e2bfcc4d3",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          1,
+          2,
+          2,
+          2
+        ],
+        "faces_without_min_length_filter": 4,
+        "face_count": 4,
+        "nearest_focus_faces": [
+          1,
+          2
+        ],
+        "nearest_focus_face_distances_m": [
+          0.029329775369967157,
+          0.029329775369967157
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 20,
+        "safe": 9,
+        "unsafe": 3,
+        "unresolved": 8
+      }
+    },
+    "burger_A11": {
+      "input_sha256": "57883b1f977c6ebeeff7d93c67c1372fdb05fd50fb15738f8de467cef2ed1642",
+      "physical_boundary_samples_in_corner_roi": 350,
+      "uncovered_boundary_samples": 134,
+      "max_uncovered_distance_m": 0.053288914019526866,
+      "max_detected_face_outside_rectangle_m": 2.220446049250313e-16,
+      "detector_trace": {
+        "scan_sha256": "bcd05c91d74738d324784ee96ae56a8b0f779f01b37041a353fcdbbbe20f4dc1",
+        "map_and_face_parity": true,
+        "components": 3,
+        "face_component_ids": [
+          1,
+          1,
+          3,
+          2
+        ],
+        "faces_without_min_length_filter": 4,
+        "face_count": 4,
+        "nearest_focus_faces": [
+          0,
+          3
+        ],
+        "nearest_focus_face_distances_m": [
+          0.038110989068604474,
+          0.09644105077905808
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.09896457113973918,
+        "nearest_focus_pair_same_component": false
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 159,
+        "safe": 5,
+        "unsafe": 62,
+        "unresolved": 92
+      }
+    },
+    "burger_A12": {
+      "input_sha256": "eda1583cbabf8b4500eae8ce01e2ec2334f281b5fc568765e8e030f8547d8844",
+      "physical_boundary_samples_in_corner_roi": 340,
+      "uncovered_boundary_samples": 340,
+      "max_uncovered_distance_m": 1.0607377401776297,
+      "max_detected_face_outside_rectangle_m": 2.220446049250313e-16,
+      "detector_trace": {
+        "scan_sha256": "3e1c1b91f104bc6b7a5476710d23526861d44ee666831b644cfda20d651fa7df",
+        "map_and_face_parity": true,
+        "components": 1,
+        "face_component_ids": [
+          1
+        ],
+        "faces_without_min_length_filter": 1,
+        "face_count": 1,
+        "nearest_focus_faces": [
+          0
+        ],
+        "nearest_focus_face_distances_m": [
+          1.060941435380992
+        ],
+        "nearest_focus_pair_endpoint_gap_m": null,
+        "nearest_focus_pair_same_component": null
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 6,
+        "safe": 0,
+        "unsafe": 0,
+        "unresolved": 6
+      }
+    },
+    "burger_A13": {
+      "input_sha256": "c14cdfe12911045c71a8cd57174aee3de6117e79123740e865843b04d14dcfee",
+      "physical_boundary_samples_in_corner_roi": 280,
+      "uncovered_boundary_samples": 0,
+      "max_uncovered_distance_m": 0.0,
+      "max_detected_face_outside_rectangle_m": 5.551115123125783e-17,
+      "detector_trace": {
+        "scan_sha256": "0ebf3fe463d79364239804753827c6e18b0d564f6758fd27df1e137b7da85bc3",
+        "map_and_face_parity": true,
+        "components": 1,
+        "face_component_ids": [
+          1,
+          1
+        ],
+        "faces_without_min_length_filter": 2,
+        "face_count": 2,
+        "nearest_focus_faces": [
+          0,
+          1
+        ],
+        "nearest_focus_face_distances_m": [
+          0.023172835524174363,
+          0.33070564485639753
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 0,
+        "safe": 0,
+        "unsafe": 0,
+        "unresolved": 0
+      }
+    },
+    "burger_A14": {
+      "input_sha256": "3f4dd62be20d20f7a1d0c32377ad77080ed5210b3e328638f5790edbfa4bac53",
+      "physical_boundary_samples_in_corner_roi": 346,
+      "uncovered_boundary_samples": 0,
+      "max_uncovered_distance_m": 0.0,
+      "max_detected_face_outside_rectangle_m": 1.3092278833360675e-16,
+      "detector_trace": {
+        "scan_sha256": "3847a50ad8eb0c5788c9b71404c582b5380b41a36c2617cc791533c13d92338b",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          1,
+          1,
+          2
+        ],
+        "faces_without_min_length_filter": 4,
+        "face_count": 3,
+        "nearest_focus_faces": [
+          1,
+          0
+        ],
+        "nearest_focus_face_distances_m": [
+          0.04810876674827677,
+          0.049541433366058825
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 0,
+        "safe": 0,
+        "unsafe": 0,
+        "unresolved": 0
+      }
+    },
+    "burger_A15": {
+      "input_sha256": "3d99e8a9af1f65d70b22c1dfd28da3af2204f68d45472e7b1efe56640f94e8ae",
+      "physical_boundary_samples_in_corner_roi": 560,
+      "uncovered_boundary_samples": 356,
+      "max_uncovered_distance_m": 0.18010034478574577,
+      "max_detected_face_outside_rectangle_m": 2.7755575615628914e-16,
+      "detector_trace": {
+        "scan_sha256": "183ca06abb2a35a9472ab5dac762eb6cb8e6213dac41e762e869faae593530c4",
+        "map_and_face_parity": true,
+        "components": 3,
+        "face_component_ids": [
+          2,
+          2,
+          3,
+          3,
+          3,
+          1
+        ],
+        "faces_without_min_length_filter": 6,
+        "face_count": 6,
+        "nearest_focus_faces": [
+          1,
+          2
+        ],
+        "nearest_focus_face_distances_m": [
+          0.045902741333233896,
+          0.062306058048103616
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.08115795794906921,
+        "nearest_focus_pair_same_component": false
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 0,
+        "safe": 0,
+        "unsafe": 0,
+        "unresolved": 0
+      }
+    },
+    "burger_A16": {
+      "input_sha256": "987e0b559d6886852c26eefc90e21e7c5d13b204d6efd78055c5132fe9ceb65f",
+      "physical_boundary_samples_in_corner_roi": 640,
+      "uncovered_boundary_samples": 640,
+      "max_uncovered_distance_m": 1.311802676382341,
+      "max_detected_face_outside_rectangle_m": 3.5388358909926865e-16,
+      "detector_trace": {
+        "scan_sha256": "8f73e9e622f6ac817bdcdf7f933a23a72ac03d7c71e1d3728b44a5060dca539c",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          1,
+          2
+        ],
+        "faces_without_min_length_filter": 2,
+        "face_count": 2,
+        "nearest_focus_faces": [
+          0,
+          1
+        ],
+        "nearest_focus_face_distances_m": [
+          1.194316913142213,
+          1.240633709037442
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.2943459857905883,
+        "nearest_focus_pair_same_component": false
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 0,
+        "safe": 0,
+        "unsafe": 0,
+        "unresolved": 0
+      }
+    },
+    "qbot_forward_A01": {
+      "input_sha256": "2abc36c5a4cc2d4451aaa95ad1ac6edcf8e57e44bb02c3c0adeefef187d96190",
+      "physical_boundary_samples_in_corner_roi": 3325,
+      "uncovered_boundary_samples": 1566,
+      "max_uncovered_distance_m": 0.7905730216884564,
+      "max_detected_face_outside_rectangle_m": 4.440892098500626e-16,
+      "detector_trace": {
+        "scan_sha256": "3ea4a97b9b9703c95ab228bd697fdb9b90948bd30de9b7ca6d5b83a546604ef4",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "faces_without_min_length_filter": 6,
+        "face_count": 6,
+        "nearest_focus_faces": [
+          3,
+          2
+        ],
+        "nearest_focus_face_distances_m": [
+          0.09218258371441135,
+          0.09218258371441147
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 4,
+        "safe": 0,
+        "unsafe": 0,
+        "unresolved": 4
+      }
+    },
+    "qbot_forward_A02": {
+      "input_sha256": "d83336527d4110ea0b123901e173556e58c0f46eb08fb1d0800537f792dc3820",
+      "physical_boundary_samples_in_corner_roi": 3560,
+      "uncovered_boundary_samples": 1418,
+      "max_uncovered_distance_m": 0.48538817175550936,
+      "max_detected_face_outside_rectangle_m": 4.996003610813204e-16,
+      "detector_trace": {
+        "scan_sha256": "8d98eaba2a5ef2bf926dccf9abdea7c6389de3d4d327429ca95f275cbfeb069f",
+        "map_and_face_parity": true,
+        "components": 3,
+        "face_component_ids": [
+          1,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2
+        ],
+        "faces_without_min_length_filter": 8,
+        "face_count": 8,
+        "nearest_focus_faces": [
+          5,
+          3
+        ],
+        "nearest_focus_face_distances_m": [
+          0.03525465067375463,
+          0.03938462423747886
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.25415150043499635,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 0,
+        "safe": 0,
+        "unsafe": 0,
+        "unresolved": 0
+      }
+    },
+    "qbot_forward_A03": {
+      "input_sha256": "f80829c98100aa4d08c74af19bfa1126ca887fc1d54cb5c43a734646d452a0ea",
+      "physical_boundary_samples_in_corner_roi": 3184,
+      "uncovered_boundary_samples": 1589,
+      "max_uncovered_distance_m": 0.738476785313562,
+      "max_detected_face_outside_rectangle_m": 2.7755575615628914e-16,
+      "detector_trace": {
+        "scan_sha256": "5d69834b7e2ee0b528c341fecd4a58e1b80c3d3027297aba9dd919ccd2d707cd",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "faces_without_min_length_filter": 5,
+        "face_count": 5,
+        "nearest_focus_faces": [
+          2,
+          3
+        ],
+        "nearest_focus_face_distances_m": [
+          0.09372786729646394,
+          0.09372786729646394
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 3,
+        "safe": 1,
+        "unsafe": 2,
+        "unresolved": 0
+      }
+    },
+    "qbot_forward_A04": {
+      "input_sha256": "06b394f8a92b0c06fac278475d2dc595ebb598801276706b6acb7859822695a8",
+      "physical_boundary_samples_in_corner_roi": 3386,
+      "uncovered_boundary_samples": 1516,
+      "max_uncovered_distance_m": 0.728733783727336,
+      "max_detected_face_outside_rectangle_m": 3.885780586188048e-16,
+      "detector_trace": {
+        "scan_sha256": "84cde84a476c1369e9abfb53dcfd1f91baf51a7dc652de2652846c2c4f29f933",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "faces_without_min_length_filter": 6,
+        "face_count": 6,
+        "nearest_focus_faces": [
+          1,
+          2
+        ],
+        "nearest_focus_face_distances_m": [
+          0.07104540746958501,
+          0.07104540746958501
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 6,
+        "safe": 3,
+        "unsafe": 0,
+        "unresolved": 3
+      }
+    },
+    "qbot_forward_A05": {
+      "input_sha256": "4943cb5ffbe32512956d13d950e61f04a3ffbae9ba4e1ffedc806fc6dbb8675c",
+      "physical_boundary_samples_in_corner_roi": 3326,
+      "uncovered_boundary_samples": 1522,
+      "max_uncovered_distance_m": 0.6135554631371503,
+      "max_detected_face_outside_rectangle_m": 3.885780586188048e-16,
+      "detector_trace": {
+        "scan_sha256": "8a4ba5a6fe1e97b8f1d2e73cf58ab2b0841335c82aefe1867bde72add0d5ce5c",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          2,
+          2,
+          2,
+          1
+        ],
+        "faces_without_min_length_filter": 4,
+        "face_count": 4,
+        "nearest_focus_faces": [
+          0,
+          1
+        ],
+        "nearest_focus_face_distances_m": [
+          0.07183481012313123,
+          0.07183481012313128
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 4,
+        "safe": 2,
+        "unsafe": 0,
+        "unresolved": 2
+      }
+    },
+    "qbot_forward_A06": {
+      "input_sha256": "36af552f51a1c66742e3dc0d9732452746c8686a3690c38d1eb23fde9544e032",
+      "physical_boundary_samples_in_corner_roi": 3274,
+      "uncovered_boundary_samples": 1407,
+      "max_uncovered_distance_m": 0.42583039532579364,
+      "max_detected_face_outside_rectangle_m": 4.996003610813204e-16,
+      "detector_trace": {
+        "scan_sha256": "df37c23ea6f9c988bc0b2939c2d586d0f39a0be40dfe2e9dcbe0fba7b6273cc6",
+        "map_and_face_parity": true,
+        "components": 4,
+        "face_component_ids": [
+          1,
+          3,
+          4,
+          4,
+          2
+        ],
+        "faces_without_min_length_filter": 5,
+        "face_count": 5,
+        "nearest_focus_faces": [
+          2,
+          1
+        ],
+        "nearest_focus_face_distances_m": [
+          0.05017964512243699,
+          0.07095833572735454
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.5981057570146753,
+        "nearest_focus_pair_same_component": false
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 0,
+        "safe": 0,
+        "unsafe": 0,
+        "unresolved": 0
+      }
+    },
+    "qbot_forward_A07": {
+      "input_sha256": "1317536a5b59914131d4eeb2b2fe3c6d50740ceae283845dfea8dc8cea1c32e1",
+      "physical_boundary_samples_in_corner_roi": 3422,
+      "uncovered_boundary_samples": 1506,
+      "max_uncovered_distance_m": 0.6676591761758315,
+      "max_detected_face_outside_rectangle_m": 2.636779683484747e-16,
+      "detector_trace": {
+        "scan_sha256": "802084e79f31479ed790a8f5f7d0605f4de4e1e47d2f65bb8b010c72cf604518",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          1,
+          2,
+          2,
+          2
+        ],
+        "faces_without_min_length_filter": 4,
+        "face_count": 4,
+        "nearest_focus_faces": [
+          2,
+          3
+        ],
+        "nearest_focus_face_distances_m": [
+          0.0708855818157067,
+          0.0708855818157067
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 5,
+        "safe": 3,
+        "unsafe": 1,
+        "unresolved": 1
+      }
+    },
+    "qbot_forward_A08": {
+      "input_sha256": "9129ad4e520554e0682f86f6c8ee381af1d9b7370e2c00fee1317fee56ac9a15",
+      "physical_boundary_samples_in_corner_roi": 3326,
+      "uncovered_boundary_samples": 1556,
+      "max_uncovered_distance_m": 0.6445874613151003,
+      "max_detected_face_outside_rectangle_m": 7.108895957933346e-16,
+      "detector_trace": {
+        "scan_sha256": "595b0d21dd92cff46ad1cf51095428f38675d1c10b2a641806862f901a67cfc0",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          1,
+          2,
+          2
+        ],
+        "faces_without_min_length_filter": 3,
+        "face_count": 3,
+        "nearest_focus_faces": [
+          1,
+          2
+        ],
+        "nearest_focus_face_distances_m": [
+          0.10111631733876081,
+          0.10111631733876081
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 10,
+        "safe": 2,
+        "unsafe": 0,
+        "unresolved": 8
+      }
+    },
+    "qbot_forward_A09": {
+      "input_sha256": "1c45eac6c66e681194df55d54231239963ac9766236b3fc4e02b4edbb1f543cd",
+      "physical_boundary_samples_in_corner_roi": 3318,
+      "uncovered_boundary_samples": 1687,
+      "max_uncovered_distance_m": 0.6178090097095554,
+      "max_detected_face_outside_rectangle_m": 3.3306690738754696e-16,
+      "detector_trace": {
+        "scan_sha256": "371377ff0a7e9f8064f5af24c6fed5f6a9b7027498ede08306bf6fb8b452a805",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        "faces_without_min_length_filter": 5,
+        "face_count": 5,
+        "nearest_focus_faces": [
+          1,
+          2
+        ],
+        "nearest_focus_face_distances_m": [
+          0.04540847288708886,
+          0.04540847288708886
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 8,
+        "safe": 3,
+        "unsafe": 1,
+        "unresolved": 4
+      }
+    },
+    "qbot_forward_A10": {
+      "input_sha256": "4627013db1bd208db1a9c50c1f14ffb75fb5048ab3cccdae1832045a9b5a6380",
+      "physical_boundary_samples_in_corner_roi": 3310,
+      "uncovered_boundary_samples": 1494,
+      "max_uncovered_distance_m": 0.48546942258621767,
+      "max_detected_face_outside_rectangle_m": 3.3306690738754696e-16,
+      "detector_trace": {
+        "scan_sha256": "dc461659394fac7ffe707118472fb43673427bf4242b211c3116bdb77af73928",
+        "map_and_face_parity": true,
+        "components": 3,
+        "face_component_ids": [
+          1,
+          3,
+          2,
+          2
+        ],
+        "faces_without_min_length_filter": 4,
+        "face_count": 4,
+        "nearest_focus_faces": [
+          2,
+          1
+        ],
+        "nearest_focus_face_distances_m": [
+          0.01605400444332652,
+          0.08907211167388675
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.22776863612862916,
+        "nearest_focus_pair_same_component": false
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 0,
+        "safe": 0,
+        "unsafe": 0,
+        "unresolved": 0
+      }
+    },
+    "qbot_forward_A11": {
+      "input_sha256": "375911303134f82f6044b4c8abd4ce721bd3f8d06003eac7f5f82b264f80ccd8",
+      "physical_boundary_samples_in_corner_roi": 3442,
+      "uncovered_boundary_samples": 1766,
+      "max_uncovered_distance_m": 0.5926928976067264,
+      "max_detected_face_outside_rectangle_m": 3.3306690738754696e-16,
+      "detector_trace": {
+        "scan_sha256": "f7b18437539c927584ab416a1fdebd63e302375f5fe98ffa27c12f48dcfd95f2",
+        "map_and_face_parity": true,
+        "components": 3,
+        "face_component_ids": [
+          1,
+          2,
+          3,
+          3
+        ],
+        "faces_without_min_length_filter": 4,
+        "face_count": 4,
+        "nearest_focus_faces": [
+          2,
+          3
+        ],
+        "nearest_focus_face_distances_m": [
+          0.08097555494205758,
+          0.08097555494205767
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "missing_physical_field",
+      "observed_corner_gap_counts": null
+    },
+    "qbot_forward_A12": {
+      "input_sha256": "d4b909ca166debcb2ea4c40c83611743d1dd74877f21891704b8b60ee2bf81b9",
+      "physical_boundary_samples_in_corner_roi": 3392,
+      "uncovered_boundary_samples": 1714,
+      "max_uncovered_distance_m": 0.5446822911730727,
+      "max_detected_face_outside_rectangle_m": 5.551115123125783e-16,
+      "detector_trace": {
+        "scan_sha256": "cf2526cee011a5126c1958c86648aa2f40ac6c639f0c785980034afea4731674",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "faces_without_min_length_filter": 5,
+        "face_count": 5,
+        "nearest_focus_faces": [
+          2,
+          3
+        ],
+        "nearest_focus_face_distances_m": [
+          0.045004913891054175,
+          0.04500491389105423
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "complete",
+      "observed_corner_gap_counts": {
+        "samples": 10,
+        "safe": 3,
+        "unsafe": 0,
+        "unresolved": 7
+      }
+    },
+    "qbot_forward_A13": {
+      "input_sha256": "9ca3d6f34e3d3f3e8bebc3a83aff8cec41a1105ec6f5ae9f6c31ea2f1b0812ab",
+      "physical_boundary_samples_in_corner_roi": 3146,
+      "uncovered_boundary_samples": 1572,
+      "max_uncovered_distance_m": 0.38025117754800236,
+      "max_detected_face_outside_rectangle_m": 4.440892098500626e-16,
+      "detector_trace": {
+        "scan_sha256": "3fd226edc2c14e53cb032319ee4d94015d1fa66863f4d247fd12a4e01fa78c7c",
+        "map_and_face_parity": true,
+        "components": 2,
+        "face_component_ids": [
+          1,
+          2
+        ],
+        "faces_without_min_length_filter": 2,
+        "face_count": 2,
+        "nearest_focus_faces": [
+          1,
+          0
+        ],
+        "nearest_focus_face_distances_m": [
+          0.04317523642975695,
+          2.4084033391638764
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 2.246289262554395,
+        "nearest_focus_pair_same_component": false
+      },
+      "gap_reference_status": "missing_physical_field",
+      "observed_corner_gap_counts": null
+    },
+    "qbot_forward_A14": {
+      "input_sha256": "c093f8c79a0cde5cb84eff5f21b3ec0d763b6fc0dd855b38d07aa81dca5d7b03",
+      "physical_boundary_samples_in_corner_roi": 1917,
+      "uncovered_boundary_samples": 0,
+      "max_uncovered_distance_m": 0.0,
+      "max_detected_face_outside_rectangle_m": 3.3306690738754696e-16,
+      "detector_trace": {
+        "scan_sha256": "a72a2d4c21eab9c91477e2effcd103735e9df64f5ae4d35c02ee880b01f98664",
+        "map_and_face_parity": true,
+        "components": 3,
+        "face_component_ids": [
+          1,
+          3,
+          3,
+          2
+        ],
+        "faces_without_min_length_filter": 4,
+        "face_count": 4,
+        "nearest_focus_faces": [
+          1,
+          2
+        ],
+        "nearest_focus_face_distances_m": [
+          0.1191209764126363,
+          0.1306237245108057
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.0,
+        "nearest_focus_pair_same_component": true
+      },
+      "gap_reference_status": "missing_physical_field",
+      "observed_corner_gap_counts": null
+    },
+    "qbot_forward_A15": {
+      "input_sha256": "6563f411b13d621b495773660bea2c925f6a7414a3424348b6088303e2f08a89",
+      "physical_boundary_samples_in_corner_roi": 2882,
+      "uncovered_boundary_samples": 853,
+      "max_uncovered_distance_m": 0.4354490914213209,
+      "max_detected_face_outside_rectangle_m": 4.996003610813204e-16,
+      "detector_trace": {
+        "scan_sha256": "df6379101fd677ae8374da8d3b58d777f61611492fa4e43ca206d8cd4ee1a251",
+        "map_and_face_parity": true,
+        "components": 5,
+        "face_component_ids": [
+          1,
+          5,
+          5,
+          4,
+          3,
+          2,
+          2,
+          2
+        ],
+        "faces_without_min_length_filter": 8,
+        "face_count": 8,
+        "nearest_focus_faces": [
+          4,
+          2
+        ],
+        "nearest_focus_face_distances_m": [
+          0.032715823151206136,
+          0.06252222679018327
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.3471182240027358,
+        "nearest_focus_pair_same_component": false
+      },
+      "gap_reference_status": "missing_physical_field",
+      "observed_corner_gap_counts": null
+    },
+    "qbot_forward_A16": {
+      "input_sha256": "d47671112a3d4dbf9d7846bce764488d890120142fca587facaf0900b93fe3eb",
+      "physical_boundary_samples_in_corner_roi": 3358,
+      "uncovered_boundary_samples": 1399,
+      "max_uncovered_distance_m": 0.4923067524433575,
+      "max_detected_face_outside_rectangle_m": 1.3877787807814457e-16,
+      "detector_trace": {
+        "scan_sha256": "6d530c9fc160e308caaeef4858ec31e67e94254360eac5add9bdef06d76176b7",
+        "map_and_face_parity": true,
+        "components": 4,
+        "face_component_ids": [
+          1,
+          2,
+          4,
+          4,
+          3,
+          3
+        ],
+        "faces_without_min_length_filter": 6,
+        "face_count": 6,
+        "nearest_focus_faces": [
+          4,
+          3
+        ],
+        "nearest_focus_face_distances_m": [
+          0.07740575469283435,
+          0.08200697220496898
+        ],
+        "nearest_focus_pair_endpoint_gap_m": 0.04500917114829432,
+        "nearest_focus_pair_same_component": false
+      },
+      "gap_reference_status": "missing_physical_field",
+      "observed_corner_gap_counts": null
+    }
+  },
+  "selected": {
+    "burger_A01": {
+      "query_state_xy_m": [
+        -0.11549096492252167,
+        -0.17025421443646202
+      ],
+      "initial_physical_clearance_m": 4.163336342344337e-17,
+      "boundary_entry_time_s": 0.0,
+      "boundary_entry_xy_m": [
+        -0.11549096492252167,
+        -0.17025421443646202
+      ],
+      "physical_boundary_residual_m": 4.163336342344337e-17,
+      "rectangle_clearance_m": 0.021402250849370058,
+      "wider_rectangles_clearance_m": -0.10808285249440874,
+      "nearest_faces": [
+        {
+          "index": 3,
+          "length_m": 0.2358371364444676,
+          "along_m": 0.2623183240584141,
+          "outward_normal_m": -0.014488100103182924,
+          "endpoint_overshoot_m": 0.026481187613946494,
+          "segment_distance_m": 0.030185399484599827
+        },
+        {
+          "index": 4,
+          "length_m": 0.20984677314296568,
+          "along_m": -0.021402250849370127,
+          "outward_normal_m": -0.02074944474918421,
+          "endpoint_overshoot_m": 0.021402250849370127,
+          "segment_distance_m": 0.030185399484599827
+        }
+      ],
+      "nearest_join_m": [
+        -0.12925832991423142,
+        -0.1971171629572392
+      ],
+      "join_endpoint_gap_m": 0.0,
+      "represented_safe_witness": {
+        "prefix_duration_s": 0.5,
+        "prefix_omega_rad_s": -1.0,
+        "final_omega_rad_s": 1.0,
+        "clearance_lower_m": 0.0036059818488125978
+      },
+      "scope": "Saved gap query state, not the scenario initial robot state; geometry only."
+    },
+    "burger_A09": {
+      "query_state_xy_m": [
+        0.07423207224003413,
+        0.1327963424189067
+      ],
+      "initial_physical_clearance_m": 0.004792252480560977,
+      "boundary_entry_time_s": 0.05037185715651079,
+      "boundary_entry_xy_m": [
+        0.07076870225697175,
+        0.1291394388465866
+      ],
+      "physical_boundary_residual_m": -6.938893903907228e-17,
+      "rectangle_clearance_m": 0.00743098494818456,
+      "wider_rectangles_clearance_m": 0.007430984948184505,
+      "nearest_faces": [
+        {
+          "index": 0,
+          "length_m": 0.45969497855345015,
+          "along_m": 0.46712596350163466,
+          "outward_normal_m": -0.024800094070219894,
+          "endpoint_overshoot_m": 0.007430984948184505,
+          "segment_distance_m": 0.025889461237961327
+        },
+        {
+          "index": 1,
+          "length_m": 0.46742580520696053,
+          "along_m": -0.01648764749618442,
+          "outward_normal_m": -0.01996050308067073,
+          "endpoint_overshoot_m": 0.01648764749618442,
+          "segment_distance_m": 0.025889461237961334
+        }
+      ],
+      "nearest_join_m": [
+        0.08866901958093869,
+        0.14784352510850252
+      ],
+      "join_endpoint_gap_m": 0.0,
+      "represented_safe_witness": {
+        "prefix_duration_s": 0.8500000000000001,
+        "prefix_omega_rad_s": -1.0,
+        "final_omega_rad_s": 1.0,
+        "clearance_lower_m": 0.0031524002350107466
+      },
+      "scope": "Saved gap query state, not the scenario initial robot state; geometry only."
+    }
+  },
+  "scope": "1 mm boundary sampling in the archived corner ROI. Not a complete-boundary containment proof; no visibility claim. Gap counts retain the old initial-heading/speed slice and observed-center mask."
+}

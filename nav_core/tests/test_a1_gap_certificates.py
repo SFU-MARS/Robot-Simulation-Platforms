@@ -4,6 +4,7 @@ import numpy as np
 from scipy.integrate import quad
 from benchmarks.a1_gap_certificates import segment, trig_range, unavoidable
 from nav_core.sim.world import Box, World
+from benchmarks.a1_boundary_coverage import rounded_boundary, face_coordinates
 
 
 def test_trig_enclosure_crosses_periodic_extrema():
@@ -49,3 +50,26 @@ def test_forward_speed_control_samples_inside_certificate_enclosure():
             xy+=offsets[-1]
         assert np.all(xy>=lower-1e-10) and np.all(xy<=upper+1e-10)
         assert world.distance(xy)[0]-.1<0
+
+
+def test_analytic_offset_samples_lie_on_rotated_box_boundary():
+    for yaw in [0., .37, -2.1]:
+        box = Box((.23, -.17), (.31, .09), yaw)
+        points = rounded_boundary(box, .124)
+        np.testing.assert_allclose(box.distance(points), .124, atol=3e-16, rtol=0)
+
+
+def test_connected_inward_faces_do_not_imply_boundary_containment():
+    # Two front edges meet, yet a point behind both supporting lines is beyond
+    # both endcaps. Arbitrary inward thickening leaves that point uncovered.
+    faces = [dict(a=[0.,0.], b=[1.,0.], normal=[0.,1.]),
+             dict(a=[0.,1.], b=[0.,0.], normal=[1.,0.])]
+    point = np.array([-.01, -.02])
+    for f in faces:
+        coordinates = face_coordinates(point, f)
+        assert coordinates['outward_normal_m'] < 0
+        assert coordinates['endpoint_overshoot_m'] > 0
+    for depth in [.1, 1., 100.]:
+        rects = World([Box((.5,-depth/2),(.5,depth/2)),
+                       Box((-depth/2,.5),(depth/2,.5))])
+        np.testing.assert_allclose(rects.distance(point), .01, atol=1e-14)

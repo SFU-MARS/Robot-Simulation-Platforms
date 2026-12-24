@@ -94,10 +94,34 @@ Detector corners 连接同一 contour 的相邻 faces；local-update candidates 
 历史 curved-obstacle 实验产生多个 tangent-like segments；有限 noisy polygons/curves 不能证明任意位置的 coverage。后续 coverage benchmark 需要分别定义 visibility、masks、robot footprint、几何 coverage/distance criteria 和 endpoint/corner 处理。Physical-reference 数值误差另见 [audit](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/45_a1_reference_audit.md)。
 
 
+**A1.1 geometry diagnosis（2026-12-24）：** 32/32 scan snapshots 已复现原 faces。A09 的 faces 共享端点，缺口在有限 inward rectangles 的 endcaps 后方；A04/A11 分属不同 occupancy components，未作 C-space 联合连接；A08 缺 local face。接下来先验证 joint/endcap completion，再处理跨 component 与 sensing scope。[证据、逐 case 统计与图](experiment_a1_1_detection.md#endpoint-diagnosis)。
+
+<a id="boundary-brt-inclusion"></a>
+### 6.1 Boundary coverage 何时能推出 BRT inclusion？
+
+这里必须区分 **orange fitted segments** 与 PDE 实际使用的 **filled rectangle union**。令 $K_{\rm phys}$ 为真实 physical obstacles 经 robot footprint 膨胀后的 collision set，$K_{\rm rep}=\bigcup_iR_i$ 为 placed rectangles 的 union；在完整 state space 中，将这些 XY sets 与允许的 heading/speed axes 作笛卡尔积。
+
+对相同 dynamics、admissible controls、horizon $T$ 和相容的 domain/boundary 语义，连续 avoidance BRT 满足：
+
+$$
+K_{\rm phys}\subseteq K_{\rm rep}
+\quad\Longrightarrow\quad
+\operatorname{BRT}_T(K_{\rm phys})\subseteq
+\operatorname{BRT}_T(K_{\rm rep}).
+$$
+
+理由是每条进入 $K_{\rm phys}$ 的 trajectory 同时进入 $K_{\rm rep}$；如果所有 admissible controls 都无法避免前者，也无法避免后者。它说明扩大 collision target 会扩大或保持 unsafe BRT，不要求两套 value 的数值相同。
+
+**完整 boundary barrier 是另一个充分条件，但有明确作用域。** 若整个 $\partial K_{\rm phys}\subseteq K_{\rm rep}$，对从 $K_{\rm phys}$ 外部出发的连续 trajectories，进入 physical collision set 必先穿过这层 barrier。因此在这些初始 states 上也可推出包含关系，即便 rectangle union 没有填满 obstacle 内部。若覆盖的是更外侧的 enclosing closed boundary，initial state 还需在该 enclosing region 外部。这使用 closed-set collision / 接触即碰撞的定义；不是有限 grid 上严格负值计数的自动证明。
+
+当前 detector 输出的是局部、可能 open 的 finite segments，而不是已经认证的完整 closed barrier。某段 orange line 在真实边界外侧，只建立局部 line-side 关系；经过 finite-length / inward-thickness placement 后，endpoints、接缝或其他未观测处仍可能留下可穿越路径。所以“orange 看起来 cover”不能直接视为上述任一前提已经满足。Unknown=free 和 observed-center mask 也不补齐这些前提。
+
+**离散层另验。** 几何集合包含不自动给出不同 encodings 的 pointwise value ordering。一个足够的离散条件是共同 monotone propagation/grid、$\ell_{\rm rep}\leq\ell_{\rm phys}$ 和相应有序的 boundary values；此时 terminal-start iterations 保持 ordering。A1 的 max certificate 只认证给定 $\ell_{\rm rep}$ 问题的 initializer，不能补齐 physical geometry coverage。
+
 <a id="coverage-plan"></a>
 ### A1.1：分离 detection 与 rectangle representation 的 coverage
 
-主 [A1](04_experiment_a1.md#pipeline) 不使用 detection，已在固定 represented rectangles 上完成 32/32 strict numerical validations。加入 detection 的测试证明了另一个问题：Burger A01/A09 存在同一 state 对 physical obstacles 必然碰撞、对 represented rectangles 却存在安全轨迹的反例。因此不能只增加 PDE iterations，也不能仅凭 orange boundary 看起来贴合就认为 target containment 成立。[独立反例与图](04_experiment_a1.md#gap-certificates)。
+主 [A1](04_experiment_a1.md#pipeline) 不使用 detection，已在固定 represented rectangles 上完成 32/32 strict numerical validations。加入 detection 的测试证明了另一个问题：Burger A01/A09 存在同一 state 对 physical obstacles 必然碰撞、对 represented rectangles 却存在安全轨迹的反例。因此不能只增加 PDE iterations，也不能仅凭 orange boundary 看起来贴合就认为 target containment 成立。[独立反例与图](experiment_a1_1_detection.md#gap-certificates)。
 
 下一步保留 actual cached V₀ 和 max/min solver，先做以下单因素检查；这是待执行计划，不是已完成的修复。
 

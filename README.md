@@ -7,7 +7,7 @@
 **Experiment route:** A1 core validation → A1.1 detection/geometry coverage → A1.2 online execution and real-time feasibility → A2 general online navigation. [Current stage definitions](docs/08_roadmap.md#experiment-stages).
 
 <!-- DETECTION_FREE_STATUS_START -->
-**A1.1 detection — unknown=free (2026-12-24): 32/32 complete, 32/32 practical agreement, 31/32 strict acceptance.** Actual initial scan → cached V₀ → strict upward certificate → complete descending update. Practical agreement uses the post-hoc 1e-3 value-discrepancy threshold and zero sign differences. A11 remains strictly unconverged; its 4.51e-4 discrepancy is not a fixed-point error bound. Physical-reference acceptance is separate. [Protocol and live results](docs/04_experiment_a1.md#detection-followup); [gallery](docs/05_experiment_a1_gallery.md#detection-gallery).
+**A1.1 detection — unknown=free (2026-12-24): 32/32 complete, 32/32 practical agreement, 31/32 strict acceptance.** Actual initial scan → cached V₀ → strict upward certificate → complete descending update. Practical agreement uses the post-hoc 1e-3 value-discrepancy threshold and zero sign differences. A11 remains strictly unconverged; its 4.51e-4 discrepancy is not a fixed-point error bound. Physical-reference acceptance is separate. [Protocol and live results](docs/experiment_a1_1_detection.md#detection-followup); [gallery](docs/experiment_a1_1_detection.md#detection-gallery).
 <!-- DETECTION_FREE_STATUS_END -->
 
 ## Current documentation

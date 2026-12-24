@@ -109,7 +109,7 @@ def update_docs(summary, dest):
                    '\nSpeedup > 1 is faster; work ratio < 1 means fewer stencil evaluations. Timings exclude JIT and include setup/queue/final audit, under the recorded concurrency; they are not isolated-core latency guarantees.\n\n')
         status += f'[Execution summary]({url}/summary.json)\n'
         if n:status += f'\n![Sparse execution comparison]({url}/scheduling.png)\n'
-        p=root/folder/'04_experiment_a1.md'
+        p=root/folder/'03_local_update.md'
         text=p.read_text();pattern=r'<!-- SPARSE_EXECUTION_STATUS_START -->.*?<!-- SPARSE_EXECUTION_STATUS_END -->'
         if not re.search(pattern,text,re.S):raise ValueError('sparse status marker missing: '+str(p))
         text=re.sub(pattern,lambda _: '<!-- SPARSE_EXECUTION_STATUS_START -->\n'+status+'<!-- SPARSE_EXECUTION_STATUS_END -->',text,flags=re.S)
