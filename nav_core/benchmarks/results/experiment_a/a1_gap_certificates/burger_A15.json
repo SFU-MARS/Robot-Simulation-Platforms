@@ -1,0 +1,241 @@
+{
+  "id": "burger_A15",
+  "robot": "burger",
+  "physical_reference_accepted": true,
+  "sources": {
+    "benchmarks/results/experiment_a/a1_detection_free/burger_A15.json": "3d99e8a9af1f65d70b22c1dfd28da3af2204f68d45472e7b1efe56640f94e8ae",
+    "benchmarks/results/experiment_a/a1_detection_free/burger_A15.npz": "d93740d9b7e3163334da82770fa423322cc675c690e91ef0296bf55037fa47fa",
+    "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+    "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+    "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+    "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+  },
+  "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+  "states": [
+    {
+      "index": [
+        29,
+        82
+      ],
+      "xy_m": [
+        -0.24000000000000005,
+        0.29000000000000004
+      ],
+      "method_value": 5.334027547948633,
+      "physical_reference_value": -0.0016003698669097548,
+      "observed_center": false,
+      "corner_roi": false,
+      "label": "safe_witness",
+      "safe": {
+        "type": "circle",
+        "omega_rad_s": 1.0,
+        "accel_m_s2": 0.0,
+        "clearance_lower_m": 0.0006463425918910026,
+        "inside_old_domain": true
+      },
+      "unsafe": null
+    },
+    {
+      "index": [
+        33,
+        83
+      ],
+      "xy_m": [
+        -0.2,
+        0.3000000000000002
+      ],
+      "method_value": 6.6378680289891605,
+      "physical_reference_value": -0.004639412714027623,
+      "observed_center": false,
+      "corner_roi": false,
+      "label": "safe_witness",
+      "safe": {
+        "type": "circle",
+        "omega_rad_s": 1.0,
+        "accel_m_s2": 0.0,
+        "clearance_lower_m": 0.0003424383062882175,
+        "inside_old_domain": true
+      },
+      "unsafe": null
+    },
+    {
+      "index": [
+        37,
+        84
+      ],
+      "xy_m": [
+        -0.16000000000000003,
+        0.31000000000000016
+      ],
+      "method_value": 7.941708510029691,
+      "physical_reference_value": -0.007678455524896492,
+      "observed_center": false,
+      "corner_roi": false,
+      "label": "safe_witness",
+      "safe": {
+        "type": "circle",
+        "omega_rad_s": 1.0,
+        "accel_m_s2": 0.0,
+        "clearance_lower_m": 3.8534020685238035e-05,
+        "inside_old_domain": true
+      },
+      "unsafe": null
+    },
+    {
+      "index": [
+        56,
+        49
+      ],
+      "xy_m": [
+        0.030000000000000072,
+        -0.03999999999999995
+      ],
+      "method_value": 0.5062565002615993,
+      "physical_reference_value": -0.0018594679517423061,
+      "observed_center": false,
+      "corner_roi": true,
+      "label": "unresolved",
+      "safe": null,
+      "unsafe": null
+    },
+    {
+      "index": [
+        60,
+        50
+      ],
+      "xy_m": [
+        0.07000000000000002,
+        -0.029999999999999985
+      ],
+      "method_value": 0.9185670628233651,
+      "physical_reference_value": -0.004781558535272945,
+      "observed_center": false,
+      "corner_roi": true,
+      "label": "unresolved",
+      "safe": null,
+      "unsafe": null
+    },
+    {
+      "index": [
+        60,
+        90
+      ],
+      "xy_m": [
+        0.07000000000000002,
+        0.3700000000000001
+      ],
+      "method_value": 8.856020324458893,
+      "physical_reference_value": -0.0009440857155608086,
+      "observed_center": false,
+      "corner_roi": false,
+      "label": "safe_witness",
+      "safe": {
+        "type": "circle",
+        "omega_rad_s": 1.0,
+        "accel_m_s2": 0.0,
+        "clearance_lower_m": 0.0007119055647356876,
+        "inside_old_domain": false
+      },
+      "unsafe": null
+    },
+    {
+      "index": [
+        64,
+        51
+      ],
+      "xy_m": [
+        0.11000000000000006,
+        -0.01999999999999993
+      ],
+      "method_value": 1.3308776253851318,
+      "physical_reference_value": -0.007720029464344151,
+      "observed_center": false,
+      "corner_roi": true,
+      "label": "unresolved",
+      "safe": null,
+      "unsafe": null
+    },
+    {
+      "index": [
+        64,
+        91
+      ],
+      "xy_m": [
+        0.11000000000000006,
+        0.3800000000000001
+      ],
+      "method_value": 8.714599312277727,
+      "physical_reference_value": -0.003980456507344392,
+      "observed_center": false,
+      "corner_roi": false,
+      "label": "safe_witness",
+      "safe": {
+        "type": "circle",
+        "omega_rad_s": 1.0,
+        "accel_m_s2": 0.0,
+        "clearance_lower_m": 0.0004080012791327081,
+        "inside_old_domain": false
+      },
+      "unsafe": null
+    },
+    {
+      "index": [
+        68,
+        92
+      ],
+      "xy_m": [
+        0.1500000000000001,
+        0.39000000000000007
+      ],
+      "method_value": 8.573179026786201,
+      "physical_reference_value": -0.007005964134848207,
+      "observed_center": false,
+      "corner_roi": false,
+      "label": "safe_witness",
+      "safe": {
+        "type": "circle",
+        "omega_rad_s": 1.0,
+        "accel_m_s2": 0.0,
+        "clearance_lower_m": 0.00010409699352967317,
+        "inside_old_domain": false
+      },
+      "unsafe": null
+    }
+  ],
+  "status": "complete",
+  "slice_heading_rad": 0.2094395102393194,
+  "slice_speed_m_s": 0.1,
+  "control_search": {
+    "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+    "prefix": true,
+    "enclosure_dt_s": 0.01,
+    "enclosure_horizon_s": 2.0
+  },
+  "counts": {
+    "all": {
+      "samples": 9,
+      "safe": 6,
+      "unsafe": 0,
+      "unresolved": 3
+    },
+    "observed_center": {
+      "samples": 0,
+      "safe": 0,
+      "unsafe": 0,
+      "unresolved": 0
+    },
+    "corner_roi": {
+      "samples": 3,
+      "safe": 0,
+      "unsafe": 0,
+      "unresolved": 3
+    },
+    "observed_corner_roi": {
+      "samples": 0,
+      "safe": 0,
+      "unsafe": 0,
+      "unresolved": 0
+    },
+    "safe_in_old_domain": 3
+  }
+}

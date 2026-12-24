@@ -1,0 +1,223 @@
+{
+  "id": "burger_A01",
+  "source": {
+    "benchmarks/results/experiment_a/a1_coverage_controls/burger_A01.json": "1832b763db8bd057b839e963d4bd2eceea4d402b1e8073cd6a822dbc242d6dc4",
+    "benchmarks/results/experiment_a/a1_detection_free/burger_A01.json": "e234f6e84ca170986b1ed11576cf98b8f7a09b02f31b0b0f11a7fd59c9b78a68",
+    "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_coverage_controls.py": "ea02be05344a482ec3c857c8e3846de7e0e32e7216dbab855e05625455ad8764",
+    "../fast-brt/fast_brt/theory_reference.py": "91bee53597fbba0185f6df8fc76ab77393436dbdacac38751c568d2ce4e8c582"
+  },
+  "scope": "Fixed physical geometry, domain, terminal function and boundary function; nested XY/theta refinement. Only the upper terminal-start iterate is solved; no new accuracy certificate.",
+  "witness_indices": [
+    [
+      23,
+      28
+    ],
+    [
+      24,
+      25
+    ],
+    [
+      24,
+      26
+    ],
+    [
+      24,
+      27
+    ],
+    [
+      29,
+      19
+    ],
+    [
+      32,
+      20
+    ],
+    [
+      33,
+      20
+    ],
+    [
+      35,
+      21
+    ],
+    [
+      36,
+      21
+    ],
+    [
+      37,
+      21
+    ],
+    [
+      38,
+      21
+    ]
+  ],
+  "clearance_lower_m": [
+    0.01277297085186218,
+    0.004311596914766951,
+    0.0038030349392990876,
+    0.003294472963831196,
+    0.000525314792491135,
+    0.0007087917601332283,
+    0.003928695324152875,
+    0.0009010729679861324,
+    0.004120976532005793,
+    0.007340880096025426,
+    0.010560783660045085
+  ],
+  "levels": [
+    {
+      "xy_factor": 1,
+      "theta_factor": 1,
+      "shape": [
+        85,
+        85,
+        1,
+        30
+      ],
+      "spacing_m": 0.010000000000000002,
+      "theta_spacing_deg": 12.0,
+      "solver": {
+        "sweeps": 300,
+        "evaluations": 62001000,
+        "seconds": 0.7988625420257449,
+        "residual_down": 8.268941087408166e-13,
+        "residual_F": 8.268941087408166e-13,
+        "residual_per_dt": 2.5607513399257972e-11,
+        "converged": true,
+        "max_proposed_increase": 8.881784197001252e-16,
+        "minimum": -1.464301437700653,
+        "maximum": 3.484343589187916
+      },
+      "false_unsafe_at_proven_safe_states": 11,
+      "values": [
+        -0.004596469419832921,
+        -0.005150440601137122,
+        -0.023083047680906566,
+        -0.043487812843151646,
+        -0.0013182188923134483,
+        -0.029605621372647738,
+        -0.007609836988467129,
+        -0.054628835882188226,
+        -0.040975763954762844,
+        -0.035304603872349245,
+        -0.04020190482260305
+      ]
+    },
+    {
+      "xy_factor": 1,
+      "theta_factor": 2,
+      "shape": [
+        85,
+        85,
+        1,
+        60
+      ],
+      "spacing_m": 0.010000000000000002,
+      "theta_spacing_deg": 6.0,
+      "solver": {
+        "sweeps": 300,
+        "evaluations": 124002000,
+        "seconds": 1.6810240000486374,
+        "residual_down": 7.096545573404001e-13,
+        "residual_F": 7.096545573404001e-13,
+        "residual_per_dt": 2.621224123514117e-11,
+        "converged": true,
+        "max_proposed_increase": 8.881784197001252e-16,
+        "minimum": -1.464301437700653,
+        "maximum": 3.484343589187916
+      },
+      "false_unsafe_at_proven_safe_states": 5,
+      "values": [
+        0.03365969532603991,
+        0.013681640894034827,
+        -0.0003998754581198763,
+        -0.016773749716829135,
+        0.007299676469492469,
+        -0.012142513791703988,
+        0.014507644231053895,
+        -0.025859585033325916,
+        -0.005368664797112729,
+        0.007605788707138983,
+        0.009504718495485585
+      ]
+    },
+    {
+      "xy_factor": 2,
+      "theta_factor": 1,
+      "shape": [
+        169,
+        169,
+        1,
+        30
+      ],
+      "spacing_m": 0.005000000000000001,
+      "theta_spacing_deg": 12.0,
+      "solver": {
+        "sweeps": 547,
+        "evaluations": 457658490,
+        "seconds": 5.862004791968502,
+        "residual_down": 8.806289031326742e-13,
+        "residual_F": 8.806289031326742e-13,
+        "residual_per_dt": 4.928731176775217e-11,
+        "converged": true,
+        "max_proposed_increase": 8.881784197001252e-16,
+        "minimum": -1.464997548880596,
+        "maximum": 3.484343589187916
+      },
+      "false_unsafe_at_proven_safe_states": 10,
+      "values": [
+        0.02184820308110725,
+        -0.001578744957699189,
+        -0.014633626080173988,
+        -0.02993385878536428,
+        -0.017061263307425058,
+        -0.03751846216026743,
+        -0.011583010207907439,
+        -0.05229749573351237,
+        -0.03280198979904463,
+        -0.02105379207306883,
+        -0.02052593265516451
+      ]
+    },
+    {
+      "xy_factor": 2,
+      "theta_factor": 2,
+      "shape": [
+        169,
+        169,
+        1,
+        60
+      ],
+      "spacing_m": 0.005000000000000001,
+      "theta_spacing_deg": 6.0,
+      "solver": {
+        "sweeps": 507,
+        "evaluations": 848383380,
+        "seconds": 9.692455583019182,
+        "residual_down": 8.961720254774264e-13,
+        "residual_F": 8.961720254774264e-13,
+        "residual_per_dt": 5.550586685252695e-11,
+        "converged": true,
+        "max_proposed_increase": 8.881784197001252e-16,
+        "minimum": -1.464997548880596,
+        "maximum": 3.484343589187916
+      },
+      "false_unsafe_at_proven_safe_states": 4,
+      "values": [
+        0.06403426479987931,
+        0.01774940159928015,
+        0.008666237269283115,
+        -0.002056201756252386,
+        -0.004800356167405975,
+        -0.017774066205472956,
+        0.011777479509170442,
+        -0.022967315548297024,
+        0.003534062167108354,
+        0.023865991639159687,
+        0.03315628833972038
+      ]
+    }
+  ]
+}

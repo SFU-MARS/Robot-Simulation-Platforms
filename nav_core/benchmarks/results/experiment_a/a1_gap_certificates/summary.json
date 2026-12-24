@@ -1,0 +1,1435 @@
+{
+  "scope": "Independent sufficient certificates only, not a global method guarantee; QBot physical iterates unaccepted",
+  "cases": [
+    {
+      "id": "burger_A01",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A01.json": "e234f6e84ca170986b1ed11576cf98b8f7a09b02f31b0b0f11a7fd59c9b78a68",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A01.npz": "7129ea1715636dfc02e558d0d71a689ee2ab5347b44b1e6030ebd9e5bba688fa",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 1.0471975511965974,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 46,
+          "safe": 11,
+          "unsafe": 5,
+          "unresolved": 30
+        },
+        "observed_center": {
+          "samples": 46,
+          "safe": 11,
+          "unsafe": 5,
+          "unresolved": 30
+        },
+        "corner_roi": {
+          "samples": 5,
+          "safe": 0,
+          "unsafe": 5,
+          "unresolved": 0
+        },
+        "observed_corner_roi": {
+          "samples": 5,
+          "safe": 0,
+          "unsafe": 5,
+          "unresolved": 0
+        },
+        "safe_in_old_domain": 11
+      }
+    },
+    {
+      "id": "burger_A02",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A02.json": "1bdf3c3efb7b5cb309274b4baa7f926f428ecc780be691003a353997b6c5a0cd",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A02.npz": "359c9595e1801eb577664098bfca36019ee8386bbe8ad7a17605943d04eae4aa",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 0.0,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 7,
+          "safe": 0,
+          "unsafe": 7,
+          "unresolved": 0
+        },
+        "observed_center": {
+          "samples": 7,
+          "safe": 0,
+          "unsafe": 7,
+          "unresolved": 0
+        },
+        "corner_roi": {
+          "samples": 7,
+          "safe": 0,
+          "unsafe": 7,
+          "unresolved": 0
+        },
+        "observed_corner_roi": {
+          "samples": 7,
+          "safe": 0,
+          "unsafe": 7,
+          "unresolved": 0
+        },
+        "safe_in_old_domain": 0
+      }
+    },
+    {
+      "id": "burger_A03",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A03.json": "09cc82fd2fd961849b38e20e76d806d5c35aa15c38dbee680c9ef14aca81a655",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A03.npz": "f736f935f4128ebf222bd5d18ff083856ee9847902194bedc71a384f9ade6ce8",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 2.5132741228718345,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "observed_center": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "observed_corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "safe_in_old_domain": 0
+      }
+    },
+    {
+      "id": "burger_A04",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A04.json": "99d7237913f609a34922c878f271eecdf4b83b6433c693ee1ec97561be52f031",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A04.npz": "2931092090336052ca056a05947fb85301c983b61066fd264d45a813027978b9",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": -1.6755160819145565,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 131,
+          "safe": 22,
+          "unsafe": 56,
+          "unresolved": 53
+        },
+        "observed_center": {
+          "samples": 130,
+          "safe": 22,
+          "unsafe": 55,
+          "unresolved": 53
+        },
+        "corner_roi": {
+          "samples": 91,
+          "safe": 4,
+          "unsafe": 56,
+          "unresolved": 31
+        },
+        "observed_corner_roi": {
+          "samples": 90,
+          "safe": 4,
+          "unsafe": 55,
+          "unresolved": 31
+        },
+        "safe_in_old_domain": 21
+      }
+    },
+    {
+      "id": "burger_A05",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A05.json": "72e452b40e29889d9d28078753f5d20c7a9daac7ec487e6f08d7d1c9e97b75a6",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A05.npz": "e1a317bd90f1d4d9042b98b42ca152e2ebdb7bff67f40eb027456b94dbfe97fc",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": -0.20943951023931984,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 18,
+          "safe": 7,
+          "unsafe": 11,
+          "unresolved": 0
+        },
+        "observed_center": {
+          "samples": 18,
+          "safe": 7,
+          "unsafe": 11,
+          "unresolved": 0
+        },
+        "corner_roi": {
+          "samples": 13,
+          "safe": 5,
+          "unsafe": 8,
+          "unresolved": 0
+        },
+        "observed_corner_roi": {
+          "samples": 13,
+          "safe": 5,
+          "unsafe": 8,
+          "unresolved": 0
+        },
+        "safe_in_old_domain": 7
+      }
+    },
+    {
+      "id": "burger_A06",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A06.json": "294c775fde2e70581e31439ca535d4b6c5b148510efdcf0e72bab22f1be7a1d4",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A06.npz": "4a65537401b329cbcb6502db75c357fcae243ac83dd5f2a4b7afba4e98f5b2d5",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": -1.6755160819145565,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 39,
+          "safe": 11,
+          "unsafe": 8,
+          "unresolved": 20
+        },
+        "observed_center": {
+          "samples": 39,
+          "safe": 11,
+          "unsafe": 8,
+          "unresolved": 20
+        },
+        "corner_roi": {
+          "samples": 6,
+          "safe": 0,
+          "unsafe": 6,
+          "unresolved": 0
+        },
+        "observed_corner_roi": {
+          "samples": 6,
+          "safe": 0,
+          "unsafe": 6,
+          "unresolved": 0
+        },
+        "safe_in_old_domain": 11
+      }
+    },
+    {
+      "id": "burger_A07",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A07.json": "cd0568bbfb965c48fc509745b2d16be2fdd66951ef88d4b3b25843aa56a09e4f",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A07.npz": "51fb991b92ea766e82b4f3dc5d82fedee53c4ae8e2b6425c0547102ad1bf7e50",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 1.8849555921538759,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "observed_center": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "observed_corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "safe_in_old_domain": 0
+      }
+    },
+    {
+      "id": "burger_A08",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A08.json": "fb37824d87fb4cff52904c8157412a18862376669e4d573c4b0bb4c5a9edd4ef",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A08.npz": "da63d5ed7e50e837168facc7b84db69176b8bdef30aa6dae964a23cd1c9a6da3",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 1.4660765716752362,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 531,
+          "safe": 72,
+          "unsafe": 253,
+          "unresolved": 206
+        },
+        "observed_center": {
+          "samples": 464,
+          "safe": 72,
+          "unsafe": 196,
+          "unresolved": 196
+        },
+        "corner_roi": {
+          "samples": 213,
+          "safe": 2,
+          "unsafe": 114,
+          "unresolved": 97
+        },
+        "observed_corner_roi": {
+          "samples": 147,
+          "safe": 2,
+          "unsafe": 58,
+          "unresolved": 87
+        },
+        "safe_in_old_domain": 66
+      }
+    },
+    {
+      "id": "burger_A09",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A09.json": "9b36e251b712e8a8cc4a3709fd9c14aa261bb82094c77ecd55f5d169ca865784",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A09.npz": "2404a637d7c341681a38d93370fd129ff180bdecb2f82d22143631e38f062d74",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": -2.303834612632515,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 58,
+          "safe": 23,
+          "unsafe": 12,
+          "unresolved": 23
+        },
+        "observed_center": {
+          "samples": 58,
+          "safe": 23,
+          "unsafe": 12,
+          "unresolved": 23
+        },
+        "corner_roi": {
+          "samples": 17,
+          "safe": 7,
+          "unsafe": 4,
+          "unresolved": 6
+        },
+        "observed_corner_roi": {
+          "samples": 17,
+          "safe": 7,
+          "unsafe": 4,
+          "unresolved": 6
+        },
+        "safe_in_old_domain": 20
+      }
+    },
+    {
+      "id": "burger_A10",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A10.json": "fe4a6b78836baa4358959f96a667a0dad1d6786da6d021cb4b41c893759f7b68",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A10.npz": "c5f8b7c6a48c9390777b7ffe87c4e09216f40f2a5fdd351306b4c104cc18acbd",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 1.675516081914556,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 71,
+          "safe": 24,
+          "unsafe": 39,
+          "unresolved": 8
+        },
+        "observed_center": {
+          "samples": 71,
+          "safe": 24,
+          "unsafe": 39,
+          "unresolved": 8
+        },
+        "corner_roi": {
+          "samples": 20,
+          "safe": 9,
+          "unsafe": 3,
+          "unresolved": 8
+        },
+        "observed_corner_roi": {
+          "samples": 20,
+          "safe": 9,
+          "unsafe": 3,
+          "unresolved": 8
+        },
+        "safe_in_old_domain": 20
+      }
+    },
+    {
+      "id": "burger_A11",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A11.json": "57883b1f977c6ebeeff7d93c67c1372fdb05fd50fb15738f8de467cef2ed1642",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A11.npz": "ad3fcaf17425724572133ec0a59372f24e65e3e88297ecceaa23c030679cc7b3",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": -1.6755160819145565,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 278,
+          "safe": 41,
+          "unsafe": 89,
+          "unresolved": 148
+        },
+        "observed_center": {
+          "samples": 277,
+          "safe": 41,
+          "unsafe": 88,
+          "unresolved": 148
+        },
+        "corner_roi": {
+          "samples": 159,
+          "safe": 5,
+          "unsafe": 62,
+          "unresolved": 92
+        },
+        "observed_corner_roi": {
+          "samples": 159,
+          "safe": 5,
+          "unsafe": 62,
+          "unresolved": 92
+        },
+        "safe_in_old_domain": 39
+      }
+    },
+    {
+      "id": "burger_A12",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A12.json": "eda1583cbabf8b4500eae8ce01e2ec2334f281b5fc568765e8e030f8547d8844",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A12.npz": "aa555c84cca12aef4d438506ac4038d66d7acd1ba436bbc3d2b820e54a9cfda2",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 0.2094395102393194,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 747,
+          "safe": 104,
+          "unsafe": 460,
+          "unresolved": 183
+        },
+        "observed_center": {
+          "samples": 369,
+          "safe": 84,
+          "unsafe": 201,
+          "unresolved": 84
+        },
+        "corner_roi": {
+          "samples": 258,
+          "safe": 14,
+          "unsafe": 148,
+          "unresolved": 96
+        },
+        "observed_corner_roi": {
+          "samples": 6,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 6
+        },
+        "safe_in_old_domain": 97
+      }
+    },
+    {
+      "id": "burger_A13",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A13.json": "c14cdfe12911045c71a8cd57174aee3de6117e79123740e865843b04d14dcfee",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A13.npz": "2fc9c87b0cd3e2eedfd930dd0f5b2543c8d8837ce565a6a61d8c45c54be0bbed",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": -0.8377580409572785,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 1,
+          "safe": 0,
+          "unsafe": 1,
+          "unresolved": 0
+        },
+        "observed_center": {
+          "samples": 1,
+          "safe": 0,
+          "unsafe": 1,
+          "unresolved": 0
+        },
+        "corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "observed_corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "safe_in_old_domain": 0
+      }
+    },
+    {
+      "id": "burger_A14",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A14.json": "3f4dd62be20d20f7a1d0c32377ad77080ed5210b3e328638f5790edbfa4bac53",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A14.npz": "e81bfa9b03149261902387ccbd828d0ae6e3c23dc3eaa048c55cfcff6e144eda",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": -1.4660765716752369,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "observed_center": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "observed_corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "safe_in_old_domain": 0
+      }
+    },
+    {
+      "id": "burger_A15",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A15.json": "3d99e8a9af1f65d70b22c1dfd28da3af2204f68d45472e7b1efe56640f94e8ae",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A15.npz": "d93740d9b7e3163334da82770fa423322cc675c690e91ef0296bf55037fa47fa",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 0.2094395102393194,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 9,
+          "safe": 6,
+          "unsafe": 0,
+          "unresolved": 3
+        },
+        "observed_center": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "corner_roi": {
+          "samples": 3,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 3
+        },
+        "observed_corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "safe_in_old_domain": 3
+      }
+    },
+    {
+      "id": "burger_A16",
+      "robot": "burger",
+      "physical_reference_accepted": true,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A16.json": "987e0b559d6886852c26eefc90e21e7c5d13b204d6efd78055c5132fe9ceb65f",
+        "benchmarks/results/experiment_a/a1_detection_free/burger_A16.npz": "33ca8ab6a55c2ef5a98babcac28751f16e17f4fd8007b070a7a02544cf79a9c4",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 0.837758040957278,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 1366,
+          "safe": 109,
+          "unsafe": 1246,
+          "unresolved": 11
+        },
+        "observed_center": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "corner_roi": {
+          "samples": 61,
+          "safe": 5,
+          "unsafe": 55,
+          "unresolved": 1
+        },
+        "observed_corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "safe_in_old_domain": 82
+      }
+    },
+    {
+      "id": "qbot_forward_A01",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A01.json": "2abc36c5a4cc2d4451aaa95ad1ac6edcf8e57e44bb02c3c0adeefef187d96190",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A01.npz": "36658ba77e045bc425f079d173e07002c2ea9c0c1082fc8d1276d1ee877e410d",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": -3.141592653589793,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 227,
+          "safe": 26,
+          "unsafe": 187,
+          "unresolved": 14
+        },
+        "observed_center": {
+          "samples": 4,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 4
+        },
+        "corner_roi": {
+          "samples": 4,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 4
+        },
+        "observed_corner_roi": {
+          "samples": 4,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 4
+        },
+        "safe_in_old_domain": 26
+      }
+    },
+    {
+      "id": "qbot_forward_A02",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A02.json": "d83336527d4110ea0b123901e173556e58c0f46eb08fb1d0800537f792dc3820",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A02.npz": "37e7b9b7d6bd558eedc5d071ffaf52eab83185de425595100b0522dddbd0628b",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 0.2094395102393194,
+      "slice_speed_m_s": 0.38,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 414,
+          "safe": 72,
+          "unsafe": 285,
+          "unresolved": 57
+        },
+        "observed_center": {
+          "samples": 1,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 1
+        },
+        "corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "observed_corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "safe_in_old_domain": 72
+      }
+    },
+    {
+      "id": "qbot_forward_A03",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A03.json": "f80829c98100aa4d08c74af19bfa1126ca887fc1d54cb5c43a734646d452a0ea",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A03.npz": "29f9e54ff81932626d118f45816e1c367cdf2c9d4eed53bdaa059d7dd4a84769",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": -1.4660765716752369,
+      "slice_speed_m_s": 0.5199999999999999,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 578,
+          "safe": 170,
+          "unsafe": 320,
+          "unresolved": 88
+        },
+        "observed_center": {
+          "samples": 6,
+          "safe": 1,
+          "unsafe": 2,
+          "unresolved": 3
+        },
+        "corner_roi": {
+          "samples": 3,
+          "safe": 1,
+          "unsafe": 2,
+          "unresolved": 0
+        },
+        "observed_corner_roi": {
+          "samples": 3,
+          "safe": 1,
+          "unsafe": 2,
+          "unresolved": 0
+        },
+        "safe_in_old_domain": 94
+      }
+    },
+    {
+      "id": "qbot_forward_A04",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A04.json": "06b394f8a92b0c06fac278475d2dc595ebb598801276706b6acb7859822695a8",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A04.npz": "52e96ab21ff64e43ce92f9a1962991c0f41523b4de6aabfc49eb1e4322b42d5c",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": -0.41887902047863923,
+      "slice_speed_m_s": 0.66,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 925,
+          "safe": 94,
+          "unsafe": 800,
+          "unresolved": 31
+        },
+        "observed_center": {
+          "samples": 12,
+          "safe": 6,
+          "unsafe": 0,
+          "unresolved": 6
+        },
+        "corner_roi": {
+          "samples": 6,
+          "safe": 3,
+          "unsafe": 0,
+          "unresolved": 3
+        },
+        "observed_corner_roi": {
+          "samples": 6,
+          "safe": 3,
+          "unsafe": 0,
+          "unresolved": 3
+        },
+        "safe_in_old_domain": 94
+      }
+    },
+    {
+      "id": "qbot_forward_A05",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A05.json": "4943cb5ffbe32512956d13d950e61f04a3ffbae9ba4e1ffedc806fc6dbb8675c",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A05.npz": "a70076f6eb8a8acd9206ca830c6663bee7a5b5bd9266481fb73d5fe08c4eaca2",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 0.6283185307179586,
+      "slice_speed_m_s": 0.1,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 204,
+          "safe": 4,
+          "unsafe": 179,
+          "unresolved": 21
+        },
+        "observed_center": {
+          "samples": 11,
+          "safe": 2,
+          "unsafe": 4,
+          "unresolved": 5
+        },
+        "corner_roi": {
+          "samples": 4,
+          "safe": 2,
+          "unsafe": 0,
+          "unresolved": 2
+        },
+        "observed_corner_roi": {
+          "samples": 4,
+          "safe": 2,
+          "unsafe": 0,
+          "unresolved": 2
+        },
+        "safe_in_old_domain": 4
+      }
+    },
+    {
+      "id": "qbot_forward_A06",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A06.json": "36af552f51a1c66742e3dc0d9732452746c8686a3690c38d1eb23fde9544e032",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A06.npz": "5531032f34a7ee313d7be53fe7acf0b67d6160c3568a30477a6cbf01141ec2ae",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 1.0471975511965974,
+      "slice_speed_m_s": 0.38,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 415,
+          "safe": 7,
+          "unsafe": 317,
+          "unresolved": 91
+        },
+        "observed_center": {
+          "samples": 7,
+          "safe": 0,
+          "unsafe": 2,
+          "unresolved": 5
+        },
+        "corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "observed_corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "safe_in_old_domain": 7
+      }
+    },
+    {
+      "id": "qbot_forward_A07",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A07.json": "1317536a5b59914131d4eeb2b2fe3c6d50740ceae283845dfea8dc8cea1c32e1",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A07.npz": "1f4aa82107e962be5eb66385dfe0ae1c9890cb972df77051cf08522ec30de370",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 1.2566370614359172,
+      "slice_speed_m_s": 0.5199999999999999,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 769,
+          "safe": 148,
+          "unsafe": 588,
+          "unresolved": 33
+        },
+        "observed_center": {
+          "samples": 23,
+          "safe": 3,
+          "unsafe": 10,
+          "unresolved": 10
+        },
+        "corner_roi": {
+          "samples": 5,
+          "safe": 3,
+          "unsafe": 1,
+          "unresolved": 1
+        },
+        "observed_corner_roi": {
+          "samples": 5,
+          "safe": 3,
+          "unsafe": 1,
+          "unresolved": 1
+        },
+        "safe_in_old_domain": 148
+      }
+    },
+    {
+      "id": "qbot_forward_A08",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A08.json": "9129ad4e520554e0682f86f6c8ee381af1d9b7370e2c00fee1317fee56ac9a15",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A08.npz": "c0a9840be9ca8197f64e9ab7de939e8297bc527e56f4676f9a933ecb52337880",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": -2.722713633111154,
+      "slice_speed_m_s": 0.66,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 755,
+          "safe": 22,
+          "unsafe": 694,
+          "unresolved": 39
+        },
+        "observed_center": {
+          "samples": 40,
+          "safe": 10,
+          "unsafe": 15,
+          "unresolved": 15
+        },
+        "corner_roi": {
+          "samples": 10,
+          "safe": 2,
+          "unsafe": 0,
+          "unresolved": 8
+        },
+        "observed_corner_roi": {
+          "samples": 10,
+          "safe": 2,
+          "unsafe": 0,
+          "unresolved": 8
+        },
+        "safe_in_old_domain": 22
+      }
+    },
+    {
+      "id": "qbot_forward_A09",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A09.json": "1c45eac6c66e681194df55d54231239963ac9766236b3fc4e02b4edbb1f543cd",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A09.npz": "e952cff9325cb0878319e74837627520e9063ec01e462470c1617ed6c3da1cd3",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": -1.6755160819145565,
+      "slice_speed_m_s": 0.24,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 313,
+          "safe": 11,
+          "unsafe": 181,
+          "unresolved": 121
+        },
+        "observed_center": {
+          "samples": 10,
+          "safe": 3,
+          "unsafe": 2,
+          "unresolved": 5
+        },
+        "corner_roi": {
+          "samples": 8,
+          "safe": 3,
+          "unsafe": 1,
+          "unresolved": 4
+        },
+        "observed_corner_roi": {
+          "samples": 8,
+          "safe": 3,
+          "unsafe": 1,
+          "unresolved": 4
+        },
+        "safe_in_old_domain": 11
+      }
+    },
+    {
+      "id": "qbot_forward_A10",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A10.json": "4627013db1bd208db1a9c50c1f14ffb75fb5048ab3cccdae1832045a9b5a6380",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A10.npz": "e67e0f2ae7418c46d17ef7053049bf3a1fa3575b55ec8fb59adddc6d756c81b7",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 2.3038346126325147,
+      "slice_speed_m_s": 0.45,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 558,
+          "safe": 77,
+          "unsafe": 461,
+          "unresolved": 20
+        },
+        "observed_center": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "observed_corner_roi": {
+          "samples": 0,
+          "safe": 0,
+          "unsafe": 0,
+          "unresolved": 0
+        },
+        "safe_in_old_domain": 77
+      }
+    },
+    {
+      "id": "qbot_forward_A11",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A11.json": "375911303134f82f6044b4c8abd4ce721bd3f8d06003eac7f5f82b264f80ccd8",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A11.npz": "9431e43a30bb71aa1d3fb9b19b9c7eb57086e094ec5ea3d1b0b2692f38a68b70",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "missing_physical_field",
+      "counts": {}
+    },
+    {
+      "id": "qbot_forward_A12",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A12.json": "d4b909ca166debcb2ea4c40c83611743d1dd74877f21891704b8b60ee2bf81b9",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A12.npz": "f1c982b272e2e8ef8f4dbfa362066296793077781b55a14b6dd7f78a49e3877d",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "complete",
+      "slice_heading_rad": 2.094395102393195,
+      "slice_speed_m_s": 0.73,
+      "control_search": {
+        "circle_omega_fractions": "+-[0.10,0.11,...,1.00]",
+        "prefix": true,
+        "enclosure_dt_s": 0.01,
+        "enclosure_horizon_s": 2.0
+      },
+      "counts": {
+        "all": {
+          "samples": 879,
+          "safe": 66,
+          "unsafe": 699,
+          "unresolved": 114
+        },
+        "observed_center": {
+          "samples": 13,
+          "safe": 6,
+          "unsafe": 0,
+          "unresolved": 7
+        },
+        "corner_roi": {
+          "samples": 10,
+          "safe": 3,
+          "unsafe": 0,
+          "unresolved": 7
+        },
+        "observed_corner_roi": {
+          "samples": 10,
+          "safe": 3,
+          "unsafe": 0,
+          "unresolved": 7
+        },
+        "safe_in_old_domain": 66
+      }
+    },
+    {
+      "id": "qbot_forward_A13",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A13.json": "9ca3d6f34e3d3f3e8bebc3a83aff8cec41a1105ec6f5ae9f6c31ea2f1b0812ab",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A13.npz": "01ecef70b00fbef88ae017eeb927b27e11252cb85b5b078270a42eae0dba647e",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "missing_physical_field",
+      "counts": {}
+    },
+    {
+      "id": "qbot_forward_A14",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A14.json": "c093f8c79a0cde5cb84eff5f21b3ec0d763b6fc0dd855b38d07aa81dca5d7b03",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A14.npz": "dc2d8706897c1179a9cbd80a35fe7eee9a3d45bc40bfe0343810b4a328e764e7",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "missing_physical_field",
+      "counts": {}
+    },
+    {
+      "id": "qbot_forward_A15",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A15.json": "6563f411b13d621b495773660bea2c925f6a7414a3424348b6088303e2f08a89",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A15.npz": "cd6d0bcd7c696b37b5e13b85810f5d3c315c69f3ae4495ce81b014676a184187",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "missing_physical_field",
+      "counts": {}
+    },
+    {
+      "id": "qbot_forward_A16",
+      "robot": "qbot_forward",
+      "physical_reference_accepted": false,
+      "sources": {
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A16.json": "d47671112a3d4dbf9d7846bce764488d890120142fca587facaf0900b93fe3eb",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A16.npz": "53b6371c56110218df1658dced1f752953691ca5659929a569e2dea7ebad17ee",
+        "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a1_gap_certificates.py": "e8bab170cdeba4837e4671cd2cab9d866dd4638652864ac612c8b0cd84fd34e0",
+        "benchmarks/a1_reference_witnesses.py": "5e86181897bfd0f2cbffbc7499482c1e69a973152ef666f9451b51be9bcab867",
+        "nav_core/sim/world.py": "a29c551b1357a1c01bdd4acdb294802c63e704a348338d38534ebe794cdff13a",
+        "../robots/qbot_forward.yaml": "8b5ca72a6b71498f47cc5ff57c6097b2b397a45e3b9fd1633baa2eb04533a24c"
+      },
+      "scope": "Physical-free interior XY nodes at archived nearest initial heading/speed; unknown=free snapshot; certificate uses full physical scene, no PDE",
+      "status": "missing_physical_field",
+      "counts": {}
+    }
+  ]
+}

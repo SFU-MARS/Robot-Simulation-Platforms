@@ -29,7 +29,7 @@
 | $W^k$ | 从 $B$ 开始的 joint descending iterate |
 | $J_h$ | 同一离散问题从 $\ell$ 开始的 stationary limit |
 
-$J_h$ 总是对应明确的 grid、operator、terminal 和 boundary，不是 physical obstacle 的解析 BRT。A1 的 represented geometry 来自一次 frozen scan；geometry 或 boundary 改变后，就是另一个问题和另一个 $J_h$。
+$J_h$ 总是对应明确的 grid、operator、terminal 和 boundary，不是 physical obstacle 的解析 BRT。主 A1 固定 ideal-face placed rectangles；独立 detection follow-up 才使用一次 frozen scan 得到的 rectangles。geometry 或 boundary 改变后，就是另一个问题和另一个 $J_h$。
 
 两类误差可以同时存在。不同 face 单独避让所需的 controls 可能不相容，因此 minimum 在 leaking corner 处过于乐观。另一方面，discretization / transfer / boundary mismatch 也可能让 cached value 低于 $J_h$；只做 downward updates 无法把它抬高。$U_{\rm raw}$ 为正本身不是错误，需要的是 $J_h\leq U_c\leq\ell$，而不是 $U_c\leq0$。
 
@@ -179,7 +179,7 @@ $$
 
 现有 online closure 用本次 solve 固定的 operator/bounds 检查 downward residual $r_-$。Queue 耗尽触发 full scan，在同一个 total sweep budget 内重新激活 violations。保留 historical first pass；默认 closure 只提交超过 threshold 的变化，使每次 closure write 都触发依赖检查。`converged=True` 指 unfrozen nodes 上这个 downward tolerance，不是 $r_+=0$，也不是 max certificate。
 
-没有额外 comparison/rate bound 时，小 residual 不等于小 value error。A1 分别记录 full $F$ residual、upper/lower reference bracket、value difference 与 sign counts。A1 的 practical $10^{-3}$ criterion 不会放松严格 max certificate。
+没有额外 comparison/rate bound 时，小 residual 不等于小 value error。A1 分别记录 full $F$ residual、upper/lower reference bracket、value difference 与 sign counts。Detection follow-up 的 practical $10^{-3}$ criterion 不会放松严格 max certificate。
 
 <a id="time-indexed"></a>
 ## 6. 为何与 Chong 的 time-indexed 方法不同
@@ -235,4 +235,29 @@ PYTHONPATH=fast-brt NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
   fast-brt/tests/test_reactivation.py fast-brt/tests/test_speed_boundary.py
 ```
 
-下一步以 complete-grid A1 为基线，逐项恢复 sparse execution、window boundaries/coverage、geometry revisions、asynchronous publication。保留 `epsilon=adaptive` 的想法，但不能用它代替这些条件。Primitive/grid controls 和 cold-envelope alternative 仍保留在 [A1 调查归档](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/49_theory_first_a1.md)。
+下一步先解决独立反例揭示的 detection / rectangle geometry-coverage 问题；再以 complete-grid A1 为基线，逐项恢复 sparse execution、window boundaries/coverage、geometry revisions、asynchronous publication。保留 `epsilon=adaptive` 的想法，但不能用它代替这些条件。Primitive/grid controls 和 cold-envelope alternative 仍保留在 [A1 调查归档](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/49_theory_first_a1.md)。
+
+<a id="sparse-execution"></a>
+## 9. A1.2：恢复 online computation，sparse 与 batched execution
+
+新增 opt-in [sparse backend](../fast-brt/fast_brt/sparse_update.py) 执行同一 frozen-domain A1 operator。它尚未接入 `SceneFilter`，不引入 spatial window、geometry revision、publication deadline 或 controller 改动。Actual cached $V_0$、terminal cap、共同 XY boundary、constrained speed stencil、global CFL 均不变。
+
+对照分别检查 full max + sparse min、sparse max + sparse min。若两种 max 得到完全相同的 certified $B$，一次 sparse descending run 即可验证两种组合。Full sweeps 保留为 baseline。`batch_sweeps` 表示一次调度批次中的普通 Jacobi microsteps；total budget 仍按 microsteps 计数，不按 batches 计数。
+
+- Compact index list 替代每轮扫描整个 grid 寻找 active nodes。
+- 每次 committed change 都激活 reverse stencil dependencies，包括小于 stopping tolerance 的变化；没有正的 activation threshold。XY 使用 reverse advection，theta periodic wrap，speed endpoints 保持 constrained neighbors。
+- Generation-stamped membership array 去重，避免每轮清空整个 mask。
+- Active region 大时使用 dense fallback，避免维护庞大列表。当前探索性 max/min thresholds 是 interior states 的 0.5/0.1；降低 min threshold 是因为 Burger pilot 显示 queue 开销会超过节省的 stencil work。这是 scheduling 参数，不是新 PDE coefficients 或 navigation defaults。
+- 每个 microstep 先读取上一轮 field，再统一 commit。Max 保持 outward rounding 和严格 full-domain certificate；min 停止前检查 full-domain residual，audit 未通过时在原 total budget 内重新激活。
+
+### 同一个 batch 多更新几步
+
+一个 batch 做 $K$ 个 microsteps 时，先将 next-step active set 沿 reverse dependencies 再扩展 $K-1$ 层，然后在这个固定的 enlarged set 上逐轮 Jacobi 更新。Batch 结束前，外部节点不会收到新的 dependency change；最后一轮的 changed nodes 形成下一 batch 的 seeds。这保留原 numerical sequence；与冻结邻居后单独反复更新节点不同。
+
+Halo 包括 heading 和 speed，不仅是 XY。Batching 减少 queue 重建，但会增加 PDE evaluations，也可能触发 dense fallback；$K$ 越大并不一定越快。它不增加 CFL timestep，也不会凭空增加 control period 内可用的 wall time。Kernel tests 对照 $K=1,2,4,8$ 的迭代前缀、periodic/state boundaries、budget failure 和完整 max/min 结果。
+
+最初优化版 Burger A09/A15 pilot 与 full max/min 逐元素相等。两个 stage 都用 0.5 dense threshold 时，整体约快 1.26–1.37×，但 sparse min 单独反而更慢；单独把 min threshold 改为 0.1 后，其耗时接近 full sweep。以上是机器同时有其他计算时的探索性测量，不是 real-time latency guarantee。完整 32-case run 使用 max/min thresholds 0.5/0.1、`batch_sweeps=1`；未完成 cases 不算通过。
+
+当前结果、命令及 scheduling equivalence 与 fixed-point convergence 的区别见 [A1 execution validation](04_experiment_a1.md#sparse-validation)。
+
+Pilot 原始记录：[Burger A09](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A09.json) · [Burger A15](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A15.json) · [min-stage density control](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/density_pilot.json)。

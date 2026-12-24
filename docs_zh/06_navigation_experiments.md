@@ -1,8 +1,8 @@
-# 06 Navigation experiments：A2 与通用导航 B
+# 06 A2：General online navigation 与历史实验
 
 更新：2026-12-24。
 
-**A1 与 navigation 回答不同问题。** [当前 A1](04_experiment_a1.md) 验证 frozen detection + complete max/min 在 matched discrete problem 上的一致性；A2 验证 field 何时可用、filter 如何改变实际 control；B 用大量 feasible pairs 验证 general navigation。现有 A2/B runner 尚未部署 certified max stage，下面明确保留为历史 baseline。
+**当前 A2 是 general online navigation tests。** 先完成 [A1 核心验证 → A1.1 detection → A1.2 online 部署](08_roadmap.md#experiment-stages)，再冻结新 A2。下面的旧 targeted A2 和 B 结果作为 legacy evidence 保留；现有 runners 尚未接入完整 certified max/min online baseline，不能把旧成绩重新标成新 A2。
 
 ## 1. Methods 与 paired settings
 
@@ -28,7 +28,7 @@ A manifest 使用 seed 46，每 dynamics 16 cases：12 个 L-shaped scenes，加
 
 原 A2 为 2 dynamics × 16 cases × 3 controllers × 3 methods = **288 episodes**。MPPI 256 samples、30 × 0.1-s horizon、noise scale 0.6、temperature 0.05、shifted plans；sensor range 0.8 / 2 m，control period 0.2 / 0.1 s，goal radius 0.1 / 0.2 m，zero range noise，timeout 100 s。HJ-CBF 使用 gamma 0.2、zero extra margin 和有限 candidate controls。以 manifest / archived report 为准，不从当前 CLI default 推断。
 
-历史 A2 显式使用 unknown occupied、inward placement、1.5-cell fitting、short-face support、primitive extension，以及 M5 window extension。新的 runtime/default A1 使用 free；旧 A2 没有按此 policy change 重跑或重新标注。
+历史 A2 显式使用 unknown occupied、inward placement、1.5-cell fitting、short-face support、primitive extension，以及 M5 window extension。新的 runtime defaults 和 detection follow-up 使用 free；旧 A2 没有按此 policy change 重跑或重新标注。
 
 ## 3. 历史 A2 outcomes
 
@@ -53,9 +53,9 @@ L cases 中 821 次 Burger solves 的 modeled median / p95 service 为 0.388 / 0
 
 [Timing investigation](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/43_experiment_a_timing.md) 保留 sync controls 与实际 paced background-worker pilots；[原 A2 chapter](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/42_experiment_a.md) 保留完整 substep infeasibility counts 和旧命令；[旧总报告](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/project_progress_report.md) 保留 Burger sustained-turn counterfactuals。Ground-truth hindsight controls 是诊断，不是可部署 controller。
 
-## 4. B 的设计与已有证据
+## 4. 新 A2 的设计与 legacy B 证据
 
-计划中的统一 B 为 **每 dynamics 120 feasible initial-goal pairs、3 maps**。固定 manifest、完整 states、XY goals、独立 seeds、configuration、primitive hashes、code version、publication mode。覆盖简单/困难 geometry、velocity/heading strata、occlusion、gaps；不按某个 method 成功与否筛选 evaluation pairs。
+计划中的新 A2 为 **每 dynamics 120 feasible initial-goal pairs、3 maps**。固定 manifest、完整 states、XY goals、独立 seeds、configuration、primitive hashes、code version、publication mode。覆盖简单/困难 geometry、velocity/heading strata、occlusion、gaps；不按某个 method 成功与否筛选 evaluation pairs。
 
 已有 seed-43 pilot 的 success / collision / timeout：
 
@@ -125,10 +125,10 @@ $PY -m benchmarks.run --robot qbot_forward --common-study \
   --workers 2 --out outputs/navigation_review/forward_replication
 ```
 
-这些命令运行 **当前实现下的既有 protocol**；solver 改过后，不保证与旧结果 bit-identical。检查 source/configuration hashes，使用 fresh folders。历史 studies 显式 `unknown=occupied`，另一条 single-run CLI 的 free default 不会改变其 manifest。新 B 发布前应冻结并记录新的 online solver/policy configuration，不覆盖历史 YAML / JSON。
+这些命令运行 **当前实现下的既有 protocol**；solver 改过后，不保证与旧结果 bit-identical。检查 source/configuration hashes，使用 fresh folders。历史 studies 显式 `unknown=occupied`，另一条 single-run CLI 的 free default 不会改变其 manifest。新 A2 发布前应冻结并记录新的 online solver/policy configuration，不覆盖历史 YAML / JSON。
 
 A1 用 [04](04_experiment_a1.md#reproduction)，detection demos 用 [02](02_online_detection.md)，单次 simulation / ROS2 用 [deployment](07_reproduction_and_deployment.md)。Primary records 位于 [experiment_a](../nav_core/benchmarks/results/experiment_a)。只 resume compatible checkpoints，failures 与 pending 分开。
 
 ## 7. 剩余 deployment 顺序
 
-先验证 sparse execution、window/boundary compatibility 对 complete A1 的一致性，再验证 geometry revision/cache 和 publication timing。重跑典型 A2 pairs 后，冻结新 B matrix。历史 100-s timeout 保持显式；相对 feasible reference path 讨论完成时间，不能只给失败的 M5 延时。Gazebo 遵循冻结后的 protocol；simulator records 不代表 hardware readiness。
+先定位 detection / rectangle coverage，再验证 sparse execution、window/boundary compatibility 对 complete A1 的一致性，再验证 geometry revision/cache 和 publication timing。在 A1.2 中重跑典型 legacy A2 pairs 作为部署诊断，走通后冻结新 A2 general-navigation matrix。历史 100-s timeout 保持显式；相对 feasible reference path 讨论完成时间，不能只给失败的 M5 延时。Gazebo 遵循冻结后的 protocol；simulator records 不代表 hardware readiness。

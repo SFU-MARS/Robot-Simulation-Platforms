@@ -2,7 +2,7 @@
 
 更新：2026-12-24。
 
-机器人从 unknown map 开始，将累积 scan evidence 转成 fitted C-space faces，再放置 inward rectangles 复用 cached primitive。Detection 不重建未观测的 physical obstacles。当前 runtime 和 frozen-detection A1 的 **unknown 默认 free**；历史 occupied-policy 结果另外归档。
+机器人从 unknown map 开始，将累积 scan evidence 转成 fitted C-space faces，再放置 inward rectangles 复用 cached primitive。Detection 不重建未观测的 physical obstacles。当前 runtime 和 detection follow-up 的 **unknown 默认 free**；历史 occupied-policy 结果另外归档。
 
 ## 1. 术语与 data flow
 
@@ -86,12 +86,27 @@ Detector corners 连接同一 contour 的相邻 faces；local-update candidates 
 ## 6. 如何评估准确性
 
 - **Geometry diagnostics**：比较 observed contour samples、fitted faces、真实 C-space boundary 与 placed rectangles，分别统计 under-coverage、excess coverage、人工封闭通道。
-- **Frozen A1**：一次 initial scan 后冻结 geometry，再比较 solver。32 次 scan/geometry replays 和 independent cached-query checks 已保留，但 solver pass count 不是 detection-coverage theorem。
+- **Detection follow-up**：一次 initial scan 后冻结 geometry，再比较 solver。32 次 scan/geometry replays 和 independent cached-query checks 已保留，但 solver pass count 不是 detection-coverage theorem。
 - **Navigation diagnostics**：跨 map/window revisions 固定 robot state，区分 perception jump 和 query-window switch，再看实际 command / trajectory。
 
 ![曲线边界与 fitted faces](figures/detect_curve_zoom.png)
 
 历史 curved-obstacle 实验产生多个 tangent-like segments；有限 noisy polygons/curves 不能证明任意位置的 coverage。后续 coverage benchmark 需要分别定义 visibility、masks、robot footprint、几何 coverage/distance criteria 和 endpoint/corner 处理。Physical-reference 数值误差另见 [audit](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/45_a1_reference_audit.md)。
+
+
+<a id="coverage-plan"></a>
+### A1.1：分离 detection 与 rectangle representation 的 coverage
+
+主 [A1](04_experiment_a1.md#pipeline) 不使用 detection，已在固定 represented rectangles 上完成 32/32 strict numerical validations。加入 detection 的测试证明了另一个问题：Burger A01/A09 存在同一 state 对 physical obstacles 必然碰撞、对 represented rectangles 却存在安全轨迹的反例。因此不能只增加 PDE iterations，也不能仅凭 orange boundary 看起来贴合就认为 target containment 成立。[独立反例与图](04_experiment_a1.md#gap-certificates)。
+
+下一步保留 actual cached V₀ 和 max/min solver，先做以下单因素检查；这是待执行计划，不是已完成的修复。
+
+1. **固定两个反例。** 保存 scan、pose、occupancy、原始 contour samples、fitted segments、offset faces、placed rectangles 及每步参数；全程保持同一 physical state。
+2. **逐层定位 coverage loss。** 比较 ideal faces 与 detected faces，再分开检查 footprint offset、端点连接、simplification、inward thickness 和 rectangle union。先确定是未观测到、拟合漏掉，还是 face-to-rectangle representation 留洞，不能统称 LiDAR 错误。
+3. **定义可主张的覆盖范围。** Unknown=free 不表示 unseen obstacles 不存在。Observed robot-center mask 也不意味着整个 footprint 或未来轨迹都可见。用明确的 observed geometry/visibility scope 统计 under-coverage、excess coverage 和 corridor connectivity；不要求单次 scan 重建整张 physical map。
+4. **再验证 BRT 与 navigation。** 几何修改后重新冻结 target，重新执行 strict matched-geometry A1 流程，并单独复查 physical witnesses，随后扩大到 32 cases。几何保守性、同离散问题的 solver convergence 和 continuous safety 是三个不同检查。
+
+若在同一 dynamics/horizon 及相容的边界语义下，represented **collision set** 包含 physical collision set，则连续 avoidance BRT 具有相应的集合包含关系；仅覆盖几条 boundary segments 不足以推出这个前提。离散 value ordering 还要求相容 terminal encoding、grid、operator 和 boundary，不能仅由几何包含直接宣称。
 
 ## 7. 复现与相关证据
 

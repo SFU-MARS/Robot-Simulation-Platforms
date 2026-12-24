@@ -32,6 +32,8 @@ $$
 
 Avoidance 使用 BRT，考虑 horizon 内任何时刻的碰撞；只看终点的 BRS 不表达同一目标，见 [BRT recursion](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/12_local_update_brt.md)。
 
+术语约定：`length reuse` = **对应长度的 value shift + placement 坐标转换**。
+
 <a id="placement"></a>
 ## 2. Pose、单位与 inward placement
 
@@ -94,7 +96,7 @@ $$
 - 在指定相容构造下，同-grid single-rectangle length-shift controls 达到 floating-point precision。
 - Actual ODP-cache replay 和 speed-boundary controls 隔离了实现层差异；constrained speed treatment 不是换一个 interpolator。
 - Raw reused union 不一定满足 $J_h\leq U$。Max certificate 在其 comparison assumptions 下建立 corrected initializer，然后做 complete min updates。
-- 当前 frozen-detection A1 全程保留 actual $V_0$，不换成新求解的 single-face fields，见 [A1](04_experiment_a1.md)。
+- 主 A1 和独立 detection follow-up 全程保留 actual $V_0$，不换成新求解的 single-face fields，见 [A1](04_experiment_a1.md)。
 
 <a id="evidence"></a>
 ## 6. 证据与复现

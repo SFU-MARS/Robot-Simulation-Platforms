@@ -1,0 +1,242 @@
+{
+  "id": "qbot_forward_A08",
+  "shape": [
+    99,
+    99,
+    11,
+    30
+  ],
+  "initializer": {
+    "raw_sha256": "d9dfd3087c57585bffe44ded08fe6a97b1ac18bdccb452d0165246f1be54959d",
+    "U_sha256": "5a9175305e7af8fc6174ea7159af65265efc5ddb6cd19af849d2f20c716b46f2",
+    "ell_sha256": "397183737cb3149c8e9290ff68875a18812590dd365df753565185a7ed70dac2"
+  },
+  "archived_strict_passed": true,
+  "archived_min_sweeps": 5082,
+  "settings": {
+    "tol": 1e-11,
+    "min_budget": 30000,
+    "max_budget": 30000,
+    "batches": [
+      1
+    ],
+    "dense_fraction": 0.5,
+    "min_dense_fraction": 0.1,
+    "unknown": "free",
+    "workers": 4
+  },
+  "source": {
+    "code": {
+      "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a_sparse_update.py": "40ffca95e4a91a76018b5e4ca9b222288efd0466ada94a48d08c5acf8077fb60",
+      "benchmarks/a_v0_reuse.py": "aea3379606e1c0f0fa51dc167d101934a68e3d63b11c8242fac9748ab8301f14",
+      "benchmarks/a1_gallery.py": "551bdc70344fa3bdfcb355cd419e9a1b13cccc1b8769214c3c76320dca58ccab",
+      "benchmarks/a_scenarios.py": "b28c20057176d6796a2405b8ff8d02fd9ff80f19d3b71f638a038f4f4bf61e71",
+      "benchmarks/run.py": "5f8461ce193809f017e7d5ca65c69a7d0d58497508982a6968ab6ec9c5db96aa",
+      "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/scenarios/experiment_a.json": "e2019d028de70252ca23b0799fb602966014262871bc1ba01a652bb8401c3fc8",
+      "../fast-brt/fast_brt/sparse_update.py": "eaa65350a985735abdab31fb2b3af471d2cf51da687cb94be56f51f58ad0f194",
+      "../fast-brt/fast_brt/theory_reference.py": "91bee53597fbba0185f6df8fc76ab77393436dbdacac38751c568d2ce4e8c582",
+      "../fast-brt/fast_brt/initializer_certificate.py": "9a0be688a6d17fabdc06ce41ccbb5a4d8021cf4e3b29ca1c428bd616c53d332f",
+      "../fast-brt/fast_brt/upper_envelope.py": "ed35b78352869d70a8eb3cc0fff4a13976971ada07ce4025a5d0e9d54fea22d2",
+      "../fast-brt/fast_brt/query.py": "541c697d440a7be03e58fc4f7abb1b3fbfa00e215ae34b368f36ce9ccd1f8b40",
+      "../fast-brt/fast_brt/corner.py": "5defae82ae3bbfdd82598f79667b0b82e9c8e9f63517cd09b98de4fcce32f9e7",
+      "../fast-brt/fast_brt/corner_numba.py": "c56a4b3755efc2c6bc927befb179d06046a50a18e3f315091a52ac35a7789fd6",
+      "nav_core/safety/scene.py": "212b07e40efa5c80da08b0ae0130bc166dcb81e053a3a1aba661e21cf9d817f8",
+      "nav_core/mapping/occupancy.py": "125a0dbb2b82e9b5b2b236c5d4a2d329f7b0c7dea643e06512c12f11a836c34b",
+      "nav_core/mapping/obstacles.py": "6f3e7522b4245983805b9ef0a93a94e1f0d54b04d48a96626bc91fecb742d0d4"
+    },
+    "assets": {
+      "burger": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+      "qbot_forward": "6b534604ad63a957c468f84e3736562fb943c628185512ed87cc4cf1099a89c5"
+    }
+  },
+  "full": {
+    "id": "qbot_forward_A08",
+    "identity": {
+      "settings": {
+        "tol": 1e-11,
+        "min_budget": 30000,
+        "max_budget": 30000,
+        "batches": [
+          1
+        ],
+        "dense_fraction": 0.5,
+        "min_dense_fraction": 0.1,
+        "unknown": "free",
+        "workers": 4
+      },
+      "source": {
+        "code": {
+          "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a_sparse_update.py": "40ffca95e4a91a76018b5e4ca9b222288efd0466ada94a48d08c5acf8077fb60",
+          "benchmarks/a_v0_reuse.py": "aea3379606e1c0f0fa51dc167d101934a68e3d63b11c8242fac9748ab8301f14",
+          "benchmarks/a1_gallery.py": "551bdc70344fa3bdfcb355cd419e9a1b13cccc1b8769214c3c76320dca58ccab",
+          "benchmarks/a_scenarios.py": "b28c20057176d6796a2405b8ff8d02fd9ff80f19d3b71f638a038f4f4bf61e71",
+          "benchmarks/run.py": "5f8461ce193809f017e7d5ca65c69a7d0d58497508982a6968ab6ec9c5db96aa",
+          "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/scenarios/experiment_a.json": "e2019d028de70252ca23b0799fb602966014262871bc1ba01a652bb8401c3fc8",
+          "../fast-brt/fast_brt/sparse_update.py": "eaa65350a985735abdab31fb2b3af471d2cf51da687cb94be56f51f58ad0f194",
+          "../fast-brt/fast_brt/theory_reference.py": "91bee53597fbba0185f6df8fc76ab77393436dbdacac38751c568d2ce4e8c582",
+          "../fast-brt/fast_brt/initializer_certificate.py": "9a0be688a6d17fabdc06ce41ccbb5a4d8021cf4e3b29ca1c428bd616c53d332f",
+          "../fast-brt/fast_brt/upper_envelope.py": "ed35b78352869d70a8eb3cc0fff4a13976971ada07ce4025a5d0e9d54fea22d2",
+          "../fast-brt/fast_brt/query.py": "541c697d440a7be03e58fc4f7abb1b3fbfa00e215ae34b368f36ce9ccd1f8b40",
+          "../fast-brt/fast_brt/corner.py": "5defae82ae3bbfdd82598f79667b0b82e9c8e9f63517cd09b98de4fcce32f9e7",
+          "../fast-brt/fast_brt/corner_numba.py": "c56a4b3755efc2c6bc927befb179d06046a50a18e3f315091a52ac35a7789fd6",
+          "nav_core/safety/scene.py": "212b07e40efa5c80da08b0ae0130bc166dcb81e053a3a1aba661e21cf9d817f8",
+          "nav_core/mapping/occupancy.py": "125a0dbb2b82e9b5b2b236c5d4a2d329f7b0c7dea643e06512c12f11a836c34b",
+          "nav_core/mapping/obstacles.py": "6f3e7522b4245983805b9ef0a93a94e1f0d54b04d48a96626bc91fecb742d0d4"
+        },
+        "assets": {
+          "burger": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+          "qbot_forward": "6b534604ad63a957c468f84e3736562fb943c628185512ed87cc4cf1099a89c5"
+        }
+      },
+      "initializer": {
+        "raw_sha256": "d9dfd3087c57585bffe44ded08fe6a97b1ac18bdccb452d0165246f1be54959d",
+        "U_sha256": "5a9175305e7af8fc6174ea7159af65265efc5ddb6cd19af849d2f20c716b46f2",
+        "ell_sha256": "397183737cb3149c8e9290ff68875a18812590dd365df753565185a7ed70dac2"
+      },
+      "baseline_sha256": "9129ad4e520554e0682f86f6c8ee381af1d9b7370e2c00fee1317fee56ac9a15"
+    },
+    "max": {
+      "certified": true,
+      "positive_residual": 0.0,
+      "violating_nodes": 0,
+      "sweeps": 687,
+      "seconds": 72.51610300003085,
+      "evaluations": 2133114390
+    },
+    "min": {
+      "sweeps": 5082,
+      "evaluations": 15779457540,
+      "seconds": 189.15069037501235,
+      "residual_down": 9.846790050005438e-12,
+      "residual_F": 9.846790050005438e-12,
+      "residual_per_dt": 7.269437382342539e-10,
+      "converged": true,
+      "max_proposed_increase": 5.329070518200751e-15,
+      "minimum": -0.9772209815851282,
+      "maximum": 8.891690860050174
+    },
+    "B_sha256": "109e6d3e4daf7c09527e577002d95f78eaabcd1e3806a7d73b105397e7e70f36",
+    "W_sha256": "eef3a28cdb53ef7d86e8a59d5e205d0828cebdda0fde3a0051fc68399bd94c15"
+  },
+  "variants": {
+    "1": {
+      "id": "qbot_forward_A08",
+      "identity": {
+        "settings": {
+          "tol": 1e-11,
+          "min_budget": 30000,
+          "max_budget": 30000,
+          "batches": [
+            1
+          ],
+          "dense_fraction": 0.5,
+          "min_dense_fraction": 0.1,
+          "unknown": "free",
+          "workers": 4
+        },
+        "source": {
+          "code": {
+            "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a_sparse_update.py": "40ffca95e4a91a76018b5e4ca9b222288efd0466ada94a48d08c5acf8077fb60",
+            "benchmarks/a_v0_reuse.py": "aea3379606e1c0f0fa51dc167d101934a68e3d63b11c8242fac9748ab8301f14",
+            "benchmarks/a1_gallery.py": "551bdc70344fa3bdfcb355cd419e9a1b13cccc1b8769214c3c76320dca58ccab",
+            "benchmarks/a_scenarios.py": "b28c20057176d6796a2405b8ff8d02fd9ff80f19d3b71f638a038f4f4bf61e71",
+            "benchmarks/run.py": "5f8461ce193809f017e7d5ca65c69a7d0d58497508982a6968ab6ec9c5db96aa",
+            "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/scenarios/experiment_a.json": "e2019d028de70252ca23b0799fb602966014262871bc1ba01a652bb8401c3fc8",
+            "../fast-brt/fast_brt/sparse_update.py": "eaa65350a985735abdab31fb2b3af471d2cf51da687cb94be56f51f58ad0f194",
+            "../fast-brt/fast_brt/theory_reference.py": "91bee53597fbba0185f6df8fc76ab77393436dbdacac38751c568d2ce4e8c582",
+            "../fast-brt/fast_brt/initializer_certificate.py": "9a0be688a6d17fabdc06ce41ccbb5a4d8021cf4e3b29ca1c428bd616c53d332f",
+            "../fast-brt/fast_brt/upper_envelope.py": "ed35b78352869d70a8eb3cc0fff4a13976971ada07ce4025a5d0e9d54fea22d2",
+            "../fast-brt/fast_brt/query.py": "541c697d440a7be03e58fc4f7abb1b3fbfa00e215ae34b368f36ce9ccd1f8b40",
+            "../fast-brt/fast_brt/corner.py": "5defae82ae3bbfdd82598f79667b0b82e9c8e9f63517cd09b98de4fcce32f9e7",
+            "../fast-brt/fast_brt/corner_numba.py": "c56a4b3755efc2c6bc927befb179d06046a50a18e3f315091a52ac35a7789fd6",
+            "nav_core/safety/scene.py": "212b07e40efa5c80da08b0ae0130bc166dcb81e053a3a1aba661e21cf9d817f8",
+            "nav_core/mapping/occupancy.py": "125a0dbb2b82e9b5b2b236c5d4a2d329f7b0c7dea643e06512c12f11a836c34b",
+            "nav_core/mapping/obstacles.py": "6f3e7522b4245983805b9ef0a93a94e1f0d54b04d48a96626bc91fecb742d0d4"
+          },
+          "assets": {
+            "burger": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+            "qbot_forward": "6b534604ad63a957c468f84e3736562fb943c628185512ed87cc4cf1099a89c5"
+          }
+        },
+        "initializer": {
+          "raw_sha256": "d9dfd3087c57585bffe44ded08fe6a97b1ac18bdccb452d0165246f1be54959d",
+          "U_sha256": "5a9175305e7af8fc6174ea7159af65265efc5ddb6cd19af849d2f20c716b46f2",
+          "ell_sha256": "397183737cb3149c8e9290ff68875a18812590dd365df753565185a7ed70dac2"
+        },
+        "baseline_sha256": "9129ad4e520554e0682f86f6c8ee381af1d9b7370e2c00fee1317fee56ac9a15"
+      },
+      "batch_sweeps": 1,
+      "max": {
+        "phase": "max",
+        "sweeps": 687,
+        "evaluations": 446420302,
+        "dense_sweeps": 2,
+        "batches": 687,
+        "batch_sweeps": 1,
+        "dense_fraction": 0.5,
+        "full_audit_reactivations": 0,
+        "setup_seconds": 0.021305707981809974,
+        "kernel_seconds": 25.933885304490104,
+        "queue_seconds": 17.558543340768665,
+        "audit_seconds": 0.1049885000102222,
+        "seconds": 43.623283875058405,
+        "converged": true,
+        "mean_evaluated_fraction": 0.20928099500561712,
+        "minimum": -0.9772209815851282,
+        "maximum": 8.891690860050174,
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0
+      },
+      "min": {
+        "phase": "min",
+        "sweeps": 5082,
+        "evaluations": 4450237975,
+        "dense_sweeps": 1158,
+        "batches": 5082,
+        "batch_sweeps": 1,
+        "dense_fraction": 0.1,
+        "full_audit_reactivations": 0,
+        "setup_seconds": 0.009217125014401972,
+        "kernel_seconds": 69.40914445079397,
+        "queue_seconds": 39.37531669740565,
+        "audit_seconds": 0.09920754097402096,
+        "seconds": 108.91828537499532,
+        "converged": true,
+        "mean_evaluated_fraction": 0.282027310743662,
+        "minimum": -0.9772209815851282,
+        "maximum": 8.891690860050174,
+        "residual_down": 9.846790050005438e-12,
+        "residual_F": 9.846790050005438e-12,
+        "residual_per_dt": 7.269437382342539e-10
+      },
+      "max_comparison": {
+        "bitwise_equal": true,
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "miss": 0,
+        "extra": 0,
+        "samples": 3104970
+      },
+      "min_comparison": {
+        "bitwise_equal": true,
+        "max_abs": 0.0,
+        "mean_abs": 0.0,
+        "miss": 0,
+        "extra": 0,
+        "samples": 3104970
+      },
+      "passed": true,
+      "max_speedup": 1.662325633432927,
+      "min_speedup": 1.7366293430325723,
+      "full_max_sparse_min_speedup": 1.4422116761800199,
+      "sparse_max_sparse_min_speedup": 1.7153802380655072,
+      "max_work_ratio": 0.20928099500561712,
+      "min_work_ratio": 0.282027310743662
+    }
+  },
+  "passed": true,
+  "jit_warmup_seconds": 0.001048667007125914,
+  "seconds": 415.1633180830395,
+  "scope": "Scheduling equivalence to matched full max/min, not a new claim of fixed-point or physical accuracy. Timings exclude JIT warmup; report concurrent worker count."
+}

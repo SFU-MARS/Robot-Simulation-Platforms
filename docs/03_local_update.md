@@ -29,7 +29,7 @@ Read [A1 protocol and results](04_experiment_a1.md) for evidence, [candidate cor
 | $W^k$ | Joint descending iterate starting from $B$ |
 | $J_h$ | Stationary limit of the same discrete problem from $\ell$ |
 
-$J_h$ refers to a specific grid, operator, terminal and boundary, not an analytical physical-obstacle BRT. In A1, the represented geometry comes from one frozen scan. Changing geometry or boundary changes the problem and therefore its $J_h$.
+$J_h$ refers to a specific grid, operator, terminal and boundary, not an analytical physical-obstacle BRT. Primary A1 freezes ideal-face placed rectangles; the separate detection follow-up freezes rectangles from one scan. Changing geometry or boundary changes the problem and therefore its $J_h$.
 
 Two errors can coexist. Joint avoidance may require incompatible single-face controls, making the minimum optimistic near a leaking corner. Separately, discretization/transfer/boundary mismatch can put cached values below $J_h$. Downward-only updates cannot raise those underestimated values. A positive $U_{\rm raw}$ is not itself a defect; the necessary ordering is $J_h\leq U_c\leq\ell$, not $U_c\leq0$.
 
@@ -180,7 +180,7 @@ $$
 
 The current online closure checks the downward residual $r_-$ using the solve's fixed operator/bounds. Queue exhaustion triggers a full scan; violations reactivate nodes within one total sweep budget. The historical first pass is retained, while default closure commits only above-threshold changes so every closure write triggers dependent checks. `converged=True` describes that downward tolerance on unfrozen nodes, not $r_+=0$ or the max certificate.
 
-A small residual is not a value-error bound without further comparison/rate information. A1 records full $F$ residuals, upper/lower reference brackets, value differences and sign counts independently. The practical $10^{-3}$ criterion there does not relax the strict max certificate.
+A small residual is not a value-error bound without further comparison/rate information. A1 records full $F$ residuals, upper/lower reference brackets, value differences and sign counts independently. The detection follow-up's practical $10^{-3}$ criterion does not relax the strict max certificate.
 
 <a id="time-indexed"></a>
 ## 6. Why the method differs from Chong's time-indexed update
@@ -236,4 +236,29 @@ PYTHONPATH=fast-brt NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
   fast-brt/tests/test_reactivation.py fast-brt/tests/test_speed_boundary.py
 ```
 
-Next restore sparse execution, window boundaries/coverage, geometry revisions and asynchronous publication one factor at a time against the complete-grid A1 baseline. Keep `epsilon=adaptive` as a research idea, not a substitute for these conditions. Historical primitive/grid controls and the cold-envelope alternative remain in the [A1 investigation in Git history](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/49_theory_first_a1.md).
+First resolve the independently demonstrated detection/rectangle geometry-coverage gaps; then restore sparse execution, window boundaries/coverage, geometry revisions and asynchronous publication one factor at a time against the complete-grid A1 baseline. Keep `epsilon=adaptive` as a research idea, not a substitute for these conditions. Historical primitive/grid controls and the cold-envelope alternative remain in the [A1 investigation in Git history](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/49_theory_first_a1.md).
+
+<a id="sparse-execution"></a>
+## 9. A1.2: restoring online computation with sparse and batched execution
+
+The opt-in [sparse backend](../fast-brt/fast_brt/sparse_update.py) runs the same frozen-domain A1 operators. It is not yet wired into `SceneFilter`, and introduces no spatial window, geometry revision, publication deadline or controller change. Actual cached $V_0$, terminal cap, prescribed XY boundary, constrained speed stencil and global CFL remain unchanged.
+
+The first comparison separates full max + sparse min from sparse max + sparse min. If the two max stages produce identical certified $B$, one descending run validates both compositions. Full sweeps remain the baseline. `batch_sweeps` counts ordinary Jacobi microsteps; the total budget still counts those microsteps, not batches.
+
+- A compact index list replaces scanning every grid node to find active nodes.
+- Every committed change, including changes below the stopping tolerance, activates its reverse stencil dependencies. There is no positive activation threshold. XY edges follow reverse advection, theta wraps, and speed endpoints retain constrained neighbors.
+- A generation-stamped membership array deduplicates queue insertions without clearing a full mask every sweep.
+- Dense fallback avoids constructing large lists. The exploratory max/min thresholds are 0.5/0.1 of interior states; the lower min threshold was selected after the Burger pilot showed queue overhead could exceed saved stencil work. These are scheduling parameters, not new PDE coefficients or navigation defaults.
+- Every microstep reads the previous field before committing changes. Max proposals retain outward rounding and the strict full-domain certificate. Min stopping retains a full-domain residual check; a failed audit reactivates computation within the original total budget.
+
+### Several updates per batch
+
+For a batch of $K$ microsteps, expand the next-step active set by another $K-1$ reverse-dependency layers before execution. Evaluate that fixed enlarged set with Jacobi reads/commits at each microstep. No node outside it can acquire a new dependency change before the batch ends. The final microstep's changed nodes seed the next batch. This preserves the original numerical sequence, unlike repeatedly updating isolated nodes against frozen neighbors.
+
+The halo includes heading and speed, not only XY. Batching reduces queue rebuilds but may increase PDE evaluations or trigger dense fallback; larger $K$ is not automatically faster. It neither increases the CFL timestep nor grants more wall time within a control period. Kernel tests compare prefixes for $K=1,2,4,8$, periodic/state-boundary propagation, capped failures and complete certification/descent.
+
+Initial optimized Burger A09/A15 pilots were elementwise identical to full max/min. With the same 0.5 dense threshold for both stages, total speedups were about 1.26–1.37×; sparse min alone was slower. A separate 0.1 min-threshold pilot brought min time close to full-sweep time. These are exploratory measurements under concurrent machine load, not real-time latency guarantees. The 32-case run uses max/min thresholds 0.5/0.1 and `batch_sweeps=1`; unfinished cases are not passes.
+
+See [A1 execution validation](04_experiment_a1.md#sparse-validation) for current results, commands and the distinction between scheduling equivalence and fixed-point convergence.
+
+Raw pilot records: [Burger A09](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A09.json) · [Burger A15](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A15.json) · [min-stage density control](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/density_pilot.json)。

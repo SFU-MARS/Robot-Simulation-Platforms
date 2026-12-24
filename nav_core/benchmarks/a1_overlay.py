@@ -15,6 +15,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+from matplotlib.colors import ListedColormap, BoundaryNorm
 from matplotlib.patches import Circle, Patch, Polygon, Rectangle
 import numpy as np
 from numba import set_num_threads
@@ -193,7 +194,10 @@ def render(path,dest,paper=False):
     for ax,field,title in zip(axs[1],fields,('C  Primitive-union BRT','D  Local-update BRT')):
         setup(ax,title,limits)
         classes=(ref<=0).astype(int)+2*(field<=0).astype(int)
-        ax.contourf(xs,ys,classes,levels=[-.5,.5,1.5,2.5,3.5],colors=FILLS,zorder=0)
+        # Class IDs are categorical: interpolation can create false blue bands
+        # between class 0 and class 2. Keep the historical <= 0 convention here.
+        ax.pcolormesh(xs,ys,classes,cmap=ListedColormap(FILLS),
+                      norm=BoundaryNorm([-.5,.5,1.5,2.5,3.5],4),shading='nearest',zorder=0)
         physical(ax);observed(ax)
         if field.min()<0<field.max():
             ax.contour(xs,ys,field,levels=[0],colors=[METHOD],linewidths=2.,zorder=8)

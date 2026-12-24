@@ -26,7 +26,7 @@ If activation fails, inspect `conda info --envs` and the absolute path. A fresh 
 |---|---|
 | Primitive metadata, length/pose reuse | [Primitive](01_primitive.md) |
 | LiDAR detection demos | [Detection](02_online_detection.md) |
-| Frozen-scan A1, max certificate, complete min update | [A1 protocol and reproduction](04_experiment_a1.md) |
+| Ideal-geometry A1: cached V₀, max certificate, complete min update | [A1 protocol and reproduction](04_experiment_a1.md) |
 | A2 smoke/full study and B paired runs | [Navigation experiments](06_navigation_experiments.md) |
 | Batch options, older individual studies | [Simulation command reference](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/19_simulation_runs.md) |
 
@@ -79,6 +79,80 @@ python scripts/forward_v0.py --verify
 ```
 
 The installer checks checksum, metadata, grid/dynamics and finite values, and does not overwrite an existing destination. The installed table is `fast-brt/results/v0/v0_dubins_4d_forward_linear_alpha20_low.npz`.
+
+<a id="odp-physical-reference"></a>
+### 1.2 Burger A01/A09: independent ODP physical-reference jobs on mars-14
+
+This is a reference-accuracy control, **not a primitive recomputation or local-operator replacement, and ODP output is not automatically ground truth**. The local machine lacks ODP/HeteroCL. Geometry/units, Python 3.8 syntax, old/new Grid adapters and export/resume/checksum logic were tested; actual HeteroCL execution still requires remote preflight.
+
+The frozen [job manifest](../nav_core/benchmarks/odp_reference_job.json) contains full physical boxes including room walls, robot radius, dynamics, safe-circle witnesses and every job setting. The primary target is `(min_box SDF - robot_radius) / length_unit`, without detection or primitives. A separate linear-target control uses frozen detected rectangles.
+
+| Stage | Settings per case | Jobs across both cases |
+|---|---|---:|
+| `pilot` | T=4 s: 1 cm/30 theta/low; 1 cm/30/medium; 1 cm/60/medium; 0.5 cm/60/medium | 8 |
+| `horizon` | 0.5 cm/60/medium at T=2 and 8 s | 4 |
+| `boundary` | 0.5 cm/60/medium, T=4 s, padding increased from 0.85 to 1.05 m | 2 |
+| `geometry` | 0.5 cm/60/medium, T=4 s, frozen detected rectangles with linear encoding | 2 |
+| `all` | All of the above, sequentially | 16 |
+
+- Burger physical dynamics: `v=0.1 m/s`, `|omega|<=1 rad/s`, radius `0.124 m`. Model `v=1`, length unit `0.1 m`, time unit `1 s`; no disturbance, `uMode=max`, BRT `minVWithV0`.
+- Each horizon starts from the original terminal. No evolved field replaces `l0`, and no per-step tolerance is used to claim stationarity.
+- Periodic theta excludes the duplicate endpoint. Record installed ODP Grid/solver signatures, hashes of all ODP Python sources and Git commit when available. Do not upgrade or patch the remote environment.
+- **Boundary differs from the earlier stationary reference:** native ODP nonperiodic XY derivative boundary, with 0.85 m padding beyond the archived A1 domain and a separate 1.05 m control. Padding is a finite-horizon buffer, not a discrete boundary-error proof.
+- Largest computational grid: A09 `601×601×60`, about 83 MiB per float32 field. Multiple solver work arrays coexist, so this is not total RAM. Export the full theta field only on the original A1 XY domain, retaining full-domain metadata; largest exported ROI is `181×181×60`.
+- ODP `medium` uses second-order ENO/TVD-RK and `low` first-order schemes; the installed source/signature and preflight remain authoritative. [ODP solver source](https://github.com/SFU-MARS/optimized_dp/blob/master/odp/solver.py)
+
+**Namespace-package compatibility fix:** mars-14 has `odp.__file__ = None`. The runner now locates sources through `odp.__path__` and the actually loaded `odp.solver`, retaining all namespace portions. No `__init__.py` installation or ODP reinstall is required. The old bundle failed at `Path(None)` before any PDE solve; re-upload the current bundle and extract it in the existing job directory to retry. Use `tail -F` so a not-yet-created log is retried.
+
+**Prepared local bundle:** `nav_core/outputs/a1_odp_reference/a1-odp-job.tar.gz`. It includes the runner, existing Burger dynamics source and frozen manifest; no repo commit/push is required. To regenerate later, use a fresh directory:
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+PYTHONPATH=.:../fast-brt /opt/miniconda3/envs/hj_nav/bin/python \
+  -m benchmarks.a1_odp --bundle outputs/a1_odp_reference_new
+```
+
+**Upload the existing bundle locally:**
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+scp outputs/a1_odp_reference/a1-odp-job.tar.gz mars-14:a1-odp-job-20261224.tar.gz
+ssh mars-14
+```
+
+**Compute remotely using the existing `odp` environment:**
+
+```bash
+conda activate odp
+mkdir -p "$HOME/a1-odp-reference-20261224"
+cd "$HOME/a1-odp-reference-20261224"
+tar -xzf "$HOME/a1-odp-job-20261224.tar.gz"
+bash compute.sh all
+```
+
+The script verifies the bundle, runs low/medium tiny-grid preflight, stops on failure, solves sequentially and saves each job's arrays/metadata/log. It then packages `a1-odp-results.tar.gz` and its `.sha256`. To survive SSH disconnects, replace the last command with `nohup bash compute.sh all > run.log 2>&1 &`, then monitor with `tail -F run.log`; Ctrl-C stops only tail. Alternatively run `bash compute.sh pilot` first, then `bash compute.sh all`. Completed jobs resume only after contract/checksum verification; changed sources/configuration/output cause an explicit error.
+
+**Download, verify and plot locally:**
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+mkdir -p outputs/a1_odp_reference/returned
+scp mars-14:a1-odp-reference-20261224/a1-odp-results.tar.gz \
+    mars-14:a1-odp-reference-20261224/a1-odp-results.tar.gz.sha256 \
+    outputs/a1_odp_reference/returned/
+cd outputs/a1_odp_reference/returned
+shasum -a 256 -c a1-odp-results.tar.gz.sha256
+tar -xzf a1-odp-results.tar.gz
+(cd results && shasum -a 256 -c SHA256SUMS)
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache OPENBLAS_NUM_THREADS=1 \
+  /opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a1_odp \
+  --manifest outputs/a1_odp_reference/manifest.json \
+  --compare outputs/a1_odp_reference/returned/results \
+  --out outputs/a1_odp_reference/comparison
+```
+
+The importer verifies contracts, checksums, shapes and axes. It produces per-case T=4 s scheme/grid figures, false-unsafe counts at proven-safe states, and matched-grid scheme/theta/XY/horizon/domain sensitivities. Existing gallery/solver acceptance remains unchanged. **Finite-horizon ODP is not a direct value-error/pass reference for stationary M5.** Check witnesses and refinement/domain/horizon sensitivity first; zero observed counterexamples is not a global safety certificate.
 
 ## 2. Single-episode smoke commands
 

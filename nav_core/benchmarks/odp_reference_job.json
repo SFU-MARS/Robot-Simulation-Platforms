@@ -1,0 +1,1012 @@
+{
+  "format": "a1_odp_reference_v1",
+  "date": "2026-12-24",
+  "cases": [
+    {
+      "id": "burger_A01",
+      "robot": "burger",
+      "length_unit_m": 0.1,
+      "time_unit_s": 1.0,
+      "robot_radius_m": 0.124,
+      "alpha": 20.0,
+      "dynamics_model": {
+        "v": 1.0,
+        "wMax": 1.0,
+        "uMode": "max",
+        "disturbance": 0.0
+      },
+      "initial_state_physical": [
+        -0.3183446350137476,
+        -0.525426866232437,
+        1.0207006278514958
+      ],
+      "initial_theta_index": 20,
+      "physical_boxes_m": [
+        {
+          "center": [
+            -0.2085209628498895,
+            -0.0471529671488866
+          ],
+          "half": [
+            0.21259855187368742,
+            0.022500000000000003
+          ],
+          "yaw": -2.813761596044
+        },
+        {
+          "center": [
+            0.033282838645121555,
+            -0.21117918200076394
+          ],
+          "half": [
+            0.21259855187368745,
+            0.022500000000000003
+          ],
+          "yaw": -1.5199181816829026
+        },
+        {
+          "center": [
+            -1.4000000000000001,
+            0
+          ],
+          "half": [
+            0.05,
+            1.4500000000000002
+          ],
+          "yaw": 0.0
+        },
+        {
+          "center": [
+            1.4000000000000001,
+            0
+          ],
+          "half": [
+            0.05,
+            1.4500000000000002
+          ],
+          "yaw": 0.0
+        },
+        {
+          "center": [
+            0,
+            -1.4000000000000001
+          ],
+          "half": [
+            1.4500000000000002,
+            0.05
+          ],
+          "yaw": 0.0
+        },
+        {
+          "center": [
+            0,
+            1.4000000000000001
+          ],
+          "half": [
+            1.4500000000000002,
+            0.05
+          ],
+          "yaw": 0.0
+        }
+      ],
+      "detected_rectangles_model": [
+        {
+          "center": [
+            -3.2000000000000015,
+            -12.59379718763496
+          ],
+          "half_length": 1.939999999999999,
+          "half_width": 0.43379718763495895,
+          "beta": 0.0
+        },
+        {
+          "center": [
+            0.9801055652761764,
+            -5.188432732807917
+          ],
+          "half_length": 1.4315065224154613,
+          "half_width": 0.32009458943552976,
+          "beta": -2.677945044588987
+        },
+        {
+          "center": [
+            -0.4932866437978259,
+            -5.101977971160191
+          ],
+          "half_length": 1.0415485919372012,
+          "half_width": 0.2328973453440771,
+          "beta": 2.1112158270654806
+        },
+        {
+          "center": [
+            -0.9971473638819831,
+            -3.1428031522675273
+          ],
+          "half_length": 1.1791856822223379,
+          "half_width": 0.26367393435436126,
+          "beta": 1.5978167759821615
+        },
+        {
+          "center": [
+            -2.3629281185440725,
+            -2.072651961611872
+          ],
+          "half_length": 1.0492338657148286,
+          "half_width": 0.23461582480332424,
+          "beta": -2.8270763640283594
+        },
+        {
+          "center": [
+            -4.2445323012561715,
+            -2.4168026567724312
+          ],
+          "half_length": 0.9542724853927904,
+          "half_width": 0.21338181463959544,
+          "beta": -3.1312947391258175
+        },
+        {
+          "center": [
+            -5.164718924714922,
+            -1.2310096813203801
+          ],
+          "half_length": 1.3753847499596157,
+          "half_width": 0.3075453796126252,
+          "beta": 1.7681918866447783
+        }
+      ],
+      "base_grid": {
+        "lo_model": [
+          -5.354909649225217,
+          -5.90254214436462,
+          -3.141592653589793
+        ],
+        "shape": [
+          85,
+          85,
+          30
+        ],
+        "spacing_model": 0.1
+      },
+      "safe_witnesses": [
+        {
+          "index": [
+            23,
+            28
+          ],
+          "xy_m": [
+            -0.3054909649225217,
+            -0.310254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.01277297085186218,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.00915615001297036,
+          "physical_reference_value": -0.004596469419832921,
+          "independent_circle_to_boxes_clearance_m": 0.012926339431307665
+        },
+        {
+          "index": [
+            24,
+            25
+          ],
+          "xy_m": [
+            -0.29549096492252164,
+            -0.34025421443646203
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.004311596914766951,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.0912697745005584,
+          "physical_reference_value": -0.005150440601137122,
+          "independent_circle_to_boxes_clearance_m": 0.004464965494212492
+        },
+        {
+          "index": [
+            24,
+            26
+          ],
+          "xy_m": [
+            -0.29549096492252164,
+            -0.330254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.0038030349392990876,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.052186311409183006,
+          "physical_reference_value": -0.023083047680906566,
+          "independent_circle_to_boxes_clearance_m": 0.003956403518744656
+        },
+        {
+          "index": [
+            24,
+            27
+          ],
+          "xy_m": [
+            -0.29549096492252164,
+            -0.320254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.003294472963831196,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.008580007312658233,
+          "physical_reference_value": -0.043487812843151646,
+          "independent_circle_to_boxes_clearance_m": 0.003447841543276764
+        },
+        {
+          "index": [
+            29,
+            19
+          ],
+          "xy_m": [
+            -0.24549096492252165,
+            -0.40025421443646203
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.000525314792491135,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.2661296084766988,
+          "physical_reference_value": -0.0013182188923134483,
+          "independent_circle_to_boxes_clearance_m": 0.000678601774745824
+        },
+        {
+          "index": [
+            32,
+            20
+          ],
+          "xy_m": [
+            -0.21549096492252168,
+            -0.390254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.0007087917601332283,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.19264587360030969,
+          "physical_reference_value": -0.029605621372647738,
+          "independent_circle_to_boxes_clearance_m": 0.0008620827495353089
+        },
+        {
+          "index": [
+            33,
+            20
+          ],
+          "xy_m": [
+            -0.20549096492252167,
+            -0.390254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.003928695324152875,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.19755683983848799,
+          "physical_reference_value": -0.007609836988467129,
+          "independent_circle_to_boxes_clearance_m": 0.004081986313554942
+        },
+        {
+          "index": [
+            35,
+            21
+          ],
+          "xy_m": [
+            -0.1854909649225217,
+            -0.380254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.0009010729679861324,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.11225998161948803,
+          "physical_reference_value": -0.054628835882188226,
+          "independent_circle_to_boxes_clearance_m": 0.001054363957388199
+        },
+        {
+          "index": [
+            36,
+            21
+          ],
+          "xy_m": [
+            -0.1754909649225217,
+            -0.380254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.004120976532005793,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.11068680547832509,
+          "physical_reference_value": -0.040975763954762844,
+          "independent_circle_to_boxes_clearance_m": 0.00427426752140786
+        },
+        {
+          "index": [
+            37,
+            21
+          ],
+          "xy_m": [
+            -0.1654909649225217,
+            -0.380254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.007340880096025426,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.09002597037214465,
+          "physical_reference_value": -0.035304603872349245,
+          "independent_circle_to_boxes_clearance_m": 0.007494171085427492
+        },
+        {
+          "index": [
+            38,
+            21
+          ],
+          "xy_m": [
+            -0.15549096492252168,
+            -0.380254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.010560783660045085,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.031058875846843227,
+          "physical_reference_value": -0.04020190482260305,
+          "independent_circle_to_boxes_clearance_m": 0.010714074649447125
+        }
+      ],
+      "source_sha256": {
+        "nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A01.json": "e234f6e84ca170986b1ed11576cf98b8f7a09b02f31b0b0f11a7fd59c9b78a68",
+        "nav_core/benchmarks/results/experiment_a/a1_coverage_controls/burger_A01.json": "1832b763db8bd057b839e963d4bd2eceea4d402b1e8073cd6a822dbc242d6dc4"
+      }
+    },
+    {
+      "id": "burger_A09",
+      "robot": "burger",
+      "length_unit_m": 0.1,
+      "time_unit_s": 1.0,
+      "robot_radius_m": 0.124,
+      "alpha": 20.0,
+      "dynamics_model": {
+        "v": 1.0,
+        "wMax": 1.0,
+        "uMode": "max",
+        "disturbance": 0.0
+      },
+      "initial_state_physical": [
+        0.3376828665546138,
+        0.48344198903271507,
+        -2.344280600559548
+      ],
+      "initial_theta_index": 4,
+      "physical_boxes_m": [
+        {
+          "center": [
+            0.20637089828840807,
+            -0.02589588717480791
+          ],
+          "half": [
+            0.20676869838767872,
+            0.022500000000000003
+          ],
+          "yaw": -0.016439047362008186
+        },
+        {
+          "center": [
+            -0.11883684968250996,
+            0.17069665430368394
+          ],
+          "half": [
+            0.20676869838767872,
+            0.022500000000000003
+          ],
+          "yaw": 2.0705681111560126
+        },
+        {
+          "center": [
+            -1.4000000000000001,
+            0
+          ],
+          "half": [
+            0.05,
+            1.4500000000000002
+          ],
+          "yaw": 0.0
+        },
+        {
+          "center": [
+            1.4000000000000001,
+            0
+          ],
+          "half": [
+            0.05,
+            1.4500000000000002
+          ],
+          "yaw": 0.0
+        },
+        {
+          "center": [
+            0,
+            -1.4000000000000001
+          ],
+          "half": [
+            1.4500000000000002,
+            0.05
+          ],
+          "yaw": 0.0
+        },
+        {
+          "center": [
+            0,
+            1.4000000000000001
+          ],
+          "half": [
+            1.4500000000000002,
+            0.05
+          ],
+          "yaw": 0.0
+        }
+      ],
+      "detected_rectangles_model": [
+        {
+          "center": [
+            -0.6367850627054913,
+            3.256639392733123
+          ],
+          "half_length": 2.2984748927672505,
+          "half_width": 0.4472135954999579,
+          "beta": -1.0545656561831491
+        },
+        {
+          "center": [
+            3.1849520922653807,
+            0.8618605681528733
+          ],
+          "half_length": 2.3371290260348023,
+          "half_width": 0.4472135954999579,
+          "beta": -0.0730405653031195
+        }
+      ],
+      "base_grid": {
+        "lo_model": [
+          -3.757679277599659,
+          -3.2720365758109335,
+          -3.141592653589793
+        ],
+        "shape": [
+          91,
+          91,
+          30
+        ],
+        "spacing_model": 0.1
+      },
+      "safe_witnesses": [
+        {
+          "index": [
+            9,
+            79
+          ],
+          "xy_m": [
+            -0.2857679277599659,
+            0.46279634241890677
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.0004503824444059218,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": false,
+          "method_value": 3.6106850044569083,
+          "physical_reference_value": -0.005368178023641732,
+          "independent_circle_to_boxes_clearance_m": 0.000603748727801251
+        },
+        {
+          "index": [
+            14,
+            82
+          ],
+          "xy_m": [
+            -0.2357679277599659,
+            0.4927963424189068
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.0021609763804946386,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": false,
+          "method_value": 1.0037668815678285,
+          "physical_reference_value": -0.007197880246684975,
+          "independent_circle_to_boxes_clearance_m": 0.002314361429625489
+        },
+        {
+          "index": [
+            16,
+            83
+          ],
+          "xy_m": [
+            -0.2157679277599659,
+            0.5027963424189068
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.0021041732200634206,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": false,
+          "method_value": 0.005149052235318934,
+          "physical_reference_value": -0.0027069313162881668,
+          "independent_circle_to_boxes_clearance_m": 0.0022575081116097406
+        },
+        {
+          "index": [
+            45,
+            64
+          ],
+          "xy_m": [
+            0.07423207224003413,
+            0.3127963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.0240582072078094,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.037678093281500874,
+          "physical_reference_value": -0.002247608040326851,
+          "independent_circle_to_boxes_clearance_m": 0.02421159225694025
+        },
+        {
+          "index": [
+            46,
+            63
+          ],
+          "xy_m": [
+            0.08423207224003418,
+            0.30279634241890674
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.014304333528751288,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.11252732659798922,
+          "physical_reference_value": -0.030887059504068514,
+          "independent_circle_to_boxes_clearance_m": 0.014457646616708009
+        },
+        {
+          "index": [
+            47,
+            62
+          ],
+          "xy_m": [
+            0.09423207224003415,
+            0.2927963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.0044700677792235905,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.1472413114927968,
+          "physical_reference_value": -0.07758342106938425,
+          "independent_circle_to_boxes_clearance_m": 0.004623380867180282
+        },
+        {
+          "index": [
+            48,
+            62
+          ],
+          "xy_m": [
+            0.1042320722400342,
+            0.2927963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.004634450848734367,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.2718483228436327,
+          "physical_reference_value": -0.054609160057263365,
+          "independent_circle_to_boxes_clearance_m": 0.0047877639366910585
+        },
+        {
+          "index": [
+            49,
+            62
+          ],
+          "xy_m": [
+            0.11423207224003416,
+            0.2927963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.004798833918245143,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.36450848735222563,
+          "physical_reference_value": -0.037013408280596335,
+          "independent_circle_to_boxes_clearance_m": 0.004952147006201835
+        },
+        {
+          "index": [
+            50,
+            62
+          ],
+          "xy_m": [
+            0.12423207224003413,
+            0.2927963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.004963216987755919,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.4277156071020246,
+          "physical_reference_value": -0.022222387931871077,
+          "independent_circle_to_boxes_clearance_m": 0.005116530075712611
+        },
+        {
+          "index": [
+            51,
+            62
+          ],
+          "xy_m": [
+            0.13423207224003417,
+            0.2927963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.005127600057266695,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.46647102422932274,
+          "physical_reference_value": -0.002011416848929016,
+          "independent_circle_to_boxes_clearance_m": 0.005280913145223387
+        },
+        {
+          "index": [
+            52,
+            60
+          ],
+          "xy_m": [
+            0.14423207224003415,
+            0.27279634241890666
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 1.0043633921715846e-05,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.17513749066442777,
+          "physical_reference_value": -0.06869922726746361,
+          "independent_circle_to_boxes_clearance_m": 0.00016342868305257996
+        },
+        {
+          "index": [
+            52,
+            61
+          ],
+          "xy_m": [
+            0.14423207224003415,
+            0.2827963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.0048022961144827065,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.31529914483146665,
+          "physical_reference_value": -0.014065356781372558,
+          "independent_circle_to_boxes_clearance_m": 0.004955681163613557
+        },
+        {
+          "index": [
+            53,
+            59
+          ],
+          "xy_m": [
+            0.1542320722400342,
+            0.2627963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.003994710667778034,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.1734794873953945,
+          "physical_reference_value": -0.039968166171455016,
+          "independent_circle_to_boxes_clearance_m": 0.004148095716908884
+        },
+        {
+          "index": [
+            54,
+            57
+          ],
+          "xy_m": [
+            0.16423207224003417,
+            0.24279634241890669
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.0031871252210732776,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.17713927974826138,
+          "physical_reference_value": -0.05202165210056865,
+          "independent_circle_to_boxes_clearance_m": 0.003340510270204128
+        },
+        {
+          "index": [
+            54,
+            58
+          ],
+          "xy_m": [
+            0.16423207224003417,
+            0.25279634241890675
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.007979377701634281,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.2463184536765009,
+          "physical_reference_value": -0.004551025802631739,
+          "independent_circle_to_boxes_clearance_m": 0.008132762750765132
+        },
+        {
+          "index": [
+            55,
+            55
+          ],
+          "xy_m": [
+            0.17423207224003412,
+            0.22279634241890667
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.0023795397743685493,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.1941161455878665,
+          "physical_reference_value": -0.0642534643612283,
+          "independent_circle_to_boxes_clearance_m": 0.0025329248234993718
+        },
+        {
+          "index": [
+            55,
+            56
+          ],
+          "xy_m": [
+            0.17423207224003412,
+            0.2327963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.007171792254929498,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.2641174728529142,
+          "physical_reference_value": -0.01587301449096934,
+          "independent_circle_to_boxes_clearance_m": 0.0073251773040603485
+        },
+        {
+          "index": [
+            56,
+            53
+          ],
+          "xy_m": [
+            0.18423207224003418,
+            0.20279634241890673
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.001571954327663932,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.14788434870995432,
+          "physical_reference_value": -0.08644245413178543,
+          "independent_circle_to_boxes_clearance_m": 0.0017253393767947822
+        },
+        {
+          "index": [
+            56,
+            54
+          ],
+          "xy_m": [
+            0.18423207224003418,
+            0.2127963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.006364206808224853,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.24463139987323906,
+          "physical_reference_value": -0.03423962239802797,
+          "independent_circle_to_boxes_clearance_m": 0.006517591857355731
+        },
+        {
+          "index": [
+            57,
+            52
+          ],
+          "xy_m": [
+            0.19423207224003414,
+            0.19279634241890667
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.005556621361520069,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.10985018969066845,
+          "physical_reference_value": -0.07121260336654961,
+          "independent_circle_to_boxes_clearance_m": 0.005710006410650947
+        },
+        {
+          "index": [
+            57,
+            53
+          ],
+          "xy_m": [
+            0.19423207224003414,
+            0.20279634241890673
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.010348873842081073,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.24686329384809894,
+          "physical_reference_value": -0.013952700699793295,
+          "independent_circle_to_boxes_clearance_m": 0.010502258891211924
+        },
+        {
+          "index": [
+            58,
+            52
+          ],
+          "xy_m": [
+            0.2042320722400342,
+            0.19279634241890667
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.014333540875937321,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.18050496250895248,
+          "physical_reference_value": -0.008006929678142757,
+          "independent_circle_to_boxes_clearance_m": 0.014486925925068173
+        },
+        {
+          "index": [
+            59,
+            51
+          ],
+          "xy_m": [
+            0.21423207224003415,
+            0.18279634241890672
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.01831820790979357,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.036298291953953545,
+          "physical_reference_value": -0.019715672329172935,
+          "independent_circle_to_boxes_clearance_m": 0.01847159295892442
+        }
+      ],
+      "source_sha256": {
+        "nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A09.json": "9b36e251b712e8a8cc4a3709fd9c14aa261bb82094c77ecd55f5d169ca865784",
+        "nav_core/benchmarks/results/experiment_a/a1_coverage_controls/burger_A09.json": "89205472d55fa8bbb1071413c9136cdedf1642ff85a41c85e5ee025bb4428a7e"
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "id": "physical__coarse_low__T4",
+      "stage": "pilot",
+      "geometry": "physical",
+      "level": "coarse_low",
+      "xy_factor": 1,
+      "theta_factor": 1,
+      "accuracy": "low",
+      "horizon_s": 4.0,
+      "padding_m": 0.85
+    },
+    {
+      "id": "physical__coarse_medium__T4",
+      "stage": "pilot",
+      "geometry": "physical",
+      "level": "coarse_medium",
+      "xy_factor": 1,
+      "theta_factor": 1,
+      "accuracy": "medium",
+      "horizon_s": 4.0,
+      "padding_m": 0.85
+    },
+    {
+      "id": "physical__theta_medium__T4",
+      "stage": "pilot",
+      "geometry": "physical",
+      "level": "theta_medium",
+      "xy_factor": 1,
+      "theta_factor": 2,
+      "accuracy": "medium",
+      "horizon_s": 4.0,
+      "padding_m": 0.85
+    },
+    {
+      "id": "physical__fine_medium__T4",
+      "stage": "pilot",
+      "geometry": "physical",
+      "level": "fine_medium",
+      "xy_factor": 2,
+      "theta_factor": 2,
+      "accuracy": "medium",
+      "horizon_s": 4.0,
+      "padding_m": 0.85
+    },
+    {
+      "id": "physical__fine_medium__T2",
+      "stage": "horizon",
+      "geometry": "physical",
+      "level": "fine_medium",
+      "xy_factor": 2,
+      "theta_factor": 2,
+      "accuracy": "medium",
+      "horizon_s": 2.0,
+      "padding_m": 0.85
+    },
+    {
+      "id": "physical__fine_medium__T8",
+      "stage": "horizon",
+      "geometry": "physical",
+      "level": "fine_medium",
+      "xy_factor": 2,
+      "theta_factor": 2,
+      "accuracy": "medium",
+      "horizon_s": 8.0,
+      "padding_m": 0.85
+    },
+    {
+      "id": "physical__fine_medium_wide__T4",
+      "stage": "boundary",
+      "geometry": "physical",
+      "level": "fine_medium_wide",
+      "xy_factor": 2,
+      "theta_factor": 2,
+      "accuracy": "medium",
+      "horizon_s": 4.0,
+      "padding_m": 1.05
+    },
+    {
+      "id": "detected_linear__fine_medium__T4",
+      "stage": "geometry",
+      "geometry": "detected_linear",
+      "level": "fine_medium",
+      "xy_factor": 2,
+      "theta_factor": 2,
+      "accuracy": "medium",
+      "horizon_s": 4.0,
+      "padding_m": 0.85
+    }
+  ],
+  "target": "BRT minVWithV0; max safety control; no disturbance",
+  "terminal": "physical: (min oriented-box signed distance - robot radius) / length unit, includes room walls; detected_linear is a separate control",
+  "boundary": "Native installed ODP derivative boundary, periodic theta; not the previous fixed-Dirichlet stationary reference",
+  "padding": "0.85 m beyond archived A1 domain = v*Tmax + 0.05 m, plus an independent 1.05 m padding control; this is not a discrete boundary-error proof",
+  "comparison": "All jobs are finite-horizon; no direct error/pass test against stationary M5. Check scheme/grid/horizon/domain sensitivity and safe witnesses before adopting any reference."
+}

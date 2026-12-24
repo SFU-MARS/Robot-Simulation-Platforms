@@ -1,0 +1,1328 @@
+{
+  "manifest_sha256": "7adf927ad934db137894f0409a7538c4b2d5ce357c70bb3e9e08dc13e350f5db",
+  "completed": [
+    {
+      "id": "burger_A01__physical__coarse_low__T4",
+      "physical_false_unsafe": 10,
+      "elapsed_s": 3.3632969725877047,
+      "npz_sha256": "6f51746341d027e62c830b0c44f66403893feb03871053e94dbd1b91fe444cbf"
+    },
+    {
+      "id": "burger_A01__physical__coarse_medium__T4",
+      "physical_false_unsafe": 2,
+      "elapsed_s": 7.175370177254081,
+      "npz_sha256": "55e4059da9dd4ff4c82c909eb36571a772020ecd0445485ca3e8227487094da3"
+    },
+    {
+      "id": "burger_A01__physical__theta_medium__T4",
+      "physical_false_unsafe": 0,
+      "elapsed_s": 16.901044961065054,
+      "npz_sha256": "71f6b3b6fff9c2b0f04db8021a6f7d4571933b2323a00530877f763e72f2aa5e"
+    },
+    {
+      "id": "burger_A01__physical__fine_medium__T4",
+      "physical_false_unsafe": 0,
+      "elapsed_s": 144.6976637467742,
+      "npz_sha256": "4de9efd70252af71cc0f8967194743d2167d8ef26f63c71f4d42285c1d6ef43f"
+    },
+    {
+      "id": "burger_A01__physical__fine_medium__T2",
+      "physical_false_unsafe": 0,
+      "elapsed_s": 71.66497569344938,
+      "npz_sha256": "23847335b7a4c73a45fe00d746d924f103db62a73ca4384127425e2f72ea7e09"
+    },
+    {
+      "id": "burger_A01__physical__fine_medium__T8",
+      "physical_false_unsafe": 0,
+      "elapsed_s": 277.1899435091764,
+      "npz_sha256": "1d9cd89c7bf38e85b1e2cf5b6daf567395f87666958eee79e69e62421108d9d8"
+    },
+    {
+      "id": "burger_A01__physical__fine_medium_wide__T4",
+      "physical_false_unsafe": 0,
+      "elapsed_s": 191.90732931159437,
+      "npz_sha256": "a60b5e6461aa0e1490a0305bfaea24087abe8295d7347e060540203926d624a2"
+    },
+    {
+      "id": "burger_A01__detected_linear__fine_medium__T4",
+      "physical_false_unsafe": null,
+      "elapsed_s": 142.86055431514978,
+      "npz_sha256": "9eec2f50a8c8c308cfc5bdb4d9c11e5f66ffbe535b5813133b17304377840bbd"
+    },
+    {
+      "id": "burger_A09__physical__coarse_low__T4",
+      "physical_false_unsafe": 23,
+      "elapsed_s": 3.3664257898926735,
+      "npz_sha256": "eb8c38cef295c24864233170acd54141bad24ac8936c44083632678c34158765"
+    },
+    {
+      "id": "burger_A09__physical__coarse_medium__T4",
+      "physical_false_unsafe": 2,
+      "elapsed_s": 7.326429978013039,
+      "npz_sha256": "f178df699a19bb5fa251953adcce3a60ab3d01a07f37c1d5b06a417fbd54c45e"
+    },
+    {
+      "id": "burger_A09__physical__theta_medium__T4",
+      "physical_false_unsafe": 1,
+      "elapsed_s": 17.97761207073927,
+      "npz_sha256": "0d0a517af68f559a35cd57b40430b68517c59d8cc5669db8af56364bb8e7d767"
+    },
+    {
+      "id": "burger_A09__physical__fine_medium__T4",
+      "physical_false_unsafe": 1,
+      "elapsed_s": 149.69429937005043,
+      "npz_sha256": "b7fa950fff3ca171927346289f6b28830af57d4a2160906f2ee5327a8ea2419e"
+    },
+    {
+      "id": "burger_A09__physical__fine_medium__T2",
+      "physical_false_unsafe": 0,
+      "elapsed_s": 71.93958985060453,
+      "npz_sha256": "100510fdb8efb68a559fcc22e6eda33d7ec14786adcf7d82465f7844a5713bd9"
+    },
+    {
+      "id": "burger_A09__physical__fine_medium__T8",
+      "physical_false_unsafe": 1,
+      "elapsed_s": 297.32140207849443,
+      "npz_sha256": "6bb1b94bcf404c179d142571f4f87f016f8bb72b6af5139b1912d18fc4b31e1b"
+    },
+    {
+      "id": "burger_A09__physical__fine_medium_wide__T4",
+      "physical_false_unsafe": 1,
+      "elapsed_s": 196.8594860639423,
+      "npz_sha256": "03170624dd0b3968975b8437c52eebf1703ad2b53eaa5a3fcc7ee13cc5f58a64"
+    },
+    {
+      "id": "burger_A09__detected_linear__fine_medium__T4",
+      "physical_false_unsafe": null,
+      "elapsed_s": 148.45403875410557,
+      "npz_sha256": "ef9ebc983da432f9507856e56dab49be5b8379bebda4dabe3e3f72959cc34293"
+    }
+  ],
+  "pending": [],
+  "accuracy_certified": false,
+  "scope": "Independent finite-horizon ODP controls; no equality test against stationary cached max/min fields.",
+  "pairs": {
+    "burger_A01__scheme": {
+      "max_abs": 0.1491105705499649,
+      "sign_disagreement": 1397,
+      "samples": 216750,
+      "meaning": "Sensitivity, not error to analytic ground truth"
+    },
+    "burger_A01__theta": {
+      "max_abs": 0.06276381015777588,
+      "sign_disagreement": 315,
+      "samples": 216750,
+      "meaning": "Sensitivity, not error to analytic ground truth"
+    },
+    "burger_A01__xy": {
+      "max_abs": 0.0462723970413208,
+      "sign_disagreement": 57,
+      "samples": 433500,
+      "meaning": "Sensitivity, not error to analytic ground truth"
+    },
+    "burger_A01__horizon_2_4": {
+      "max_abs": 0.6016249060630798,
+      "sign_disagreement": 4216,
+      "samples": 1713660,
+      "meaning": "Sensitivity, not error to analytic ground truth"
+    },
+    "burger_A01__horizon_4_8": {
+      "max_abs": 0.005904734134674072,
+      "sign_disagreement": 1,
+      "samples": 1713660,
+      "meaning": "Sensitivity, not error to analytic ground truth"
+    },
+    "burger_A01__domain": {
+      "max_abs": 0.0,
+      "sign_disagreement": 0,
+      "samples": 1713660,
+      "meaning": "Sensitivity, not error to analytic ground truth"
+    },
+    "burger_A09__scheme": {
+      "max_abs": 0.16226816177368164,
+      "sign_disagreement": 1533,
+      "samples": 248430,
+      "meaning": "Sensitivity, not error to analytic ground truth"
+    },
+    "burger_A09__theta": {
+      "max_abs": 0.06379985809326172,
+      "sign_disagreement": 231,
+      "samples": 248430,
+      "meaning": "Sensitivity, not error to analytic ground truth"
+    },
+    "burger_A09__xy": {
+      "max_abs": 0.045266032218933105,
+      "sign_disagreement": 39,
+      "samples": 496860,
+      "meaning": "Sensitivity, not error to analytic ground truth"
+    },
+    "burger_A09__horizon_2_4": {
+      "max_abs": 0.12272679805755615,
+      "sign_disagreement": 236,
+      "samples": 1965660,
+      "meaning": "Sensitivity, not error to analytic ground truth"
+    },
+    "burger_A09__horizon_4_8": {
+      "max_abs": 0.14121675491333008,
+      "sign_disagreement": 0,
+      "samples": 1965660,
+      "meaning": "Sensitivity, not error to analytic ground truth"
+    },
+    "burger_A09__domain": {
+      "max_abs": 0.0,
+      "sign_disagreement": 0,
+      "samples": 1965660,
+      "meaning": "Sensitivity, not error to analytic ground truth"
+    }
+  },
+  "environment": {
+    "python": "3.8.18",
+    "numpy": "1.24.4",
+    "omp_num_threads": "4",
+    "openblas_num_threads": "1",
+    "heterocl_version": "unknown",
+    "odp_path": "/local-scratch/localhome/hha160/projects/Multi-Agent-Reach-Avoid-Game/external/optimized_dp/odp",
+    "odp_source_paths": [
+      "/local-scratch/localhome/hha160/projects/Multi-Agent-Reach-Avoid-Game/external/optimized_dp/odp"
+    ],
+    "odp_commit": "9bf3238b2cc2eee5af93762770f560471b60cbab",
+    "odp_python_sources": {
+      "Grid/GridProcessing.py": "9d257e5d4b082a671ebfe07b9e574f6ee4e26c55fb9dd9226036f5e428f53c84",
+      "Grid/__init__.py": "8863dad45165c4916343ea2a3c46b0791d318b3495a9af758cd4b0576cf6290a",
+      "MDP_example/Example_3D.py": "4c9b0d8bfaaa3a1cd68e06a22b9f00750a3cd013e7989a74b255e1ccd7273451",
+      "MDP_example/Example_4D.py": "fb501796e774940c45dcf74db129307b1dcab2f1b89f1a42719bbfa7426118cc",
+      "MDP_example/Example_5D.py": "01333e828d28230a170ca02b8cefe8f1cd5541d9777189f702254f3e2e6a5943",
+      "MDP_example/Example_6D.py": "22a2af09f7c30e6b2f86e1b1c4f7cd08818e2599ed4d3aed9001ff20ed8710b7",
+      "MDP_example/Example_7D.py": "1007e47694cc1bb1dff6bee5a389b15a7096d814a99ea48d4b2b6072346104df",
+      "Plots/__init__.py": "1a8914e22aeb0e6a27c31406b0ca3684272b640773ab823414986330835f15c7",
+      "Plots/plot_options.py": "cd6ddb7b0f375d1ff9c42af7650ebf41a03e368bafa7a768cca6c767b751ec60",
+      "Plots/plotting_utilities.py": "839aa993779dc05d8b24c29aeb23799227fc22926954d0a4048d7e0141d74377",
+      "Shapes/ShapesFunctions.py": "612bd10cbafe1d489b3364a4f8ab8f6b0dd487e3858b19cde01d818797f29b03",
+      "Shapes/__init__.py": "071e686404638a97861b24781a72a134507437aeee8c9e9d4c322ae813404978",
+      "TimeToReach/TimeToReach_1D.py": "25576de92de247252fd79e3177b7b1a96cbad92ca1c2c3b578f82129e4354a3b",
+      "TimeToReach/TimeToReach_2D.py": "45ec89cad24907786274aff5c1e4bbee8465c9631dd47e29efe9e3980c212563",
+      "TimeToReach/TimeToReach_3D.py": "baeb5c1669b444dfe4412cb6f9ddfcc772407fade035f1aecbe80297496564f6",
+      "TimeToReach/TimeToReach_4D.py": "678b24ffb7ca04fa3543730535e51237149c6f8232523ef86713bd391c7d5434",
+      "TimeToReach/TimeToReach_5D.py": "7b3bb22bf1303729213b5553a8df15f0249eb9b80e904d3d99cc625b1be7fb71",
+      "TimeToReach/TimeToReach_6D.py": "87ceaae3da99e88ab8312c974d30efe3d7de82b03bbd5528e4d454d1a98cd47b",
+      "TimeToReach/__init__.py": "19d978b11336388af8100d969924ad3025ee24a3962b97d1e3260d31bd4e92b8",
+      "computeGraphs/CustomGraphFunctions.py": "1d5ca786dde0b217e3a5488465969e34310e82af608deb3266f3337e3850f41c",
+      "computeGraphs/__init__.py": "362c35f11c08bbe90d73b9301ea87eae5cabe796bed56693892d5aa829df1594",
+      "computeGraphs/graph_1D.py": "6332d3f8e09ff91d42a8d2afc065b7e835743306cdd73677575c3044b1221668",
+      "computeGraphs/graph_2D.py": "867225741d3c7e151374ab3b143b139a857e1b98175b4186d88792e49125201e",
+      "computeGraphs/graph_3D.py": "50f11b60c272ed84e253be7ee4fbf84b71cd1a712e440278eaccbbefce21d3c0",
+      "computeGraphs/graph_4D.py": "fec39a80d357646abe48bb4c6d293c8203baaac1fb3da94795fb8c6ff919539f",
+      "computeGraphs/graph_5D.py": "19c513703196ccce63b02d5f010c6a039b03a272f6cb4b7512c0977e9e8edd6d",
+      "computeGraphs/graph_6D.py": "cb20984e8874fabc3818ae659838f98e74da8dde1bd174e95801aa55a54d9d03",
+      "compute_trajectory.py": "627c31b8869bda786a649fca5d9900d69e441a3ea928d0183ce93d7057b1ffcd",
+      "compute_trajectory_TTR.py": "dfe5f50727258e5dda67bf5eb88675094bfa417c340eb91bfd66c277cee986c4",
+      "drafts/HJ_PDE_HeteroCL.py": "bc0c04432d4be22b9cf1b02b1166cf2fd1b8d8627acbe5b356455b57a4207433",
+      "drafts/test_4d.py": "c7b16554a20382713288f36477119ee71e81bb7895ebacb3efddb39af4939b3f",
+      "drafts/test_6d.py": "1b8a34524311158f429b7d07570f482ba218299c5094018ca2fee478904c96fe",
+      "dynamics/DubinsAirplane6D.py": "080f553dcb445f42c15fbdb1efbeccab3c796f0df6ab0089dc97fc9d547124d0",
+      "dynamics/DubinsCapture.py": "3c46acc2a53df4caf40f30846e7ed732d8df83b022ee5740397e7876a4a4e7b7",
+      "dynamics/DubinsCar.py": "ad86d2ec73fd635f6f6e8d1933668a9f633f38a3307a3156d9e6bedee2a79532",
+      "dynamics/DubinsCar2.py": "cfb4d7ee72feb0f45141361eb242901702d7c11760028720cb75672494603da1",
+      "dynamics/DubinsCar4D.py": "78c7422c20d1ffcaf06931e1a784c1dd1dd958a09199e516d0e42f0d2394fa83",
+      "dynamics/DubinsCar4D2.py": "0c71c91bb328c0942e12abbd455b23117d056497baa5d7318541d66c9999b848",
+      "dynamics/DubinsCar5DAvoid.py": "a038bb8ce2c6aa958a46120755be86ac8e7ea5c13c49fb9d1db3d26a726f1ae8",
+      "dynamics/Plane1D.py": "51c89cc164fe5fadb3fb39fa8c927bf352d766bde9997c31dce04166c2a16c0f",
+      "dynamics/Plane2D.py": "24039017fd40803078f4986f4c474855a7a457a3dd78b1c6c58805a9e67d0435",
+      "dynamics/ROV_WaveBwds_6D.py": "3fe20f8e43094edbcc6cd6289b7c1d464abfe7509191a0ec74504ca0c4a24405",
+      "dynamics/SingleIntegrator.py": "7873810a7d597e7a766bb9a378aaf3902848c0ff65f50459207bf22d440617c7",
+      "dynamics/__init__.py": "c79e6378e930c62a4f8f423c7bd30098aacee496799fb71d7333ccf72c9d2f77",
+      "plot_scripts/extract_ROV_4D.py": "c63fd7463a8e99a754a78e8c4b4cf7fa4b40333dbef85b69d063ca55f7c012d1",
+      "plot_scripts/plot_ROV_6D.py": "dfc46555f2f9d1cfe1127f6da84a5de5d8127c6625b5f9acf4b8d98e71cff718",
+      "plot_scripts/results_plotting.py": "c60df688f34d3da051f82ba84caeaf4751da9a340bd3b7c4458d5c12f67fb8dd",
+      "solver.py": "3a3d8bb6687a6412b9e852345d794eb06378dab66eeaadbb06a0591c04b1f246",
+      "spatialDerivatives/firstOrderENO/first_orderENO1D.py": "fa669648f8122dcfe731f88b8d4738fda7b4ed3dcecdcb1e7522408179d23379",
+      "spatialDerivatives/firstOrderENO/first_orderENO2D.py": "d29f41f1f42a91647d2797a77e4b291464c22f1299411638fe5e2e0660d404ed",
+      "spatialDerivatives/firstOrderENO/first_orderENO3D.py": "771c96f816ce727d254d7317d0b76548b4a7aa58e4d47dfb56bcc7bf686e1780",
+      "spatialDerivatives/firstOrderENO/first_orderENO4D.py": "4bc10e197425320007e3eef048b884621c599a4892f1f4b080032e37895de01a",
+      "spatialDerivatives/firstOrderENO/first_orderENO5D.py": "57a32935d6c377121b8daf94b134637452507b4ed2ca4c69a0c17d088bd4ddee",
+      "spatialDerivatives/firstOrderENO/first_orderENO6D.py": "14cf18d6ec304f5cfe71abc11d4732583530a013837e3401bb04e4dac84b0a8c",
+      "spatialDerivatives/secondOrderENO/second_orderENO1D.py": "593fb17a78d6dda9e8b10853dc4c2749933684d698b77288972fbe39f7edceac",
+      "spatialDerivatives/secondOrderENO/second_orderENO2D.py": "0319bad8a8e7fd77a023b65a16d4e32eae32d889adf0feee4f1b7b4de5f8bb84",
+      "spatialDerivatives/secondOrderENO/second_orderENO3D.py": "9aea8649190cc84844dc6e8291a28eae3ed186c9ab6d3e7de67e4c54457cc5a8",
+      "spatialDerivatives/secondOrderENO/second_orderENO4D.py": "2673d2c160deda51f8eeabf693c1788a99128592259511cd40ca73d19787ffc6",
+      "spatialDerivatives/secondOrderENO/second_orderENO5D.py": "a4845302fa9718cb90387457713fad9795031dcacf6754b9c10bd4b55de55c6f",
+      "spatialDerivatives/secondOrderENO/second_orderENO6D.py": "13e45281388a3d14fba51b2650d4ea65a7277eed9f079a41a81d06ca8ff58c97",
+      "valueIteration/3D_Q_value_iteration.py": "492b5151c5bb5e12ce763be07ee6539db7a85d81d099f4245fd795ff7f5cd0cd",
+      "valueIteration/3D_value_iteration_test.py": "4f00f1e505d6d8eaf4aff946e92d7e3576458cf3692d2895a1d3da826a62ddb6",
+      "valueIteration/7D_value_iteration.py": "9fd6c1eb744c29bf7194fb9878f74effb59ce031455f6a5695cc60e8d4689cc3",
+      "valueIteration/__init__.py": "ccac9d1f09dda2fd5926f16d0e836b3942dc8050bff0d3e5ac47b88249fb829f",
+      "valueIteration/user_definer_3D_Q.py": "11871f143e6008dc6e1e3d6e30b75d29e568d31421f07136e07199b720c75f0b",
+      "valueIteration/user_definer_7D.py": "ec00f64dcc684e20ee80b68d2b771ad53177c7eeaafb89712a80353e6527fb6d",
+      "valueIteration/value_iteration_2D.py": "2fc7cc5f5a5eb355bacbb2577259257f4e9d2d5dbfff44a73fc7037b1f5c424a",
+      "valueIteration/value_iteration_3D.py": "5e91871419d8ef1de964b6ed613987fe9fa96c038beef20c499dc7b7c1449d33",
+      "valueIteration/value_iteration_4D.py": "0e4a9e9552f6dfb62c0e07d8dcb07ac83c08fc4fbe641b61923383e27d75b3c8",
+      "valueIteration/value_iteration_5D.py": "e2d6bf22a844a6005ac62c582832bc7230c8552acf3fb226081a4e0d9c1c8311",
+      "valueIteration/value_iteration_6D.py": "850f3739f48def350477c537fb5115c81ebeb8bb8c52c63166b524c4ca4b7c37"
+    },
+    "dynamics_sha256": "822c7554cd563bc2a8b519e42c85425eb88fa18d10dbdba1c7c7f49bc530387c",
+    "runner_sha256": "ae22a5cc9b8f7571edb558e57de48760ef31afe7bebbb1c3a91165f456ddd374",
+    "grid_signature": "(minBounds: List, maxBounds: List, dims: int, pts_each_dim: List, periodicDims: List = [])",
+    "solver_signature": "(dynamics_obj, grid, multiple_value, tau, compMethod, saveAllTimeSteps=False, accuracy='medium', untilConvergent=False, epsilon=0.002, computeTimeToReach=False)",
+    "boundary": "Installed ODP native nonperiodic XY derivative boundary; periodic theta. Not fixed Dirichlet A1 boundary."
+  },
+  "witnesses": {
+    "burger_A01": [
+      {
+        "index": 0,
+        "state": {
+          "index": [
+            23,
+            28
+          ],
+          "xy_m": [
+            -0.3054909649225217,
+            -0.310254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.01277297085186218,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.00915615001297036,
+          "physical_reference_value": -0.004596469419832921,
+          "independent_circle_to_boxes_clearance_m": 0.012926339431307665
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.002666316693648696,
+          "physical__coarse_medium__T4": 0.09664599597454071,
+          "physical__theta_medium__T4": 0.11457683145999908,
+          "physical__fine_medium__T4": 0.12427283823490143,
+          "physical__fine_medium__T2": 0.30158600211143494,
+          "physical__fine_medium__T8": 0.12429669499397278,
+          "physical__fine_medium_wide__T4": 0.12427283823490143,
+          "detected_linear__fine_medium__T4": 0.05307799577713013
+        }
+      },
+      {
+        "index": 1,
+        "state": {
+          "index": [
+            24,
+            25
+          ],
+          "xy_m": [
+            -0.29549096492252164,
+            -0.34025421443646203
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.004311596914766951,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.0912697745005584,
+          "physical_reference_value": -0.005150440601137122,
+          "independent_circle_to_boxes_clearance_m": 0.004464965494212492
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.001203983905725181,
+          "physical__coarse_medium__T4": 0.03402240574359894,
+          "physical__theta_medium__T4": 0.04163254052400589,
+          "physical__fine_medium__T4": 0.04204293340444565,
+          "physical__fine_medium__T2": 0.32209089398384094,
+          "physical__fine_medium__T8": 0.04202821105718613,
+          "physical__fine_medium_wide__T4": 0.04204293340444565,
+          "detected_linear__fine_medium__T4": -0.0030865937005728483
+        }
+      },
+      {
+        "index": 2,
+        "state": {
+          "index": [
+            24,
+            26
+          ],
+          "xy_m": [
+            -0.29549096492252164,
+            -0.330254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.0038030349392990876,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.052186311409183006,
+          "physical_reference_value": -0.023083047680906566,
+          "independent_circle_to_boxes_clearance_m": 0.003956403518744656
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.019896043464541435,
+          "physical__coarse_medium__T4": 0.027540886774659157,
+          "physical__theta_medium__T4": 0.03599438816308975,
+          "physical__fine_medium__T4": 0.037020064890384674,
+          "physical__fine_medium__T2": 0.28457170724868774,
+          "physical__fine_medium__T8": 0.037013743072748184,
+          "physical__fine_medium_wide__T4": 0.037020064890384674,
+          "detected_linear__fine_medium__T4": -0.002996813040226698
+        }
+      },
+      {
+        "index": 3,
+        "state": {
+          "index": [
+            24,
+            27
+          ],
+          "xy_m": [
+            -0.29549096492252164,
+            -0.320254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.003294472963831196,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.008580007312658233,
+          "physical_reference_value": -0.043487812843151646,
+          "independent_circle_to_boxes_clearance_m": 0.003447841543276764
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.040926072746515274,
+          "physical__coarse_medium__T4": 0.01986875757575035,
+          "physical__theta_medium__T4": 0.029831837862730026,
+          "physical__fine_medium__T4": 0.03194025903940201,
+          "physical__fine_medium__T2": 0.2525580823421478,
+          "physical__fine_medium__T8": 0.03194369748234749,
+          "physical__fine_medium_wide__T4": 0.03194025903940201,
+          "detected_linear__fine_medium__T4": -0.0017347754910588264
+        }
+      },
+      {
+        "index": 4,
+        "state": {
+          "index": [
+            29,
+            19
+          ],
+          "xy_m": [
+            -0.24549096492252165,
+            -0.40025421443646203
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.000525314792491135,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.2661296084766988,
+          "physical_reference_value": -0.0013182188923134483,
+          "independent_circle_to_boxes_clearance_m": 0.000678601774745824
+        },
+        "values": {
+          "physical__coarse_low__T4": 0.0050359987653791904,
+          "physical__coarse_medium__T4": 0.004430490080267191,
+          "physical__theta_medium__T4": 0.008803106844425201,
+          "physical__fine_medium__T4": 0.006612903438508511,
+          "physical__fine_medium__T2": 0.4113312363624573,
+          "physical__fine_medium__T8": 0.006501692347228527,
+          "physical__fine_medium_wide__T4": 0.006612903438508511,
+          "detected_linear__fine_medium__T4": 0.06376761198043823
+        }
+      },
+      {
+        "index": 5,
+        "state": {
+          "index": [
+            32,
+            20
+          ],
+          "xy_m": [
+            -0.21549096492252168,
+            -0.390254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.0007087917601332283,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.19264587360030969,
+          "physical_reference_value": -0.029605621372647738,
+          "independent_circle_to_boxes_clearance_m": 0.0008620827495353089
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.02662665769457817,
+          "physical__coarse_medium__T4": -0.00496395118534565,
+          "physical__theta_medium__T4": 0.0065534887835383415,
+          "physical__fine_medium__T4": 0.006087020039558411,
+          "physical__fine_medium__T2": 0.2795061767101288,
+          "physical__fine_medium__T8": 0.006120930425822735,
+          "physical__fine_medium_wide__T4": 0.006087020039558411,
+          "detected_linear__fine_medium__T4": 0.025693411007523537
+        }
+      },
+      {
+        "index": 6,
+        "state": {
+          "index": [
+            33,
+            20
+          ],
+          "xy_m": [
+            -0.20549096492252167,
+            -0.390254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.003928695324152875,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.19755683983848799,
+          "physical_reference_value": -0.007609836988467129,
+          "independent_circle_to_boxes_clearance_m": 0.004081986313554942
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.005413585342466831,
+          "physical__coarse_medium__T4": 0.026603184640407562,
+          "physical__theta_medium__T4": 0.03863399475812912,
+          "physical__fine_medium__T4": 0.03841153532266617,
+          "physical__fine_medium__T2": 0.2572751045227051,
+          "physical__fine_medium__T8": 0.038449741899967194,
+          "physical__fine_medium_wide__T4": 0.03841153532266617,
+          "detected_linear__fine_medium__T4": 0.03428509831428528
+        }
+      },
+      {
+        "index": 7,
+        "state": {
+          "index": [
+            35,
+            21
+          ],
+          "xy_m": [
+            -0.1854909649225217,
+            -0.380254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.0009010729679861324,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.11225998161948803,
+          "physical_reference_value": -0.054628835882188226,
+          "independent_circle_to_boxes_clearance_m": 0.001054363957388199
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.05339263752102852,
+          "physical__coarse_medium__T4": -0.004480492323637009,
+          "physical__theta_medium__T4": 0.008292799815535545,
+          "physical__fine_medium__T4": 0.008333152160048485,
+          "physical__fine_medium__T2": 0.16440154612064362,
+          "physical__fine_medium__T8": 0.008335276506841183,
+          "physical__fine_medium_wide__T4": 0.008333152160048485,
+          "detected_linear__fine_medium__T4": 0.007198539562523365
+        }
+      },
+      {
+        "index": 8,
+        "state": {
+          "index": [
+            36,
+            21
+          ],
+          "xy_m": [
+            -0.1754909649225217,
+            -0.380254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.004120976532005793,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.11068680547832509,
+          "physical_reference_value": -0.040975763954762844,
+          "independent_circle_to_boxes_clearance_m": 0.00427426752140786
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.04004349187016487,
+          "physical__coarse_medium__T4": 0.026032868772745132,
+          "physical__theta_medium__T4": 0.04004054516553879,
+          "physical__fine_medium__T4": 0.04096011444926262,
+          "physical__fine_medium__T2": 0.16868065297603607,
+          "physical__fine_medium__T8": 0.04094544053077698,
+          "physical__fine_medium_wide__T4": 0.04096011444926262,
+          "detected_linear__fine_medium__T4": 0.019602928310632706
+        }
+      },
+      {
+        "index": 9,
+        "state": {
+          "index": [
+            37,
+            21
+          ],
+          "xy_m": [
+            -0.1654909649225217,
+            -0.380254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.007340880096025426,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.09002597037214465,
+          "physical_reference_value": -0.035304603872349245,
+          "independent_circle_to_boxes_clearance_m": 0.007494171085427492
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.03457298129796982,
+          "physical__coarse_medium__T4": 0.049490973353385925,
+          "physical__theta_medium__T4": 0.06952981650829315,
+          "physical__fine_medium__T4": 0.07307769358158112,
+          "physical__fine_medium__T2": 0.1880142241716385,
+          "physical__fine_medium__T8": 0.07305239140987396,
+          "physical__fine_medium_wide__T4": 0.07307769358158112,
+          "detected_linear__fine_medium__T4": 0.04322786629199982
+        }
+      },
+      {
+        "index": 10,
+        "state": {
+          "index": [
+            38,
+            21
+          ],
+          "xy_m": [
+            -0.15549096492252168,
+            -0.380254214436462
+          ],
+          "theta_rad": 1.0471975511965974,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.010560783660045085,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.031058875846843227,
+          "physical_reference_value": -0.04020190482260305,
+          "independent_circle_to_boxes_clearance_m": 0.010714074649447125
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.039600178599357605,
+          "physical__coarse_medium__T4": 0.06319218873977661,
+          "physical__theta_medium__T4": 0.09204521775245667,
+          "physical__fine_medium__T4": 0.10041284561157227,
+          "physical__fine_medium__T2": 0.2082773596048355,
+          "physical__fine_medium__T8": 0.10038086771965027,
+          "physical__fine_medium_wide__T4": 0.10041284561157227,
+          "detected_linear__fine_medium__T4": 0.07279545068740845
+        }
+      }
+    ],
+    "burger_A09": [
+      {
+        "index": 0,
+        "state": {
+          "index": [
+            9,
+            79
+          ],
+          "xy_m": [
+            -0.2857679277599659,
+            0.46279634241890677
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.0004503824444059218,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": false,
+          "method_value": 3.6106850044569083,
+          "physical_reference_value": -0.005368178023641732,
+          "independent_circle_to_boxes_clearance_m": 0.000603748727801251
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.0053681544959545135,
+          "physical__coarse_medium__T4": 0.001967986114323139,
+          "physical__theta_medium__T4": 0.005144156981259584,
+          "physical__fine_medium__T4": 0.005050196312367916,
+          "physical__fine_medium__T2": 0.005051621235907078,
+          "physical__fine_medium__T8": 0.005049964413046837,
+          "physical__fine_medium_wide__T4": 0.005050196312367916,
+          "detected_linear__fine_medium__T4": 3.610685110092163
+        }
+      },
+      {
+        "index": 1,
+        "state": {
+          "index": [
+            14,
+            82
+          ],
+          "xy_m": [
+            -0.2357679277599659,
+            0.4927963424189068
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.0021609763804946386,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": false,
+          "method_value": 1.0037668815678285,
+          "physical_reference_value": -0.007197880246684975,
+          "independent_circle_to_boxes_clearance_m": 0.002314361429625489
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.007197859231382608,
+          "physical__coarse_medium__T4": 0.012495547533035278,
+          "physical__theta_medium__T4": 0.02051354944705963,
+          "physical__fine_medium__T4": 0.019827984273433685,
+          "physical__fine_medium__T2": 0.0198279470205307,
+          "physical__fine_medium__T8": 0.01982780173420906,
+          "physical__fine_medium_wide__T4": 0.019827984273433685,
+          "detected_linear__fine_medium__T4": 1.0037668943405151
+        }
+      },
+      {
+        "index": 2,
+        "state": {
+          "index": [
+            16,
+            83
+          ],
+          "xy_m": [
+            -0.2157679277599659,
+            0.5027963424189068
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.0021041732200634206,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": false,
+          "method_value": 0.005149052235318934,
+          "physical_reference_value": -0.0027069313162881668,
+          "independent_circle_to_boxes_clearance_m": 0.0022575081116097406
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.0027068951167166233,
+          "physical__coarse_medium__T4": 0.017072897404432297,
+          "physical__theta_medium__T4": 0.02207600325345993,
+          "physical__fine_medium__T4": 0.021480197086930275,
+          "physical__fine_medium__T2": 0.02148013934493065,
+          "physical__fine_medium__T8": 0.021480172872543335,
+          "physical__fine_medium_wide__T4": 0.021480197086930275,
+          "detected_linear__fine_medium__T4": 0.005149052012711763
+        }
+      },
+      {
+        "index": 3,
+        "state": {
+          "index": [
+            45,
+            64
+          ],
+          "xy_m": [
+            0.07423207224003413,
+            0.3127963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.0240582072078094,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.037678093281500874,
+          "physical_reference_value": -0.002247608040326851,
+          "independent_circle_to_boxes_clearance_m": 0.02421159225694025
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.0020450749434530735,
+          "physical__coarse_medium__T4": 0.13646498322486877,
+          "physical__theta_medium__T4": 0.1714347004890442,
+          "physical__fine_medium__T4": 0.18325430154800415,
+          "physical__fine_medium__T2": 0.21326744556427002,
+          "physical__fine_medium__T8": 0.1832408905029297,
+          "physical__fine_medium_wide__T4": 0.18325430154800415,
+          "detected_linear__fine_medium__T4": -0.053904592990875244
+        }
+      },
+      {
+        "index": 4,
+        "state": {
+          "index": [
+            46,
+            63
+          ],
+          "xy_m": [
+            0.08423207224003418,
+            0.30279634241890674
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.014304333528751288,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.11252732659798922,
+          "physical_reference_value": -0.030887059504068514,
+          "independent_circle_to_boxes_clearance_m": 0.014457646616708009
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.030707314610481262,
+          "physical__coarse_medium__T4": 0.09283557534217834,
+          "physical__theta_medium__T4": 0.1199146956205368,
+          "physical__fine_medium__T4": 0.12810242176055908,
+          "physical__fine_medium__T2": 0.18574100732803345,
+          "physical__fine_medium__T8": 0.12808898091316223,
+          "physical__fine_medium_wide__T4": 0.12810242176055908,
+          "detected_linear__fine_medium__T4": -0.0012881439179182053
+        }
+      },
+      {
+        "index": 5,
+        "state": {
+          "index": [
+            47,
+            62
+          ],
+          "xy_m": [
+            0.09423207224003415,
+            0.2927963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.0044700677792235905,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.1472413114927968,
+          "physical_reference_value": -0.07758342106938425,
+          "independent_circle_to_boxes_clearance_m": 0.004623380867180282
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.0774305984377861,
+          "physical__coarse_medium__T4": 0.01961773820221424,
+          "physical__theta_medium__T4": 0.037765733897686005,
+          "physical__fine_medium__T4": 0.04122933745384216,
+          "physical__fine_medium__T2": 0.10528495907783508,
+          "physical__fine_medium__T8": 0.041229233145713806,
+          "physical__fine_medium_wide__T4": 0.04122933745384216,
+          "detected_linear__fine_medium__T4": 0.009271305054426193
+        }
+      },
+      {
+        "index": 6,
+        "state": {
+          "index": [
+            48,
+            62
+          ],
+          "xy_m": [
+            0.1042320722400342,
+            0.2927963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.004634450848734367,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.2718483228436327,
+          "physical_reference_value": -0.054609160057263365,
+          "independent_circle_to_boxes_clearance_m": 0.0047877639366910585
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.05445043742656708,
+          "physical__coarse_medium__T4": 0.027251802384853363,
+          "physical__theta_medium__T4": 0.042662836611270905,
+          "physical__fine_medium__T4": 0.04430751875042915,
+          "physical__fine_medium__T2": 0.10357651859521866,
+          "physical__fine_medium__T8": 0.044315434992313385,
+          "physical__fine_medium_wide__T4": 0.04430751875042915,
+          "detected_linear__fine_medium__T4": 0.08577018976211548
+        }
+      },
+      {
+        "index": 7,
+        "state": {
+          "index": [
+            49,
+            62
+          ],
+          "xy_m": [
+            0.11423207224003416,
+            0.2927963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.004798833918245143,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.36450848735222563,
+          "physical_reference_value": -0.037013408280596335,
+          "independent_circle_to_boxes_clearance_m": 0.004952147006201835
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.036851175129413605,
+          "physical__coarse_medium__T4": 0.0325920544564724,
+          "physical__theta_medium__T4": 0.045455388724803925,
+          "physical__fine_medium__T4": 0.04618814215064049,
+          "physical__fine_medium__T2": 0.10259413719177246,
+          "physical__fine_medium__T8": 0.04619888961315155,
+          "physical__fine_medium_wide__T4": 0.04618814215064049,
+          "detected_linear__fine_medium__T4": 0.11277208477258682
+        }
+      },
+      {
+        "index": 8,
+        "state": {
+          "index": [
+            50,
+            62
+          ],
+          "xy_m": [
+            0.12423207224003413,
+            0.2927963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.004963216987755919,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.4277156071020246,
+          "physical_reference_value": -0.022222387931871077,
+          "independent_circle_to_boxes_clearance_m": 0.005116530075712611
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.022060083225369453,
+          "physical__coarse_medium__T4": 0.037536852061748505,
+          "physical__theta_medium__T4": 0.04774865508079529,
+          "physical__fine_medium__T4": 0.04784969985485077,
+          "physical__fine_medium__T2": 0.1029711663722992,
+          "physical__fine_medium__T8": 0.04786083847284317,
+          "physical__fine_medium_wide__T4": 0.04784969985485077,
+          "detected_linear__fine_medium__T4": 0.11313682794570923
+        }
+      },
+      {
+        "index": 9,
+        "state": {
+          "index": [
+            51,
+            62
+          ],
+          "xy_m": [
+            0.13423207224003417,
+            0.2927963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": 1.0,
+          "clearance_lower_m": 0.005127600057266695,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.46647102422932274,
+          "physical_reference_value": -0.002011416848929016,
+          "independent_circle_to_boxes_clearance_m": 0.005280913145223387
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.0018576830625534058,
+          "physical__coarse_medium__T4": 0.04706844687461853,
+          "physical__theta_medium__T4": 0.05316268652677536,
+          "physical__fine_medium__T4": 0.05051609128713608,
+          "physical__fine_medium__T2": 0.10419987142086029,
+          "physical__fine_medium__T8": 0.05052526295185089,
+          "physical__fine_medium_wide__T4": 0.05051609128713608,
+          "detected_linear__fine_medium__T4": 0.10327008366584778
+        }
+      },
+      {
+        "index": 10,
+        "state": {
+          "index": [
+            52,
+            60
+          ],
+          "xy_m": [
+            0.14423207224003415,
+            0.27279634241890666
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 1.0043633921715846e-05,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.17513749066442777,
+          "physical_reference_value": -0.06869922726746361,
+          "independent_circle_to_boxes_clearance_m": 0.00016342868305257996
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.06863685697317123,
+          "physical__coarse_medium__T4": -0.011848349124193192,
+          "physical__theta_medium__T4": -0.0017440002411603928,
+          "physical__fine_medium__T4": -0.0027338657528162003,
+          "physical__fine_medium__T2": 0.0026206495240330696,
+          "physical__fine_medium__T8": -0.0027255993336439133,
+          "physical__fine_medium_wide__T4": -0.0027338657528162003,
+          "detected_linear__fine_medium__T4": -0.007346509490162134
+        }
+      },
+      {
+        "index": 11,
+        "state": {
+          "index": [
+            52,
+            61
+          ],
+          "xy_m": [
+            0.14423207224003415,
+            0.2827963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.0048022961144827065,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.31529914483146665,
+          "physical_reference_value": -0.014065356781372558,
+          "independent_circle_to_boxes_clearance_m": 0.004955681163613557
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.013974009081721306,
+          "physical__coarse_medium__T4": 0.039595216512680054,
+          "physical__theta_medium__T4": 0.04808802902698517,
+          "physical__fine_medium__T4": 0.04579521715641022,
+          "physical__fine_medium__T2": 0.056504301726818085,
+          "physical__fine_medium__T8": 0.04579987749457359,
+          "physical__fine_medium_wide__T4": 0.04579521715641022,
+          "detected_linear__fine_medium__T4": 0.01940453052520752
+        }
+      },
+      {
+        "index": 12,
+        "state": {
+          "index": [
+            53,
+            59
+          ],
+          "xy_m": [
+            0.1542320722400342,
+            0.2627963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.003994710667778034,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.1734794873953945,
+          "physical_reference_value": -0.039968166171455016,
+          "independent_circle_to_boxes_clearance_m": 0.004148095716908884
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.03993242233991623,
+          "physical__coarse_medium__T4": 0.026417352259159088,
+          "physical__theta_medium__T4": 0.03716060146689415,
+          "physical__fine_medium__T4": 0.03699240833520889,
+          "physical__fine_medium__T2": 0.03757498413324356,
+          "physical__fine_medium__T8": 0.0369977243244648,
+          "physical__fine_medium_wide__T4": 0.03699240833520889,
+          "detected_linear__fine_medium__T4": -0.0048875631764531136
+        }
+      },
+      {
+        "index": 13,
+        "state": {
+          "index": [
+            54,
+            57
+          ],
+          "xy_m": [
+            0.16423207224003417,
+            0.24279634241890669
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.0031871252210732776,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.17713927974826138,
+          "physical_reference_value": -0.05202165210056865,
+          "independent_circle_to_boxes_clearance_m": 0.003340510270204128
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.052004147320985794,
+          "physical__coarse_medium__T4": 0.018324442207813263,
+          "physical__theta_medium__T4": 0.029019054025411606,
+          "physical__fine_medium__T4": 0.028920091688632965,
+          "physical__fine_medium__T2": 0.028421733528375626,
+          "physical__fine_medium__T8": 0.028922919183969498,
+          "physical__fine_medium_wide__T4": 0.028920091688632965,
+          "detected_linear__fine_medium__T4": -0.00476435711607337
+        }
+      },
+      {
+        "index": 14,
+        "state": {
+          "index": [
+            54,
+            58
+          ],
+          "xy_m": [
+            0.16423207224003417,
+            0.25279634241890675
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.007979377701634281,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.2463184536765009,
+          "physical_reference_value": -0.004551025802631739,
+          "independent_circle_to_boxes_clearance_m": 0.008132762750765132
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.004527623765170574,
+          "physical__coarse_medium__T4": 0.06634398549795151,
+          "physical__theta_medium__T4": 0.07694591581821442,
+          "physical__fine_medium__T4": 0.07685121893882751,
+          "physical__fine_medium__T2": 0.0764535516500473,
+          "physical__fine_medium__T8": 0.07685316354036331,
+          "physical__fine_medium_wide__T4": 0.07685121893882751,
+          "detected_linear__fine_medium__T4": 0.016722632572054863
+        }
+      },
+      {
+        "index": 15,
+        "state": {
+          "index": [
+            55,
+            55
+          ],
+          "xy_m": [
+            0.17423207224003412,
+            0.22279634241890667
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.0023795397743685493,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.1941161455878665,
+          "physical_reference_value": -0.0642534643612283,
+          "independent_circle_to_boxes_clearance_m": 0.0025329248234993718
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.06424061208963394,
+          "physical__coarse_medium__T4": 0.010397148318588734,
+          "physical__theta_medium__T4": 0.020915471017360687,
+          "physical__fine_medium__T4": 0.02084319107234478,
+          "physical__fine_medium__T2": 0.02024632692337036,
+          "physical__fine_medium__T8": 0.02084423042833805,
+          "physical__fine_medium_wide__T4": 0.02084319107234478,
+          "detected_linear__fine_medium__T4": -0.0015354780480265617
+        }
+      },
+      {
+        "index": 16,
+        "state": {
+          "index": [
+            55,
+            56
+          ],
+          "xy_m": [
+            0.17423207224003412,
+            0.2327963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.007171792254929498,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.2641174728529142,
+          "physical_reference_value": -0.01587301449096934,
+          "independent_circle_to_boxes_clearance_m": 0.0073251773040603485
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.015857674181461334,
+          "physical__coarse_medium__T4": 0.05846961587667465,
+          "physical__theta_medium__T4": 0.06885626912117004,
+          "physical__fine_medium__T4": 0.06877444684505463,
+          "physical__fine_medium__T2": 0.0681721568107605,
+          "physical__fine_medium__T8": 0.06877440214157104,
+          "physical__fine_medium_wide__T4": 0.06877444684505463,
+          "detected_linear__fine_medium__T4": 0.019608870148658752
+        }
+      },
+      {
+        "index": 17,
+        "state": {
+          "index": [
+            56,
+            53
+          ],
+          "xy_m": [
+            0.18423207224003418,
+            0.20279634241890673
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.001571954327663932,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.14788434870995432,
+          "physical_reference_value": -0.08644245413178543,
+          "independent_circle_to_boxes_clearance_m": 0.0017253393767947822
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.08643019199371338,
+          "physical__coarse_medium__T4": -0.0008286844240501523,
+          "physical__theta_medium__T4": 0.012301363050937653,
+          "physical__fine_medium__T4": 0.012749485671520233,
+          "physical__fine_medium__T2": 0.012166326865553856,
+          "physical__fine_medium__T8": 0.012746850959956646,
+          "physical__fine_medium_wide__T4": 0.012749485671520233,
+          "detected_linear__fine_medium__T4": 0.010669602081179619
+        }
+      },
+      {
+        "index": 18,
+        "state": {
+          "index": [
+            56,
+            54
+          ],
+          "xy_m": [
+            0.18423207224003418,
+            0.2127963424189067
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.006364206808224853,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.24463139987323906,
+          "physical_reference_value": -0.03423962239802797,
+          "independent_circle_to_boxes_clearance_m": 0.006517591857355731
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.034225717186927795,
+          "physical__coarse_medium__T4": 0.049268223345279694,
+          "physical__theta_medium__T4": 0.060533154755830765,
+          "physical__fine_medium__T4": 0.06070462614297867,
+          "physical__fine_medium__T2": 0.06010144203901291,
+          "physical__fine_medium__T8": 0.06070241332054138,
+          "physical__fine_medium_wide__T4": 0.06070462614297867,
+          "detected_linear__fine_medium__T4": 0.028232891112565994
+        }
+      },
+      {
+        "index": 19,
+        "state": {
+          "index": [
+            57,
+            52
+          ],
+          "xy_m": [
+            0.19423207224003414,
+            0.19279634241890667
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.005556621361520069,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.10985018969066845,
+          "physical_reference_value": -0.07121260336654961,
+          "independent_circle_to_boxes_clearance_m": 0.005710006410650947
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.0711987316608429,
+          "physical__coarse_medium__T4": 0.031101275235414505,
+          "physical__theta_medium__T4": 0.04883980005979538,
+          "physical__fine_medium__T4": 0.05178537964820862,
+          "physical__fine_medium__T2": 0.05115443468093872,
+          "physical__fine_medium__T8": 0.05177781730890274,
+          "physical__fine_medium_wide__T4": 0.05178537964820862,
+          "detected_linear__fine_medium__T4": 0.03422112390398979
+        }
+      },
+      {
+        "index": 20,
+        "state": {
+          "index": [
+            57,
+            53
+          ],
+          "xy_m": [
+            0.19423207224003414,
+            0.20279634241890673
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.010348873842081073,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.24686329384809894,
+          "physical_reference_value": -0.013952700699793295,
+          "independent_circle_to_boxes_clearance_m": 0.010502258891211924
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.013937056995928288,
+          "physical__coarse_medium__T4": 0.0828929916024208,
+          "physical__theta_medium__T4": 0.098713219165802,
+          "physical__fine_medium__T4": 0.1003262996673584,
+          "physical__fine_medium__T2": 0.09968404471874237,
+          "physical__fine_medium__T8": 0.10031848400831223,
+          "physical__fine_medium_wide__T4": 0.1003262996673584,
+          "detected_linear__fine_medium__T4": 0.08320446312427521
+        }
+      },
+      {
+        "index": 21,
+        "state": {
+          "index": [
+            58,
+            52
+          ],
+          "xy_m": [
+            0.2042320722400342,
+            0.19279634241890667
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.014333540875937321,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.18050496250895248,
+          "physical_reference_value": -0.008006929678142757,
+          "independent_circle_to_boxes_clearance_m": 0.014486925925068173
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.007989476434886456,
+          "physical__coarse_medium__T4": 0.10898265242576599,
+          "physical__theta_medium__T4": 0.13043555617332458,
+          "physical__fine_medium__T4": 0.13642925024032593,
+          "physical__fine_medium__T2": 0.135539710521698,
+          "physical__fine_medium__T8": 0.1364162713289261,
+          "physical__fine_medium_wide__T4": 0.13642925024032593,
+          "detected_linear__fine_medium__T4": 0.12559126317501068
+        }
+      },
+      {
+        "index": 22,
+        "state": {
+          "index": [
+            59,
+            51
+          ],
+          "xy_m": [
+            0.21423207224003415,
+            0.18279634241890672
+          ],
+          "theta_rad": -2.303834612632515,
+          "omega_rad_s": -1.0,
+          "clearance_lower_m": 0.01831820790979357,
+          "safe_periodic_witness": true,
+          "circle_inside_pde_domain": true,
+          "method_value": 0.036298291953953545,
+          "physical_reference_value": -0.019715672329172935,
+          "independent_circle_to_boxes_clearance_m": 0.01847159295892442
+        },
+        "values": {
+          "physical__coarse_low__T4": -0.019696779549121857,
+          "physical__coarse_medium__T4": 0.11452525109052658,
+          "physical__theta_medium__T4": 0.14444684982299805,
+          "physical__fine_medium__T4": 0.1566241979598999,
+          "physical__fine_medium__T2": 0.15410208702087402,
+          "physical__fine_medium__T8": 0.1566159427165985,
+          "physical__fine_medium_wide__T4": 0.1566241979598999,
+          "detected_linear__fine_medium__T4": 0.0339222326874733
+        }
+      }
+    ]
+  }
+}

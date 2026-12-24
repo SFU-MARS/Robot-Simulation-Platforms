@@ -69,6 +69,7 @@ def render(path):
         ax.contour(xs,ys,z['physical_clearance'].T,levels=[0],colors=[s.CSPACE],linewidths=1.7,zorder=7)
     detected(ax);robot_state(ax)
     ref=z.get('physical_start',np.zeros_like(z['U_start']));physical_ok=r['physical_reference']['passed']
+    physical_counts=slice_comparison(r,path.parent) if physical_ok else None
     for ax,key,title in zip(axs[1],['U_start','W_start'],['C  Cached primitive union (terminal capped)','D  Complete max/min update']):
         setup(ax,title);field=z[key]
         # A budget-exhausted physical iterate is not an accepted reference.
@@ -82,10 +83,22 @@ def render(path):
         if field.min()<0<field.max():ax.contour(xs,ys,field.T,levels=[0],colors=[s.METHOD],linewidths=2,zorder=8)
         if physical_ok and ref.min()<0<ref.max():ax.contour(xs,ys,ref.T,levels=[0],colors=[s.REFERENCE],linewidths=1.8,linestyles='--',zorder=9)
         robot_state(ax)
+        if physical_counts is not None:
+            label='raw' if key=='U_start' else 'updated'
+            counts_physical=physical_counts[label]['physical_free']
+            ax.text(.02,.98,f'vs physical reference: miss / extra = {counts_physical["miss"]} / {counts_physical["extra"]}\n'
+                    'Whole interior XY slice; physical collision-free centers only',
+                    transform=ax.transAxes,va='top',fontsize=7.5,zorder=20,
+                    bbox=dict(facecolor='white',edgecolor='none',alpha=.9))
     fig.text(.065,.165,f'Method: one scan; unknown = {policy}; full interior; no corner/window restriction or deadline. Raw PDE values, no CBF extensions.',fontsize=9)
     reference_note=('Dashed physical reference: passed discrete convergence checks; continuum accuracy is not certified.' if physical_ok else
         (f'Physical overlay WITHHELD: stationary reference not converged; upper/lower bracket = {r["physical_reference"]["bracket_width"]:.3g}.'
          if 'bracket_width' in r['physical_reference'] else 'Physical reference: separate diagnostic, not run in this solver-only job.'))
+    accuracy_audit=path.parent.parent/'a1_coverage_controls'/(r['id']+'.json')
+    if physical_ok and accuracy_audit.exists():
+        witness=json.loads(accuracy_audit.read_text())['circles']
+        reference_note=(f'Physical reference: KNOWN false-unsafe at {witness["safe_witnesses"]} discrepancy states '
+                        f'({witness["safe_witnesses_inside_pde_domain"]} in-domain safe circles). Discrete solve converged.')
     fig.text(.065,.143,reference_note,fontsize=9,color=s.INK if physical_ok else '#a33b32')
     fig.text(.065,.121,'Cross-geometry shading is diagnostic, not a convergence test. Counts above compare against the SAME detected rectangles; all interior states.',fontsize=9)
     handles=[Patch(facecolor=s.PHYSICAL,label='Physical obstacles'),Line2D([],[],color=s.CSPACE,lw=1.8,label='C-space obstacle boundary'),
@@ -120,6 +133,82 @@ def slice_comparison(r,folder):
                 miss=m&(field>=0)&(ref<0);extra=m&(field<0)&(ref>=0)
                 out[label][name]=dict(samples=int(m.sum()),miss=int(miss.sum()),extra=int(extra.sum()),reference_negative=int(np.sum(m&(ref<0))))
         return out
+
+
+def reference_scope_audit(folder):
+    """Separate same-problem solver agreement from physical-scene coverage.
+
+    Read saved slices only; never rerun a PDE or alter acceptance flags.
+    Counts use strict V < 0, matching the current A1 tables.
+    """
+    import hashlib
+    rows={}
+    for path in sorted(folder.glob('*_A??.json')):
+        r=json.loads(path.read_text())
+        if 'comparisons' not in r or not path.with_suffix('.npz').exists():continue
+        with np.load(path.with_suffix('.npz')) as z:
+            W,J=z['W_start'],z['J_start']
+            interior=np.ones(W.shape,bool)
+            interior[[0,-1]]=False;interior[:,[0,-1]]=False
+            same=dict(miss=int(np.sum(interior&(W>=0)&(J<0))),
+                      extra=int(np.sum(interior&(W<0)&(J>=0))),
+                      max_abs=float(np.max(np.abs(W-J)[interior])))
+            rows[r['id']]=dict(
+                source_json_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                source_npz_sha256=hashlib.sha256(path.with_suffix('.npz').read_bytes()).hexdigest(),
+                same_geometry_full_state=r['comparisons']['updated']['interior'],
+                same_geometry_initial_slice=same,
+                physical_reference_accepted=bool(r.get('physical_reference',{}).get('passed')),
+                physical_initial_slice=slice_comparison(r,folder) if r.get('physical_reference',{}).get('passed') else None)
+    write_json(folder/'reference_scope_audit.json',dict(
+        definition='miss = count(mask AND method >= 0 AND reference < 0); extra reverses the signs. '
+                   'Same-geometry full-state and initial XY slice counts are separate. '
+                   'Physical counts require an independently accepted discrete reference; '
+                   'its continuum accuracy is not certified. observed_center is not whole-footprint visibility.',
+        cases=rows))
+    examples=[name for name in ['burger_A01','burger_A09']
+              if name in rows and rows[name]['physical_initial_slice'] is not None]
+    # Partial and solver-only reproduction runs need not contain both pilots.
+    if not examples:return rows
+    fig,axs=plt.subplots(len(examples),2,figsize=(11,5*len(examples)),squeeze=False)
+    for row,name in enumerate(examples):
+        path=folder/(name+'.json');r=json.loads(path.read_text())
+        with np.load(path.with_suffix('.npz')) as a:z={k:a[k] for k in a.files}
+        scale=r['grid']['physical_length_per_model'];xs=z['x']*scale;ys=z['y']*scale
+        focus=np.array(r['case']['focus']);half=1.8*r['grid']['roi_half_model']*scale
+        W=z['W_start'];free=z['physical_clearance']>=0
+        for col,(ref,label) in enumerate([(z['J_start'],'same detected rectangles'),(z['physical_start'],'physical obstacles')]):
+            ax=axs[row,col]
+            # Grey cells are excluded from the collision-free coverage check.
+            classes=(ref<0).astype(int)+2*(W<0).astype(int)
+            classes[~free]=4
+            ax.pcolormesh(xs,ys,classes.T,cmap=ListedColormap(s.FILLS+['#e5e5e5']),
+                          norm=BoundaryNorm(np.arange(-.5,5,1),5),shading='nearest')
+            for field,color,style in [(W,s.METHOD,'-'),(ref,s.REFERENCE,'--')]:
+                if field.min()<0<field.max():
+                    ax.contour(xs,ys,field.T,levels=[0],colors=[color],linestyles=style,linewidths=1.7)
+            for f in r['snapshot']['detected_faces']:
+                ax.plot(*np.array([f['a'],f['b']]).T,color=s.DETECTED,lw=1.4)
+            for b in r['case']['boxes']:
+                ax.add_patch(Polygon(vertices(b['center'],*b['half'],b['yaw']),facecolor=s.PHYSICAL,zorder=6))
+            ax.set(xlim=(focus[0]-half,focus[0]+half),ylim=(focus[1]-half,focus[1]+half),
+                   aspect='equal',xlabel='world x (m)',ylabel='world y (m)')
+            counts=rows[name]['physical_initial_slice']['updated']
+            matched=rows[name]['same_geometry_full_state']
+            detail=(f'full-state miss / extra = {matched["miss"]} / {matched["extra"]}' if col==0 else
+                    f'physical-free slice miss = {counts["physical_free"]["miss"]}; rotated ROI miss = {counts["roi_physical_free"]["miss"]}')
+            ax.set_title(f'{name.replace("burger_","Burger ")} | {label}\n{detail}',fontsize=10,color=s.INK)
+    fig.suptitle('Same updated field W, different reference problems',fontsize=16,color=s.INK)
+    fig.text(.5,.935,'Initial nearest heading/speed slices; corner detail. Grey = physical C-space collision region (excluded from free-space counts).',ha='center',fontsize=9)
+    fig.text(.5,.055,'Physical-reference-only blue cells remain even though W matches the detected-rectangle reference.\n'
+             'This does not identify geometry, terminal encoding, boundary and discretization contributions separately.',ha='center',fontsize=9)
+    fig.legend(handles=[Line2D([],[],color=s.METHOD,label='Updated W'),Line2D([],[],color=s.REFERENCE,ls='--',label='Reference named in each panel'),
+        Line2D([],[],color=s.DETECTED,label='Detected C-space boundary'),Patch(facecolor=s.FILLS[1],label='Reference only'),
+        Patch(facecolor=s.FILLS[2],label='Method only'),Patch(facecolor=s.FILLS[3],label='Overlap')],
+        loc='lower center',ncol=3,frameon=False,fontsize=9)
+    fig.subplots_adjust(top=.88,bottom=.13,hspace=.32,wspace=.24)
+    fig.savefig(folder/'reference_scope_audit.png',dpi=170);plt.close(fig)
+    return rows
 
 
 def summarize(folder):
@@ -173,5 +262,6 @@ def main():
         if args.cases and p.stem not in args.cases:continue
         if p.with_suffix('.npz').exists():render(p)
     print(json.dumps(summarize(args.out),indent=2))
+    reference_scope_audit(args.out)
 
 if __name__=='__main__':main()

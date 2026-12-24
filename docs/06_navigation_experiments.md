@@ -1,8 +1,8 @@
-# 06 Navigation experiments: A2 and general-navigation B
+# 06 A2: general online navigation and legacy experiments
 
 Updated: 2026-12-24.
 
-**A1 and navigation answer different questions.** [Current A1](04_experiment_a1.md) validates frozen detection and complete max/min updates for a matched discrete problem. A2 tests when the field is available and how filtering changes actual controls. B tests general navigation over many feasible pairs. The certified max stage has not yet been deployed in the existing A2/B runners; the results below are explicitly historical baselines.
+**Current A2 means general online navigation tests.** Complete [A1 core validation → A1.1 detection → A1.2 online deployment](08_roadmap.md#experiment-stages) before freezing new A2. The earlier targeted A2 and B results below remain legacy evidence. Existing runners have not integrated the complete certified max/min online baseline, so old outcomes are not relabeled as new A2.
 
 ## 1. Methods and paired settings
 
@@ -28,7 +28,7 @@ The A manifest uses seed 46 and 16 cases per dynamics: 12 L-shaped scenes plus w
 
 The original A2 protocol has 2 dynamics × 16 cases × 3 controllers × 3 methods = **288 episodes**. It uses 256 MPPI samples, 30 × 0.1-s horizon, noise scale 0.6, temperature 0.05 and shifted plans. Sensor ranges are 0.8 / 2 m, control periods 0.2 / 0.1 s, goal radii 0.1 / 0.2 m, zero range noise and timeout 100 s. HJ-CBF uses gamma 0.2, zero extra margin and finite candidate controls. These settings are recorded with the manifest and archived report, not inferred from current CLI defaults.
 
-Historical A2 explicitly used unknown occupied, inward placement, 1.5-cell fitting, short-face support, primitive extension and M5 window extension. New runtime/default A1 uses free. The old A2 outcomes have not been rerun or relabeled under that policy change.
+Historical A2 explicitly used unknown occupied, inward placement, 1.5-cell fitting, short-face support, primitive extension and M5 window extension. New runtime defaults and the detection follow-up use free. The old A2 outcomes have not been rerun or relabeled under that policy change.
 
 ## 3. Historical A2 outcomes
 
@@ -53,9 +53,9 @@ For L cases, modeled median / p95 service time was 0.388 / 0.630 s for 821 Burge
 
 The [timing investigation](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/43_experiment_a_timing.md) includes synchronous controls and actual paced background-worker pilots. The [original A2 chapter](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/42_experiment_a.md) retains all substep infeasibility counts and original commands; the [earlier report in Git](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/project_progress_report.md) retains Burger sustained-turn counterfactuals. Ground-truth hindsight controls are diagnostics, not deployable controllers.
 
-## 4. B: design and existing evidence
+## 4. New A2 design and legacy B evidence
 
-The planned common B uses **120 feasible initial-goal pairs per dynamics across three maps**. Freeze the manifest, complete states, XY goals, independent seeds, configuration, primitive hashes, code version and publication mode. Cover easy and difficult geometry, velocity/heading strata, occlusion and gaps. Do not select evaluation pairs based on which method succeeds.
+The planned new A2 uses **120 feasible initial-goal pairs per dynamics across three maps**. Freeze the manifest, complete states, XY goals, independent seeds, configuration, primitive hashes, code version and publication mode. Cover easy and difficult geometry, velocity/heading strata, occlusion and gaps. Do not select evaluation pairs based on which method succeeds.
 
 Existing seed-43 pilot counts are success / collision / timeout:
 
@@ -125,10 +125,10 @@ $PY -m benchmarks.run --robot qbot_forward --common-study \
   --workers 2 --out outputs/navigation_review/forward_replication
 ```
 
-These commands run the **current implementation of existing protocols**, not a bit-identical regeneration of old results after solver changes. Check source/configuration hashes and use fresh folders. The archived studies retain `unknown=occupied` explicitly; passing a free default in an unrelated single-run CLI does not change those manifests. Before a new B release, freeze and document the new online solver/policy configuration rather than overwriting historical YAML or JSON.
+These commands run the **current implementation of existing protocols**, not a bit-identical regeneration of old results after solver changes. Check source/configuration hashes and use fresh folders. The archived studies retain `unknown=occupied` explicitly; passing a free default in an unrelated single-run CLI does not change those manifests. Before a new A2 release, freeze and document the new online solver/policy configuration rather than overwriting historical YAML or JSON.
 
 For A1 use [04](04_experiment_a1.md#reproduction), for detection demos use [02](02_online_detection.md), and for individual simulations / ROS2 use [deployment](07_reproduction_and_deployment.md). Primary records live in [experiment_a](../nav_core/benchmarks/results/experiment_a). Resume only compatible checkpoints; keep failures and pending cases distinct.
 
 ## 7. Remaining deployment sequence
 
-Validate sparse execution and window/boundary compatibility against complete A1, then geometry revision/cache and publication timing. Rerun representative A2 pairs before freezing the new B matrix. Keep 100-s historical timeouts explicit; evaluate completion time relative to feasible reference paths rather than silently lengthening only failing M5 episodes. Gazebo follows the frozen protocol; these simulator records do not establish hardware readiness.
+Resolve A1.1 geometry coverage first. In A1.2, validate sparse execution and window/boundary compatibility against complete A1, then geometry revision/cache and publication timing. Replay representative legacy A2 pairs as deployment diagnostics before freezing the new A2 general-navigation matrix. Keep 100-s historical timeouts explicit; evaluate completion time relative to feasible reference paths rather than silently lengthening only failing M5 episodes. Gazebo follows the frozen protocol; these simulator records do not establish hardware readiness.

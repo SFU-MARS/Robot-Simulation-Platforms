@@ -32,6 +32,8 @@ The constant moves through the trajectory minimum and control supremum. This is 
 
 Avoidance uses a BRT, accounting for a hit at any time within the horizon. A terminal-only BRS does not express that objective; see [BRT recursion](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/12_local_update_brt.md).
 
+Terminology: `length reuse` = **length-dependent value shift + placement coordinate transformation**.
+
 <a id="placement"></a>
 ## 2. Pose, units and inward placement
 
@@ -94,7 +96,7 @@ Larger alpha makes rectangles thinner, potentially reducing backside over-covera
 - Matched single-rectangle length-shift controls agree to floating-point precision under the specified compatible construction.
 - Actual ODP-cache replay and separate speed-boundary controls identify implementation-specific discrepancies; constrained speed treatment is not just a new interpolator.
 - A raw reused union need not satisfy $J_h\leq U$. The max certificate supplies a sufficient corrected initializer under its comparison assumptions, followed by complete min updates.
-- Current frozen-detection A1 keeps the actual $V_0$ throughout; it does not substitute freshly solved single-face fields. See [A1](04_experiment_a1.md).
+- Primary A1 and the separate detection follow-up keep the actual $V_0$ throughout; neither substitutes freshly solved single-face fields. See [A1](04_experiment_a1.md).
 
 <a id="evidence"></a>
 ## 6. Evidence and reproduction

@@ -1,0 +1,51 @@
+"""Independent sanity checks for diagnostic sufficient certificates."""
+from types import SimpleNamespace
+import numpy as np
+from scipy.integrate import quad
+from benchmarks.a1_gap_certificates import segment, trig_range, unavoidable
+from nav_core.sim.world import Box, World
+
+
+def test_trig_enclosure_crosses_periodic_extrema():
+    rng=np.random.default_rng(20261224)
+    for _ in range(100):
+        center=rng.uniform(-12,12);half=rng.uniform(0,7)
+        lo,hi=trig_range(center,half);values=np.cos(np.linspace(center-half,center+half,1001))
+        assert values.min()>=lo-1e-14 and values.max()<=hi+1e-14
+
+
+def test_accelerated_arc_matches_independent_quadrature():
+    for omega in [-.5,0,.5]:
+        theta=.7;v=.6;a=-.5;T=1.
+        offsets,heading,speed,error=segment(theta,v,omega,a,T)
+        expected=[quad(lambda t:(v+a*t)*f(theta+omega*t),0,T)[0] for f in [np.cos,np.sin]]
+        np.testing.assert_allclose(offsets[-1],expected,atol=1e-12,rtol=0)
+        assert abs(speed-.1)<1e-12 and heading==theta+omega*T and error>0
+
+
+def test_head_on_collision_and_away_motion_negative_control():
+    world=World([Box((0.,0.),(.01,1.))]);p=SimpleNamespace(phys={'v':.1,'w_max':1.},footprint_radius=.1)
+    points=np.array([[-.14,0.]])
+    times,w=unavoidable(points,0.,.1,p,world)
+    assert np.isfinite(times[0]) and w[0]['clearance_upper_m']<0
+    # Heading away has a collision-free straight trajectory for all time.
+    times,_=unavoidable(points,np.pi,.1,p,world)
+    assert np.isnan(times[0])
+
+
+def test_forward_speed_control_samples_inside_certificate_enclosure():
+    world=World([Box((0.,0.),(.01,1.))]);p=SimpleNamespace(phys={'v_min':.1,'v_max':.8,'a_max':.5,'w_max':.5},footprint_radius=.1)
+    point=np.array([[-.14,0.]])
+    times,w=unavoidable(point,0.,.5,p,world)
+    assert np.isfinite(times[0])
+    rng=np.random.default_rng(20261224);T=times[0];dt=T/100
+    lower=np.array(w[0]['reachable_position_lower_local_m']);upper=np.array(w[0]['reachable_position_upper_local_m'])
+    for _ in range(64):
+        xy=point[0].copy();heading=0.;speed=.5
+        for __ in range(100):
+            omega=rng.uniform(-.5,.5);a=rng.uniform(-.5,.5)
+            a=(np.clip(speed+a*dt,.1,.8)-speed)/dt
+            offsets,heading,speed,_=segment(heading,speed,omega,a,dt)
+            xy+=offsets[-1]
+        assert np.all(xy>=lower-1e-10) and np.all(xy<=upper+1e-10)
+        assert world.distance(xy)[0]-.1<0

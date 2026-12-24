@@ -26,7 +26,7 @@ python scripts/forward_v0.py --verify
 |---|---|
 | Primitive metadata、length/pose reuse | [Primitive](01_primitive.md) |
 | LiDAR detection demos | [Detection](02_online_detection.md) |
-| Frozen-scan A1、max certificate、complete min update | [A1 protocol 与 reproduction](04_experiment_a1.md) |
+| Ideal-geometry A1：cached V₀、max certificate、complete min update | [A1 protocol 与 reproduction](04_experiment_a1.md) |
 | A2 smoke/full study、B paired runs | [Navigation experiments](06_navigation_experiments.md) |
 | Batch options、旧单项实验 | [Simulation command reference](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/19_simulation_runs.md) |
 
@@ -79,6 +79,80 @@ python scripts/forward_v0.py --verify
 ```
 
 Installer 检查 checksum、metadata、grid/dynamics 和有限数值，不覆盖已存在的 destination。最终文件放在 `fast-brt/results/v0/v0_dubins_4d_forward_linear_alpha20_low.npz`。
+
+<a id="odp-physical-reference"></a>
+### 1.2 Burger A01/A09：mars-14 上的 independent ODP physical-reference jobs
+
+这是独立 reference-accuracy 对照，**不重算 primitive、不替换当前 local-update operator、不把 ODP 输出直接称为 ground truth**。本机无 ODP/HeteroCL；已验证 target geometry/units、Python 3.8 syntax、旧/新 Grid API adapter、export/resume/checksum 逻辑，真实 HeteroCL execution 仍需在 mars-14 preflight。
+
+Frozen [job manifest](../nav_core/benchmarks/odp_reference_job.json) 包含完整 physical boxes（含 room walls）、robot radius、dynamics、safe-circle witnesses 和每个 job 的设置。主 target 为 `(min_box SDF - robot_radius) / length_unit`，不经过 detection 或 primitive。另保留同一 detected rectangles 的 linear-target control。
+
+| Stage | 每个 case 的设置 | 两个 cases 的 jobs |
+|---|---|---:|
+| `pilot` | T=4 s：1 cm/30 theta/low；1 cm/30/medium；1 cm/60/medium；0.5 cm/60/medium | 8 |
+| `horizon` | 0.5 cm/60/medium：T=2、8 s | 4 |
+| `boundary` | 0.5 cm/60/medium，T=4 s，padding 从 0.85 m 增至 1.05 m | 2 |
+| `geometry` | 0.5 cm/60/medium，T=4 s，target 换成 frozen detected rectangles 的 linear encoding | 2 |
+| `all` | 上述全部，顺序运行 | 16 |
+
+- Dynamics 与 Burger 一致：physical `v=0.1 m/s`、`|omega|<=1 rad/s`、radius `0.124 m`；model units 为 `v=1`、length unit `0.1 m`、time unit `1 s`，无 disturbance，`uMode=max`，BRT `minVWithV0`。
+- 每个 horizon 都从原始 terminal 重新求解；不把上一次 evolved field 当作新的 `l0`，也不以 per-step tolerance 宣称 stationary convergence。
+- Theta periodic、endpoint excluded；读取实际安装 ODP 的 Grid/solver signatures，记录所有 ODP Python sources 的 hashes 和 Git commit（若可用）。不升级或 patch mars-14 环境。
+- **Boundary contract 与原 stationary reference 不同：** 使用 ODP native nonperiodic XY derivative boundary。将原 A1 domain 向外扩 0.85 m，并单独检查 1.05 m；padding 是 finite-horizon buffer，不是 discrete boundary-error proof。
+- 最大计算 grid 为 A09 的 `601×601×60`；单个 float32 field 约 83 MiB，solver 同时有多张工作数组，不能当作总 RAM 需求。只导出原 A1 XY domain 内的完整 theta field，保留全域 grid/provenance；最大 exported ROI 为 `181×181×60`。
+- ODP `medium` 使用二阶 ENO / TVD-RK，`low` 使用一阶方案；以远端实际 source/signature 与 preflight 为准。[ODP solver source](https://github.com/SFU-MARS/optimized_dp/blob/master/odp/solver.py)
+
+**Namespace-package 兼容修正：** mars-14 的 `odp.__file__` 为 `None`。Runner 现在根据 `odp.__path__` 和实际加载的 `odp.solver` source 定位 package，并记录全部 namespace portions；不要求安装 `__init__.py` 或重装 ODP。旧包在 source-provenance 阶段报 `Path(None)` 时尚未开始 PDE solve，重新上传当前 bundle 后可在原 job directory 解压重试。启动后用 `tail -F`，使 log 尚未创建时能够重试。
+
+**当前已生成本地 bundle：** `nav_core/outputs/a1_odp_reference/a1-odp-job.tar.gz`。它包含 runner、已有 Burger dynamics source 和 frozen manifest，不需要先 commit/push 整个 repo。若将来重新生成，使用一个新的目录，避免覆盖既有 contract：
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+PYTHONPATH=.:../fast-brt /opt/miniconda3/envs/hj_nav/bin/python \
+  -m benchmarks.a1_odp --bundle outputs/a1_odp_reference_new
+```
+
+**本地上传当前 bundle：**
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+scp outputs/a1_odp_reference/a1-odp-job.tar.gz mars-14:a1-odp-job-20261224.tar.gz
+ssh mars-14
+```
+
+**mars-14 上计算：** 继续使用已有 `odp` conda environment。
+
+```bash
+conda activate odp
+mkdir -p "$HOME/a1-odp-reference-20261224"
+cd "$HOME/a1-odp-reference-20261224"
+tar -xzf "$HOME/a1-odp-job-20261224.tar.gz"
+bash compute.sh all
+```
+
+`compute.sh` 先校验 bundle，再运行 low/medium tiny-grid preflight；任一步失败即停止。之后按顺序求解并逐 job 保存 `.npz`、metadata 和 log，最后生成 `a1-odp-results.tar.gz` 及 `.sha256`。若担心 SSH 中断，可用 `nohup bash compute.sh all > run.log 2>&1 &` 替换最后一行，再用 `tail -F run.log` 观察；此时 Ctrl-C 只退出 tail。也可先 `bash compute.sh pilot`，检查首批 8 jobs 后再 `bash compute.sh all`。相同 contract 的已完成 jobs 会验证 checksum 后 resume；有 source/config/output mismatch 则明确报错。
+
+**回传后本地核查与生成图：**
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+mkdir -p outputs/a1_odp_reference/returned
+scp mars-14:a1-odp-reference-20261224/a1-odp-results.tar.gz \
+    mars-14:a1-odp-reference-20261224/a1-odp-results.tar.gz.sha256 \
+    outputs/a1_odp_reference/returned/
+cd outputs/a1_odp_reference/returned
+shasum -a 256 -c a1-odp-results.tar.gz.sha256
+tar -xzf a1-odp-results.tar.gz
+(cd results && shasum -a 256 -c SHA256SUMS)
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache OPENBLAS_NUM_THREADS=1 \
+  /opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a1_odp \
+  --manifest outputs/a1_odp_reference/manifest.json \
+  --compare outputs/a1_odp_reference/returned/results \
+  --out outputs/a1_odp_reference/comparison
+```
+
+Importer 验证 contract、checksum、shape、axes；输出各 case 的 T=4 s scheme/grid comparison 图、已证安全 states 的 false-unsafe counts，以及 matched-grid scheme/theta/XY/horizon/domain sensitivities。不会覆盖旧图或原 A1 solver acceptance。**有限-horizon ODP 与 stationary M5 不能直接做 value-error/pass 比较**；先核查 safe witnesses 和 refinement/domain/horizon sensitivity。零 counterexamples 也不等于 global safety certificate。
 
 ## 2. 单次 episode smoke commands
 

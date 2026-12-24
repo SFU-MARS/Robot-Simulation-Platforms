@@ -1,11 +1,389 @@
 # 05 Experiment A1 — Geometry and BRT gallery
 
+<a id="theory-gallery"></a>
+## Primary A1: ideal represented geometry, no detection
+
+**32/32 strict passes.** Compare the actual cached-primitive pipeline with discrete J_h for the same represented geometry. Proofs: [03](03_local_update.md); protocol: [04](04_experiment_a1.md).
+
+Each figure has 2×4 panels: terminal-capped cached union U, certified B, complete min-update W, and W−J_h. Top: nearest initial heading/speed; bottom: worst initial-ordering-deficit slice. Header metrics cover all interior states, not just these slices. Orange lines are ideal C-space faces without detection; gray is represented rectangles; purple is the displayed zero contour; teal dashed is matched J_h. Light blue/purple denote reference-only/method-only negatives, with blended overlap.
+
+![A1 all cases](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/all_cases.png)
+
+| Case | Burger | forward-only QBot |
+|---|---|---|
+| A01 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A01.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A01.png) |
+| A02 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A02.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A02.png) |
+| A03 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A03.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A03.png) |
+| A04 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A04.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A04.png) |
+| A05 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A05.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A05.png) |
+| A06 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A06.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A06.png) |
+| A07 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A07.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A07.png) |
+| A08 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A08.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A08.png) |
+| A09 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A09.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A09.png) |
+| A10 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A10.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A10.png) |
+| A11 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A11.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A11.png) |
+| A12 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A12.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A12.png) |
+| A13 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A13.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A13.png) |
+| A14 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A14.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A14.png) |
+| A15 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A15.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A15.png) |
+| A16 | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A16.png) | [figure](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A16.png) |
+
+### Burger
+
+<details>
+<summary>Burger A01 — strict pass</summary>
+
+![burger_A01](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A01.png)
+
+</details>
+
+<details>
+<summary>Burger A02 — strict pass</summary>
+
+![burger_A02](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A02.png)
+
+</details>
+
+<details>
+<summary>Burger A03 — strict pass</summary>
+
+![burger_A03](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A03.png)
+
+</details>
+
+<details>
+<summary>Burger A04 — strict pass</summary>
+
+![burger_A04](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A04.png)
+
+</details>
+
+<details>
+<summary>Burger A05 — strict pass</summary>
+
+![burger_A05](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A05.png)
+
+</details>
+
+<details>
+<summary>Burger A06 — strict pass</summary>
+
+![burger_A06](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A06.png)
+
+</details>
+
+<details>
+<summary>Burger A07 — strict pass</summary>
+
+![burger_A07](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A07.png)
+
+</details>
+
+<details>
+<summary>Burger A08 — strict pass</summary>
+
+![burger_A08](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A08.png)
+
+</details>
+
+<details>
+<summary>Burger A09 — strict pass</summary>
+
+![burger_A09](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A09.png)
+
+</details>
+
+<details>
+<summary>Burger A10 — strict pass</summary>
+
+![burger_A10](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A10.png)
+
+</details>
+
+<details>
+<summary>Burger A11 — strict pass</summary>
+
+![burger_A11](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A11.png)
+
+</details>
+
+<details>
+<summary>Burger A12 — strict pass</summary>
+
+![burger_A12](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A12.png)
+
+</details>
+
+<details>
+<summary>Burger A13 — strict pass</summary>
+
+![burger_A13](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A13.png)
+
+</details>
+
+<details>
+<summary>Burger A14 — strict pass</summary>
+
+![burger_A14](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A14.png)
+
+</details>
+
+<details>
+<summary>Burger A15 — strict pass</summary>
+
+![burger_A15](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A15.png)
+
+</details>
+
+<details>
+<summary>Burger A16 — strict pass</summary>
+
+![burger_A16](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A16.png)
+
+</details>
+
+
+### forward-only QBot
+
+<details>
+<summary>forward-only QBot A01 — strict pass</summary>
+
+![qbot_forward_A01](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A01.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A02 — strict pass</summary>
+
+![qbot_forward_A02](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A02.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A03 — strict pass</summary>
+
+![qbot_forward_A03](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A03.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A04 — strict pass</summary>
+
+![qbot_forward_A04](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A04.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A05 — strict pass</summary>
+
+![qbot_forward_A05](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A05.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A06 — strict pass</summary>
+
+![qbot_forward_A06](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A06.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A07 — strict pass</summary>
+
+![qbot_forward_A07](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A07.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A08 — strict pass</summary>
+
+![qbot_forward_A08](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A08.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A09 — strict pass</summary>
+
+![qbot_forward_A09](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A09.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A10 — strict pass</summary>
+
+![qbot_forward_A10](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A10.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A11 — strict pass</summary>
+
+![qbot_forward_A11](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A11.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A12 — strict pass</summary>
+
+![qbot_forward_A12](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A12.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A13 — strict pass</summary>
+
+![qbot_forward_A13](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A13.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A14 — strict pass</summary>
+
+![qbot_forward_A14](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A14.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A15 — strict pass</summary>
+
+![qbot_forward_A15](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A15.png)
+
+</details>
+
+<details>
+<summary>forward-only QBot A16 — strict pass</summary>
+
+![qbot_forward_A16](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/qbot_forward_A16.png)
+
+</details>
+
+<a id="detection-gallery"></a>
+## Follow-up: detection / geometry coverage
+
+All detection, physical-reference and gap-audit figures below retain their original results and are evaluated separately from primary A1.
+
+
+<a id="gap-certificate-visualization"></a>
+## A1 gap audit: numerical error does not explain every gap
+
+The expanded audit checks both existence of safe paths and unavoidable collision for every control across all available A1 fields. See [04 §5.4](04_experiment_a1.md#gap-certificates) for per-case results. Eleven QBot physical fields remain unaccepted and five are missing; neither status counts as passing. These figures focus on confirmed Burger A01/A09 counterexamples.
+
+First figure: purple is the updated negative set; green points have physical-safe witnesses, red crosses have all-control collision certificates, and yellow points remain unresolved. Blue dotted lines show physical C-space obstacle boundaries; orange outlines are represented rectangles. Bottom-row pink disks contain all positions reachable under every admissible control at the indicated time, entirely within physical C-space collision.
+
+![A1 safe and unsafe certificates](../nav_core/benchmarks/results/experiment_a/a1_gap_certificates/burger_counterexamples.png)
+
+Second figure: **green trajectories are safe only for orange rectangles, not for gray physical C-space.** Their continuous rectangle-clearance lower bounds are 3.606/3.152 mm. This directly establishes differing viability between the targets: updated W nearly matches ODP's rectangle-target value, but neither represents the physical target. Physical unsafety follows from the all-control bound above, not merely a failed rollout.
+
+![Represented geometry versus physical geometry](../nav_core/benchmarks/results/experiment_a/a1_gap_certificates/represented_vs_physical.png)
+
+
+<a id="independent-safety-visualization"></a>
+## Independent safe-set audit: which reference is wrong?
+
+A geometry-only search of the entire initial-heading slice finds **653/1703** A01/A09 states with indefinitely safe circles, all contained in the old PDE domain. The old reference misclassifies **62/84**; fine ODP at T=4 or 8 s misclassifies **4/8**. This expands beyond the previous 11/23 witnesses, so the earlier 0/1 counts do not describe this larger audit. See [04 §5.3](04_experiment_a1.md#independent-safety-audit) for proofs, clearance strata and numerical results.
+
+In the first three panels, green means known-safe and numerical nonnegative; red means known-safe but numerical negative. Blue means numerical negative without a circle safety certificate, not proven unsafe. Colored cells display node samples, not whole-cell certificates. In the last panel, the small green disk is a continuous safe start-position neighborhood derived from clearance; the large circle is the actual trajectory. Background heading is fixed while trajectory heading varies.
+
+![Burger A01 independent safety audit](../nav_core/benchmarks/results/experiment_a/a1_odp_reference/burger_A01_independent_witnesses.png)
+
+![Burger A09 independent safety audit](../nav_core/benchmarks/results/experiment_a/a1_odp_reference/burger_A09_independent_witnesses.png)
+
+<a id="odp-visualization"></a>
+## 2026-12-24 Independent ODP visualization: Burger A01 / A09
+
+**This section shows newly returned mars-14 finite-horizon ODP results. Historical stationary-reference figures below are preserved and are different fields.** All 16 jobs completed. See [04 §5.2](04_experiment_a1.md#odp-reference-controls) for numbers, counterexamples and reproduction commands.
+
+Legend: grey = **physical obstacles**; blue dotted line = **physical C-space obstacle boundary**, including robot radius; light blue fill = **ODP `V<0`**; teal solid line = interpolated **`V=0` contour**. Fill shows node signs directly, producing steps when magnified; the value-interpolated contour need not coincide pixel-for-pixel with that edge. Black star/arrow = initial position/heading. Main panels share a world-coordinate `Detail view`, not the full PDE domain. A01 fixes `theta=60°`; A09 fixes `theta=-132°`; the small difference from actual initial heading is noted in each footer.
+
+Green circles and red crosses are states with existing safe-circle witnesses: green means ODP nonnegative, red means negative and hence numerical false-unsafe. They are a selected witness set, not all safe states.
+
+### Scheme / grid at T=4 s
+
+![Burger A01 ODP scheme/grid](../nav_core/benchmarks/results/experiment_a/a1_odp_reference/burger_A01.png)
+
+![Burger A09 ODP scheme/grid](../nav_core/benchmarks/results/experiment_a/a1_odp_reference/burger_A09.png)
+
+### Horizon and target geometry controls
+
+The first three panels show physical-target BRTs at `T=2/4/8 s`. Bottom-right compares the physical-target BRT (blue) and detected-rectangle-target BRT (purple) at the same `T=4 s`. Orange outlines show frozen detected rectangle approximations; blended light purple/blue indicates overlap. **Purple is also an ODP terminal-start solve, not our cached-primitive update**; this is not an M4/M5 comparison. The two targets also use different terminal encodings.
+
+![Burger A01 ODP horizon/geometry](../nav_core/benchmarks/results/experiment_a/a1_odp_reference/burger_A01_controls.png)
+
+![Burger A09 ODP horizon/geometry](../nav_core/benchmarks/results/experiment_a/a1_odp_reference/burger_A09_controls.png)
+
+### Remaining A09 false-unsafe witness
+
+The red cross marks the fine-grid counterexample; green is its safe periodic circle at `omega=-1 rad/s`. The right panel zooms around the state. Minimum physical clearance is approximately **0.163 mm**, whereas ODP gives `V(T=4)=-0.002734`. Heading changes along the green path; the background fixes the initial heading, so crossing the blue XY projection does not establish collision.
+
+![Burger A09 remaining witness](../nav_core/benchmarks/results/experiment_a/a1_odp_reference/burger_A09_witness_10.png)
+
+
+<!-- REFERENCE_SCOPE_AUDIT_START -->
+<a id="reference-scope-audit"></a>
+
+## 2026-12-24 figure/count audit: the blue gaps are not zero
+
+**The blue gaps in A01/A09 exist in the saved current arrays; they are not merely a plotting problem. The reported `miss=extra=0` checks the same detected-rectangle problem, not coverage of the physical-obstacle BRT.**
+
+Distinguish three fields:
+
+- $W$: actual cached $V_0$ → max certificate → complete min update.
+- $J_{h,\mathrm{det}}$: numerical reference for the same detected rectangles, terminal, grid, operator and boundary. The zero-count table compares $W$ to this field.
+- $J_{h,\mathrm{phys}}$: numerical reference for full physical obstacles plus a circular footprint. The teal dashed boundary and light-blue shading in the four-panel gallery compare $W$ to this field. It uses signed-distance encoding and its own XY boundary values. Discrete convergence does not certify continuum accuracy.
+
+Each row below uses **the same $W$**, compared with $J_{h,\mathrm{det}}$ on the left and $J_{h,\mathrm{phys}}$ on the right. Grey cells are already in physical C-space collision; blue cells outside grey are the free-space discrepancies of interest.
+
+![A01/A09: same update, different references](../nav_core/benchmarks/results/experiment_a/a1_detection_free/reference_scope_audit.png)
+
+**Further audit: blue is not analytic ground truth.** At least 11 of A01’s 46 discrepancy states and 23 of A09’s 58 admit indefinitely repeatable safe circles: the physical reference is false-unsafe there. Of these, 11/20 stay wholly inside the PDE domain. Recomputing single-face initializers and completing joint updates produces the same result as the cached path. See [initializer/encoding/boundary controls and safe witnesses](04_experiment_a1.md#physical-reference-controls). The table below retains raw numerical discrepancy counts, not true collision counts.
+
+### All-case audit, beyond A01/A09
+
+These are **counts of discrete state samples with inconsistent signs**: `miss = count(mask AND V_method >= 0 AND V_reference < 0)`. Each row uses the nearest initial heading/speed XY slice, excludes outer XY nodes and requires `physical_clearance >= 0`. `observed_center` does not certify whole-footprint or future-trajectory visibility. The corner ROI is the original rotated ROI, not the image crop.
+
+| Burger case | Physical-free miss: union → update | Update: observed-center physical-free miss | Corner ROI physical-free miss: union → update |
+|---|---:|---:|---:|
+| A01 | 239 → 46 | 46 | 55 → 5 |
+| A02 | 166 → 7 | 7 | 45 → 7 |
+| A03 | 251 → 0 | 0 | 28 → 0 |
+| A04 | 165 → 131 | 130 | 92 → 91 |
+| A05 | 71 → 18 | 18 | 40 → 13 |
+| A06 | 212 → 39 | 39 | 61 → 6 |
+| A07 | 142 → 0 | 0 | 40 → 0 |
+| A08 | 528 → 531 | 464 | 213 → 213 |
+| A09 | 116 → 58 | 58 | 73 → 17 |
+| A10 | 140 → 71 | 71 | 59 → 20 |
+| A11 | 283 → 278 | 277 | 160 → 159 |
+| A12 | 747 → 747 | 369 | 258 → 258 |
+| A13 | 1 → 1 | 1 | 0 → 0 |
+| A14 | 0 → 0 | 0 | 0 → 0 |
+| A15 | 9 → 9 | 0 | 3 → 3 |
+| A16 | 1366 → 1366 | 0 | 61 → 61 |
+
+All 16 Burger physical references pass separate discrete convergence checks. **13/16** retain physical-free slice misses, and **11/16** retain misses in observed-center physical-free space. No forward-only QBot physical reference currently passes its separate acceptance checks; these cases are not counted as zero or passed here. The 32-case same-geometry result is separate.
+
+A01 has 2,753 blue interior XY samples: 2,707 already in physical C-space collision and 46 in physical-free space. A09 has 2,514, 2,456 and 58 respectively. Thus the large blue regions are not all leaking corners, but the remaining free-space gaps matter. Same-geometry full-state maximum discrepancies are `6.94e-11` and `3.80e-11`, with zero miss/extra. Further iterations of the same detected-rectangle problem cannot be assumed to remove the physical-reference gaps.
+
+**Located layer of the discrepancy:** complete update solves the represented rectangle problem, which still differs from the physical-scene problem. This audit alone does not isolate geometry coverage, terminal encoding, XY boundary values or numerical discretization, nor make the physical reference analytic ground truth. Next, use these specific A01/A09 gaps in controlled one-factor comparisons rather than treating them as resolved.
+
+Current panels C/D now label physical-free slice miss/extra directly; the full-state header still explicitly refers to the same-geometry reference. Historical occupied/window plots are collapsed below and must not be paired with current counts. The historical renderer used `contourf` on categorical classes, which can introduce thin artificial color bands. This audit counts original array nodes; current plots use `pcolormesh`. That historical rendering issue cannot explain the 46/58 samples above.
+
+[Machine-readable audit and input SHA256](../nav_core/benchmarks/results/experiment_a/a1_detection_free/reference_scope_audit.json). Reproduce from saved fields only, without a PDE solve:
+
+```bash
+cd nav_core
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache OPENBLAS_NUM_THREADS=1 \
+  /opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.plot_a_detection_certificate
+```
+
+<!-- REFERENCE_SCOPE_AUDIT_END -->
+
 <!-- DETECTION_FREE_GALLERY_START -->
-## Current gallery: unknown=free: detection + complete max/min update
+## A1.1 detection gallery: unknown=free: detection + complete max/min update
 
 **Progress: 32/32 complete, 31 pass solver acceptance, 0 pending.** Practical agreement: 32/32; the post-hoc stage-closure criterion requires max discrepancy ≤ 1e-3, miss=extra=0 and a passed max certificate. A11 differs by 4.51e-4 from the unconverged upper-reference iterate; its reference bracket remains 0.755, so this is not an error bound to fixed J_h. Not passed (no convergence claim): qbot_forward_A11.
 
-These links are newly computed results, not relabeled historical plots. See [A1 protocol](04_experiment_a1.md#pipeline) for protocol and acceptance.
+These links are newly computed results, not relabeled historical plots. See [Detection follow-up protocol](04_experiment_a1.md#detection-followup) for protocol and acceptance.
 
 The primary pipeline is separate from physical diagnostics. New solver-only cases do not wait for a physical PDE or fabricate its overlay; existing diagnostics retain separate acceptance states.
 
@@ -49,6 +427,10 @@ The physical overlay has different geometry, encoding and boundary values. Solve
 
 ## Historical gallery below (original text and figures retained)
 <!-- DETECTION_FREE_GALLERY_END -->
+
+<!-- HISTORICAL_GALLERY_COLLAPSED -->
+<details>
+<summary>Historical occupied/window gallery (not the current max/min results)</summary>
 
 <!-- DETECTION_GALLERY_START -->
 **Occupied baseline status:** Burger passes 16/16. QBot A01–A04 have exhausted 30,000 descending sweeps without convergence; reference solves are still running. They are not passes, nor does this disprove eventual theoretical convergence. The configured iteration budget is insufficient for these discrete problems; the free-policy paired comparison will test the frontier contribution.
@@ -595,7 +977,7 @@ Initial scan: **8** obstacle faces; local-update windows: **1**; queue-empty win
 
 Initial scan: **6** obstacle faces; local-update windows: **1**; queue-empty windows: **1/1**.
 
-**This is the historical `unknown=occupied` + old local-window solver result, not the current `unknown=free` + complete max/min update.** D records one queue-empty window, not the new complete-domain convergence certificate. Teal/pale blue is the finite-horizon numerical reference for full physical obstacles (requested T=3.2 s); purple uses single-scan detected rectangles, frontiers and the old local update. Geometry, horizon and solver differ, so uncovered blue regions cannot all be attributed to leaking-corner update failure. Use the tables at the top for new A16 progress; this old image does not stand in for the new result.
+**This is the historical `unknown=occupied` + old local-window solver result, not the current `unknown=free` + complete max/min update.** D records one queue-empty window, not the new complete-domain convergence certificate. Teal/pale blue is the finite-horizon numerical reference for full physical obstacles (requested T=3.2 s); purple uses single-scan detected rectangles, frontiers and the old local update. Geometry, horizon and solver differ, so uncovered blue regions cannot all be attributed to leaking-corner update failure. Use the detection-follow-up table for its A16 progress; this old image does not stand in for the new result.
 
 **New physical-reference counterexample (2026-12-23): the gap admits a straight passage; the old blue set is not exact ground truth.** The physical gap is **0.760 m**, robot diameter **0.570 m**, and net C-space width **0.190 m**. At an actual stored XY plot sample `(0.304343, -0.390749) m`, with the plotted `theta=128.06 deg` and `v=0.758503 m/s`, the old reference is **−0.0185063**. Yet admissible constant control `a=0, omega=0` produces an exact straight trajectory with continuous-time footprint-clearance lower bound **+0.0784173 m** over the full **3.223820 s** physical horizon, including room walls.
 
@@ -612,3 +994,5 @@ Convergence of max/min to a specified discrete `J_h` and approximation of the co
 ![forward-only QBot A16: physical scene, detected geometry, primitive-union and local-update BRTs](figures/a1_overlay/qbot_forward_A16.png)
 
 [PNG](figures/a1_overlay/qbot_forward_A16.png) · [SVG](figures/a1_overlay/qbot_forward_A16.svg) · [Back to index](#case-index-and-all-32-figures)
+
+</details>

@@ -2,7 +2,7 @@
 
 Updated: 2026-12-24.
 
-The robot starts with an unknown map. Detection converts accumulated scan evidence into fitted C-space faces, then inward rectangles for cached-primitive reuse. It does not reconstruct unseen physical obstacles. **Unknown defaults to free** for current runtime and frozen-detection A1; historical occupied-policy results remain archived.
+The robot starts with an unknown map. Detection converts accumulated scan evidence into fitted C-space faces, then inward rectangles for cached-primitive reuse. It does not reconstruct unseen physical obstacles. **Unknown defaults to free** for current runtime and the detection follow-up; historical occupied-policy results remain archived.
 
 ## 1. Terms and data flow
 
@@ -86,12 +86,27 @@ Detector corners join consecutive faces of one contour. Local-update candidates 
 ## 6. How accuracy is evaluated
 
 - **Geometry diagnostics:** compare observed contour samples, fitted faces, true C-space boundary and placed rectangles; separate under-coverage, excess coverage and artificial passage closure.
-- **Frozen A1:** replay one initial scan and freeze its geometry before solver comparison. All 32 scan/geometry replays and independent cached-query checks are retained, but the solver pass count is not a detection-coverage theorem.
+- **Detection follow-up:** replay one initial scan and freeze its geometry before solver comparison. All 32 scan/geometry replays and independent cached-query checks are retained, but the solver pass count is not a detection-coverage theorem.
 - **Navigation diagnostics:** hold the robot state fixed across map/window revisions to distinguish perception jumps from query-window switches; then inspect actual command/trajectory effects.
 
 ![Curved boundaries and fitted faces](figures/detect_curve_zoom.png)
 
 Historical curve experiments produce several tangent-like segments, but selected noisy polygons/curves do not establish arbitrary-position coverage. Any future coverage benchmark must define visibility, masks, robot footprint, geometric distance/coverage criteria and corner/end treatment separately from BRT consistency. See [physical reference audit](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/45_a1_reference_audit.md).
+
+
+<a id="coverage-plan"></a>
+### A1.1: separate detection coverage from rectangle representation
+
+Primary [A1](04_experiment_a1.md#pipeline) excludes detection and passes 32/32 strict numerical validations for fixed represented rectangles. The detection follow-up exposes a different failure: Burger A01/A09 contain states that are inevitably unsafe for physical obstacles yet admit safe trajectories for the represented rectangles. More PDE iterations cannot remove this target discrepancy, and visually aligned orange boundaries do not establish containment. [Independent counterexamples and figures](04_experiment_a1.md#gap-certificates).
+
+Keep actual cached V₀ and the max/min solver. The following controlled checks are planned, not completed fixes.
+
+1. **Freeze both counterexamples.** Retain scan, pose, occupancy, raw contour samples, fitted segments, offset faces, placed rectangles and parameters at the same physical state.
+2. **Locate coverage loss stage by stage.** Compare ideal and detected faces, then isolate footprint offset, endpoint joining, simplification, inward thickness and rectangle unions. Distinguish unseen geometry, fitting loss and holes introduced by face-to-rectangle representation instead of attributing everything to LiDAR.
+3. **Define the claimed coverage scope.** Unknown=free does not establish the absence of unseen obstacles. An observed robot center does not imply visibility of the whole footprint or future path. Measure under-coverage, excess coverage and corridor connectivity within explicit observation/visibility scopes; do not require a single scan to reconstruct the whole physical map.
+4. **Recheck BRT and navigation separately.** Freeze each revised target, rerun the strict matched-geometry A1 pipeline, independently revisit physical witnesses, then extend to all 32 cases. Geometric conservatism, same-problem solver convergence and continuous safety require separate checks.
+
+For common dynamics/horizon and compatible boundary semantics, inclusion of the physical **collision set** in the represented collision set implies the corresponding continuous avoidance-BRT inclusion. Covering a few boundary segments does not establish that premise. Discrete value ordering additionally requires compatible terminal encoding, grid, operator and boundary; geometry inclusion alone does not establish it.
 
 ## 7. Reproduction and further evidence
 

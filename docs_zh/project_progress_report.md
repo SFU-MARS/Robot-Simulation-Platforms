@@ -1,14 +1,37 @@
 # Project Progress Report
 
+<!-- A1_THEORY_STATUS_START -->
+**A1 — 理论流程的严格数值验证：32/32 strict passes。** 冻结 ideal represented geometry → 实际 cached V₀ 的 length/pose reuse → primitive union → strict max certificate → complete min update → matched discrete J_h。数学证明见 [03](03_local_update.md)，实验不替代证明，也不直接证明 physical coverage。[A1 协议与结果](04_experiment_a1.md) · [图集](05_experiment_a1_gallery.md)。
+<!-- A1_THEORY_STATUS_END -->
+
+**优先级更新：physical geometry coverage 尚未通过。** A01/A09 已找到同 state 的“physical-unsafe、rectangle-safe”独立反例，且 W 与 ODP rectangle-target value 几乎一致。先检查 detection / face fitting / inward rectangle union 的 containment，再推进 online 恢复；不能用更多 PDE iterations 消除 target 本身的差异。[全 A1 gap audit](04_experiment_a1.md#gap-certificates)。
+
+**2026-12-24 reference accuracy 核查：** A01/A09 的 physical numerical reference 不是 exact ground truth；已找到 11/23 个 discrepancy states 存在可无限重复的安全圆轨迹，其中 11/20 完全位于 PDE domain 内。更换为 fresh single-face initializer 后，完整 update 与 cached 路径保持一致；theta/XY refinement 减少 reference false-unsafe，但仍有残留。因此 A1 的 matched solver-consistency 成立，不能把所有蓝色-only 区域当作本方法的真实 unsafe misses。[完整对照、图与命令](04_experiment_a1.md#physical-reference-controls)。
+
+**扩大 independent safety audit：** 对整个初始-heading slice，A01/A09 找到 653/1703 个整圈留在旧 domain 内的永久安全 states；旧 physical-reference 误判 62/84，ODP fine/medium T=4 或 8 s 误判 4/8。旧 reference 甚至误判 clearance 超过 2 cm 的 states。两者均不能称为 exact ground truth。[安全区域判据与配图](04_experiment_a1.md#independent-safety-audit)。
+
 更新：2026-12-24。
 
 GeoBRT 面向 unknown-environment navigation，核心是 **offline cached primitive $V_0$ 的几何复用 + 联合障碍物的 online local HJ update**。研究目标是让同一个 primitive 适配不同长度、位置和方向的观测面，并处理组合后的 leaking corner；nominal controller 是评估接口，不是这项工作的主要贡献。
 
 <!-- DETECTION_FREE_STATUS_START -->
-**unknown=free detection A1（2026-12-24）：32/32 已完成，32/32 practical agreement，31/32 strict acceptance。** 使用真实初始 scan → actual V₀ → 严格 max certificate → 完整 min update；practical 标准为观察结果后确定的 discrepancy ≤ 1e-3 且零符号差异。A11 尚未严格收敛，4.51e-4 不是 fixed-point error bound；physical reference 独立验收。[流程与当前结果](04_experiment_a1.md) · [图集](05_experiment_a1_gallery.md)。
+**A1.1 detection — unknown=free（2026-12-24）：32/32 已完成，32/32 practical agreement，31/32 strict acceptance。** 使用真实初始 scan → actual V₀ → 严格 max certificate → 完整 min update；practical 标准为观察结果后确定的 discrepancy ≤ 1e-3 且零符号差异。A11 尚未严格收敛，4.51e-4 不是 fixed-point error bound；physical reference 独立验收。[流程与当前结果](04_experiment_a1.md#detection-followup) · [图集](05_experiment_a1_gallery.md#detection-gallery)。
 <!-- DETECTION_FREE_STATUS_END -->
 
-当前进展分成三层：长度/pose reuse 的连续数学关系已明确；实际 detection + cached $V_0$ 的 complete-grid max/min 流程已完成 A1 stage closure；online window、加速与闭环效果仍需接回这条正确性基线验证。**新的 certified max/min baseline 尚未用于重跑 A2/B。**
+当前进展分成三层：长度/pose reuse 的连续数学关系已明确；ideal represented geometry + cached $V_0$ 的 complete-grid max/min 流程完成 A1 strict numerical validation；加入 detection 后的 physical coverage 尚未通过；online window、加速与闭环效果仍需接回这条正确性基线验证。**新的 certified max/min baseline 尚未用于重跑 A2/B。**
+
+<a id="experiment-stages"></a>
+## 实验路线：A1 → A1.1 → A1.2 → A2
+
+| 阶段 | 改变什么 | 验证目标与当前状态 |
+|---|---|---|
+| A1 | Ideal represented geometry；actual cached V₀ → max certificate → complete min | 核心理论流程的严格数值验证；32/32 strict passes |
+| A1.1 | 加入实际 LiDAR detection，冻结得到的 geometry；继续完整 max/min | 分开验证 matched solver 与 physical geometry coverage；已有结果和 A01/A09 反例，coverage 尚未通过 |
+| A1.2 | 逐项接回 sparse/batched execution、local windows、geometry revisions、asynchronous publication 和实时预算 | 与 complete baseline 配对；已有 sparse execution 对照，不等于 online 阶段已走通 |
+| A2 | 上述流程走通后，general online navigation tests | 每 dynamics 120 feasible pairs、3 maps，配对 M0/M4/M5；新 baseline 尚未运行 |
+
+`length reuse` 统一指 **对应长度的 value shift + placement 坐标转换**，不是空间或 dynamics 的等比例缩放。A1.2 可以继续独立 profiling，但在 A1.1 coverage 尚未通过时不能把它当作完整 online 方法验收。旧文档/records 中的 A2（targeted closed-loop）和 B（general navigation）保留为 **legacy A2 / legacy B**；不重命名 artifact paths、旧配置或历史成绩，也不计入新 A2。
+
 
 <a id="outline"></a>
 ## 01　内容 outline
@@ -18,7 +41,7 @@ GeoBRT 面向 unknown-environment navigation，核心是 **offline cached primit
 3. [04 Local update](#local-update)：leaking corner、initializer certificate、完整迭代与 online windows。
 4. [05 Offline → online process](#navigation-process)：数据、控制和计算的两条流程。
 5. [06 Experiments A](#experiment-a-design)：当前 A1、历史 A2，以及二者的证据边界。
-6. [07 Experiments B](#experiment-b)：通用导航设计、已有结果和下一步。
+6. [07 新 A2](#experiment-b)：通用导航设计、已有结果和下一步。
 
 本文保持为 **Chinese with English variables and terminology 的单份总报告**；细节主文 `03`、`04` 等在 `docs/` 和 `docs_zh/` 中成对维护。完整旧报告、逐例分析和旧命令保存在[Git 中的整理前版本](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/project_progress_report.md)。
 
@@ -171,7 +194,12 @@ flowchart TD
   D --> R[Inward rectangles + geometry version]
   V --> U[Placed primitive queries / union]
   R --> U
-  U --> A[Frozen A1: full max certificate then complete min update]
+  I[Fixed ideal represented rectangles] --> IU[Actual cached V0 length / pose reuse and union]
+  V --> IU
+  IU --> A[Primary A1: max certificate then complete min update]
+  A --> J[Matched represented-geometry discrete Jh]
+  U --> DA[Detection follow-up: frozen geometry and same max/min pipeline]
+  DA --> C[Separate solver and physical-coverage checks]
   U --> Q[Current online: corner windows + active-set local update]
   Q --> P[Publish usable window values]
   M --> N[Nominal MPPI or pursuit]
@@ -183,7 +211,7 @@ flowchart TD
   X --> N
 ```
 
-A1 分支用于 correctness validation，尚未替换 online 分支。MPPI 与 HJ 使用同一份累积观测；MPPI 没有初始 ground-truth obstacle map。当前主方案为 **Option A：HJ 在 nominal proposal 之后做 external filtering**，不是把 HJ value 加进 sampling cost。DualGuard-style sampling 留作独立比较。
+A1 主分支不使用 detection；它与检测后的 follow-up 共享 certified complete-update 方法，分别固定各自的 geometry。两者尚未替换 online 分支。MPPI 与 HJ 使用同一份累积观测；MPPI 没有初始 ground-truth obstacle map。当前主方案为 **Option A：HJ 在 nominal proposal 之后做 external filtering**，不是把 HJ value 加进 sampling cost。DualGuard-style sampling 留作独立比较。
 
 | Method | Nominal | HJ field |
 |---|---|---|
@@ -206,24 +234,24 @@ A1 分支用于 correctness validation，尚未替换 online 分支。MPPI 与 H
 
 ![forward-only QBot frozen scenarios](figures/experiment_a_qbot_forward.png)
 
-### 06.2　当前 A1：Frozen detection + complete max/min
+### 06.2　主 A1：Primitive reuse + certified complete update
 
-一次 scan → 当前 detection → 冻结 rectangles → actual cached $V_0$ → strict max certificate → complete min update。数值 reference 使用同一 detected geometry、grid、operator、terminal 和 boundary。**它不是 physical obstacle 的 analytic ground truth。**
+固定 ideal represented rectangles → actual cached $V_0$ 的 length/pose reuse → primitive union → terminal cap / prescribed boundary → strict max certificate → complete min update → matched discrete $J_h$。主 A1 不使用 detection，不使用 online window、截断 seeds 或实时 deadline；它测试给定 rectangle target 的理论流程。
 
-<!-- A1 results are maintained in 49; the short status above is generated. -->
+| Dynamics | Max certificate | Strict acceptance | 最大 discrepancy | 最大 full-F residual | 最大 reference bracket | Final miss / extra |
+|---|---:|---:|---:|---:|---:|---:|
+| Burger | 16/16 | 16/16 | $5.76\times10^{-11}$ | $8.27\times10^{-12}$ | $9.17\times10^{-12}$ | 0 / 0 |
+| forward-only QBot | 16/16 | 16/16 | $3.59\times10^{-10}$ | $9.71\times10^{-12}$ | $7.68\times10^{-11}$ | 0 / 0 |
 
-| Dynamics | Max certificate | Practical agreement | Strict acceptance | 最大 iterate discrepancy | Final miss / extra |
-|---|---:|---:|---:|---:|---:|
-| Burger | 16/16 | 16/16 | 16/16 | $1.42\times10^{-10}$ | 0 / 0 |
-| forward-only QBot | 16/16 | 16/16 | 15/16 | $4.51\times10^{-4}$ | 0 / 0 |
+这是已有 ideal-geometry batch 的结果，本轮未重跑 PDE 或放松 tolerance。Strict acceptance 要求 max certificate、method 与 upper/lower references 的 convergence flags，以及 full-F residual、reference bracket 和 discrepancy 检查。数学证明见 [03](03_local_update.md)；有限 cases 是严格数值验证，不代替定理证明。Represented rectangles 也不自动等于完整 physical C-space obstacles。
 
-Practical criterion 是观察本轮结果后确定的 discrepancy ≤ $10^{-3}$、零 sign differences，并要求 max certificate 通过。A11 的 method 与 upper-reference iterate 均触及 30,000 sweeps，reference bracket 仍约 0.755；其差异不能解释为到 fixed $J_h$ 的误差界。其余 15 个 QBot cases 最大差异为 $1.58\times10^{-9}$。
+![主 A1 Burger A09](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A09.png)
 
-![当前 A1 Burger A09](../nav_core/benchmarks/results/experiment_a/a1_detection_free/burger_A09.png)
+四列分别为 cached union、certified initializer、complete update、与 matched reference 的差值；两排为 initial heading/speed 与最大 initial ordering deficit 对应的 slices。Orange 是 ideal faces，purple 为 method contour，teal 为同 rectangle target 的 reference contour。全部 32 cases 和协议见 [04](04_experiment_a1.md)，大图见 [primary gallery](05_experiment_a1_gallery.md#theory-gallery)。
 
-图中 A 为 scene/state，B 为 true/detected geometry，C 为 terminal-capped cached union，D 为 complete max/min result。Physical-reference overlay 有独立验收门槛；与紫色 method 区域的差异不等于 same-geometry solver 误差。全部 32 cases、setting、timing、A11 细节和复现命令见 [04](04_experiment_a1.md)，大图见 [gallery](05_experiment_a1_gallery.md)。
+**A1.1：加入 detection 后的独立验证。** 一次 scan → 当前 detection → 冻结 inward rectangles → 同一 max/min 流程。保留全部结果：32/32 practical agreement、31/32 strict；QBot A11 仍未严格收敛，其 $4.51\times10^{-4}$ iterate discrepancy 不是 fixed-point error bound。更重要的是，Burger A01/A09 已有 physical-unsafe / rectangle-safe 的独立反例，说明求解器对 represented target 算对，也不能自动得到 physical coverage。下一步优先隔离 detection、face fitting、footprint offset、endpoint joining 与 rectangle representation，见 [detection 计划](02_online_detection.md#coverage-plan) 与 [follow-up 图集](05_experiment_a1_gallery.md#detection-gallery)。
 
-### 06.3　历史 A2：Closed-loop effectiveness
+### 06.3　Legacy A2：Closed-loop effectiveness
 
 以下是已有 288 episodes：2 dynamics × 16 cases × 3 controllers × M0/M4/M5。**它们使用旧 online window solver / timing / unknown policy，不是新的 max/min baseline 的闭环结果。**
 
@@ -244,12 +272,12 @@ QBot delayed runs 中有些 window 在 collision 前未发布。Sync 对照可�
 
 ### 06.4　当前阶段能说什么
 
-可以说：实际 cached primitive 被保留；reference-free initializer certificate 有明确条件和证明；当前 frozen-detection A1 支持 complete-update pipeline 的离散一致性。还不能说：任意 detected geometry 覆盖真实障碍物、任意 window 等价于完整 solve、online 实时可达，或 M5 对每个 navigation case 都不差于 M0/M4。
+可以说：实际 cached primitive 被保留；reference-free initializer certificate 有明确条件和证明；主 A1 的 32/32 strict results 支持给定 represented geometry 下 complete-update pipeline 的离散一致性；detection follow-up 单独保留未收敛 case 和 physical coverage 反例。还不能说：任意 detected geometry 覆盖真实障碍物、任意 window 等价于完整 solve、online 实时可达，或 M5 对每个 navigation case 都不差于 M0/M4。
 
 <a id="experiment-b"></a>
-## 07　Experiments B — General navigation performance
+## 07　新 A2 — General online navigation
 
-### 07.1　下一版设计
+### 07.1　A1.1 / A1.2 走通后的新 A2 设计
 
 每个 dynamics 使用 **120 feasible initial-goal pairs、3 maps**；initial state 包括所有 dynamics coordinates，goal 只指定 position。配置、seed、cached asset hash、solver version 和 publication mode 必须冻结。所有方法使用相同 pairs；覆盖简单/困难、不同速度、角度、通道和遮挡，不能根据 M5 表现筛选测试集。
 
@@ -269,9 +297,9 @@ QBot delayed runs 中有些 window 在 collision 前未发布。Sync 对照可�
 
 ### 07.3　下一步顺序
 
-1. 以 frozen-detection A1 的 certificate、共同 operator 和完整 residual checks 为 acceptance baseline。
+1. 先解决 detection / represented target 的 geometry coverage；保留主 A1 的 certificate、共同 operator 和完整 residual checks 作为 solver acceptance baseline。
 2. 一次只接回一个因素：dependency-aware sparse execution → window coverage/boundary → geometry revisions/cache → asynchronous publication；每步都与完整 baseline 配对。
-3. 先重跑典型 A2 cases，确认可用 field、publication 和 actual action 变化，再冻结 B 的统一配置。
+3. 先重跑典型 A2 cases，确认可用 field、publication 和 actual action 变化，再冻结新 A2 的统一配置。
 4. 完成 120-case comparisons 后推进 ROS2/Gazebo；环境和部署命令见 [07](07_reproduction_and_deployment.md)。
 
 保留 `epsilon=adaptive`、Local CFL、deadline-aware scheduling 等研究想法，但不让它们替代 initializer/boundary 正确性。现阶段不要求重新计算 mars-14 primitive。

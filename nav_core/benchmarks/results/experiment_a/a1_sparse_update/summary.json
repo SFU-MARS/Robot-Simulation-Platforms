@@ -1,0 +1,56 @@
+{
+  "completed": 32,
+  "requested": 32,
+  "passed": 32,
+  "pending": [],
+  "failed": [],
+  "source_directory": "outputs/a1_sparse_full32",
+  "settings": {
+    "tol": 1e-11,
+    "min_budget": 30000,
+    "max_budget": 30000,
+    "batches": [
+      1
+    ],
+    "dense_fraction": 0.5,
+    "min_dense_fraction": 0.1,
+    "unknown": "free",
+    "workers": 4
+  },
+  "scope": "Execution equivalence at the original stopping tolerance/budget; not additional fixed-point/physical-safety evidence.",
+  "timing_scope": "Paired wall times under the recorded worker concurrency; JIT excluded. Exploratory timing, not an isolated-core latency guarantee.",
+  "groups": {
+    "burger": {
+      "completed": 16,
+      "batches": {
+        "1": {
+          "all_exact": true,
+          "median_max_speedup": 1.7166940064262992,
+          "median_min_speedup": 0.9791897851471003,
+          "median_total_speedup": 1.4723036006446484,
+          "sum_time_ratio": 1.4769292666866916,
+          "total_baseline_seconds": 70.26850833767094,
+          "total_sparse_seconds": 47.57743645727169,
+          "median_max_work_ratio": 0.33542151025572825,
+          "median_min_work_ratio": 0.9240150914059442
+        }
+      }
+    },
+    "qbot_forward": {
+      "completed": 16,
+      "batches": {
+        "1": {
+          "all_exact": true,
+          "median_max_speedup": 1.709065473111711,
+          "median_min_speedup": 1.0276468911392298,
+          "median_total_speedup": 1.285325290121292,
+          "sum_time_ratio": 1.247962269359252,
+          "total_baseline_seconds": 5716.820543496986,
+          "total_sparse_seconds": 4580.9241864597425,
+          "median_max_work_ratio": 0.20249729823553983,
+          "median_min_work_ratio": 0.7161546954224083
+        }
+      }
+    }
+  }
+}
