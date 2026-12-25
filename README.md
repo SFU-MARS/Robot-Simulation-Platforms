@@ -6,9 +6,29 @@
 
 **Experiment route:** A1 core validation → A1.1 detection/geometry coverage → A1.2 online execution and real-time feasibility → A2 general online navigation. [Current stage definitions](docs/08_roadmap.md#experiment-stages).
 
+<!-- OBSERVED_ELL_STATUS_START -->
+**Current A1.1 occupied-cell `ell`: 32/32 strict PASS.** Actual LiDAR detection + cached `V₀` + strict max certificate + complete min; Burger / forward-only QBot each pass 16/16, with maximum matched discrepancies `8.45e-11` / `1.53e-09` and zero full-state sign differences. This closes frozen-observation geometry solver correctness; conservatism, primitive acceleration benefits and online deployment remain unaccepted. [All results and 32 figures](docs/experiment_a1_1_detection.md#observed-full32) · [Proposed A1.2 order](docs/08_roadmap.md#a12-online-order).
+<!-- OBSERVED_ELL_STATUS_END -->
+
 <!-- DETECTION_FREE_STATUS_START -->
-**A1.1 detection — unknown=free (2026-12-24): 32/32 complete, 32/32 practical agreement, 31/32 strict acceptance.** Actual initial scan → cached V₀ → strict upward certificate → complete descending update. Practical agreement uses the post-hoc 1e-3 value-discrepancy threshold and zero sign differences. A11 remains strictly unconverged; its 4.51e-4 discrepancy is not a fixed-point error bound. Physical-reference acceptance is separate. [Protocol and live results](docs/experiment_a1_1_detection.md#detection-followup); [gallery](docs/experiment_a1_1_detection.md#detection-gallery).
+**A1.1 rectangle-geometry comparison — unknown=free (2026-12-24): 32/32 complete, 32/32 practical agreement, 31/32 strict acceptance.** Actual initial scan → cached V₀ → strict upward certificate → complete descending update. Practical agreement uses the post-hoc 1e-3 value-discrepancy threshold and zero sign differences. A11 remains strictly unconverged; its 4.51e-4 discrepancy is not a fixed-point error bound. Physical-reference acceptance is separate. [Protocol and live results](docs/experiment_a1_1_detection.md#detection-followup); [gallery](docs/experiment_a1_1_detection.md#detection-gallery).
 <!-- DETECTION_FREE_STATUS_END -->
+
+## Check the saved results
+
+The tracked JSON can be inspected without local solver arrays. For fresh solves and scan replay, follow [07](docs/07_reproduction_and_deployment.md#a12-reproduction).
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+/opt/miniconda3/envs/hj_nav/bin/python - <<'CHECK'
+import json
+from pathlib import Path
+p = Path('benchmarks/results/experiment_a/a11_observed_cells_full/acceptance.json')
+a = json.loads(p.read_text())
+print('Completed / strict PASS:', a['completed'], a['passed'])
+print(a['groups'])
+CHECK
+```
 
 ## Current documentation
 

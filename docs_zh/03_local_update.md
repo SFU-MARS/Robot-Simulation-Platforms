@@ -6,6 +6,29 @@
 
 实验 setting/counts 集中在 [A1](04_experiment_a1.md)，online 逐例 walkthrough 见 [candidate corners/windows](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/46_candidate_windows.md)，早期 timing 和决策见[历史快照](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/13_online_local_update.md)。本文集中维护定义、证明和实现条件。
 
+**A1.2 结论与边界：** 新 occupied-cell `ell` 的完整 A1.1 为 32/32 strict PASS。本文后面的 sparse 32/32 是 rectangle `ell` 下的 execution equivalence，不是新配置的 online 验收。先连续 scan 的逐帧 correctness，再 sparse/warm start 与 asynchronous；计划见 [08](08_roadmap.md#a12-online-order)。
+
+## 复现 commands
+
+以下验证 kernel 和 observed-cell geometry；不重跑耗时的完整 batch：
+
+`--noconftest` 让这些 self-contained tests 不加载旧的 ODP-dependent fixtures。
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+$PY -m pytest --noconftest -q ../fast-brt/tests/test_initializer_certificate.py \
+  ../fast-brt/tests/test_upper_envelope.py ../fast-brt/tests/test_sparse_update.py \
+  tests/test_observed_collision.py tests/test_a1_gap_certificates.py
+```
+
+完整 solver/replay commands 在 [07](07_reproduction_and_deployment.md#a12-reproduction)；rectangle sparse 对照的命令见 [本文第 10 节](#sparse-validation)。
+
+## 内容顺序
+
 - [对象与两类误差](#objects)
 - [Discrete operator](#operator)
 - [Max certificate](#certificate)
@@ -23,13 +46,13 @@
 | $V_0$ | 实际 offline canonical primitive；有限 horizon 的 cached table |
 | $V_i$ | 从该 table 查询的 placement / length-adapted instance |
 | $U_{\rm raw}=\min_iV_i$ | Raw cached union |
-| $\ell=\min_i\ell_i$ | 冻结的 represented rectangles 的 terminal |
+| $\ell$ | 表示冻结障碍物区域的 level-set function；主 A1 为 rectangle encodings 的 minimum |
 | $U_c$ | Terminal-capped union，并设置共同 XY boundary |
 | $B$ | 通过完整 supersolution certificate 的 initializer |
 | $W^k$ | 从 $B$ 开始的 joint descending iterate |
 | $J_h$ | 同一离散问题从 $\ell$ 开始的 stationary limit |
 
-$J_h$ 总是对应明确的 grid、operator、terminal 和 boundary，不是 physical obstacle 的解析 BRT。主 A1 固定 ideal-face placed rectangles；独立 detection follow-up 才使用一次 frozen scan 得到的 rectangles。geometry 或 boundary 改变后，就是另一个问题和另一个 $J_h$。
+$J_h$ 总是对应明确的 grid、operator、terminal 和 boundary，不是 physical obstacle 的解析 BRT。主 A1 固定 ideal-face placed rectangles；独立 detection follow-up 才使用一次 frozen scan 得到的 rectangles。geometry 或 boundary 改变后，就是另一个问题和另一个 $J_h$。 A1.1 的 occupied-cell 对照将 `ell` 改为当前 occupied 方格加 footprint 的 level set，同时保留实际 cached `V₀` initializer；见 [两条计算路径](experiment_a1_1_detection.md#observed-collision-target)。`ell` 不必是精确 Euclidean signed distance，且使用新的 `ell` 后仍须重新通过 initializer certificate。
 
 两类误差可以同时存在。不同 face 单独避让所需的 controls 可能不相容，因此 minimum 在 leaking corner 处过于乐观。另一方面，discretization / transfer / boundary mismatch 也可能让 cached value 低于 $J_h$；只做 downward updates 无法把它抬高。$U_{\rm raw}$ 为正本身不是错误，需要的是 $J_h\leq U_c\leq\ell$，而不是 $U_c\leq0$。
 
@@ -235,7 +258,7 @@ PYTHONPATH=fast-brt NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
   fast-brt/tests/test_reactivation.py fast-brt/tests/test_speed_boundary.py
 ```
 
-下一步先解决独立反例揭示的 detection / rectangle geometry-coverage 问题；再以 complete-grid A1 为基线，逐项恢复 sparse execution、window boundaries/coverage、geometry revisions、asynchronous publication。保留 `epsilon=adaptive` 的想法，但不能用它代替这些条件。Primitive/grid controls 和 cold-envelope alternative 仍保留在 [A1 调查归档](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/49_theory_first_a1.md)。
+当前 occupied-cell A1.1 已完成 32/32；下一步按 [08](08_roadmap.md#a12-online-order) 先验证连续 scan/map revisions，再逐项恢复 sparse execution、asynchronous publication 和 moving windows。保留 `epsilon=adaptive` 的想法，但不能用它代替这些条件。Primitive/grid controls 和 cold-envelope alternative 仍保留在 [A1 调查归档](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/49_theory_first_a1.md)。
 
 <a id="sparse-execution"></a>
 ## 9. A1.2：恢复 online computation，sparse 与 batched execution
@@ -263,7 +286,7 @@ Halo 包括 heading 和 speed，不仅是 XY。Batching 减少 queue 重建，�
 Pilot 原始记录：[Burger A09](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A09.json) · [Burger A15](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A15.json) · [min-stage density control](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/density_pilot.json)。
 
 <a id="sparse-validation"></a>
-## 10. A1.2：Frozen-detection problem 上的 sparse-execution validation
+## 10. A1.2 对照：Rectangle ell 的 sparse-execution validation
 
 这一轮重新生成 detection 与 actual cached V₀，并要求 raw/terminal-capped union、terminal、observed map 的 hashes 与原记录相同。在**全部 interior states** 上比较 full/sparse max/min fields，不重新求解 physical/reference PDE。原 detection baseline artifacts 和 strict/practical acceptance flags 不改。
 

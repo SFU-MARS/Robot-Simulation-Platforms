@@ -1,0 +1,1314 @@
+{
+  "cases": [
+    {
+      "protocol": {
+        "date": "2026-12-24",
+        "selected": [
+          "burger_A09",
+          "burger_A15"
+        ],
+        "times_s": [
+          0.0,
+          0.0,
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.4
+        ],
+        "scan_period_s": 0.1,
+        "controls": "Zero angular rate; exact physical dynamics from original initial states. Duplicate timestamps are scan-replay checks, not stopped Burger motion.",
+        "scope": "First accumulated-scan validation on Burger; fixed original PDE grid and complete max/min. QBot frozen comparisons are separate. No MPPI, closed-loop, rolling windows or asynchronous publication.",
+        "reuse": "Reuse only the identical full sampled ell plus fixed grid/operator/boundary contract; do not key on fitted faces.",
+        "acceptance": {
+          "max_abs_error": 1e-08,
+          "reference_bracket": 1e-08,
+          "full_residual": 1e-10,
+          "sign_disagreements": 0,
+          "strict_max_certificate": true
+        },
+        "timing": "Method excludes cold evaluator solves and hindsight stale-field diagnostics. Compare measured method wall time with 0.1 s scan period. Replay blocks and is not real-time navigation. QBot frozen-reference work may run concurrently; timings are not an isolated performance comparison.",
+        "source_sha256": {
+          "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a_observed_sequence.py": "f6342c5713209a0847f20d6f31cd4812669e2459691b06735bbb8c365b6c4b3d",
+          "nav_core/mapping/collision.py": "a2555a4305e1fd884c12785f0cc91a4803cb5ef2d1ef9ad6a689b18c6398f0c0",
+          "nav_core/mapping/occupancy.py": "125a0dbb2b82e9b5b2b236c5d4a2d329f7b0c7dea643e06512c12f11a836c34b",
+          "nav_core/robots/dynamics.py": "953ffd79fdc58f83f76e2879632e65152c47c82928357ef22188f6a0a8f98c80",
+          "nav_core/robots/profile.py": "391743d40cb8ca4e53f53376eb3b2a1c8a716106f8a9d3fb80a372f7a5f571ff",
+          "nav_core/safety/scene.py": "212b07e40efa5c80da08b0ae0130bc166dcb81e053a3a1aba661e21cf9d817f8",
+          "nav_core/mapping/obstacles.py": "6f3e7522b4245983805b9ef0a93a94e1f0d54b04d48a96626bc91fecb742d0d4",
+          "nav_core/mapping/tracking.py": "09cbbdc0adbabb6a73c15e09c8f8f12b2142c4bd5b7e0a031b30e2012862e1fd",
+          "benchmarks/a_v0_reuse.py": "aea3379606e1c0f0fa51dc167d101934a68e3d63b11c8242fac9748ab8301f14",
+          "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/scenarios/experiment_a.json": "e2019d028de70252ca23b0799fb602966014262871bc1ba01a652bb8401c3fc8",
+          "../fast-brt/fast_brt/initializer_certificate.py": "9a0be688a6d17fabdc06ce41ccbb5a4d8021cf4e3b29ca1c428bd616c53d332f",
+          "../fast-brt/fast_brt/upper_envelope.py": "ed35b78352869d70a8eb3cc0fff4a13976971ada07ce4025a5d0e9d54fea22d2",
+          "../fast-brt/fast_brt/theory_reference.py": "91bee53597fbba0185f6df8fc76ab77393436dbdacac38751c568d2ce4e8c582",
+          "../fast-brt/fast_brt/corner_numba.py": "c56a4b3755efc2c6bc927befb179d06046a50a18e3f315091a52ac35a7789fd6",
+          "../fast-brt/fast_brt/query.py": "541c697d440a7be03e58fc4f7abb1b3fbfa00e215ae34b368f36ce9ccd1f8b40",
+          "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+        }
+      },
+      "case": {
+        "id": "burger_A09",
+        "robot": "burger",
+        "world": "L",
+        "room_half": 1.35,
+        "boxes": [
+          {
+            "center": [
+              0.20637089828840807,
+              -0.02589588717480791
+            ],
+            "half": [
+              0.20676869838767872,
+              0.022500000000000003
+            ],
+            "yaw": -0.016439047362008186
+          },
+          {
+            "center": [
+              -0.11883684968250996,
+              0.17069665430368394
+            ],
+            "half": [
+              0.20676869838767872,
+              0.022500000000000003
+            ],
+            "yaw": 2.0705681111560126
+          }
+        ],
+        "faces": [
+          [
+            [
+              0.07423207224003411,
+              0.12279634241890666
+            ],
+            [
+              0.4155198704515483,
+              0.11718539069213334
+            ],
+            [
+              0.016438306951077824,
+              0.9998648819038412
+            ]
+          ],
+          [
+            [
+              0.07423207224003411,
+              0.12279634241890666
+            ],
+            [
+              -0.08934375957136931,
+              0.422382375528848
+            ],
+            [
+              0.8776919514417196,
+              0.4792252480560953
+            ]
+          ]
+        ],
+        "focus": [
+          0.07423207224003411,
+          0.12279634241890666
+        ],
+        "angle_deg": 119.57670199667295,
+        "arm_m": 0.41353739677535745,
+        "rotation": 1.0270645318970022,
+        "approach": "direct",
+        "offset_deg": -9.383193729650378,
+        "start": [
+          0.3376828665546138,
+          0.48344198903271507,
+          -2.344280600559548
+        ],
+        "goal": [
+          -0.4150917482741946,
+          -0.5899316376554146
+        ],
+        "scenario_seed": 331231441,
+        "mppi_seed": 4085239141,
+        "lidar_seed": 3945294406,
+        "attempt": 1,
+        "reference": [
+          0,
+          0,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          4,
+          2,
+          4,
+          1,
+          4,
+          1,
+          3,
+          1,
+          3,
+          1,
+          3,
+          1,
+          3,
+          1,
+          3,
+          1,
+          3,
+          0
+        ],
+        "chord_clearance_m": -0.12473224220643106,
+        "reference_m": 1.671253042835203
+      },
+      "events": [
+        {
+          "event": 0,
+          "observation_time_s": 0.0,
+          "state_physical": [
+            0.3376828665546138,
+            0.48344198903271507,
+            -2.344280600559548
+          ],
+          "control": [
+            0.0
+          ],
+          "occupied_cells": 45,
+          "map_changed": true,
+          "occupied_added": 45,
+          "occupied_removed": 0,
+          "faces_changed": true,
+          "ell_changed": true,
+          "ell_sha256": "2b3698edef377e6ec1af44b3287da528fd50aa36c4a6833f9c37f3433a4b7966",
+          "reuse": false,
+          "solve_performed": true,
+          "passed": true,
+          "comparison": {
+            "samples": 237630,
+            "max_abs": 4.146816223737915e-11,
+            "mean_abs": 2.5327590590969877e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 4.146816223737915e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99527,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              2.95514387520443e-05,
+              0.0028085742546787393,
+              0.01681713143878495,
+              0.1679634241890686,
+              0.8726064891365509,
+              4.466307093723143
+            ]
+          },
+          "raw_initializer_sha256": "8e1988076f1a7e0f61290113f59b8dcf0e8b593a9012e802f0ccd8693a939606",
+          "max_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 7.769784815536696e-12,
+          "detection_and_ell_seconds": 0.01807774999178946,
+          "cached_query_seconds": 0.38851387496106327,
+          "method_seconds": 3.391559459036216,
+          "evaluator_seconds": 1.9471216250676662,
+          "meets_scan_period": false,
+          "stale_field": null,
+          "physical_clearance_m": 0.3649276018840984,
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "current_value": 2.4352137767362905,
+            "previous_value": null,
+            "note": "No extrapolation outside the archived fixed grid; rolling-grid deployment is not tested here."
+          },
+          "publication": "Only completed current-ell field retained; offline replay blocks, no controller uses stale values."
+        },
+        {
+          "event": 1,
+          "observation_time_s": 0.0,
+          "state_physical": [
+            0.3376828665546138,
+            0.48344198903271507,
+            -2.344280600559548
+          ],
+          "control": [
+            0.0
+          ],
+          "occupied_cells": 45,
+          "map_changed": false,
+          "occupied_added": 0,
+          "occupied_removed": 0,
+          "faces_changed": false,
+          "ell_changed": false,
+          "ell_sha256": "2b3698edef377e6ec1af44b3287da528fd50aa36c4a6833f9c37f3433a4b7966",
+          "reuse": true,
+          "solve_performed": false,
+          "passed": true,
+          "comparison": {
+            "samples": 237630,
+            "max_abs": 4.146816223737915e-11,
+            "mean_abs": 2.5327590590969877e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 4.146816223737915e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99527,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              2.95514387520443e-05,
+              0.0028085742546787393,
+              0.01681713143878495,
+              0.1679634241890686,
+              0.8726064891365509,
+              4.466307093723143
+            ]
+          },
+          "raw_initializer_sha256": null,
+          "max_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 7.769784815536696e-12,
+          "detection_and_ell_seconds": 0.017065374995581806,
+          "cached_query_seconds": 0.0,
+          "method_seconds": 0.02085937501396984,
+          "evaluator_seconds": 0.0,
+          "meets_scan_period": true,
+          "stale_field": {
+            "max_W_minus_ell": 0.0,
+            "residual_F": 7.641443033890027e-12,
+            "newly_negative_ell_but_old_W_nonnegative": 0
+          },
+          "physical_clearance_m": 0.3649276018840984,
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "current_value": 2.4352137767362905,
+            "previous_value": 2.4352137767362905,
+            "note": "No extrapolation outside the archived fixed grid; rolling-grid deployment is not tested here."
+          },
+          "publication": "Only completed current-ell field retained; offline replay blocks, no controller uses stale values."
+        },
+        {
+          "event": 2,
+          "observation_time_s": 0.1,
+          "state_physical": [
+            0.33069654250177355,
+            0.47628718112273555,
+            -2.344280600559548
+          ],
+          "control": [
+            0.0
+          ],
+          "occupied_cells": 45,
+          "map_changed": true,
+          "occupied_added": 0,
+          "occupied_removed": 0,
+          "faces_changed": false,
+          "ell_changed": false,
+          "ell_sha256": "2b3698edef377e6ec1af44b3287da528fd50aa36c4a6833f9c37f3433a4b7966",
+          "reuse": true,
+          "solve_performed": false,
+          "passed": true,
+          "comparison": {
+            "samples": 237630,
+            "max_abs": 4.146816223737915e-11,
+            "mean_abs": 2.5327590590969877e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 4.146816223737915e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99527,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              2.95514387520443e-05,
+              0.0028085742546787393,
+              0.01681713143878495,
+              0.1679634241890686,
+              0.8726064891365509,
+              4.466307093723143
+            ]
+          },
+          "raw_initializer_sha256": null,
+          "max_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 7.769784815536696e-12,
+          "detection_and_ell_seconds": 0.01579145807772875,
+          "cached_query_seconds": 0.0,
+          "method_seconds": 0.02096737513784319,
+          "evaluator_seconds": 0.0,
+          "meets_scan_period": true,
+          "stale_field": {
+            "max_W_minus_ell": 0.0,
+            "residual_F": 7.641443033890027e-12,
+            "newly_negative_ell_but_old_W_nonnegative": 0
+          },
+          "physical_clearance_m": 0.3576589173789017,
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "current_value": 2.3404327549123187,
+            "previous_value": 2.3404327549123187,
+            "note": "No extrapolation outside the archived fixed grid; rolling-grid deployment is not tested here."
+          },
+          "publication": "Only completed current-ell field retained; offline replay blocks, no controller uses stale values."
+        },
+        {
+          "event": 3,
+          "observation_time_s": 0.2,
+          "state_physical": [
+            0.3237102184489332,
+            0.4691323732127561,
+            -2.344280600559548
+          ],
+          "control": [
+            0.0
+          ],
+          "occupied_cells": 46,
+          "map_changed": true,
+          "occupied_added": 1,
+          "occupied_removed": 0,
+          "faces_changed": false,
+          "ell_changed": true,
+          "ell_sha256": "5c1589c267e9b1d7d19dc589b59975632d6244319d2edc61fdec9c22b448b124",
+          "reuse": false,
+          "solve_performed": true,
+          "passed": true,
+          "comparison": {
+            "samples": 237630,
+            "max_abs": 4.1513903425993703e-11,
+            "mean_abs": 2.541386074079338e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 4.1513903425993703e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99638,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.7375504966764613e-05,
+              0.002830686969681747,
+              0.016864057933083515,
+              0.1679634241890686,
+              0.8726064891365509,
+              4.466307093723143
+            ]
+          },
+          "raw_initializer_sha256": "8e1988076f1a7e0f61290113f59b8dcf0e8b593a9012e802f0ccd8693a939606",
+          "max_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 7.774669796845046e-12,
+          "detection_and_ell_seconds": 0.01639083295594901,
+          "cached_query_seconds": 0.0023342500207945704,
+          "method_seconds": 2.986681665875949,
+          "evaluator_seconds": 1.959217333002016,
+          "meets_scan_period": false,
+          "stale_field": {
+            "max_W_minus_ell": 0.18564270178872677,
+            "residual_F": 0.18564270178872677,
+            "newly_negative_ell_but_old_W_nonnegative": 62
+          },
+          "physical_clearance_m": 0.3503902328737051,
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "current_value": 2.245783667853604,
+            "previous_value": 2.2457836720369215,
+            "note": "No extrapolation outside the archived fixed grid; rolling-grid deployment is not tested here."
+          },
+          "publication": "Only completed current-ell field retained; offline replay blocks, no controller uses stale values."
+        },
+        {
+          "event": 4,
+          "observation_time_s": 0.3,
+          "state_physical": [
+            0.31672389439609294,
+            0.46197756530277656,
+            -2.344280600559548
+          ],
+          "control": [
+            0.0
+          ],
+          "occupied_cells": 47,
+          "map_changed": true,
+          "occupied_added": 1,
+          "occupied_removed": 0,
+          "faces_changed": true,
+          "ell_changed": true,
+          "ell_sha256": "534764b4c0b8a51522ef44ba697ef1e2ef0a01ea2fed96d11b23256c62d020be",
+          "reuse": false,
+          "solve_performed": true,
+          "passed": true,
+          "comparison": {
+            "samples": 237630,
+            "max_abs": 3.9598990753120233e-11,
+            "mean_abs": 2.3082894877070376e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 3.9598990753120233e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99767,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.131476031557277e-05,
+              0.0028178299080693016,
+              0.016719231986766985,
+              0.1679634241890686,
+              0.8726064891365517,
+              4.466307093723143
+            ]
+          },
+          "raw_initializer_sha256": "bcbaad28836e982dbb9e2bd6f21c14d76b92eaec6cfb4c98b990695cf5b41887",
+          "max_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 7.533529355896462e-12,
+          "detection_and_ell_seconds": 0.016558333998546004,
+          "cached_query_seconds": 0.0024116249987855554,
+          "method_seconds": 3.0280656249960884,
+          "evaluator_seconds": 1.9502095410134643,
+          "meets_scan_period": false,
+          "stale_field": {
+            "max_W_minus_ell": 0.185642701788725,
+            "residual_F": 0.185642701788725,
+            "newly_negative_ell_but_old_W_nonnegative": 63
+          },
+          "physical_clearance_m": 0.34312154836850844,
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "current_value": 2.148347452892363,
+            "previous_value": 2.151144449649803,
+            "note": "No extrapolation outside the archived fixed grid; rolling-grid deployment is not tested here."
+          },
+          "publication": "Only completed current-ell field retained; offline replay blocks, no controller uses stale values."
+        },
+        {
+          "event": 5,
+          "observation_time_s": 0.4,
+          "state_physical": [
+            0.30973757034325267,
+            0.45482275739279704,
+            -2.344280600559548
+          ],
+          "control": [
+            0.0
+          ],
+          "occupied_cells": 47,
+          "map_changed": true,
+          "occupied_added": 1,
+          "occupied_removed": 1,
+          "faces_changed": false,
+          "ell_changed": true,
+          "ell_sha256": "9e672ef05705bb07f48f090eba7a459e15e2a1c038a7845cc7455fef3ba0bcb9",
+          "reuse": false,
+          "solve_performed": true,
+          "passed": true,
+          "comparison": {
+            "samples": 237630,
+            "max_abs": 4.1392667071704636e-11,
+            "mean_abs": 2.5618871560043735e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 4.1392667071704636e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99753,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              2.944244334125365e-05,
+              0.002756205165748178,
+              0.016864057933083237,
+              0.1679634241890686,
+              0.8726064891365511,
+              4.466307093723143
+            ]
+          },
+          "raw_initializer_sha256": "bcbaad28836e982dbb9e2bd6f21c14d76b92eaec6cfb4c98b990695cf5b41887",
+          "max_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 7.777778421313997e-12,
+          "detection_and_ell_seconds": 0.016324416967108846,
+          "cached_query_seconds": 0.002161166979931295,
+          "method_seconds": 2.998830792028457,
+          "evaluator_seconds": 1.94735091610346,
+          "meets_scan_period": false,
+          "stale_field": {
+            "max_W_minus_ell": 0.18564270178872744,
+            "residual_F": 0.18564270178872744,
+            "newly_negative_ell_but_old_W_nonnegative": 62
+          },
+          "physical_clearance_m": 0.3358528638633118,
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "current_value": 2.0566725902050065,
+            "previous_value": 2.05338820960959,
+            "note": "No extrapolation outside the archived fixed grid; rolling-grid deployment is not tested here."
+          },
+          "publication": "Only completed current-ell field retained; offline replay blocks, no controller uses stale values."
+        },
+        {
+          "event": 6,
+          "observation_time_s": 0.4,
+          "state_physical": [
+            0.30973757034325267,
+            0.45482275739279704,
+            -2.344280600559548
+          ],
+          "control": [
+            0.0
+          ],
+          "occupied_cells": 47,
+          "map_changed": false,
+          "occupied_added": 0,
+          "occupied_removed": 0,
+          "faces_changed": false,
+          "ell_changed": false,
+          "ell_sha256": "9e672ef05705bb07f48f090eba7a459e15e2a1c038a7845cc7455fef3ba0bcb9",
+          "reuse": true,
+          "solve_performed": false,
+          "passed": true,
+          "comparison": {
+            "samples": 237630,
+            "max_abs": 4.1392667071704636e-11,
+            "mean_abs": 2.5618871560043735e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 4.1392667071704636e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99753,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              2.944244334125365e-05,
+              0.002756205165748178,
+              0.016864057933083237,
+              0.1679634241890686,
+              0.8726064891365511,
+              4.466307093723143
+            ]
+          },
+          "raw_initializer_sha256": null,
+          "max_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 7.777778421313997e-12,
+          "detection_and_ell_seconds": 0.016079500084742904,
+          "cached_query_seconds": 0.0,
+          "method_seconds": 0.02150495909154415,
+          "evaluator_seconds": 0.0,
+          "meets_scan_period": true,
+          "stale_field": {
+            "max_W_minus_ell": 0.0,
+            "residual_F": 7.625899911545275e-12,
+            "newly_negative_ell_but_old_W_nonnegative": 0
+          },
+          "physical_clearance_m": 0.3358528638633118,
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "current_value": 2.0566725902050065,
+            "previous_value": 2.0566725902050065,
+            "note": "No extrapolation outside the archived fixed grid; rolling-grid deployment is not tested here."
+          },
+          "publication": "Only completed current-ell field retained; offline replay blocks, no controller uses stale values."
+        }
+      ],
+      "complete": true,
+      "grid_contract_sha256": "31ea212786a2de3c98be19f78028b81dfcdc99db3e14f2ff98a41163f4650e25",
+      "grid": {
+        "shape": [
+          91,
+          91,
+          1,
+          30
+        ],
+        "lo": [
+          -3.757679277599659,
+          -3.2720365758109335,
+          -3.141592653589793
+        ],
+        "dx": [
+          0.1,
+          0.1,
+          0.20943951023931953
+        ],
+        "half": 4.5,
+        "physical_length_per_model": 0.1,
+        "dt": 0.032291073945695074,
+        "cfl": 0.8,
+        "center_weight_min": 0.3897825749027727,
+        "speeds": [
+          1
+        ],
+        "roi_half_model": 1.4
+      },
+      "asset_sha256": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+      "all_passed": true,
+      "solves": 4,
+      "reuses": 3,
+      "scope": "Offline accumulated-scan replay; fixed grid and complete solver. No asynchronous publication, MPPI, CBF or closed-loop safety claim."
+    },
+    {
+      "protocol": {
+        "date": "2026-12-24",
+        "selected": [
+          "burger_A09",
+          "burger_A15"
+        ],
+        "times_s": [
+          0.0,
+          0.0,
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.4
+        ],
+        "scan_period_s": 0.1,
+        "controls": "Zero angular rate; exact physical dynamics from original initial states. Duplicate timestamps are scan-replay checks, not stopped Burger motion.",
+        "scope": "First accumulated-scan validation on Burger; fixed original PDE grid and complete max/min. QBot frozen comparisons are separate. No MPPI, closed-loop, rolling windows or asynchronous publication.",
+        "reuse": "Reuse only the identical full sampled ell plus fixed grid/operator/boundary contract; do not key on fitted faces.",
+        "acceptance": {
+          "max_abs_error": 1e-08,
+          "reference_bracket": 1e-08,
+          "full_residual": 1e-10,
+          "sign_disagreements": 0,
+          "strict_max_certificate": true
+        },
+        "timing": "Method excludes cold evaluator solves and hindsight stale-field diagnostics. Compare measured method wall time with 0.1 s scan period. Replay blocks and is not real-time navigation. QBot frozen-reference work may run concurrently; timings are not an isolated performance comparison.",
+        "source_sha256": {
+          "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a_observed_sequence.py": "f6342c5713209a0847f20d6f31cd4812669e2459691b06735bbb8c365b6c4b3d",
+          "nav_core/mapping/collision.py": "a2555a4305e1fd884c12785f0cc91a4803cb5ef2d1ef9ad6a689b18c6398f0c0",
+          "nav_core/mapping/occupancy.py": "125a0dbb2b82e9b5b2b236c5d4a2d329f7b0c7dea643e06512c12f11a836c34b",
+          "nav_core/robots/dynamics.py": "953ffd79fdc58f83f76e2879632e65152c47c82928357ef22188f6a0a8f98c80",
+          "nav_core/robots/profile.py": "391743d40cb8ca4e53f53376eb3b2a1c8a716106f8a9d3fb80a372f7a5f571ff",
+          "nav_core/safety/scene.py": "212b07e40efa5c80da08b0ae0130bc166dcb81e053a3a1aba661e21cf9d817f8",
+          "nav_core/mapping/obstacles.py": "6f3e7522b4245983805b9ef0a93a94e1f0d54b04d48a96626bc91fecb742d0d4",
+          "nav_core/mapping/tracking.py": "09cbbdc0adbabb6a73c15e09c8f8f12b2142c4bd5b7e0a031b30e2012862e1fd",
+          "benchmarks/a_v0_reuse.py": "aea3379606e1c0f0fa51dc167d101934a68e3d63b11c8242fac9748ab8301f14",
+          "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/scenarios/experiment_a.json": "e2019d028de70252ca23b0799fb602966014262871bc1ba01a652bb8401c3fc8",
+          "../fast-brt/fast_brt/initializer_certificate.py": "9a0be688a6d17fabdc06ce41ccbb5a4d8021cf4e3b29ca1c428bd616c53d332f",
+          "../fast-brt/fast_brt/upper_envelope.py": "ed35b78352869d70a8eb3cc0fff4a13976971ada07ce4025a5d0e9d54fea22d2",
+          "../fast-brt/fast_brt/theory_reference.py": "91bee53597fbba0185f6df8fc76ab77393436dbdacac38751c568d2ce4e8c582",
+          "../fast-brt/fast_brt/corner_numba.py": "c56a4b3755efc2c6bc927befb179d06046a50a18e3f315091a52ac35a7789fd6",
+          "../fast-brt/fast_brt/query.py": "541c697d440a7be03e58fc4f7abb1b3fbfa00e215ae34b368f36ce9ccd1f8b40",
+          "../robots/burger.yaml": "f7b246dd860291af318e727c39fac472887ea03c9c2bb26f37afe771d36be11d"
+        }
+      },
+      "case": {
+        "id": "burger_A15",
+        "robot": "burger",
+        "world": "corridor",
+        "room_half": 1.35,
+        "boxes": [
+          {
+            "center": [
+              -0.04831302693587922,
+              0.18737155981709983
+            ],
+            "half": [
+              0.40036132606571956,
+              0.022500000000000003
+            ],
+            "yaw": -2.88924316213536
+          },
+          {
+            "center": [
+              0.04831302693587922,
+              -0.18737155981709983
+            ],
+            "half": [
+              0.40036132606571956,
+              0.022500000000000003
+            ],
+            "yaw": -2.88924316213536
+          }
+        ],
+        "faces": [
+          [
+            [
+              0.37594632500976766,
+              0.1454735444015562
+            ],
+            [
+              -0.39941621923184856,
+              -0.054450667797900434
+            ],
+            [
+              0.24967972576681757,
+              -0.9683284745069758
+            ]
+          ],
+          [
+            [
+              0.39941621923184856,
+              0.054450667797900434
+            ],
+            [
+              -0.37594632500976766,
+              -0.1454735444015562
+            ],
+            [
+              -0.24967972576681757,
+              0.9683284745069758
+            ]
+          ]
+        ],
+        "focus": [
+          0.0,
+          0.0
+        ],
+        "angle_deg": null,
+        "arm_m": 0.40036132606571956,
+        "rotation": -2.88924316213536,
+        "approach": "direct",
+        "offset_deg": -0.02387474534590872,
+        "start": [
+          -0.8570439341401898,
+          -0.22829574543115716,
+          0.2599141033710568
+        ],
+        "goal": [
+          0.6725023084585128,
+          0.18986085339443565
+        ],
+        "scenario_seed": 294695704,
+        "mppi_seed": 3738313408,
+        "lidar_seed": 1679496626,
+        "attempt": 1,
+        "reference": [
+          2,
+          2,
+          2,
+          3,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          0
+        ],
+        "chord_clearance_m": 0.03537526506909258,
+        "reference_m": 1.498429800300587
+      },
+      "events": [
+        {
+          "event": 0,
+          "observation_time_s": 0.0,
+          "state_physical": [
+            -0.8570439341401898,
+            -0.22829574543115716,
+            0.2599141033710568
+          ],
+          "control": [
+            0.0
+          ],
+          "occupied_cells": 81,
+          "map_changed": true,
+          "occupied_added": 81,
+          "occupied_removed": 0,
+          "faces_changed": true,
+          "ell_changed": true,
+          "ell_sha256": "5d8508d4635b613475e635811c1cadb42face1a1cefe05d62767e5f96239a628",
+          "reuse": false,
+          "solve_performed": true,
+          "passed": true,
+          "comparison": {
+            "samples": 330750,
+            "max_abs": 4.7416293114110886e-11,
+            "mean_abs": 8.995399023178266e-14,
+            "min_difference": -2.6645352591003757e-15,
+            "max_difference": 4.7416293114110886e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 88983,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              4.591227388972205e-06,
+              0.0030683123146998947,
+              0.023447493940358388,
+              0.21289291130966773,
+              1.3182461989664818,
+              6.901252974819052
+            ]
+          },
+          "raw_initializer_sha256": "2f1f8eb37cabf7436ca04b34a6df34f0e6615217f73e42714273d15326f2b696",
+          "max_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 5.724309914967307e-12,
+          "detection_and_ell_seconds": 0.03283116698730737,
+          "cached_query_seconds": 0.005022624973207712,
+          "method_seconds": 4.981541458982974,
+          "evaluator_seconds": 3.1114681670442224,
+          "meets_scan_period": false,
+          "stale_field": null,
+          "physical_clearance_m": 0.3689560658598104,
+          "current_state_query": {
+            "inside_fixed_grid": false,
+            "current_value": null,
+            "previous_value": null,
+            "note": "No extrapolation outside the archived fixed grid; rolling-grid deployment is not tested here."
+          },
+          "publication": "Only completed current-ell field retained; offline replay blocks, no controller uses stale values."
+        },
+        {
+          "event": 1,
+          "observation_time_s": 0.0,
+          "state_physical": [
+            -0.8570439341401898,
+            -0.22829574543115716,
+            0.2599141033710568
+          ],
+          "control": [
+            0.0
+          ],
+          "occupied_cells": 81,
+          "map_changed": false,
+          "occupied_added": 0,
+          "occupied_removed": 0,
+          "faces_changed": false,
+          "ell_changed": false,
+          "ell_sha256": "5d8508d4635b613475e635811c1cadb42face1a1cefe05d62767e5f96239a628",
+          "reuse": true,
+          "solve_performed": false,
+          "passed": true,
+          "comparison": {
+            "samples": 330750,
+            "max_abs": 4.7416293114110886e-11,
+            "mean_abs": 8.995399023178266e-14,
+            "min_difference": -2.6645352591003757e-15,
+            "max_difference": 4.7416293114110886e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 88983,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              4.591227388972205e-06,
+              0.0030683123146998947,
+              0.023447493940358388,
+              0.21289291130966773,
+              1.3182461989664818,
+              6.901252974819052
+            ]
+          },
+          "raw_initializer_sha256": null,
+          "max_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 5.724309914967307e-12,
+          "detection_and_ell_seconds": 0.03512324998155236,
+          "cached_query_seconds": 0.0,
+          "method_seconds": 0.04200570902321488,
+          "evaluator_seconds": 0.0,
+          "meets_scan_period": true,
+          "stale_field": {
+            "max_W_minus_ell": 0.0,
+            "residual_F": 7.452705119703751e-12,
+            "newly_negative_ell_but_old_W_nonnegative": 0
+          },
+          "physical_clearance_m": 0.3689560658598104,
+          "current_state_query": {
+            "inside_fixed_grid": false,
+            "current_value": null,
+            "previous_value": null,
+            "note": "No extrapolation outside the archived fixed grid; rolling-grid deployment is not tested here."
+          },
+          "publication": "Only completed current-ell field retained; offline replay blocks, no controller uses stale values."
+        },
+        {
+          "event": 2,
+          "observation_time_s": 0.1,
+          "state_physical": [
+            -0.8473798135709684,
+            -0.22572577001813224,
+            0.2599141033710568
+          ],
+          "control": [
+            0.0
+          ],
+          "occupied_cells": 89,
+          "map_changed": true,
+          "occupied_added": 8,
+          "occupied_removed": 0,
+          "faces_changed": true,
+          "ell_changed": true,
+          "ell_sha256": "433e17d3f361a7c0a53c06447eec84774745739ec84b1d7bf2f98b7df56e8b62",
+          "reuse": false,
+          "solve_performed": true,
+          "passed": true,
+          "comparison": {
+            "samples": 330750,
+            "max_abs": 5.454481311062409e-11,
+            "mean_abs": 1.0077382123625654e-13,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 5.454481311062409e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 89588,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              6.701466140279604e-06,
+              0.0030683123146994784,
+              0.02377769889007609,
+              0.21562714560847018,
+              1.3212496949731423,
+              6.901252974819052
+            ]
+          },
+          "raw_initializer_sha256": "9f1684c28e1547cf8b5529b0f75428d91544711b7cd1923929bccfe7c799f028",
+          "max_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 5.516476164757478e-12,
+          "detection_and_ell_seconds": 0.038862082990817726,
+          "cached_query_seconds": 0.0050083749229088426,
+          "method_seconds": 5.102715958026238,
+          "evaluator_seconds": 3.1668381249764934,
+          "meets_scan_period": false,
+          "stale_field": {
+            "max_W_minus_ell": 0.2000000000000004,
+            "residual_F": 0.2000000000000004,
+            "newly_negative_ell_but_old_W_nonnegative": 300
+          },
+          "physical_clearance_m": 0.3786201864290317,
+          "current_state_query": {
+            "inside_fixed_grid": false,
+            "current_value": null,
+            "previous_value": null,
+            "note": "No extrapolation outside the archived fixed grid; rolling-grid deployment is not tested here."
+          },
+          "publication": "Only completed current-ell field retained; offline replay blocks, no controller uses stale values."
+        },
+        {
+          "event": 3,
+          "observation_time_s": 0.2,
+          "state_physical": [
+            -0.837715693001747,
+            -0.22315579460510734,
+            0.2599141033710568
+          ],
+          "control": [
+            0.0
+          ],
+          "occupied_cells": 96,
+          "map_changed": true,
+          "occupied_added": 7,
+          "occupied_removed": 0,
+          "faces_changed": true,
+          "ell_changed": true,
+          "ell_sha256": "eaefafade1ee2091189867eba2fc62d159c0a95218ac8e06b78fc907fa84f74e",
+          "reuse": false,
+          "solve_performed": true,
+          "passed": true,
+          "comparison": {
+            "samples": 330750,
+            "max_abs": 5.425437876738215e-11,
+            "mean_abs": 1.026669023158445e-13,
+            "min_difference": -2.6645352591003757e-15,
+            "max_difference": 5.425437876738215e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 93540,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              4.0138481061432335e-06,
+              0.003068312314699756,
+              0.023447493940358388,
+              0.21011476801209056,
+              1.277970031153566,
+              6.724923100695954
+            ]
+          },
+          "raw_initializer_sha256": "8823d6072839d2a32ec2aec831ac27c5d3344984feaa2057710fab97063590a3",
+          "max_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 5.5067062021407764e-12,
+          "detection_and_ell_seconds": 0.03830441599711776,
+          "cached_query_seconds": 0.004732332890853286,
+          "method_seconds": 5.087797748972662,
+          "evaluator_seconds": 3.1430483339354396,
+          "meets_scan_period": false,
+          "stale_field": {
+            "max_W_minus_ell": 0.20000000000000062,
+            "residual_F": 0.20000000000000062,
+            "newly_negative_ell_but_old_W_nonnegative": 2225
+          },
+          "physical_clearance_m": 0.3705497596467977,
+          "current_state_query": {
+            "inside_fixed_grid": false,
+            "current_value": null,
+            "previous_value": null,
+            "note": "No extrapolation outside the archived fixed grid; rolling-grid deployment is not tested here."
+          },
+          "publication": "Only completed current-ell field retained; offline replay blocks, no controller uses stale values."
+        },
+        {
+          "event": 4,
+          "observation_time_s": 0.3,
+          "state_physical": [
+            -0.8280515724325257,
+            -0.22058581919208242,
+            0.2599141033710568
+          ],
+          "control": [
+            0.0
+          ],
+          "occupied_cells": 98,
+          "map_changed": true,
+          "occupied_added": 2,
+          "occupied_removed": 0,
+          "faces_changed": true,
+          "ell_changed": true,
+          "ell_sha256": "20b1f3c9767135c28e9c55bcb5d335a3ca5b6ba9206dab93ebfb38e5f1b300b7",
+          "reuse": false,
+          "solve_performed": true,
+          "passed": true,
+          "comparison": {
+            "samples": 330750,
+            "max_abs": 4.837152900449837e-11,
+            "mean_abs": 8.516263248046824e-14,
+            "min_difference": -2.6645352591003757e-15,
+            "max_difference": 4.837152900449837e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 93929,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              3.572973723013975e-06,
+              0.003068312314699617,
+              0.02344749394035686,
+              0.21043698590130042,
+              1.281793711757575,
+              6.724923100695954
+            ]
+          },
+          "raw_initializer_sha256": "fb1190bbce29c69f98ceacd64715226fa050108fea33927a4f03c65afd2a626d",
+          "max_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 5.452083229329219e-12,
+          "detection_and_ell_seconds": 0.040478667011484504,
+          "cached_query_seconds": 0.006631957949139178,
+          "method_seconds": 5.000675876042806,
+          "evaluator_seconds": 3.1302349999314174,
+          "meets_scan_period": false,
+          "stale_field": {
+            "max_W_minus_ell": 0.20000000000000018,
+            "residual_F": 0.20000000000000018,
+            "newly_negative_ell_but_old_W_nonnegative": 136
+          },
+          "physical_clearance_m": 0.36115332853062043,
+          "current_state_query": {
+            "inside_fixed_grid": false,
+            "current_value": null,
+            "previous_value": null,
+            "note": "No extrapolation outside the archived fixed grid; rolling-grid deployment is not tested here."
+          },
+          "publication": "Only completed current-ell field retained; offline replay blocks, no controller uses stale values."
+        },
+        {
+          "event": 5,
+          "observation_time_s": 0.4,
+          "state_physical": [
+            -0.8183874518633043,
+            -0.21801584377905753,
+            0.2599141033710568
+          ],
+          "control": [
+            0.0
+          ],
+          "occupied_cells": 98,
+          "map_changed": true,
+          "occupied_added": 2,
+          "occupied_removed": 2,
+          "faces_changed": true,
+          "ell_changed": true,
+          "ell_sha256": "a96e758167dce0e1175f52b65dec71e7d3c4e59efd5cca9944e076ccb647a979",
+          "reuse": false,
+          "solve_performed": true,
+          "passed": true,
+          "comparison": {
+            "samples": 330750,
+            "max_abs": 5.455813578691959e-11,
+            "mean_abs": 9.929808293317725e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 5.455813578691959e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 97249,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              4.618484536162565e-06,
+              0.0030683123146989233,
+              0.02344749394035686,
+              0.2013623383684698,
+              1.2495107983402471,
+              6.549736837660182
+            ]
+          },
+          "raw_initializer_sha256": "d3f4585af87433db524d31919d22363c6ef930c7ed78571abec6e05cb16925cf",
+          "max_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 5.3654858334084565e-12,
+          "detection_and_ell_seconds": 0.03776450001168996,
+          "cached_query_seconds": 0.005296542076393962,
+          "method_seconds": 5.034334040945396,
+          "evaluator_seconds": 3.2234924170188606,
+          "meets_scan_period": false,
+          "stale_field": {
+            "max_W_minus_ell": 0.2000000000000003,
+            "residual_F": 0.2000000000000003,
+            "newly_negative_ell_but_old_W_nonnegative": 2049
+          },
+          "physical_clearance_m": 0.3517815040561948,
+          "current_state_query": {
+            "inside_fixed_grid": false,
+            "current_value": null,
+            "previous_value": null,
+            "note": "No extrapolation outside the archived fixed grid; rolling-grid deployment is not tested here."
+          },
+          "publication": "Only completed current-ell field retained; offline replay blocks, no controller uses stale values."
+        },
+        {
+          "event": 6,
+          "observation_time_s": 0.4,
+          "state_physical": [
+            -0.8183874518633043,
+            -0.21801584377905753,
+            0.2599141033710568
+          ],
+          "control": [
+            0.0
+          ],
+          "occupied_cells": 100,
+          "map_changed": true,
+          "occupied_added": 2,
+          "occupied_removed": 0,
+          "faces_changed": true,
+          "ell_changed": true,
+          "ell_sha256": "673fbc608475c37ee9ceea7e92058e632a774b6b19646ae36af3d9fe98419c6f",
+          "reuse": false,
+          "solve_performed": true,
+          "passed": true,
+          "comparison": {
+            "samples": 330750,
+            "max_abs": 5.036282502146605e-11,
+            "mean_abs": 9.123452288055249e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 5.036282502146605e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 97515,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.4758306707694964e-05,
+              0.0030683123146980906,
+              0.023447493940355613,
+              0.20222051018559783,
+              1.2532129222598414,
+              6.549736837660182
+            ]
+          },
+          "raw_initializer_sha256": "aa9d0d36fc40606dbb1a6a239ac191b8f98f3db84a32ac55abb015d83c82c915",
+          "max_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 5.749178910718911e-12,
+          "detection_and_ell_seconds": 0.04269683395978063,
+          "cached_query_seconds": 0.006733624963089824,
+          "method_seconds": 5.05449166696053,
+          "evaluator_seconds": 3.241229542065412,
+          "meets_scan_period": false,
+          "stale_field": {
+            "max_W_minus_ell": 0.19999999999999774,
+            "residual_F": 0.19999999999999774,
+            "newly_negative_ell_but_old_W_nonnegative": 85
+          },
+          "physical_clearance_m": 0.3517815040561948,
+          "current_state_query": {
+            "inside_fixed_grid": false,
+            "current_value": null,
+            "previous_value": null,
+            "note": "No extrapolation outside the archived fixed grid; rolling-grid deployment is not tested here."
+          },
+          "publication": "Only completed current-ell field retained; offline replay blocks, no controller uses stale values."
+        }
+      ],
+      "complete": true,
+      "grid_contract_sha256": "7c3ecde9e034da78af851c7d3ab8e4e9fd0dfe72ee6b82f5ea8615b6d7dd1603",
+      "grid": {
+        "shape": [
+          107,
+          107,
+          1,
+          30
+        ],
+        "lo": [
+          -5.300000000000001,
+          -5.300000000000001,
+          -3.141592653589793
+        ],
+        "dx": [
+          0.10000000000000002,
+          0.10000000000000002,
+          0.20943951023931953
+        ],
+        "half": 5.300000000000001,
+        "physical_length_per_model": 0.1,
+        "dt": 0.03229107394569508,
+        "cfl": 0.8,
+        "center_weight_min": 0.3897825749027727,
+        "speeds": [
+          1
+        ],
+        "roi_half_model": 1.4
+      },
+      "asset_sha256": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+      "all_passed": true,
+      "solves": 6,
+      "reuses": 1,
+      "scope": "Offline accumulated-scan replay; fixed grid and complete solver. No asynchronous publication, MPPI, CBF or closed-loop safety claim."
+    }
+  ],
+  "all_passed": true
+}

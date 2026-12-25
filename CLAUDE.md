@@ -6,6 +6,7 @@ Shared conventions for working in this repository with Claude Code. The detailed
 
 - Reply in Chinese with English variable names and technical terminology.
 - Use **local update** consistently for online local HJ computation, including prose, headings, figure labels and future documentation. Preserve existing API/configuration keys.
+- Explain geometry using the existing terms **obstacle region / 障碍物区域**, `ell`, and cached `V₀` initializer. Avoid introducing alternate names such as "collision target" without relating them to these definitions. `ell` is a level-set function and need not be an exact Euclidean signed distance; preserve API/configuration keys.
 - Call the frozen-detection experiment **A1.1** consistently; reserve **A1** for ideal represented-geometry validation. Do not introduce historical aliases such as "old detected-A1". Preserve existing artifact paths for reproducibility.
 - When editing English files under `docs/`, update the matching Chinese files under `docs_zh/` in the same task. Keep commands, defaults, results and caveats consistent. Both directories are tracked in Git; include the matching Chinese documentation in commits and pushes.
 - Update existing documentation in place. Create a new documentation file only when the user explicitly requests one; do not add a new numbered Markdown document for each investigation.
@@ -96,3 +97,5 @@ python -m pytest -q tests                                               # quick 
   - keep only current numbered chapters in `docs/` and `docs_zh/`; do not recreate documentation `archive/` or `reference/` directories; historical documents remain in Git history;
   - use `$...$` / `$$...$$` for Markdown math, outside code fences;
   - don't reintroduce the old sandwich certificate / B&B material.
+
+- For A1.2-related documentation, put the current conclusion first, reproducible commands second, then the ordered explanation. Distinguish tracked-record inspection, fresh solves and plots requiring local ignored arrays.

@@ -1,0 +1,487 @@
+{
+  "scope": "Frozen observed-target preservation and matched discrete solve; not physical or online safety.",
+  "source_sha256": {
+    "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a_observed_collision.py": "397285d152bed103b170998c0ed1958cc84c7323e63374ed1de945c0d71eedb6",
+    "nav_core/mapping/collision.py": "a2555a4305e1fd884c12785f0cc91a4803cb5ef2d1ef9ad6a689b18c6398f0c0"
+  },
+  "cases": {
+    "qbot_forward_A04": {
+      "same_scan": true,
+      "same_raw_cached_initializer": true,
+      "occupied_cells": 111,
+      "solver_passed": true,
+      "matched_comparison": {
+        "samples": 3104970,
+        "max_abs": 3.751090549286573e-10,
+        "mean_abs": 3.4807867850529554e-13,
+        "min_difference": -1.3322676295501878e-15,
+        "max_difference": 3.751090549286573e-10,
+        "miss": 0,
+        "extra": 0,
+        "reference_negative": 218340,
+        "sign_disagreement_reference_abs_max": 0.0,
+        "reference_abs_quantiles": [
+          1.7534383189814337e-06,
+          0.0018071003469857414,
+          0.014182925349282526,
+          0.13705179111641297,
+          0.9522620410959095,
+          2.921551674265154
+        ]
+      },
+      "certificate": true,
+      "target_nodes": 512,
+      "baseline_omitted_observed_target_nodes": 184,
+      "observed_target_nodes_with_positive_updated_value": 0,
+      "sampled_inflated_cell_boundary_points": 109113,
+      "sampled_boundary_omitted": 0,
+      "sampled_boundary_max_positive_m": 2.7755575615628914e-16,
+      "physical_free_target_nodes": 42,
+      "baseline_physical_free_target_nodes": 66,
+      "focus_baseline_level_m": 0.05134137872749295,
+      "focus_observed_level_m": -0.03559684715365996,
+      "groups": {
+        "unavoidable_collision": {
+          "total": 0,
+          "observed_negative": 0
+        },
+        "safe_witness": {
+          "total": 3,
+          "observed_negative": 3
+        },
+        "unresolved": {
+          "total": 3,
+          "observed_negative": 3
+        }
+      },
+      "states": [
+        {
+          "index": [
+            41,
+            53
+          ],
+          "xy_m": [
+            -0.889279785968207,
+            0.6985409531247755
+          ],
+          "label": "safe_witness",
+          "baseline_value": 0.011645617273417706,
+          "observed_value": -0.025424223643028314,
+          "target_level_m": 0.08412296243886158,
+          "prefix_circle_witness": {
+            "prefix_clearance_lower_m": 0.01603363077940787,
+            "prefix_sampled_min_m": 0.019304427239584865,
+            "circle_clearance_m": -0.015872489419643643,
+            "still_safe": false,
+            "proven_intersection": true,
+            "scope": "Negative prefix lower bound alone is inconclusive; sampled collision or exact circle intersection rejects this trajectory, not all controls."
+          }
+        },
+        {
+          "index": [
+            42,
+            53
+          ],
+          "xy_m": [
+            -0.8092797859682073,
+            0.6985409531247755
+          ],
+          "label": "safe_witness",
+          "baseline_value": 0.0006771134939582025,
+          "observed_value": -0.04160632518384124,
+          "target_level_m": 0.09705627287708285,
+          "prefix_circle_witness": {
+            "prefix_clearance_lower_m": 0.08758396074219414,
+            "prefix_sampled_min_m": 0.09085475720237113,
+            "circle_clearance_m": -0.028682199076837056,
+            "still_safe": false,
+            "proven_intersection": true,
+            "scope": "Negative prefix lower bound alone is inconclusive; sampled collision or exact circle intersection rejects this trajectory, not all controls."
+          }
+        },
+        {
+          "index": [
+            42,
+            54
+          ],
+          "xy_m": [
+            -0.8092797859682073,
+            0.7785409531247751
+          ],
+          "label": "safe_witness",
+          "baseline_value": 0.04200410416304694,
+          "observed_value": -0.025489619426580054,
+          "target_level_m": 0.17471028718606213,
+          "prefix_circle_witness": {
+            "prefix_clearance_lower_m": 0.15901299588728465,
+            "prefix_sampled_min_m": 0.16228379234746165,
+            "circle_clearance_m": -0.028682199076837056,
+            "still_safe": false,
+            "proven_intersection": true,
+            "scope": "Negative prefix lower bound alone is inconclusive; sampled collision or exact circle intersection rejects this trajectory, not all controls."
+          }
+        },
+        {
+          "index": [
+            43,
+            54
+          ],
+          "xy_m": [
+            -0.7292797859682075,
+            0.7785409531247751
+          ],
+          "label": "unresolved",
+          "baseline_value": 0.003135847270091068,
+          "observed_value": -0.052817488021353165,
+          "target_level_m": 0.19857913767012159
+        },
+        {
+          "index": [
+            43,
+            55
+          ],
+          "xy_m": [
+            -0.7292797859682075,
+            0.8585409531247749
+          ],
+          "label": "unresolved",
+          "baseline_value": 0.022972021973486356,
+          "observed_value": -0.04257838854636691,
+          "target_level_m": 0.2735833285103863
+        },
+        {
+          "index": [
+            44,
+            56
+          ],
+          "xy_m": [
+            -0.6492797859682071,
+            0.9385409531247753
+          ],
+          "label": "unresolved",
+          "baseline_value": 0.0019466495647610252,
+          "observed_value": -0.06286394537277629,
+          "target_level_m": 0.37704012086488653
+        }
+      ],
+      "timings": {
+        "target_and_detection_seconds": 0.04647874995134771,
+        "cached_query_seconds": 1.1874332500156015,
+        "max_seconds": 92.9336662919959,
+        "min_seconds": 48.87159633310512,
+        "total_with_references_seconds": 255.09495954192244
+      },
+      "inputs_sha256": {
+        "benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A04.json": "3c5c1b04349b6b8ab5c07164b9e072dd63194011617dcbe139808826aef4f15c",
+        "benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A04.npz": "531aa653ac713e39bad0bab6a132e9c0c21297ec59105ce5773ac4315cf0515f",
+        "benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A04_scan.npz": "84cde84a476c1369e9abfb53dcfd1f91baf51a7dc652de2652846c2c4f29f933",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A04.json": "06b394f8a92b0c06fac278475d2dc595ebb598801276706b6acb7859822695a8",
+        "benchmarks/results/experiment_a/a1_gap_certificates/qbot_forward_A04.json": "38f976fa0f21eea38be55de861b0bf890057279d6828b51492808d8deb7f1833"
+      },
+      "safe_circle_diagnosis": {
+        "still_safe_for_observed_target": 0,
+        "still_safe_but_updated_negative": 0,
+        "witness_intersects_observed_target": 0
+      },
+      "safe_trajectory_diagnosis": {
+        "still_safe": 0,
+        "rejected": 3,
+        "scope": "Rechecks only the archived observed-corner safe trajectories; not an exhaustive safe-set search."
+      }
+    },
+    "qbot_forward_A09": {
+      "same_scan": true,
+      "same_raw_cached_initializer": true,
+      "occupied_cells": 119,
+      "solver_passed": true,
+      "matched_comparison": {
+        "samples": 3104970,
+        "max_abs": 3.607599774468895e-10,
+        "mean_abs": 2.262180392518438e-13,
+        "min_difference": -1.3322676295501878e-15,
+        "max_difference": 3.607599774468895e-10,
+        "miss": 0,
+        "extra": 0,
+        "reference_negative": 229986,
+        "sign_disagreement_reference_abs_max": 0.0,
+        "reference_abs_quantiles": [
+          3.43650227207018e-07,
+          0.0004693214409450322,
+          0.013456703533246996,
+          0.1310829274598465,
+          0.8942193214409445,
+          2.9609482056957006
+        ]
+      },
+      "certificate": true,
+      "target_nodes": 543,
+      "baseline_omitted_observed_target_nodes": 177,
+      "observed_target_nodes_with_positive_updated_value": 0,
+      "sampled_inflated_cell_boundary_points": 116977,
+      "sampled_boundary_omitted": 0,
+      "sampled_boundary_max_positive_m": 2.7755575615628914e-16,
+      "physical_free_target_nodes": 13,
+      "baseline_physical_free_target_nodes": 23,
+      "focus_baseline_level_m": 0.02448799380713912,
+      "focus_observed_level_m": -0.04028484947944344,
+      "groups": {
+        "unavoidable_collision": {
+          "total": 1,
+          "observed_negative": 1
+        },
+        "safe_witness": {
+          "total": 3,
+          "observed_negative": 3
+        },
+        "unresolved": {
+          "total": 4,
+          "observed_negative": 4
+        }
+      },
+      "states": [
+        {
+          "index": [
+            42,
+            55
+          ],
+          "xy_m": [
+            -0.575211959405651,
+            0.814249085694489
+          ],
+          "label": "safe_witness",
+          "baseline_value": 0.00027089742636022033,
+          "observed_value": -0.036296860831962235,
+          "target_level_m": 0.1033879662354833,
+          "prefix_circle_witness": {
+            "prefix_clearance_lower_m": 0.056942731214701316,
+            "prefix_sampled_min_m": 0.058142731214701315,
+            "circle_clearance_m": -0.04819552215291645,
+            "still_safe": false,
+            "proven_intersection": true,
+            "scope": "Negative prefix lower bound alone is inconclusive; sampled collision or exact circle intersection rejects this trajectory, not all controls."
+          }
+        },
+        {
+          "index": [
+            47,
+            53
+          ],
+          "xy_m": [
+            -0.17521195940565093,
+            0.6542490856944895
+          ],
+          "label": "safe_witness",
+          "baseline_value": 0.0003034801244473722,
+          "observed_value": -0.043054493521669526,
+          "target_level_m": 0.15541819038232563,
+          "prefix_circle_witness": {
+            "prefix_clearance_lower_m": 0.10983561362201386,
+            "prefix_sampled_min_m": 0.11103561362201386,
+            "circle_clearance_m": -0.03872938860326891,
+            "still_safe": false,
+            "proven_intersection": true,
+            "scope": "Negative prefix lower bound alone is inconclusive; sampled collision or exact circle intersection rejects this trajectory, not all controls."
+          }
+        },
+        {
+          "index": [
+            48,
+            53
+          ],
+          "xy_m": [
+            -0.09521195940565051,
+            0.6542490856944895
+          ],
+          "label": "unresolved",
+          "baseline_value": 0.015042123326563102,
+          "observed_value": -0.053135876895742236,
+          "target_level_m": 0.19284335185784307
+        },
+        {
+          "index": [
+            49,
+            50
+          ],
+          "xy_m": [
+            -0.015211959405650788,
+            0.4142490856944889
+          ],
+          "label": "unavoidable_collision",
+          "baseline_value": 0.010041845126664057,
+          "observed_value": -0.1363994381125288,
+          "target_level_m": 0.021530725653194582
+        },
+        {
+          "index": [
+            49,
+            51
+          ],
+          "xy_m": [
+            -0.015211959405650788,
+            0.49424908569448933
+          ],
+          "label": "unresolved",
+          "baseline_value": 0.00564298368479246,
+          "observed_value": -0.11044127227743084,
+          "target_level_m": 0.08841791531820281
+        },
+        {
+          "index": [
+            49,
+            52
+          ],
+          "xy_m": [
+            -0.015211959405650788,
+            0.5742490856944891
+          ],
+          "label": "unresolved",
+          "baseline_value": 0.003623430888125433,
+          "observed_value": -0.07892808442365738,
+          "target_level_m": 0.15965806322578985
+        },
+        {
+          "index": [
+            49,
+            53
+          ],
+          "xy_m": [
+            -0.015211959405650788,
+            0.6542490856944895
+          ],
+          "label": "unresolved",
+          "baseline_value": 0.015378375183784562,
+          "observed_value": -0.043245780561302696,
+          "target_level_m": 0.22152903514908934
+        },
+        {
+          "index": [
+            50,
+            53
+          ],
+          "xy_m": [
+            0.06478804059434894,
+            0.6542490856944895
+          ],
+          "label": "safe_witness",
+          "baseline_value": 0.024963388734396616,
+          "observed_value": -0.027539867591004383,
+          "target_level_m": 0.17775020253281726,
+          "prefix_circle_witness": {
+            "prefix_clearance_lower_m": 0.14040205566078914,
+            "prefix_sampled_min_m": 0.14160205566078915,
+            "circle_clearance_m": -0.026737992122979837,
+            "still_safe": false,
+            "proven_intersection": true,
+            "scope": "Negative prefix lower bound alone is inconclusive; sampled collision or exact circle intersection rejects this trajectory, not all controls."
+          }
+        }
+      ],
+      "timings": {
+        "target_and_detection_seconds": 0.045605292078107595,
+        "cached_query_seconds": 1.1672311669681221,
+        "max_seconds": 75.7313418330159,
+        "min_seconds": 65.79278050002176,
+        "total_with_references_seconds": 285.7117995839799
+      },
+      "inputs_sha256": {
+        "benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A09.json": "19a17216ce81ee52fcabde360d65440ee3a9f8a66948db9a0fea455dcb4d1b2c",
+        "benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A09.npz": "129d2e1c7f282ff8f8f794236c2ca922df817ea18352c36ef626cb73f8b28747",
+        "benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A09_scan.npz": "371377ff0a7e9f8064f5af24c6fed5f6a9b7027498ede08306bf6fb8b452a805",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A09.json": "1c45eac6c66e681194df55d54231239963ac9766236b3fc4e02b4edbb1f543cd",
+        "benchmarks/results/experiment_a/a1_gap_certificates/qbot_forward_A09.json": "49dab4bf47c629e2e29fa612359fd99a081b7d30b077d560ae8f8cb1995441ca"
+      },
+      "safe_circle_diagnosis": {
+        "still_safe_for_observed_target": 0,
+        "still_safe_but_updated_negative": 0,
+        "witness_intersects_observed_target": 0
+      },
+      "safe_trajectory_diagnosis": {
+        "still_safe": 0,
+        "rejected": 3,
+        "scope": "Rechecks only the archived observed-corner safe trajectories; not an exhaustive safe-set search."
+      }
+    },
+    "qbot_forward_A15": {
+      "same_scan": true,
+      "same_raw_cached_initializer": true,
+      "occupied_cells": 101,
+      "solver_passed": true,
+      "matched_comparison": {
+        "samples": 3104970,
+        "max_abs": 3.7259673124623305e-10,
+        "mean_abs": 3.655118801969266e-13,
+        "min_difference": -1.3322676295501878e-15,
+        "max_difference": 3.7259673124623305e-10,
+        "miss": 0,
+        "extra": 0,
+        "reference_negative": 272826,
+        "sign_disagreement_reference_abs_max": 0.0,
+        "reference_abs_quantiles": [
+          1.4435886644788764e-07,
+          0.0015276682430264458,
+          0.011652830633612395,
+          0.11573694412871265,
+          0.9445462007529183,
+          3.0985563432190815
+        ]
+      },
+      "certificate": true,
+      "target_nodes": 639,
+      "baseline_omitted_observed_target_nodes": 165,
+      "observed_target_nodes_with_positive_updated_value": 0,
+      "sampled_inflated_cell_boundary_points": 99283,
+      "sampled_boundary_omitted": 0,
+      "sampled_boundary_max_positive_m": 2.7755575615628914e-16,
+      "physical_free_target_nodes": 11,
+      "baseline_physical_free_target_nodes": 75,
+      "focus_baseline_level_m": 0.011984848098349876,
+      "focus_observed_level_m": 0.05705262752974155,
+      "groups": {
+        "unavoidable_collision": {
+          "total": 0,
+          "observed_negative": 0
+        },
+        "safe_witness": {
+          "total": 0,
+          "observed_negative": 0
+        },
+        "unresolved": {
+          "total": 0,
+          "observed_negative": 0
+        }
+      },
+      "states": [],
+      "timings": {
+        "target_and_detection_seconds": 0.048357709078118205,
+        "cached_query_seconds": 0.23231441690586507,
+        "max_seconds": 99.46307520999108,
+        "min_seconds": 55.97423229191918,
+        "total_with_references_seconds": 279.35836275003385
+      },
+      "inputs_sha256": {
+        "benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A15.json": "3ce476d3445e7f405158c58b499d217556472abe1489a00bafa8cad30227d0c1",
+        "benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A15.npz": "1eed36ed2b63e71b18e7356173982f0317fec8ca2e6692a400b9043723cde86a",
+        "benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A15_scan.npz": "df6379101fd677ae8374da8d3b58d777f61611492fa4e43ca206d8cd4ee1a251",
+        "benchmarks/results/experiment_a/a1_detection_free/qbot_forward_A15.json": "6563f411b13d621b495773660bea2c925f6a7414a3424348b6088303e2f08a89",
+        "benchmarks/results/experiment_a/a1_gap_certificates/qbot_forward_A15.json": "3d1d35e4cefb8da224dcba2eb8b4c6adf9cabdf2678b15f469def1b99d7a17a1"
+      },
+      "safe_circle_diagnosis": {
+        "still_safe_for_observed_target": 0,
+        "still_safe_but_updated_negative": 0,
+        "witness_intersects_observed_target": 0
+      },
+      "safe_trajectory_diagnosis": {
+        "still_safe": 0,
+        "rejected": 0,
+        "scope": "Rechecks only the archived observed-corner safe trajectories; not an exhaustive safe-set search."
+      },
+      "passage": {
+        "samples": 5001,
+        "scope": "Whole straight start-goal segment; 1-Lipschitz sampled lower bound. Geometry only; no dynamics feasibility claim.",
+        "physical_clearance_lower_m": 0.04931693442507468,
+        "observed_clearance_lower_m": 0.028647310173135154,
+        "baseline_clearance_lower_m": -0.012735441878446054
+      }
+    }
+  }
+}

@@ -2,11 +2,22 @@
 
 更新：2026-12-24。
 
-机器人从 unknown map 开始，将累积 scan evidence 转成 fitted C-space faces，再放置 inward rectangles 复用 cached primitive。Detection 不重建未观测的 physical obstacles。当前 runtime 和 detection follow-up 的 **unknown 默认 free**；历史 occupied-policy 结果另外归档。
+**结论：当前 A1.1 的 detection → cached `V₀` + occupied-cell `ell` → complete max/min 为 32/32 strict PASS。** Detection 仍负责 occupancy evidence 和 fitted C-space boundaries；faces 用于 primitive reuse，`ell` 直接保留 observed occupied cells 加 footprint 的区域。Unknown 默认 free；不证明未观测 obstacles 的完整 coverage。A1.2 首先测试连续 scan 导致的新增、删除和不变三类 map revisions。
 
-**Triangle terminal generality 对照（2026-12-24）：** 规则固定、无 case-specific 调参；cached rectangle `V₀` 只提供 initializer，terminal 使用精确 joint triangle。A09 恢复了大 rectangle 版本误判的 safe samples，但 A01 留有 0.348 mm 的 target gap，且该点已有 occupied-cell collision evidence。保留为 ablation；下一步以明确的 observed collision geometry 建立 coverage 条件。[全部 protocol、结果和反例](experiment_a1_1_detection.md#triangle-terminal-ablation)。
+## 复现 commands
 
-**Joint-aware placement 原型（2026-12-24）：** 已完成 32-case geometry audit 与 Burger A09 / forward-only QBot A04 两例 complete max/min；两例均通过 matched-geometry strict checks。A09 的 4 个已证 unsafe 漏判修复，同时 7 个 physical-safe samples 新变为负值；保留 opt-in，先优化覆盖与保守性的权衡。8 个 negative controls 未触发 patches。详见 [算法、前后图和结果](experiment_a1_1_detection.md#joint-placement-prototype)。
+以下是带 noise 的 geometry demo，不是 noiseless A1.1 验收。连续 scan 的复现见 [07](07_reproduction_and_deployment.md#a12-reproduction)，完整结果见 [A1.1](experiment_a1_1_detection.md#observed-full32)。
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+$PY scripts/detect_demo.py --seed 0 --polygons 6 --shapes poly \
+  --views 30 --scans 5 --range 1.5 --rays 360 --noise 0.01 \
+  --res 0.02 --offset 0.124 --out outputs/detection/polygons.png
+```
 
 ## 1. 术语与 data flow
 
@@ -127,18 +138,11 @@ $$
 **离散层另验。** 几何集合包含不自动给出不同 encodings 的 pointwise value ordering。一个足够的离散条件是共同 monotone propagation/grid、$\ell_{\rm rep}\leq\ell_{\rm phys}$ 和相应有序的 boundary values；此时 terminal-start iterations 保持 ordering。A1 的 max certificate 只认证给定 $\ell_{\rm rep}$ 问题的 initializer，不能补齐 physical geometry coverage。
 
 <a id="coverage-plan"></a>
-### A1.1：分离 detection 与 rectangle representation 的 coverage
+### A1.1：已完成的 geometry 修正与下一步
 
-主 [A1](04_experiment_a1.md#pipeline) 不使用 detection，已在固定 represented rectangles 上完成 32/32 strict numerical validations。加入 detection 的测试证明了另一个问题：Burger A01/A09 存在同一 state 对 physical obstacles 必然碰撞、对 represented rectangles 却存在安全轨迹的反例。因此不能只增加 PDE iterations，也不能仅凭 orange boundary 看起来贴合就认为 target containment 成立。[独立反例与图](experiment_a1_1_detection.md#gap-certificates)。
+Rectangle 配置的 A01/A09 反例说明：相连的 detected faces 不保证 inward rectangle union 覆盖已观测障碍区域。逐层定位、joint 补充和保守性检查保留在 [A1.1 诊断](experiment_a1_1_detection.md#joint-construction-step)。当前方案保留 cached `V₀` 作为 initializer，改由 occupied closed cells + 一次 robot-footprint inflation 定义 `ell`；因此 face-to-rectangle 缺口不再决定 PDE 的障碍集合。
 
-下一步保留 actual cached V₀ 和 max/min solver，先做以下单因素检查；这是待执行计划，不是已完成的修复。
-
-1. **固定两个反例。** 保存 scan、pose、occupancy、原始 contour samples、fitted segments、offset faces、placed rectangles 及每步参数；全程保持同一 physical state。
-2. **逐层定位 coverage loss。** 比较 ideal faces 与 detected faces，再分开检查 footprint offset、端点连接、simplification、inward thickness 和 rectangle union。先确定是未观测到、拟合漏掉，还是 face-to-rectangle representation 留洞，不能统称 LiDAR 错误。
-3. **定义可主张的覆盖范围。** Unknown=free 不表示 unseen obstacles 不存在。Observed robot-center mask 也不意味着整个 footprint 或未来轨迹都可见。用明确的 observed geometry/visibility scope 统计 under-coverage、excess coverage 和 corridor connectivity；不要求单次 scan 重建整张 physical map。
-4. **再验证 BRT 与 navigation。** 几何修改后重新冻结 target，重新执行 strict matched-geometry A1 流程，并单独复查 physical witnesses，随后扩大到 32 cases。几何保守性、同离散问题的 solver convergence 和 continuous safety 是三个不同检查。
-
-若在同一 dynamics/horizon 及相容的边界语义下，represented **collision set** 包含 physical collision set，则连续 avoidance BRT 具有相应的集合包含关系；仅覆盖几条 boundary segments 不足以推出这个前提。离散 value ordering 还要求相容 terminal encoding、grid、operator 和 boundary，不能仅由几何包含直接宣称。
+**这套配置的冻结观测求解已完成 32/32 strict PASS。** 完整记录见 [A1.1](experiment_a1_1_detection.md#observed-full32)。Unknown=free 不保证 unseen geometry；栅格保守性和 physical coverage 仍单独检查。下一步按 [A1.2 顺序](08_roadmap.md#a12-online-order) 验证连续 observation/map revisions，不要求单次 scan 重建整个未知场景。
 
 ## 7. 复现与相关证据
 
@@ -154,6 +158,6 @@ $PY scripts/detect_demo.py --seed 0 --polygons 6 --shapes curve \
   --res 0.02 --offset 0.124 --out outputs/detection/curves.png
 ```
 
-Geometry demos 使用显式 noise/range，不是 noiseless A1 manifest。当前 frozen-detection commands 和全部图片见 [A1](04_experiment_a1.md#reproduction)、[gallery](05_experiment_a1_gallery.md)。
+Geometry demos 使用显式 noise/range，不是 noiseless A1 manifest。当前 frozen-detection commands 和全部图片见 [A1.1](experiment_a1_1_detection.md#observed-full32)、[复现指南](07_reproduction_and_deployment.md#a12-reproduction)。
 
 [normal-QBot geometry audit](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/29_qbot_geometry.md)、[fit comparison](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/30_qbot_fit.md)、[controller/feedback comparisons](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/35_qbot_feedback.md)、[Burger fitting control](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/39_burger_feedback.md) 都保留原 settings，不能将其 success rate 改称当前 max/min pipeline 的成绩。

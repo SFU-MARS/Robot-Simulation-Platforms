@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-24",
+  "selected": [
+    "qbot_forward_A04",
+    "qbot_forward_A09",
+    "qbot_forward_A15"
+  ],
+  "selection": "Fixed before QBot solves: A04 same connected-face gap as Burger A09; A09 prior physical-safe counterexample; A15 passage control. Forward-only QBot with positive speed floor.",
+  "target": "Union of observed occupied closed square cells Minkowski-summed with robot disk. Unknown excluded.",
+  "initializer": "Original unpatched detected-face cached V0; raw hashes must match a1_detection_free.",
+  "solver": "Existing strict upward certificate, complete min, independently cold upper/lower references. Same grid, dynamics, operator, CFL, tolerance and budget.",
+  "acceptance": {
+    "solver_value_error": 1e-08,
+    "reference_bracket": 1e-08,
+    "full_F_residual": 1e-10,
+    "strict_max_certificate": true,
+    "observed_target_positive_method_nodes": 0
+  },
+  "scope": "Observed-target preservation, not full physical-scene safety or online acceptance."
+}

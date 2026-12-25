@@ -4,6 +4,43 @@ Updated: 2026-12-24.
 
 This page holds A1.1 results and figures. Original JSON/PNG records, unknown policies and acceptance flags are unchanged. The ideal represented-geometry A1 remains in [04](04_experiment_a1.md) and [05 gallery](05_experiment_a1_gallery.md).
 
+**Stage conclusion: the frozen-observation geometry + complete-update correctness stage can be wrapped up.** One LiDAR scan builds the occupancy map; detected C-space boundaries and actual cached `V₀` reuse produce `U_raw`, while occupied cells + robot footprint define `ell`. Freeze `ell`, cap the initializer, pass the strict max certificate, and run complete min. For the specified positive-speed monotone operator and common grid/boundary, a successful certificate establishes `J_h <= B <= ell`; complete min converges to the discrete `J_h` for that same `ell`. This does not guarantee that max passes within a finite online budget or that observed geometry equals the full physical obstacles.
+
+**The full batch is complete: 32/32 strict PASS.** Burger and forward-only QBot each pass 16/16, with maximum matched discrepancies `8.45e-11` / `1.53e-09` and zero interior full-state miss/extra counts. Includes A13–A16 negative controls for each dynamics; six pilots were reused after input/source hash checks and 26 solves were added. Acceptance thresholds are unchanged. [Complete results and all 32 figures](#observed-full32). The separate Burger A09/A15 replay passes 14/14 events but is not a real-time closed-loop test. Normal-QBot remains outside the positive-speed certificate scope.
+
+**Reading order:** start with the complete 32-case results and reading guide, then the Burger A09 `ell` walkthrough for intuition and the QBot/successive-scan section for preliminary revision tests; there is no need to restart from the triangle/joint investigations. Blue in the new four-panel plots is physical C-space boundary, not a BRT reference. Assess solver agreement with matched discrepancies, strict certificates and full-state sign counts; assess geometric conservatism separately through physical-safe witnesses and passage clearance. Acceleration benefits, conservatism optimization and online deployment remain unaccepted follow-up work.
+
+## Reproduction commands: inspect records, then choose a fresh solve
+
+Reading saved JSON needs no local `.npz`. Full recomputation writes a fresh directory and preserves frozen records. Complete the [07 environment/asset checks](07_reproduction_and_deployment.md) first.
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+$PY - <<'CHECK'
+import json
+from pathlib import Path
+base = Path('benchmarks/results/experiment_a')
+a = json.loads((base/'a11_observed_cells_full/acceptance.json').read_text())
+print('A1.1 completed / passed:', a['completed'], a['passed'])
+print(a['groups'])
+r = json.loads((base/'a11_observed_sequence/summary.json').read_text())
+print('Scan replay:', [(c['case']['id'], len(c['events']), c['all_passed']) for c in r['cases']])
+CHECK
+
+$PY -m benchmarks.a_detection_certificate \
+  --collision-target observed_cells --unknown free --workers 4 \
+  --out outputs/a11_observed_cells_repro
+```
+
+The replot/audit commands below require complete local arrays; see [07](07_reproduction_and_deployment.md#a12-reproduction) for fresh-checkout prerequisites.
+
+- [Complete 32-case acceptance and gallery](#observed-full32)
+- [Computing ell from observed obstacles](#observed-collision-target)
+- [QBot comparisons and successive scans](#observed-qbot-sequence)
 - [Triangle terminal: fixed rule and generality checks](#triangle-terminal-ablation)
 - [Joint-aware placement prototype and results](#joint-placement-prototype)
 - [Complete-sensing scope gate](#sensing-scope-gate)
@@ -13,6 +50,215 @@ This page holds A1.1 results and figures. Original JSON/PNG records, unknown pol
 - [Independent safe / unsafe gap audit](#gap-certificates)
 - [Reproduction and artifacts](#reproduction)
 
+
+<a id="observed-full32"></a>
+## Complete A1.1 32-case results and reading guide (2026-12-24)
+
+Only the case inventory expands: retain one scan, unknown=free, actual cached `V₀`, occupied-cell `ell`, each original grid/operator/boundary and complete max/min. The **frozen-observation geometry solver-correctness stage can close**. This does not establish complete physical coverage, arbitrary continuous-state safety or real-time operation.
+
+| Dynamics | Strict PASS | Max value discrepancy | Max reference bracket | Max full-F residual | Full-state miss / extra |
+|---|---:|---:|---:|---:|---:|
+| Burger | 16/16 | 8.45e-11 | 9.99e-12 | 8.40e-12 | 0 / 0 |
+| forward-only QBot | 16/16 | 1.53e-09 | 3.40e-10 | 9.93e-12 | 0 / 0 |
+
+`miss=count(interior AND W>=0 AND J_h<0)`; `extra=count(interior AND W<0 AND J_h>=0)`. These count full discrete state-sample sign disagreements, not collisions. Strict acceptance checks the max certificate, all three solve convergence flags, method residual ≤1e-10, reference bracket/value discrepancy ≤1e-8, initializer lower bound and zero sign differences. Saved initial slices additionally satisfy `W<=ell` with no positive values on observed-obstacle nodes.
+
+[Protocol](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/protocol.json) · [Acceptance](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/acceptance.json) · [Solver summary](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/summary.json) · [Geometry/witness analysis](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/analysis.json)
+
+**Read each four-panel figure as:** A original rectangle geometry; B current occupied-cell + footprint geometry; C the same cached primitive union capped by the new `ell`; D the completed max/min BRT. Blue is physical C-space boundary, not a BRT. Pale orange is `ell<=0`; purple is a BRT slice. Plotted heading/speed slices are not the entire state space; use the table/JSON for full-state acceptance.
+
+| Case | Burger figure / max discrepancy | forward-only QBot figure / max discrepancy |
+|---|---|---|
+| A01 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A01_observed.png) / 4.12e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A01_observed.png) / 3.76e-10 |
+| A02 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A02_observed.png) / 3.81e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A02_observed.png) / 1.38e-09 |
+| A03 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A03_observed.png) / 5.77e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A03_observed.png) / 3.69e-10 |
+| A04 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A04_observed.png) / 3.93e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A04_observed.png) / 3.75e-10 |
+| A05 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A05_observed.png) / 4.62e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A05_observed.png) / 4.05e-10 |
+| A06 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A06_observed.png) / 3.98e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A06_observed.png) / 8.70e-10 |
+| A07 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A07_observed.png) / 3.88e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A07_observed.png) / 3.61e-10 |
+| A08 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A08_observed.png) / 3.85e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A08_observed.png) / 4.32e-10 |
+| A09 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A09_observed.png) / 4.15e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A09_observed.png) / 3.61e-10 |
+| A10 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A10_observed.png) / 4.29e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A10_observed.png) / 4.67e-10 |
+| A11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A11_observed.png) / 3.91e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A11_observed.png) / 1.15e-09 |
+| A12 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A12_observed.png) / 5.12e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A12_observed.png) / 3.07e-10 |
+| A13 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A13_observed.png) / 3.96e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A13_observed.png) / 3.87e-10 |
+| A14 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A14_observed.png) / 8.45e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A14_observed.png) / 4.04e-10 |
+| A15 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A15_observed.png) / 4.74e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A15_observed.png) / 3.73e-10 |
+| A16 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A16_observed.png) / 7.05e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A16_observed.png) / 1.53e-09 |
+
+**Are matching signs enough?** For sampled safe/unsafe classification against a trusted reference for the same problem, zero `miss/extra` can be a practical set-agreement criterion. It does not establish fixed-point convergence, off-grid classification or physical safety. HJ-CBF also depends on values and gradients, requiring separate control validation. Current occupied-cell A11 already passes strict checks; preserve the rectangle A11 practical record without lowering thresholds.
+
+**Toward A1.2:** first replace the single frozen scan with successive scans and `ell` revisions, retaining a fixed grid, complete max/min and per-frame matched references. Then evaluate sparse/warm starts, asynchronous publication and moving windows separately. See the [proposed roadmap](08_roadmap.md#a12-online-order). The earlier rectangle configuration retains its 31/32 strict and A11 records; those are not results for the new `ell`.
+
+**Resume / replot with complete local artifacts:** these commands require `.npz` in the frozen output and rectangle-baseline directories. Fresh checkouts should use the new-directory solve above. Resume only with matching input/source hashes. Original pilot directories remain unchanged. Mixed imported/new parallel timings do not establish a speedup.
+
+```bash
+PYTHONPATH=.:../fast-brt OPENBLAS_NUM_THREADS=1 \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_detection_certificate \
+  --collision-target observed_cells --unknown free --workers 4 \
+  --out benchmarks/results/experiment_a/a11_observed_cells_full
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_observed_collision \
+  --out benchmarks/results/experiment_a/a11_observed_cells_full
+PYTHONPATH=.:../fast-brt \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_observed_acceptance
+```
+
+<a id="observed-collision-target"></a>
+## Computing `ell` directly from observed obstacles: pilot (2026-12-24)
+
+**All three preselected Burger pilots pass matched-target strict solves. A01's omitted point is included and A15's passage stays open. However, all seven archived physical-safe A09 samples become negative: this is a correctness baseline, not an accepted physical-safety or online default.** No complete single-scan reconstruction or per-case triangle tuning is required.
+
+### What exactly is separated?
+
+Use the existing terms **obstacle region** and `ell`. “Collision target” names the same object, not an additional algorithm. `ell` is a **level-set function**: negative inside, zero on the boundary, positive outside. It may be constructed from distance, but the earlier `max(|x′|, sqrt(alpha)|y′|)-L/2` is not an exact Euclidean signed distance.
+
+| Quantity | Earlier: both derived from detected-face rectangles | Current comparison: `ell` from occupancy |
+|---|---|---|
+| Raw initializer `U_raw` | Detected C-space faces → length/pose → actual cached `V₀` → `min_i V_i` | **Exactly the same path** |
+| Obstacle function `ell` | Same rectangles → individual `ell_i` → `min_i ell_i` | Current `OCCUPIED` square cells → signed cell distances minus robot radius → minimum |
+| Update | Terminal cap, max certificate, min update | Same stages with the new `ell` and corresponding boundary |
+
+This **changes the obstacle region described by the PDE while retaining the cached primitive initializer**. It does not replace the primitive with an occupancy-grid BRT and is not merely a rename. An identical `U_raw` hash does not imply identical `U=min(U_raw,ell)`: the new `ell` caps previously omitted rectangle-gap nodes at nonpositive values and supplies the common XY boundary. The max certificate reestablishes initializer conditions for that problem before complete min iteration.
+
+`ell` depends on XY geometry; `V` still depends on the full dynamics state. A gap in initializer-support rectangles need not remain in `ell` when occupied-cell evidence already covers it. Unobserved geometry is not filled in.
+
+**Difference from online execution:** this validates complete updates, not corner-only windows. Changes in `ell` can occur away from corners; restoring sparse/windowed execution requires covering those changes and their propagated dependencies, rather than retaining a corner-only trigger unchanged. Speed and conservatism require separate measurements.
+
+### Burger A09: why does the answer change at the same point?
+
+This compares the original rectangles against occupied cells + footprint, keeping the scan, detected C-space boundaries, raw cached `V₀`, grid and operator unchanged. It is not the triangle-versus-rectangle patch comparison.
+
+![Burger A09 ell walkthrough](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/burger_A09_ell_walkthrough.png)
+
+All four panels share world-coordinate limits. Pale orange in the top row is the PDE obstacle region `ell<=0`; solid orange denotes detected C-space boundaries and dotted orange denotes `ell=0`. Purple in the bottom row is the completed BRT slice. Blue always denotes the physical C-space boundary, not a physical BRT.
+
+The red point `P=(0.06423,0.11280) m` has physical clearance **−13.57 mm**: a robot centered there already overlaps a physical obstacle. This illustrates an omission in the immediate collision region, rather than a leaking corner caused only by future dynamics.
+
+| Quantity at P (model units) | Original rectangles | Occupied cells + footprint |
+|---|---:|---:|
+| `ell` | +0.184178 | −0.336084 |
+| `U=min(U_raw,ell)` | +0.184178 | −0.336084 |
+| Completed `W`, heading −132° | +0.176915 | −1.220363 |
+
+The original rectangles leave P outside the obstacle region. The PDE does not consult physical obstacles to correct that definition. The new `ell` is negative there, so the initial cap already makes the value negative; subsequent max iteration cannot exceed `ell`. Magnitudes are not directly comparable distances; the signs explain this example.
+
+**Where was `ell` used already?** The original online [solve_window](../fast-brt/fast_brt/corner.py) names it `l` and constructs it with `rectangles_terminal(...)`. The complete [runner](../nav_core/benchmarks/a_detection_certificate.py) uses `ell`: first `U=min(U_raw,ell)`, then an `ell` cap in every max step, followed by `W_next=min(W,ell,S_h(W))` in every complete min step. `S_h` propagates the dynamics; `ell` keeps the obstacle constraint in each step. This protocol also prescribes XY boundary values from `ell`.
+
+The change separates only the sources of `U_raw` and `ell`. Cached primitives still initialize the solve; the obstacle region enforced by the PDE changes. This complete-update pilot has not replaced production online defaults.
+
+To reproduce the figure, run `PYTHONPATH=.:../fast-brt /opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.plot_a09_ell_walkthrough` from `nav_core`. It reads existing results without rerunning the PDE. [Point values](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/burger_A09_ell_walkthrough.json).
+
+### Computing the current `ell`
+
+Let `Q_c` be the **entire closed square** of a current `state == OCCUPIED` cell, `r` the robot radius, and `d_Q` its signed Euclidean distance:
+
+$$
+K_{\mathrm{obs}}=\left(\bigcup_{c:\,\mathrm{state}(c)=\mathrm{OCCUPIED}}Q_c\right)\oplus B_r,
+\qquad
+\ell_{\mathrm{obs}}(p)=\min_c d_{Q_c}(p)-r.
+$$
+
+Evaluate this function directly at XY queries, then divide by `profile.units.length`. In real arithmetic its nonpositive set equals the occupied-cell disk-inflation union, avoiding the lossy face-to-rectangle conversion for this explicitly defined target. The minimum is not necessarily an exact signed distance to the union inside overlaps, but has the correct sign set. Unknown/free cells contribute nothing; there is no convex hull, unknown-backside closure, center-only inflation, or duplicate footprint offset.
+
+Keep the original detected faces and actual cached `V₀` placement/length reuse as the raw initializer. All three cases match the baseline raw initializer and scan/map-state hashes. Apply `U=min(raw,ell)`, common XY boundary, strict max certificate, complete min, and matched upper/lower numerical references. Physical obstacles and references are evaluators, not target inputs.
+
+**Scope:** preservation of current occupancy classification does not establish complete physical coverage. Finite sensing, map resolution/noise, PDE grid/interpolation and online revisions remain separate. The continuous target identity is not a continuous safety guarantee for finite-grid queries.
+
+### Preselected cases and results
+
+The [pre-run protocol](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/protocol.json) selects A01's residual gap, A09's connected-face endcap gap and A15's passage control. Grid/operator/CFL, tolerances and the 30,000-sweep budget are unchanged; one worker, no outcome-dependent thresholds.
+
+| Case | Strict solver | Max discrepancy against matched `J_h` | Full-state miss / extra | Measured max + min time |
+|---|---|---:|---:|---:|
+| Burger A01 | PASS | 4.12e-11 | 0 / 0 | 1.439 + 0.692 s |
+| Burger A09 | PASS | 4.15e-11 | 0 / 0 | 2.110 + 0.741 s |
+| Burger A15 | PASS | 4.74e-11 | 0 / 0 | 3.621 + 1.113 s |
+
+`miss = count(mask AND V_method >= 0 AND J_h < 0)` compares matched discrete fields only. No interior initial-slice node has `ell<=0 AND W>0`. Independently sampled inflated-cell boundaries have no omission; the continuous inclusion follows from the target definition, not finite samples.
+
+- **A01:** the physical C-space boundary point omitted by the triangle now has `ell=-23.368 mm`; **5/5** archived observed-corner unsafe samples are negative.
+- **A09:** **4/4** unsafe and **7/7** safe samples are negative. Exact circle-to-cell checks show that the seven archived safe circles have physical clearance **+1.7 to +18.5 mm**, but observed-target clearance **−21.7 to −4.9 mm**. The 2 cm cell representation excludes these physical-safe witnesses. This neither proves all controls unsafe for that target nor excludes additional numerical conservatism; those circles simply no longer certify safety for the new target.
+- **A15:** whole start-goal segment clearance lower bounds are **+26.3 mm** for the observed target, **+35.2 mm** physically, and **−14.2 mm** for baseline rectangles. The 5,001 samples use a 1-Lipschitz half-step deduction. This is a geometry certificate, not closed-loop dynamics feasibility.
+- Detection plus target construction takes **18–31 ms** here. Total wall times including references are **4.43 / 4.82 / 7.85 s**. These single full-grid runs include first-use compilation/cache differences; they are not online latency or controlled acceleration measurements.
+- Baseline rectangles omit **2383 / 2134 / 1538** observed-target interior XY nodes over the whole window, including obstacle interior/backside target; these are not leaking-corner collision counts. New physical-free target counts are **161 / 163 / 166**, versus baseline **249 / 214 / 374**. Reduced total area does not rule out blocking important safe trajectories.
+
+### Figures and next step
+
+Panels show **A original rectangle target; B observed-cell target; C identical cached `V₀` capped by the new target; D complete update**. Blue is physical C-space geometry, **not a BRT**; orange fill is target geometry, purple is computed BRT, dotted orange is observed-target boundary. The A15 green segment is the audited start-goal line.
+
+![Burger A09 observed collision target](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/burger_A09_observed.png)
+
+[View A01](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/burger_A01_observed.png) · [View A15](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/burger_A15_observed.png) · [Detailed analysis](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/analysis.json) · [Solver summary](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/summary.json)
+
+**Progress:** QBot comparisons and the first fixed-path accumulated-scan replay are complete; see [results below](#observed-qbot-sequence). MPPI remains unintegrated. Verify unchanged-target reuse, changed-target invalidation, publication latency and old/new field queries. Counts-based occupancy can change classification; occupied sets are not assumed monotone. A09 motivates an explicit map-resolution/observation-uncertainty conservatism budget, rather than per-corner triangle tuning or deleting occupied cells to recover particular safe circles.
+
+Implementation: [collision level](../nav_core/nav_core/mapping/collision.py), [runner](../nav_core/benchmarks/a_detection_certificate.py), [audit/plots](../nav_core/benchmarks/a_observed_collision.py). The opt-in `--collision-target observed_cells` is not a production navigation default. Results use a separate directory; the triangle runner is archived without overwriting earlier numerical outcomes.
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+PYTHONPATH=.:../fast-brt OPENBLAS_NUM_THREADS=1 \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_detection_certificate \
+  --collision-target observed_cells --unknown free --workers 1 \
+  --cases burger_A01 burger_A09 burger_A15
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_observed_collision
+```
+
+<a id="observed-qbot-sequence"></a>
+### Forward-only QBot comparisons and successive scans (2026-12-24)
+
+Use the same `ell` formula with unchanged robot map resolutions: Burger 2 cm and forward-only QBot 4 cm, without per-case tuning. Preselect QBot A04 (connected-face gap), A09 (existing safe witness) and A15 (passage). Scan and raw cached `V₀` hashes match each case's baseline.
+
+| Forward-only QBot | Strict solver | Max discrepancy for matched `ell` | Full-state miss / extra | max + min time |
+|---|---|---:|---:|---:|
+| A04 | PASS | 3.75e-10 | 0 / 0 | 92.93 + 48.87 s |
+| A09 | PASS | 3.61e-10 | 0 / 0 | 75.73 + 65.79 s |
+| A15 | PASS | 3.73e-10 | 0 / 0 | 99.46 + 55.97 s |
+
+All strict max certificates pass, with no checked interior XY node satisfying `ell<=0 AND W>0`. A09's one archived unsafe sample becomes negative; A04 has no such unsafe certificate, so no proven collision correction is claimed. All three archived physical-safe samples in each of A04/A09 become negative. Rechecking their exact circles or prefix-circle trajectories shows all six intersect the occupied-cell obstacle representation. This rejects those trajectories, not every admissible control. A15 whole-segment geometry clearance lower bounds are **28.65 mm** for observed obstacles, **49.32 mm** physically and **−12.74 mm** for baseline rectangles.
+
+These are complete-grid correctness runs, **not real-time local-window timings**. Total QBot time including upper/lower references is 255–286 s, with two workers and possible overlapping Burger replay; it is not an isolated acceleration comparison. Full-grid max+min is not shown faster than cold solving. With fixed `ell`, operator and boundary and convergence to the same `J_h`, face fitting/initializer changes primarily affect initialization and computation; obstacle-representation conservatism must be addressed in how `ell` is constructed.
+
+[QBot protocol](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_qbot/protocol.json) · [Solver summary](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_qbot/summary.json) · [Geometry/witness analysis](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_qbot/analysis.json) · [A04](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A04_observed.png) · [A09](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A09_observed.png) · [A15](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A15_observed.png)
+
+**Successive scans:** Burger A09/A15 accumulate one occupancy map along a preselected zero-turn-rate path, using exact physical dynamics from the original initial state for 0.4 s. Observation timestamps are `t=[0,0,0.1,0.2,0.3,0.4,0.4] s`. Repeated timestamps test repeated scan inputs, not stopping a constant-speed Burger. Reuse a checked field only when the complete sampled `ell` and fixed grid/operator/boundary agree. Otherwise initialize from actual cached `V₀`, run complete max/min, and independently compute cold upper/lower references.
+
+| Replay | Checked events | Full solves / reuse | Max discrepancy | Full method time | Reuse time |
+|---|---:|---:|---:|---:|---:|
+| Burger A09 | 7/7 PASS | 4 / 3 | 4.15e-11 | 2.99–3.39 s | 21–22 ms |
+| Burger A15 | 7/7 PASS | 6 / 1 | 5.46e-11 | 4.98–5.10 s | 42 ms |
+
+All 14 events have zero matched-field sign disagreements. Changed-`ell` solves each have their own strict certificate; reuse is checked by exact problem hash, full residual and array equality. Timing excludes cold evaluators and hindsight stale-field diagnostics, but may include contention with QBot work. Four reuse events meet this experiment's 100 ms scan period; all ten full solves miss it. **This is offline blocking replay, not asynchronous or closed-loop navigation acceptance.**
+
+Three findings:
+
+1. At A09 `t=0.1`, free observations change the map but occupied cells and `ell` stay unchanged: reuse is valid. At `t=0.2`, one occupied cell is added while faces stay unchanged; `ell` changes and an update is required. Another faces-unchanged / `ell`-changed event occurs at `t=0.4`. Face equality alone cannot validate the PDE cache.
+2. Despite static physical obstacles and zero sensing noise, A09/A15 respectively have 1/2 occupied-to-nonoccupied classifications. A15's last repeated scan at the identical pose adds two occupied classifications. Accumulated hit/pass classification is not monotone; identical pose/scan inputs need not produce an identical accumulated map.
+3. A09 `t=0.2` has **62 full discrete state samples** satisfying `ell_new<0 AND W_old>=0`. This is not 62 actual collisions; it demonstrates that blindly reusing the old field misrepresents newly observed obstacles. Asynchronous publication needs explicit map/`ell` version checks rather than labeling an obsolete field a verified solution of the current problem.
+
+The grid stays at the original A1 detail window. A09 records interpolated values at the actual robot state. A15's robot remains outside that window: `inside_fixed_grid=False`, with no extrapolation. Thus A15 checks the window field's response to observations, not filtering at the robot position. Moving windows, sparse propagation, asynchronous scheduling and MPPI remain unintegrated.
+
+![Burger A09 successive scans](../nav_core/benchmarks/results/experiment_a/a11_observed_sequence/burger_A09_sequence.png)
+
+[A15 successive scans](../nav_core/benchmarks/results/experiment_a/a11_observed_sequence/burger_A15_sequence.png) · [Fixed protocol](../nav_core/benchmarks/results/experiment_a/a11_observed_sequence/protocol.json) · [All event results](../nav_core/benchmarks/results/experiment_a/a11_observed_sequence/summary.json)
+
+Run from `nav_core`:
+
+```bash
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache OPENBLAS_NUM_THREADS=1 \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_detection_certificate \
+  --collision-target observed_cells --unknown free --workers 2 \
+  --cases qbot_forward_A04 qbot_forward_A09 qbot_forward_A15 \
+  --out benchmarks/results/experiment_a/a11_observed_cells_qbot
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_observed_collision \
+  --out benchmarks/results/experiment_a/a11_observed_cells_qbot
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache OPENBLAS_NUM_THREADS=1 \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_observed_sequence
+```
+
+Next, connect `ell` additions/removals and cache invalidation to sparse/windowed updates, then asynchronous publication, with complete results as the comparison at each step. Assess conservatism separately through observation/map-resolution comparisons; retain cached `V₀` instead of further per-corner patch tuning.
 
 <!-- TRIANGLE_ABLATION_START -->
 

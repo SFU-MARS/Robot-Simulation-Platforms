@@ -4,6 +4,43 @@
 
 本页记录 A1.1 的实验结果与图；原始 JSON/PNG、unknown policy 和验收状态保持原样。A1 的理想 represented-geometry 验证见 [04](04_experiment_a1.md) 与 [05 图集](05_experiment_a1_gallery.md)。
 
+**阶段结论：可以收束 A1.1 的“冻结观测 geometry + complete update”正确性阶段。** 当前流程是一次 LiDAR scan → occupancy map；detected C-space boundaries 经实际 cached `V₀` reuse 生成 `U_raw`，occupied cells + robot footprint 生成 `ell`；冻结 `ell`，执行 cap、严格 max certificate、complete min。对指定 positive-speed monotone operator、共同 grid/boundary，certificate 成功后有 `J_h <= B <= ell`，complete min 的极限是同一 `ell` 的 discrete `J_h`。不保证 max 阶段在有限 online budget 内通过，也不保证这份观测 geometry 等于完整 physical obstacles。
+
+**完整 batch 已补齐：32/32 strict PASS。** Burger 与 forward-only QBot 各 16/16，最大 matched value discrepancy 分别为 `8.45e-11` / `1.53e-09`，全部 interior full-state `miss/extra=0/0`。包括每个 dynamics 的 A13–A16 negative controls；六个 pilot 通过原始输入/源码 hash 检查后复用，新增 26 个求解。验收阈值没有改变。[完整结果与 32 张图](#observed-full32)。另有 Burger A09/A15 累计 scan replay 14/14 events 通过，但它不是实时闭环验收。Normal-QBot 不属于当前 positive-speed certificate 范围。
+
+**建议阅读顺序：** 先看“完整 32-case 结果与读图”；需要理解 `ell` 时看 Burger A09 的四图 walkthrough；连续更新的先导结果见“Forward-only QBot 对照与连续 scan/update”；暂不需要从后面的 triangle/joint 调查重新读起。新四联图中的蓝线是 physical C-space boundary，不是 BRT reference。求解一致性看 matched discrepancy、strict certificate、full-state sign counts；几何保守性另看 physical-safe witnesses 和 passage clearance。加速收益、保守性优化及 online deployment 留给后续阶段，尚未验收。
+
+## 复现 commands（先读记录，再选择重算）
+
+查看已有 JSON 不要求本地 `.npz`；完整重算写入新目录，不覆盖冻结结果。先完成 [07 的环境/assets 检查](07_reproduction_and_deployment.md)。
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+$PY - <<'CHECK'
+import json
+from pathlib import Path
+base = Path('benchmarks/results/experiment_a')
+a = json.loads((base/'a11_observed_cells_full/acceptance.json').read_text())
+print('A1.1 completed / passed:', a['completed'], a['passed'])
+print(a['groups'])
+r = json.loads((base/'a11_observed_sequence/summary.json').read_text())
+print('Scan replay:', [(c['case']['id'], len(c['events']), c['all_passed']) for c in r['cases']])
+CHECK
+
+$PY -m benchmarks.a_detection_certificate \
+  --collision-target observed_cells --unknown free --workers 4 \
+  --out outputs/a11_observed_cells_repro
+```
+
+本地数组齐全时可执行下方 replot/audit commands；fresh clone 的 raw-array 前提见 [07](07_reproduction_and_deployment.md#a12-reproduction)。
+
+- [完整 32-case 验收与图集](#observed-full32)
+- [从已观测障碍物计算 ell](#observed-collision-target)
+- [QBot 对照与连续 scan/update](#observed-qbot-sequence)
 - [Triangle terminal：统一规则与 generality 检查](#triangle-terminal-ablation)
 - [Joint-aware placement 原型与结果](#joint-placement-prototype)
 - [完整 sensing 筛选条件](#sensing-scope-gate)
@@ -13,6 +50,215 @@
 - [独立 safe / unsafe gap audit](#gap-certificates)
 - [复现与 artifacts](#reproduction)
 
+
+<a id="observed-full32"></a>
+## A1.1 完整 32-case 结果与读图（2026-12-24）
+
+本轮只扩展 case 范围，保持一次 scan、unknown=free、actual cached `V₀`、occupied-cell `ell`、原各 case grid/operator/boundary 和完整 max/min。A1.1 的**冻结观测 geometry 下的求解正确性阶段可以收束**；没有宣称完整 physical coverage、任意连续状态 safety 或实时性。
+
+| Dynamics | Strict PASS | Max value discrepancy | Max reference bracket | Max full-F residual | Full-state miss / extra |
+|---|---:|---:|---:|---:|---:|
+| Burger | 16/16 | 8.45e-11 | 9.99e-12 | 8.40e-12 | 0 / 0 |
+| forward-only QBot | 16/16 | 1.53e-09 | 3.40e-10 | 9.93e-12 | 0 / 0 |
+
+`miss=count(interior AND W>=0 AND J_h<0)`，`extra=count(interior AND W<0 AND J_h>=0)`。这些是完整离散 state samples 的符号不一致数量，不是碰撞次数。Strict 验收同时要求 max certificate、三条完整求解 convergence flags、method residual ≤1e-10、reference bracket/value discrepancy ≤1e-8、initializer lower-bound check 和零符号差异。另核对 saved initial slices 的 `W<=ell` 与已观测障碍物节点无正值。
+
+[Protocol](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/protocol.json) · [Acceptance](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/acceptance.json) · [Solver summary](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/summary.json) · [Geometry/witness analysis](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/analysis.json)
+
+**读图：** 每个链接均为四联图：A 原 rectangles 障碍物区域；B 本轮 occupied cells + footprint 的障碍物区域；C 同一 cached primitive union 经新 `ell` cap 的 initializer；D complete max/min 后的 BRT。蓝线是 physical C-space boundary，不是 BRT；浅橙是 `ell<=0`，紫色是 BRT slice。图中 heading/speed slice 不等于全部状态；full-state 验收看上表和 JSON。
+
+| Case | Burger figure / max discrepancy | forward-only QBot figure / max discrepancy |
+|---|---|---|
+| A01 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A01_observed.png) / 4.12e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A01_observed.png) / 3.76e-10 |
+| A02 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A02_observed.png) / 3.81e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A02_observed.png) / 1.38e-09 |
+| A03 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A03_observed.png) / 5.77e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A03_observed.png) / 3.69e-10 |
+| A04 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A04_observed.png) / 3.93e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A04_observed.png) / 3.75e-10 |
+| A05 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A05_observed.png) / 4.62e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A05_observed.png) / 4.05e-10 |
+| A06 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A06_observed.png) / 3.98e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A06_observed.png) / 8.70e-10 |
+| A07 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A07_observed.png) / 3.88e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A07_observed.png) / 3.61e-10 |
+| A08 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A08_observed.png) / 3.85e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A08_observed.png) / 4.32e-10 |
+| A09 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A09_observed.png) / 4.15e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A09_observed.png) / 3.61e-10 |
+| A10 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A10_observed.png) / 4.29e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A10_observed.png) / 4.67e-10 |
+| A11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A11_observed.png) / 3.91e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A11_observed.png) / 1.15e-09 |
+| A12 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A12_observed.png) / 5.12e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A12_observed.png) / 3.07e-10 |
+| A13 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A13_observed.png) / 3.96e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A13_observed.png) / 3.87e-10 |
+| A14 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A14_observed.png) / 8.45e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A14_observed.png) / 4.04e-10 |
+| A15 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A15_observed.png) / 4.74e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A15_observed.png) / 3.73e-10 |
+| A16 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/burger_A16_observed.png) / 7.05e-11 | [PASS](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_full/qbot_forward_A16_observed.png) / 1.53e-09 |
+
+**符号足够吗？** 若目标只是同一可信 reference 下的 sampled safe/unsafe 分类，零 `miss/extra` 可以作为 practical set-agreement。它不自动证明 fixed-point convergence、grid 节点之外的分类或 physical safety；HJ-CBF 还依赖 value 和 gradients，需要单独验收控制行为。当前 occupied-cell A11 已 strict 通过，无需降低标准；rectangle A11 原有 practical 记录保留。
+
+**如何接到 A1.2：** 先放开一次 scan 后冻结地图的条件，连续 scan 生成 `ell` revisions；固定 grid、complete max/min 与逐帧 matched reference 暂时保留。然后再逐项评估 sparse/warm start、asynchronous publication、moving windows。完整讨论方案见 [roadmap](08_roadmap.md#a12-online-order)。旧 rectangle 配置的 31/32 strict 和 A11 结果仍保留，它们不是本轮新 `ell` 的结果。
+
+**本地完整 artifacts 的 resume / replot：** 以下要求冻结目录及 rectangle baseline 的 `.npz` 已存在；fresh clone 请用上方新目录重算命令。相同输入/源码才 resume。原六例单独目录不覆盖。Mixed imported/new parallel timings 不用于声称加速。
+
+```bash
+PYTHONPATH=.:../fast-brt OPENBLAS_NUM_THREADS=1 \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_detection_certificate \
+  --collision-target observed_cells --unknown free --workers 4 \
+  --out benchmarks/results/experiment_a/a11_observed_cells_full
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_observed_collision \
+  --out benchmarks/results/experiment_a/a11_observed_cells_full
+PYTHONPATH=.:../fast-brt \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_observed_acceptance
+```
+
+<a id="observed-collision-target"></a>
+## 从已观测障碍物直接计算 `ell`：pilot（2026-12-24）
+
+**三个预选 Burger pilots 均通过 matched-target strict 求解；A01 的遗漏被包含，A15 的通道保持畅通。但 A09 的 7 个已存 physical-safe samples 全部变为负值，所以当前是 correctness baseline，不是已通过 physical-safety 验收的 online default。** 实验不要求一次 scan 重建完整障碍物，不再用新的 triangle 尺寸逐例补洞。
+
+### 这里的“分开”具体指什么？
+
+以后直接使用已有的“障碍物区域”和 `ell`；英文 `collision target` 只是同一对象的另一种叫法，不是新增算法。`ell` 是障碍物的 **level-set function**：内部负、边界零、外部正。它可以由距离构造，但原来的 `max(|x′|, sqrt(alpha)|y′|)-L/2` 不是精确 Euclidean signed distance。
+
+| 量 | 以前：都由 detected faces 的 rectangles 得到 | 当前对照：`ell` 从 occupancy map 得到 |
+|---|---|---|
+| Raw initializer `U_raw` | detected C-space faces → 长度/pose → 实际 cached `V₀` → `min_i V_i` | **完全保留同一条路径** |
+| 障碍物函数 `ell` | 同一批 rectangles → 各自 `ell_i` → `min_i ell_i` | 当前 `OCCUPIED` 方格 → 单格 signed distance → 减 robot radius → 取 min |
+| Update | terminal cap、max certificate、min update | 同样的步骤，但使用新的 `ell` 与对应 boundary |
+
+因此这是**改变 PDE 表示的障碍物区域，同时保留 cached primitive 初值**，不是把 primitive 换成 occupancy-grid BRT，也不是只换变量名。`U_raw` 的 hash 保持不变，不代表 `U=min(U_raw,ell)` 不变：新 `ell` 会在原 rectangle 缺口处把 `U` 压到非正，并设置对应的共同 XY boundary。之后 max certificate 为这个新问题重新建立 initializer 条件，再做 complete min。
+
+`ell` 本身只依赖 XY geometry；BRT `V` 仍依赖完整 dynamics state。即使初始化使用的 rectangles 留有 endcap gap，只要相应 occupied-cell geometry 已存在，新的 `ell` 就不会继承这个 rectangle gap。Unknown 没有观测到的部分仍不凭空补齐。
+
+**与原 online 做法的区别：** 此处还在验证 complete update，不是“仅检测到 leaking corner 才更新一个窗口”。`ell` 的变化可能出现在 corner 之外；以后恢复 sparse/windowed update 时，需要覆盖 `ell` 改变及传播到的 nodes，不能原封不动沿用只按 corner 触发的条件。它是否省时、是否过保守，应分别测量。
+
+### Burger A09：同一个点，为什么 update 的答案变了？
+
+这里比较原 rectangles 版本与 occupied cells + footprint 版本，使用相同 scan、detected C-space boundaries、raw cached `V₀`、grid 和 operator。不是比较 triangle patch 与 rectangle patch。
+
+![Burger A09 ell walkthrough](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/burger_A09_ell_walkthrough.png)
+
+四图使用相同 world-coordinate 范围。上排浅橙是 PDE 使用的障碍物区域 `ell<=0`，实橙线是 detected C-space boundary，点橙线是 `ell=0`；下排紫色是 complete update 后的 BRT。蓝线始终是 physical C-space boundary，不是 physical BRT。
+
+红点 `P=(0.06423,0.11280) m` 的 physical clearance 为 **−13.57 mm**：robot center 在这里时，robot footprint 已与 physical obstacle 相交。这个点用于说明当前碰撞区域的遗漏，不是只由未来 dynamics 造成的 leaking corner。
+
+| P 处的量（model units） | 原 rectangles | occupied cells + footprint |
+|---|---:|---:|
+| `ell` | +0.184178 | −0.336084 |
+| `U=min(U_raw,ell)` | +0.184178 | −0.336084 |
+| complete update 后 `W`，heading −132° | +0.176915 | −1.220363 |
+
+原 rectangles 在 P 留白，所以原 `ell` 把它放在障碍物区域外。PDE 不会主动读取 physical obstacles 去纠正这个定义。新 `ell` 在同一点为负，因此初始 cap 已使它变负，之后 max iteration 也不能突破 `ell` 这个上界。数值大小不是可直接互相比的距离，关键是这里的符号。
+
+**`ell` 一直在哪里用？** 原 online kernel [solve_window](../fast-brt/fast_brt/corner.py) 把它命名为 `l`，由 `rectangles_terminal(...)` 构造。当前 complete runner [a_detection_certificate.py](../nav_core/benchmarks/a_detection_certificate.py) 使用 `ell`：先执行 `U=min(U_raw,ell)`，然后 max iteration 每步都用 `ell` 作上界，最后 complete min 每步执行 `W_next=min(W,ell,S_h(W))`。`S_h` 负责 dynamics propagation；`ell` 负责把障碍物区域约束保留在每一步中。XY boundary 也按本次协议使用 `ell`。
+
+因此新版本分开的只是 `U_raw` 与 `ell` 的来源。Primitive 继续产生初值；改变的是 PDE 必须保留的障碍物区域。此比较属于 complete-update pilot，尚未替换 production online defaults。
+
+复现图：从 `nav_core` 执行 `PYTHONPATH=.:../fast-brt /opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.plot_a09_ell_walkthrough`；只读取已有结果，不重跑 PDE。[逐点数值](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/burger_A09_ell_walkthrough.json)。
+
+### 当前 `ell` 的具体计算
+
+`Q_c` 是当前 occupancy map 中一个 `state == OCCUPIED` 的**完整闭合方格**，`r` 是 robot footprint radius；`d_Q` 为单个方格的 signed Euclidean distance：
+
+$$
+K_{\mathrm{obs}}=\left(\bigcup_{c:\,\mathrm{state}(c)=\mathrm{OCCUPIED}}Q_c\right)\oplus B_r,
+\qquad
+\ell_{\mathrm{obs}}(p)=\min_c d_{Q_c}(p)-r.
+$$
+
+对 XY query 直接计算上述函数，再除以 `profile.units.length` 转入 model units。其 nonpositive set 在实数运算下恰好是所有 occupied cells 的 disk inflation union，因此相对于这份明确的 observed target，不再经历有损的 face → rectangle conversion。`min` 后的 level set 在 overlaps 内不一定是整个 union 的精确 signed distance，但符号集合正确。Unknown/free cells 不产生 target；没有 convex hull、闭合未知背面、cell-center-only inflation 或再次 footprint offset。
+
+Detected faces 与实际 cached `V₀` 的 placement / length reuse 保留不变，作为 raw initializer；三例均核对其 `raw_sha256` 与 baseline 相同，scan/map-state hash 也相同。随后执行 `U=min(raw,ell)`、统一 XY boundary、strict max certificate、complete min 与同 target 的上下 numerical references。没有使用 physical obstacles 或 reference 来构造 target；这些只用于事后诊断。
+
+**Coverage 范围：** 这保留的是当前 occupancy classification，不证明 occupancy 已包含所有真实障碍物；finite LiDAR、map resolution/noise、PDE grid / interpolation、在线地图变化仍是独立问题。连续 target 的集合恒等式，也不意味着 finite-grid 查询已获得 continuous safety guarantee。
+
+### 预选 cases 与结果
+
+运行前固定 [protocol](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/protocol.json)：A01 为残留缺口，A09 为 connected-face endcap gap，A15 为 passage control。沿用原 grid/operator/CFL、tolerance 与 30,000-sweep 上限，单 worker；没有因为结果修改阈值。
+
+| Case | Strict solver | 与同 target `J_h` 最大 discrepancy | Full-state miss / extra | max + min 实测时间 |
+|---|---|---:|---:|---:|
+| Burger A01 | PASS | 4.12e-11 | 0 / 0 | 1.439 + 0.692 s |
+| Burger A09 | PASS | 4.15e-11 | 0 / 0 | 2.110 + 0.741 s |
+| Burger A15 | PASS | 4.74e-11 | 0 / 0 | 3.621 + 1.113 s |
+
+`miss = count(mask AND V_method >= 0 AND J_h < 0)`；这些数字只比较同一 observed target 的 discrete fields。三例均无 `ell<=0 AND W>0` 的 interior initial-slice nodes。Inflated-cell boundaries 的独立几何采样检查也无遗漏；连续 coverage 的依据是上面的 target 定义，不是有限采样。
+
+- **A01：** 原先 triangle 漏掉的 physical C-space boundary 点现在 `ell=-23.368 mm`，已在 target 内；已存 observed-corner unsafe samples **5/5** 变负。
+- **A09：** 已存 unsafe **4/4** 变负，但 safe **7/7** 也变负。逐一用 exact circle-to-cell distance 重查原有安全圆轨迹：相对 physical obstacles 的 clearance 为 **+1.7～+18.5 mm**，相对 observed target 为 **−21.7～−4.9 mm**。因此这份 2 cm occupancy-cell representation 已排除了这些 physical-safe witnesses。它不证明这些 states 对 observed target 必然 unsafe，也不排除额外 PDE numerical conservatism；只是不能再用这 7 条圆轨迹证明它们对新 target 安全。
+- **A15：** 整条 start–goal 线段的 observed-target clearance 下界为 **+26.3 mm**，physical clearance 下界为 **+35.2 mm**，原 rectangle target 则为 **−14.2 mm**。使用 5,001 点及 1-Lipschitz 半步长扣除，是整段 geometry clearance 检查；不是 closed-loop dynamics feasibility 证明。
+- Detection + target construction 本次为 **18～31 ms**；总 wall time（包括 references）为 **4.43 / 4.82 / 7.85 s**。这是单次完整-grid pilot，包含首次编译/缓存差异，不是 online latency 或受控加速比较。
+- 旧 rectangles 漏掉的 observed-target interior XY nodes 分别为 **2383 / 2134 / 1538**，统计整个窗口，包括 obstacle 内部与背侧的 target，不能称为 leaking-corner collision 数量。新 target 的 physical-free 占据 nodes 为 **161 / 163 / 166**，baseline 为 **249 / 214 / 374**；全域面积改善不排除关键安全轨迹被挡住。
+
+### 四联图与下一步
+
+这里四图是 **A 原 rectangle target；B observed-cell target；C 同一 cached `V₀` 经新 terminal cap；D complete update**。蓝线只表示 physical C-space geometry，**不是 physical BRT**；浅橙是 `ell<=0` 的障碍物区域，紫色是 computed BRT，橙色点线是 observed-target boundary。A15 绿色线是接受检查的 start–goal segment。
+
+![Burger A09 observed collision target](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/burger_A09_observed.png)
+
+[查看 A01](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/burger_A01_observed.png) · [查看 A15](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/burger_A15_observed.png) · [逐项 analysis](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/analysis.json) · [solver summary](../nav_core/benchmarks/results/experiment_a/a11_observed_cells/summary.json)
+
+**进度：** QBot 对照和第一轮固定短路径的逐帧 scan → map revision → update 已完成，见[下方结果](#observed-qbot-sequence)；尚未接 MPPI。检查 unchanged target 复用、changed target 失效/重算、发布延迟与新旧 field 的查询。当前 counts occupancy 随观测可能改变分类，不能假设 occupied set 只增不减。A09 提示后续应明确 map resolution / observation uncertainty 的保守性预算；不退回逐 corner 调 triangle，也不要求通过任意删减 occupied cells 来恢复 physical-safe 圆轨迹。
+
+实现：[observed collision level](../nav_core/nav_core/mapping/collision.py)、[runner](../nav_core/benchmarks/a_detection_certificate.py)、[audit / plots](../nav_core/benchmarks/a_observed_collision.py)。只增加 opt-in `--collision-target observed_cells`，未接入 production navigation defaults；新结果保存于独立目录。Triangle runner 已归档，之前的数值结果不覆盖。
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+PYTHONPATH=.:../fast-brt OPENBLAS_NUM_THREADS=1 \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_detection_certificate \
+  --collision-target observed_cells --unknown free --workers 1 \
+  --cases burger_A01 burger_A09 burger_A15
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_observed_collision
+```
+
+<a id="observed-qbot-sequence"></a>
+### Forward-only QBot 对照与连续 scan/update（2026-12-24）
+
+使用同一条 `ell` 计算规则，保留各 robot 原有 map resolution：Burger 2 cm，forward-only QBot 4 cm，均未逐 case 调参。QBot 运行前固定 A04（connected-face gap）、A09（已有 safe witness）、A15（通道）；原始 scan 和 raw cached `V₀` hash 均与各自 baseline 相同。
+
+| Forward-only QBot | Strict solver | 同 `ell` 的最大 discrepancy | Full-state miss / extra | max + min 时间 |
+|---|---|---:|---:|---:|
+| A04 | PASS | 3.75e-10 | 0 / 0 | 92.93 + 48.87 s |
+| A09 | PASS | 3.61e-10 | 0 / 0 | 75.73 + 65.79 s |
+| A15 | PASS | 3.73e-10 | 0 / 0 | 99.46 + 55.97 s |
+
+三例没有 `ell<=0 AND W>0` 的已检查 interior XY nodes，完整 max certificate 全部通过。A09 的 1 个 archived unsafe sample 变负；A04 没有该类 unsafe certificate，不能说修复了已证 collision。A04/A09 各自 3 个 archived physical-safe samples 都变负，重查同一圆轨迹或 prefix-circle 后，六条轨迹均与 occupied-cell 障碍物区域相交。这证明这些轨迹不再适用于新 `ell`，不证明所有其他 controls 都不可行。A15 整段 start–goal geometry clearance 下界为 **28.65 mm**，physical 为 **49.32 mm**；原 rectangles 为 **−12.74 mm**。
+
+这是完整-grid correctness 对照，**不是实时 local-window timing**。QBot 单例总时间（包括上下 references）为 255～286 s，两个 workers，后段可能与 Burger replay 同时运行；不能作为隔离条件下的加速比较。当前也没有证据说明 full-grid max+min 比 cold solve 更快。固定 `ell`、operator、boundary 并收敛到同一 `J_h` 后，face fitting/initializer 的改变主要影响初始化与计算量；障碍物表示的保守性需要从 `ell` 的来源处理。
+
+[QBot protocol](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_qbot/protocol.json) · [solver summary](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_qbot/summary.json) · [geometry/witness analysis](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_qbot/analysis.json) · [A04 图](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A04_observed.png) · [A09 图](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A09_observed.png) · [A15 图](../nav_core/benchmarks/results/experiment_a/a11_observed_cells_qbot/qbot_forward_A15_observed.png)
+
+**连续扫描：** Burger A09/A15，累计同一 occupancy map；预先固定零 turn rate，使用 robot dynamics 的 exact step，从原 initial state 前进 0.4 s。每例 observations 为 `t=[0,0,0.1,0.2,0.3,0.4,0.4] s`；重复 timestamp 是重复 scan 输入检查，不代表 constant-speed Burger 停车。`ell` 的完整数组和固定 grid/operator/boundary 相同时复用已通过检查的 field，否则从实际 cached `V₀` 再做完整 max/min，并独立计算 cold upper/lower references。
+
+| Replay | 已检查 events | 完整求解 / 复用 | 最大 discrepancy | 完整求解耗时 | 复用耗时 |
+|---|---:|---:|---:|---:|---:|
+| Burger A09 | 7/7 PASS | 4 / 3 | 4.15e-11 | 2.99～3.39 s | 21～22 ms |
+| Burger A15 | 7/7 PASS | 6 / 1 | 5.46e-11 | 4.98～5.10 s | 42 ms |
+
+14 events 的 matched-field 符号差异均为零。每个 changed-`ell` 求解有自己的 strict certificate；cache reuse 经 exact problem hash、full residual 和数组一致性检查。耗时不含 cold evaluator 与旧 field 的事后诊断，仍可能受同时运行的 QBot 任务影响。4 次复用符合本次 100 ms scan period；10 次完整求解均不符合。**这是离线阻塞式 replay，不是 asynchronous/closed-loop navigation 验收。**
+
+三个具体发现：
+
+1. A09 在 `t=0.1` 的 map 有新的 free observation，但 occupied cells 与 `ell` 没变，因此可复用；`t=0.2` 增加一个 occupied cell，faces 却没变，必须更新。`t=0.4` 也发生 faces 不变、`ell` 改变。因此后续不能只根据 faces 判断 PDE cache 是否有效。
+2. 物理 obstacles 静止且 sensing noise 为零，A09/A15 仍分别出现 1/2 个 occupied→非occupied 的分类变化；A15 最后在相同 pose 重复 scan，也新增两个 occupied classifications。当前 hit/pass 累计模型不保证 occupied set 单调增长；同一 pose/scan 也不必得到同一累计 map。
+3. A09 `t=0.2` 新 `ell` 下，旧 field 在 **62 个完整离散 state samples** 上满足 `ell_new<0 AND W_old>=0`。这不是 62 次实际 collision，而是直接复用旧 field 已不能正确表示新障碍物区域的证据。下一步 asynchronous publication 必须区分 map/`ell` 版本，不能把旧结果继续标成当前问题的已验证解。
+
+此 replay 的 grid 固定在原 A1 detail window。A09 记录了 actual robot state 的插值查询；A15 的 robot state 在这个 window 外，明确记录 `inside_fixed_grid=False` 并禁止外推，因此 A15 只验证窗口内 field 随 observation 更新，不验证机器人位置的 filter query。Moving window、sparse dependency propagation、asynchronous scheduling 和 MPPI 尚未接回。
+
+![Burger A09 successive scans](../nav_core/benchmarks/results/experiment_a/a11_observed_sequence/burger_A09_sequence.png)
+
+[A15 successive scans](../nav_core/benchmarks/results/experiment_a/a11_observed_sequence/burger_A15_sequence.png) · [固定 protocol](../nav_core/benchmarks/results/experiment_a/a11_observed_sequence/protocol.json) · [全部逐帧结果](../nav_core/benchmarks/results/experiment_a/a11_observed_sequence/summary.json)
+
+从 `nav_core` 运行：
+
+```bash
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache OPENBLAS_NUM_THREADS=1 \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_detection_certificate \
+  --collision-target observed_cells --unknown free --workers 2 \
+  --cases qbot_forward_A04 qbot_forward_A09 qbot_forward_A15 \
+  --out benchmarks/results/experiment_a/a11_observed_cells_qbot
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_observed_collision \
+  --out benchmarks/results/experiment_a/a11_observed_cells_qbot
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache OPENBLAS_NUM_THREADS=1 \
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_observed_sequence
+```
+
+下一步先把 `ell` 的新增/删除和 cache invalidation 接入 sparse/windowed update，再做 asynchronous publication；每一步继续对照本次 complete results。保守性另用 observation/map resolution 的对照评估，保留 cached `V₀`，不继续逐 corner 调 patch。
 
 <!-- TRIANGLE_ABLATION_START -->
 

@@ -1,16 +1,26 @@
 # 项目文档
 
-<!-- A1_THEORY_STATUS_START -->
-**A1 — 理论流程的严格数值验证：32/32 strict passes。** 冻结 ideal represented geometry → 实际 cached V₀ 的 length/pose reuse → primitive union → strict max certificate → complete min update → matched discrete J_h。数学证明见 [03](03_local_update.md)，实验不替代证明，也不直接证明 physical coverage。[A1 协议与结果](04_experiment_a1.md) · [图集](05_experiment_a1_gallery.md)。
-<!-- A1_THEORY_STATUS_END -->
-
-**当前路线：A1 核心验证 → A1.1 detection / geometry coverage → A1.2 online 实时性与部署 → A2 general online navigation。** [阶段定义](08_roadmap.md#experiment-stages)。
-
 更新：2026-12-24。
 
-<!-- DETECTION_FREE_STATUS_START -->
-**A1.1 detection — unknown=free（2026-12-24）：32/32 已完成，32/32 practical agreement，31/32 strict acceptance。** 使用真实初始 scan → actual V₀ → 严格 max certificate → 完整 min update；practical 标准为观察结果后确定的 discrepancy ≤ 1e-3 且零符号差异。A11 尚未严格收敛，4.51e-4 不是 fixed-point error bound；physical reference 独立验收。[流程与当前结果](experiment_a1_1_detection.md#detection-followup) · [图集](experiment_a1_1_detection.md#detection-gallery)。
-<!-- DETECTION_FREE_STATUS_END -->
+**结论：A1 与当前 A1.1 都完成 32/32 strict PASS。** A1 验证 ideal represented geometry；A1.1 保留实际 cached `V₀`，使用 occupied cells + robot footprint 定义 `ell`，验证冻结观测 geometry 的完整 max/min。两者不等于任意 physical scene 或 online navigation 的安全保证。
+
+下一步 A1.2 先从连续 scan/map revisions 开始，再恢复 sparse/warm start、asynchronous publication 和 moving windows/controller。[当前结果](experiment_a1_1_detection.md#observed-full32) · [实施顺序](08_roadmap.md#a12-online-order)。
+
+## 复现 commands
+
+检查 Git 内的验收记录，不需要 `.npz`；完整计算、scan replay 与本地绘图条件见 [07](07_reproduction_and_deployment.md#a12-reproduction)。
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+/opt/miniconda3/envs/hj_nav/bin/python - <<'CHECK'
+import json
+from pathlib import Path
+p = Path('benchmarks/results/experiment_a/a11_observed_cells_full/acceptance.json')
+a = json.loads(p.read_text())
+print('Completed / strict PASS:', a['completed'], a['passed'])
+print(a['groups'])
+CHECK
+```
 
 ## 阅读顺序
 

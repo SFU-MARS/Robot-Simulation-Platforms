@@ -70,6 +70,14 @@ def evaluate(task):
         assert np.all(tight>=terminal_plane)
         assert np.all(tight<=rectangles_plane(g,faces.rectangles()[:n_obstacle],v0.alpha))
         terminal_plane=tight
+    observed_target=settings.get('collision_target','rectangles')=='observed_cells'
+    if observed_target:
+        from nav_core.mapping.collision import occupied_cell_level
+        assert settings['unknown']=='free' and not settings.get('joint_patches',False)
+        xx,yy=np.meshgrid(*g.axes()[:2],indexing='ij')
+        terminal_plane=occupied_cell_level(det['grid'],np.stack((xx,yy),axis=-1)*profile.units.length,
+                                          profile.footprint_radius)/profile.units.length
+        assert np.isfinite(terminal_plane).all()
     ell=np.broadcast_to(terminal_plane[:,:,None,None],op.shape).copy()
     detection_seconds=perf_counter()-begun
     snapshot=dict(scan_time_s=0.,noise_std=0.,unknown=kw['unknown'],
@@ -93,6 +101,13 @@ def evaluate(task):
             terminal_geometry=dict(kind='base_rectangles_union_joint_triangles',base_rectangle_count=n_obstacle,
                 triangles_model=[r['triangle'] for r in joint_records],
                 levelset='min(base, min_k max(patch_rectangle_k, triangle_halfplanes_k))'))
+    if observed_target:
+        snapshot.update(rectangle_role='cached primitive initializer supports, NOT the collision target',
+            initializer_geometry_sha256=snapshot['geometry_sha256'],geometry_sha256=digest_array(terminal_plane),
+            terminal_geometry=dict(kind='observed_occupied_cells_plus_circular_footprint',
+                occupied_cells=int(np.sum(det['grid'].state()==2)),
+                levelset='min_cell(signed_distance_to_closed_square_cell) - footprint_radius; divided by model length',
+                scope='Observed occupied cells only; unknown remains free. No complete physical coverage claim.'))
     write_json(out/(name+'_snapshot.json'),snapshot)
     np.savez_compressed(out/(name+'_scan.npz'),hits=det['grid'].hits,passes=det['grid'].passes,state=det['grid'].state())
     begun=perf_counter();raw=grid_min_value(v0,g,faces).reshape(ell.shape)
@@ -133,7 +148,7 @@ def evaluate(task):
         initializer=initialization,
         projection=dict(trace=trace,certified=trace[-1]['certified']),
         scope='Frozen initial scan; detected geometry with recorded unknown policy; archived grid/operator; terminal XY boundary; complete interior; actual V0 raw PDE query including fallback; no online windows/deadlines.')
-    if triangle_target:
+    if triangle_target or observed_target:
         result.update(terminal_geometry=snapshot['terminal_geometry'],
             rectangle_role=snapshot['rectangle_role'])
     if not trace[-1]['certified']:
@@ -229,9 +244,14 @@ def main():
     ap.add_argument('--joint-patches',action='store_true',help='Opt-in connected-joint rectangle completion; separate results only')
     ap.add_argument('--joint-target',choices=['rectangle','triangle'],default='rectangle',
                     help='Triangle clips only the terminal; cached rectangle initializer is retained')
+    ap.add_argument('--collision-target',choices=['rectangles','observed_cells'],default='rectangles',
+                    help='Observed-cell target retains the unpatched cached primitive initializer')
     ap.add_argument('--out',type=Path);args=ap.parse_args()
+    if args.collision_target=='observed_cells' and (args.unknown!='free' or args.joint_patches or args.joint_target!='rectangle'):
+        ap.error('observed_cells requires unknown=free and no joint patches')
     if args.out is None:
-        args.out=(OUT.parent/'a11_joint_triangles' if args.joint_target=='triangle' else
+        args.out=(OUT.parent/'a11_observed_cells' if args.collision_target=='observed_cells' else
+                  OUT.parent/'a11_joint_triangles' if args.joint_target=='triangle' else
                   OUT.parent/'a11_joint_patches' if args.joint_patches else
                   OUT if args.unknown=='free' else OUT.parent/'a1_detection_occupied_v2')
     if args.joint_target=='triangle' and (not args.joint_patches or args.out.resolve()==(OUT.parent/'a11_joint_patches').resolve()):
@@ -239,6 +259,9 @@ def main():
     if args.joint_patches and (args.unknown!='free' or args.out.resolve()==OUT.resolve()):
         ap.error('joint patches require unknown=free and a separate output directory')
     if args.out.resolve()==LEGACY_OUT.resolve():ap.error('historical occupied outputs are immutable; choose a new --out')
+    if args.collision_target=='observed_cells' and args.out.resolve() in {
+            (OUT.parent/p).resolve() for p in ['a1_detection_free','a1_detection_occupied_v2','a11_joint_patches','a11_joint_triangles']}:
+        ap.error('observed_cells requires a separate output directory')
     names=sorted(p.stem for p in BASE.glob('*_A*.json'))
     if args.cases:
         assert set(args.cases)<=set(names);names=[n for n in names if n in args.cases]
@@ -246,6 +269,7 @@ def main():
     settings=dict(tolerance=1e-11,reference_tolerance=1e-12,max_sweeps=30000,unknown=args.unknown)
     if args.joint_patches:settings['joint_patches']=True
     if args.joint_target=='triangle':settings['joint_target']='triangle'
+    if args.collision_target=='observed_cells':settings['collision_target']='observed_cells'
     files=[Path(__file__),Path('benchmarks/a_v0_reuse.py'),Path('benchmarks/a_theory_validation.py'),
            Path('benchmarks/run.py'),Path('benchmarks/a1_gallery.py'),Path('benchmarks/a_scenarios.py'),
            Path('nav_core/safety/scene.py'),Path('nav_core/mapping/occupancy.py'),
@@ -253,6 +277,7 @@ def main():
            ['initializer_certificate.py','upper_envelope.py','theory_reference.py','query.py','corner_numba.py','corner.py']]
     if args.joint_patches:files.append(Path('../fast-brt/fast_brt/joint_placement.py'))
     if args.joint_target=='triangle':files.append(Path('../fast-brt/fast_brt/joint_terminal.py'))
+    if args.collision_target=='observed_cells':files.append(Path('nav_core/mapping/collision.py'))
     source=dict(date='2026-12-23',code={str(p):sha(p) for p in files},
         assets={r:sha(Path('..')/load_profile(r).base_value) for r in ['burger','qbot_forward']},
         baselines={n:dict(theory=sha(BASE/(n+'.json')),ideal_certificate=sha(OUT.parent/'a1_initializer_certificate'/(n+'.json'))) for n in sorted(p.stem for p in BASE.glob('*_A*.json'))})

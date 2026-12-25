@@ -2,11 +2,22 @@
 
 Updated: 2026-12-24.
 
-The robot starts with an unknown map. Detection converts accumulated scan evidence into fitted C-space faces, then inward rectangles for cached-primitive reuse. It does not reconstruct unseen physical obstacles. **Unknown defaults to free** for current runtime and the detection follow-up; historical occupied-policy results remain archived.
+**Conclusion: current A1.1 detection → cached `V₀` + occupied-cell `ell` → complete max/min passes 32/32 strict checks.** Detection supplies occupancy evidence and fitted C-space boundaries; faces support primitive reuse, while `ell` preserves occupied cells plus the footprint. Unknown defaults to free; this does not establish coverage of unseen obstacles. A1.2 first tests successive scans with additions, deletions and unchanged map revisions.
 
-**Triangle terminal generality ablation (2026-12-24):** One fixed rule without case-specific tuning; cached rectangle `V₀` supplies the initializer while the terminal uses the exact joint triangle. A09 recovers safe samples misclassified by the enclosing rectangle, but A01 retains a 0.348 mm target gap despite existing occupied-cell collision evidence. Keep as an ablation; next define coverage against explicit observed collision geometry. [Protocol, all results and counterexample](experiment_a1_1_detection.md#triangle-terminal-ablation).
+## Reproduction commands
 
-**Joint-aware placement prototype (2026-12-24):** Completed a 32-case geometry audit and complete max/min for Burger A09 / forward-only QBot A04; both pass matched-geometry strict checks. A09 fixes 4 independently unsafe false-safe samples but newly classifies 7 physical-safe samples as negative. Keep opt-in while refining coverage versus conservatism; all 8 negative controls receive no patches. See [construction, paired figures and results](experiment_a1_1_detection.md#joint-placement-prototype).
+This noisy geometry demo is not the noiseless A1.1 acceptance run. See [07](07_reproduction_and_deployment.md#a12-reproduction) for scan replay and [A1.1](experiment_a1_1_detection.md#observed-full32) for complete results.
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+$PY scripts/detect_demo.py --seed 0 --polygons 6 --shapes poly \
+  --views 30 --scans 5 --range 1.5 --rays 360 --noise 0.01 \
+  --res 0.02 --offset 0.124 --out outputs/detection/polygons.png
+```
 
 ## 1. Terms and data flow
 
@@ -127,18 +138,11 @@ The current detector returns local, possibly open finite segments, not a certifi
 **Check the discrete layer separately.** Geometry inclusion alone does not order values under different encodings. Sufficient discrete conditions include common monotone propagation/grid, $\ell_{\rm rep}\leq\ell_{\rm phys}$ and appropriately ordered boundary values; terminal-start iterations then preserve ordering. A1's max certificate certifies initialization for the specified $\ell_{\rm rep}$ problem, not physical geometry coverage.
 
 <a id="coverage-plan"></a>
-### A1.1: separate detection coverage from rectangle representation
+### A1.1: completed geometry correction and next step
 
-Primary [A1](04_experiment_a1.md#pipeline) excludes detection and passes 32/32 strict numerical validations for fixed represented rectangles. The detection follow-up exposes a different failure: Burger A01/A09 contain states that are inevitably unsafe for physical obstacles yet admit safe trajectories for the represented rectangles. More PDE iterations cannot remove this target discrepancy, and visually aligned orange boundaries do not establish containment. [Independent counterexamples and figures](experiment_a1_1_detection.md#gap-certificates).
+Rectangle-geometry A01/A09 counterexamples show that connected detected faces do not imply that the inward rectangle union covers the observed obstacle region. Stage-by-stage diagnosis, joint supplements and conservatism controls remain in the [A1.1 investigation](experiment_a1_1_detection.md#joint-construction-step). The current configuration keeps cached `V₀` as initializer and defines `ell` from occupied closed cells plus one robot-footprint inflation; face-to-rectangle gaps therefore no longer define the PDE obstacle set.
 
-Keep actual cached V₀ and the max/min solver. The following controlled checks are planned, not completed fixes.
-
-1. **Freeze both counterexamples.** Retain scan, pose, occupancy, raw contour samples, fitted segments, offset faces, placed rectangles and parameters at the same physical state.
-2. **Locate coverage loss stage by stage.** Compare ideal and detected faces, then isolate footprint offset, endpoint joining, simplification, inward thickness and rectangle unions. Distinguish unseen geometry, fitting loss and holes introduced by face-to-rectangle representation instead of attributing everything to LiDAR.
-3. **Define the claimed coverage scope.** Unknown=free does not establish the absence of unseen obstacles. An observed robot center does not imply visibility of the whole footprint or future path. Measure under-coverage, excess coverage and corridor connectivity within explicit observation/visibility scopes; do not require a single scan to reconstruct the whole physical map.
-4. **Recheck BRT and navigation separately.** Freeze each revised target, rerun the strict matched-geometry A1 pipeline, independently revisit physical witnesses, then extend to all 32 cases. Geometric conservatism, same-problem solver convergence and continuous safety require separate checks.
-
-For common dynamics/horizon and compatible boundary semantics, inclusion of the physical **collision set** in the represented collision set implies the corresponding continuous avoidance-BRT inclusion. Covering a few boundary segments does not establish that premise. Discrete value ordering additionally requires compatible terminal encoding, grid, operator and boundary; geometry inclusion alone does not establish it.
+**Frozen-observation solves now pass all 32 strict checks.** See [A1.1 results](experiment_a1_1_detection.md#observed-full32). Unknown=free does not establish unseen geometry; raster conservatism and physical coverage remain separate checks. Next follow the [A1.2 order](08_roadmap.md#a12-online-order) for continuous observations/map revisions, without requiring a single scan to reconstruct the entire unknown scene.
 
 ## 7. Reproduction and further evidence
 
@@ -154,6 +158,6 @@ $PY scripts/detect_demo.py --seed 0 --polygons 6 --shapes curve \
   --res 0.02 --offset 0.124 --out outputs/detection/curves.png
 ```
 
-These geometry demos use explicit noise/range settings; they are not the noiseless A1 manifest. Current frozen-detection commands and all case images are in [A1](04_experiment_a1.md#reproduction) and its [gallery](05_experiment_a1_gallery.md).
+These geometry demos use explicit noise/range settings; they are not the noiseless A1 manifest. Current frozen-detection commands and all case images are in [A1.1](experiment_a1_1_detection.md#observed-full32) and [reproduction guide](07_reproduction_and_deployment.md#a12-reproduction).
 
 The [normal-QBot geometry audit](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/29_qbot_geometry.md), [fit comparison](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/30_qbot_fit.md), [controller/feedback comparisons](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/35_qbot_feedback.md) and [Burger fitting control](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/39_burger_feedback.md) retain their original configurations. Their success rates must not be relabeled as current max/min pipeline results.

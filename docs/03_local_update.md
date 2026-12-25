@@ -6,6 +6,27 @@ Updated: 2026-12-24.
 
 Read [A1 protocol and results](04_experiment_a1.md) for evidence, [candidate corners/windows](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/46_candidate_windows.md) for the online walkthrough, and the [Git-history snapshot](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/13_online_local_update.md) for early timing tables and decisions. Definitions and proofs live here; case counts live in A1.
 
+**A1.2 conclusion and scope:** complete A1.1 with occupied-cell `ell` passes 32/32 strict checks. The sparse 32/32 result below is execution equivalence with rectangle `ell`, not online acceptance of the new configuration. Validate per-frame successive-scan correctness first, then sparse/warm starts and asynchronous execution; see [08](08_roadmap.md#a12-online-order).
+
+## Reproduction commands
+
+These check kernels and observed-cell geometry without rerunning the expensive full batch: `--noconftest` isolates these self-contained tests from the legacy ODP-dependent test fixtures.
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+$PY -m pytest --noconftest -q ../fast-brt/tests/test_initializer_certificate.py \
+  ../fast-brt/tests/test_upper_envelope.py ../fast-brt/tests/test_sparse_update.py \
+  tests/test_observed_collision.py tests/test_a1_gap_certificates.py
+```
+
+Full solver/replay commands are in [07](07_reproduction_and_deployment.md#a12-reproduction); rectangle sparse commands are in [section 10](#sparse-validation).
+
+## Contents
+
 - [Objects and the two errors](#objects)
 - [Discrete operator](#operator)
 - [Max certificate](#certificate)
@@ -23,7 +44,7 @@ Read [A1 protocol and results](04_experiment_a1.md) for evidence, [candidate cor
 | $V_0$ | Actual offline canonical primitive; a finite-horizon cached table |
 | $V_i$ | Placed/length-adapted instance queried from that table |
 | $U_{\rm raw}=\min_iV_i$ | Raw cached union |
-| $\ell=\min_i\ell_i$ | Terminal of the frozen represented rectangles |
+| $\ell$ | Level-set function of the frozen obstacle region; primary A1 uses the minimum of rectangle encodings |
 | $U_c$ | Terminal-capped union with the prescribed XY boundary |
 | $B$ | Initializer accepted by the full supersolution certificate |
 | $W^k$ | Joint descending iterate starting from $B$ |
@@ -34,6 +55,8 @@ $J_h$ refers to a specific grid, operator, terminal and boundary, not an analyti
 Two errors can coexist. Joint avoidance may require incompatible single-face controls, making the minimum optimistic near a leaking corner. Separately, discretization/transfer/boundary mismatch can put cached values below $J_h$. Downward-only updates cannot raise those underestimated values. A positive $U_{\rm raw}$ is not itself a defect; the necessary ordering is $J_h\leq U_c\leq\ell$, not $U_c\leq0$.
 
 Length shifts and pose changes are exact identities for compatible continuous values. Finite tables queried on a different grid do not automatically inherit the discrete ordering. Same spacing alone is insufficient: origin, orientation, heading/speed nodes, operator, horizon and boundary all matter. The proof below keeps the actual cache as initializer and certifies its corrected bound without querying $J_h$.
+
+The A1.1 occupied-cell comparison computes `ell` directly from observed occupied squares inflated by the robot footprint, while retaining the actual cached `V₀` initializer. `ell` need not be an exact Euclidean signed distance; the new problem still requires its own initializer certificate. See [the two calculation paths](experiment_a1_1_detection.md#observed-collision-target).
 
 <a id="operator"></a>
 ## 2. The discrete propagation operator
@@ -236,7 +259,7 @@ PYTHONPATH=fast-brt NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
   fast-brt/tests/test_reactivation.py fast-brt/tests/test_speed_boundary.py
 ```
 
-First resolve the independently demonstrated detection/rectangle geometry-coverage gaps; then restore sparse execution, window boundaries/coverage, geometry revisions and asynchronous publication one factor at a time against the complete-grid A1 baseline. Keep `epsilon=adaptive` as a research idea, not a substitute for these conditions. Historical primitive/grid controls and the cold-envelope alternative remain in the [A1 investigation in Git history](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/49_theory_first_a1.md).
+The occupied-cell A1.1 baseline now passes all 32 strict checks. First validate continuous observations/map revisions on a fixed query-covering grid; then restore sparse/warm starts, asynchronous publication and moving windows/controller integration against matched complete-grid baselines. See [A1.2 order](08_roadmap.md#a12-online-order). Keep `epsilon=adaptive` as a research idea, not a substitute for these conditions. Historical primitive/grid controls and the cold-envelope alternative remain in the [A1 investigation in Git history](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/49_theory_first_a1.md).
 
 <a id="sparse-execution"></a>
 ## 9. A1.2: restoring online computation with sparse and batched execution
@@ -264,7 +287,7 @@ See [A1 execution validation](03_local_update.md#sparse-validation) for current 
 Raw pilot records: [Burger A09](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A09.json) · [Burger A15](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A15.json) · [min-stage density control](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/density_pilot.json)。
 
 <a id="sparse-validation"></a>
-## 10. A1.2: sparse-execution validation on frozen-detection problems
+## 10. A1.2: sparse-execution validation on frozen rectangle-ell problems
 
 This follow-up reconstructs detection and actual cached V₀ and requires the raw/terminal-capped union, terminal and observed-map hashes to match the original records. It compares full and sparse max/min fields over **all interior states**, without solving a new physical/reference PDE. Original detection-baseline artifacts and strict/practical acceptance flags remain untouched.
 

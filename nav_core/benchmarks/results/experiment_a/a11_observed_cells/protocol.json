@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-24",
+  "selected": [
+    "burger_A01",
+    "burger_A09",
+    "burger_A15"
+  ],
+  "selection": "A01 residual observed-geometry loss; A09 connected-face endcap gap; A15 passage negative control. Fixed before solves.",
+  "target": "Union of observed occupied closed square cells Minkowski-summed with robot disk. Unknown excluded.",
+  "initializer": "Original unpatched detected-face cached V0; raw hashes must match a1_detection_free.",
+  "solver": "Existing strict upward certificate, complete min, independently cold upper/lower references. Same grid, dynamics, operator, CFL, tolerance and budget.",
+  "acceptance": {
+    "solver_value_error": 1e-08,
+    "reference_bracket": 1e-08,
+    "full_F_residual": 1e-10,
+    "strict_max_certificate": true,
+    "observed_target_positive_method_nodes": 0
+  },
+  "scope": "Observed-target preservation, not full physical-scene safety or online acceptance."
+}

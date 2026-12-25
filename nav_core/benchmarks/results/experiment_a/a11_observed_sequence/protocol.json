@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-24",
+  "selected": [
+    "burger_A09",
+    "burger_A15"
+  ],
+  "times_s": [
+    0.0,
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.4
+  ],
+  "scan_period_s": 0.1,
+  "controls": "Zero angular rate; exact physical dynamics from original initial states. Duplicate timestamps are scan-replay checks, not stopped Burger motion.",
+  "scope": "First accumulated-scan validation on Burger; fixed original PDE grid and complete max/min. QBot frozen comparisons are separate. No MPPI, closed-loop, rolling windows or asynchronous publication.",
+  "reuse": "Reuse only the identical full sampled ell plus fixed grid/operator/boundary contract; do not key on fitted faces.",
+  "acceptance": {
+    "max_abs_error": 1e-08,
+    "reference_bracket": 1e-08,
+    "full_residual": 1e-10,
+    "sign_disagreements": 0,
+    "strict_max_certificate": true
+  },
+  "timing": "Method excludes cold evaluator solves and hindsight stale-field diagnostics. Compare measured method wall time with 0.1 s scan period. Replay blocks and is not real-time navigation. QBot frozen-reference work may run concurrently; timings are not an isolated performance comparison."
+}

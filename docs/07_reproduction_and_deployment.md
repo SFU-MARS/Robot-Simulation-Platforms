@@ -1,5 +1,7 @@
 # 07 Reproduction and ROS 2 deployment
 
+**Conclusion: A1/A1.1 each complete 32/32 strict validation. Current reproducible A1.2 evidence is the Burger accumulated-scan pilot and rectangle sparse comparison; full online integration remains incomplete.** Check environment/assets first, then run this chapter in order. Historical navigation defaults do not substitute for the certified pipeline.
+
 Updated: 2026-12-24.
 
 This chapter connects the current local environment, static A1, navigation benchmarks and the desktop adapter. It does not report a new Gazebo run. The [archived desktop guide](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/14_ros2_desktop_test.md) retains the earlier T1–T7/Q1–Q5 checklists, installation notes and emulation outcomes; those numbers are historical expectations, not current desktop measurements.
@@ -30,8 +32,74 @@ If activation fails, inspect `conda info --envs` and the absolute path. A fresh 
 | A2 smoke/full study and B paired runs | [Navigation experiments](06_navigation_experiments.md) |
 | Batch options, older individual studies | [Simulation command reference](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/19_simulation_runs.md) |
 
+<a id="a12-reproduction"></a>
+### 1.1 A1.1 / A1.2: records, fresh solves and local replots
+
+**Run in this order.** Git contains JSON, protocols and PNGs; large `.npz` arrays and V₀ assets are not uploaded in this commit.
+
+**1. Inspect frozen records:**
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+$PY - <<'CHECK'
+import json
+from pathlib import Path
+base = Path('benchmarks/results/experiment_a')
+a = json.loads((base/'a11_observed_cells_full/acceptance.json').read_text())
+print('A1.1 completed / passed:', a['completed'], a['passed'])
+print(a['groups'])
+r = json.loads((base/'a11_observed_sequence/summary.json').read_text())
+print('Scan replay:', [(c['case']['id'], len(c['events']), c['all_passed']) for c in r['cases']])
+CHECK
+```
+
+**2. Recompute complete A1.1 into a new directory:** 32 cases; potentially slow. Inputs are reconstructed from tracked baseline JSON; install actual V₀ first.
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+$PY -m benchmarks.a_detection_certificate \
+  --collision-target observed_cells --unknown free --workers 4 \
+  --out outputs/a11_observed_cells_repro
+```
+
+**3. Rerun the existing scan pilot:** fixed path/grid and blocking complete solves, not asynchronous navigation.
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+mkdir -p outputs/a12_scan_replay
+cp benchmarks/results/experiment_a/a11_observed_sequence/protocol.json outputs/a12_scan_replay/protocol.json
+$PY -m benchmarks.a_observed_sequence --out outputs/a12_scan_replay
+```
+
+**4. Audit/replot local artifacts:** requires original `.npz` in both `a11_observed_cells_full/` and `a1_detection_free/`. A fresh clone without them can read published PNG/JSON and use step 2 for new solver results; do not resume a frozen directory containing only JSON. These are not generic plot commands for the new output directory.
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+$PY -m benchmarks.a_observed_acceptance
+$PY -m benchmarks.a_observed_collision \
+  --out benchmarks/results/experiment_a/a11_observed_cells_full
+```
+
+Independent rectangle sparse commands are in [03 §10](03_local_update.md#sparse-validation). The planned QBot scan sequence, moving-window and asynchronous integration have no accepted runner yet; no placeholder command substitutes the old configuration.
+
 <a id="forward-v0"></a>
-### 1.1 Forward-only QBot: mars-14 computation and local installation
+### 1.2 Forward-only QBot: mars-14 computation and local installation
 
 Use `--verify` for the already installed asset; recomputation is not required. To generate a new table, run the following steps locally, remotely, then locally again. They assume the SSH alias `mars-14` and a remote `odp` environment with optimized_dp/HeteroCL. Use a fresh remote job directory to avoid overwriting existing results.
 
@@ -81,7 +149,7 @@ python scripts/forward_v0.py --verify
 The installer checks checksum, metadata, grid/dynamics and finite values, and does not overwrite an existing destination. The installed table is `fast-brt/results/v0/v0_dubins_4d_forward_linear_alpha20_low.npz`.
 
 <a id="odp-physical-reference"></a>
-### 1.2 Burger A01/A09: independent ODP physical-reference jobs on mars-14
+### 1.3 Burger A01/A09: independent ODP physical-reference jobs on mars-14
 
 This is a reference-accuracy control, **not a primitive recomputation or local-operator replacement, and ODP output is not automatically ground truth**. The local machine lacks ODP/HeteroCL. Geometry/units, Python 3.8 syntax, old/new Grid adapters and export/resume/checksum logic were tested; actual HeteroCL execution still requires remote preflight.
 

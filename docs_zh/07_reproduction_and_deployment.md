@@ -1,5 +1,7 @@
 # 07 Reproduction 与 ROS 2 deployment
 
+**结论：A1/A1.1 均已完成 32/32 strict validation；A1.2 当前可复现的是 Burger 累计 scan pilot 和 rectangle sparse 对照，完整 online integration 尚未完成。** 先检查环境与 assets，再按本页顺序运行；不要用历史 navigation 默认值替代新 certified pipeline。
+
 更新：2026-12-24。
 
 本章串起当前本地环境、static A1、navigation benchmark 和 desktop adapter；这轮没有新增 Gazebo 实测。[旧 desktop guide](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/14_ros2_desktop_test.md) 保留原 T1–T7/Q1–Q5 checklist、安装说明和 emulation 结果；其中数值是历史预期，不是当前 desktop measurement。
@@ -30,8 +32,74 @@ python scripts/forward_v0.py --verify
 | A2 smoke/full study、B paired runs | [Navigation experiments](06_navigation_experiments.md) |
 | Batch options、旧单项实验 | [Simulation command reference](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/19_simulation_runs.md) |
 
+<a id="a12-reproduction"></a>
+### 1.1 A1.1 / A1.2：记录、重算与本地重画
+
+**按顺序运行。** JSON、protocol 和 PNG 随 Git 发布；大型 `.npz` 和 V₀ assets 不随这次 commit 上传。
+
+**① 查看冻结记录：**
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+$PY - <<'CHECK'
+import json
+from pathlib import Path
+base = Path('benchmarks/results/experiment_a')
+a = json.loads((base/'a11_observed_cells_full/acceptance.json').read_text())
+print('A1.1 completed / passed:', a['completed'], a['passed'])
+print(a['groups'])
+r = json.loads((base/'a11_observed_sequence/summary.json').read_text())
+print('Scan replay:', [(c['case']['id'], len(c['events']), c['all_passed']) for c in r['cases']])
+CHECK
+```
+
+**② 新目录重算完整 A1.1：** 32 cases；可能耗时较长。输入由已跟踪的 baseline JSON 重建，实际 V₀ 需先安装。
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+$PY -m benchmarks.a_detection_certificate \
+  --collision-target observed_cells --unknown free --workers 4 \
+  --out outputs/a11_observed_cells_repro
+```
+
+**③ 重跑已有 scan pilot：** 固定路径、固定 grid、blocking complete solve；不是 asynchronous navigation。
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+mkdir -p outputs/a12_scan_replay
+cp benchmarks/results/experiment_a/a11_observed_sequence/protocol.json outputs/a12_scan_replay/protocol.json
+$PY -m benchmarks.a_observed_sequence --out outputs/a12_scan_replay
+```
+
+**④ 本地 artifacts 的审计/重画：** 仅当 `a11_observed_cells_full/` 与 `a1_detection_free/` 的原 `.npz` 都在本地时运行。Fresh clone 缺少这些数组时，先读已发布 PNG/JSON，并使用②生成新的 solver 结果；不要对只有 JSON 的冻结目录执行 resume。下面不是新目录结果的通用 plot 命令。
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+PY=/opt/miniconda3/envs/hj_nav/bin/python
+$PY -m benchmarks.a_observed_acceptance
+$PY -m benchmarks.a_observed_collision \
+  --out benchmarks/results/experiment_a/a11_observed_cells_full
+```
+
+Rectangle sparse 对照的独立 commands 在 [03 §10](03_local_update.md#sparse-validation)。下一步的 QBot 连续 scan、移动窗口和 asynchronous 尚无已验收 runner，不提供会误用旧配置的占位命令。
+
 <a id="forward-v0"></a>
-### 1.1 Forward-only QBot：mars-14 计算与本地安装
+### 1.2 Forward-only QBot：mars-14 计算与本地安装
 
 当前已安装 asset 可直接 `--verify`，无需重新计算。需要生成新表时，以下三步依次在本地、remote、再回本地运行。假设已有 SSH alias `mars-14`，remote `odp` environment 已配置 optimized_dp/HeteroCL。使用 fresh remote job directory，避免覆盖已有结果。
 
@@ -81,7 +149,7 @@ python scripts/forward_v0.py --verify
 Installer 检查 checksum、metadata、grid/dynamics 和有限数值，不覆盖已存在的 destination。最终文件放在 `fast-brt/results/v0/v0_dubins_4d_forward_linear_alpha20_low.npz`。
 
 <a id="odp-physical-reference"></a>
-### 1.2 Burger A01/A09：mars-14 上的 independent ODP physical-reference jobs
+### 1.3 Burger A01/A09：mars-14 上的 independent ODP physical-reference jobs
 
 这是独立 reference-accuracy 对照，**不重算 primitive、不替换当前 local-update operator、不把 ODP 输出直接称为 ground truth**。本机无 ODP/HeteroCL；已验证 target geometry/units、Python 3.8 syntax、旧/新 Grid API adapter、export/resume/checksum 逻辑，真实 HeteroCL execution 仍需在 mars-14 preflight。
 
