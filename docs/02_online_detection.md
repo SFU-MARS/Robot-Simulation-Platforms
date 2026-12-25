@@ -4,6 +4,10 @@ Updated: 2026-12-24.
 
 The robot starts with an unknown map. Detection converts accumulated scan evidence into fitted C-space faces, then inward rectangles for cached-primitive reuse. It does not reconstruct unseen physical obstacles. **Unknown defaults to free** for current runtime and the detection follow-up; historical occupied-policy results remain archived.
 
+**Triangle terminal generality ablation (2026-12-24):** One fixed rule without case-specific tuning; cached rectangle `V₀` supplies the initializer while the terminal uses the exact joint triangle. A09 recovers safe samples misclassified by the enclosing rectangle, but A01 retains a 0.348 mm target gap despite existing occupied-cell collision evidence. Keep as an ablation; next define coverage against explicit observed collision geometry. [Protocol, all results and counterexample](experiment_a1_1_detection.md#triangle-terminal-ablation).
+
+**Joint-aware placement prototype (2026-12-24):** Completed a 32-case geometry audit and complete max/min for Burger A09 / forward-only QBot A04; both pass matched-geometry strict checks. A09 fixes 4 independently unsafe false-safe samples but newly classifies 7 physical-safe samples as negative. Keep opt-in while refining coverage versus conservatism; all 8 negative controls receive no patches. See [construction, paired figures and results](experiment_a1_1_detection.md#joint-placement-prototype).
+
 ## 1. Terms and data flow
 
 | Term | Meaning |
@@ -94,7 +98,11 @@ Detector corners join consecutive faces of one contour. Local-update candidates 
 Historical curve experiments produce several tangent-like segments, but selected noisy polygons/curves do not establish arbitrary-position coverage. Any future coverage benchmark must define visibility, masks, robot footprint, geometric distance/coverage criteria and corner/end treatment separately from BRT consistency. See [physical reference audit](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/45_a1_reference_audit.md).
 
 
-**A1.1 geometry diagnosis (2026-12-24):** All 32 scan snapshots reproduce their recorded faces. A09 has connected faces but a gap behind finite inward endcaps; A04/A11 have separate occupancy components without a joint C-space connection; A08 lacks a local face. Next validate joint/endcap completion, then cross-component geometry and sensing scope. [Evidence, case counts and figures](experiment_a1_1_detection.md#endpoint-diagnosis).
+**Sensing-scope correction (2026-12-24):** Exclude incomplete range/observation before method diagnosis. Full physical-obstacle range containment passes Burger 6/16 and forward-only QBot 7/16; Burger A04/A08/A11 and QBot A03 leave the primary group. Prioritize A09: all obstacles are within 0.8 m and both front faces have visibility/scan evidence, yet represented rectangles leave an endcap gap. Range, observation and collision-target coverage are separate checks. [Scope and results](experiment_a1_1_detection.md#sensing-scope-gate).
+
+**A1.1 geometry diagnosis (2026-12-24):** All 32 scan snapshots reproduce their recorded faces. A09 has connected faces but a gap behind finite inward endcaps; A04/A11 have separate occupancy components without a joint C-space connection; A08 lacks a local face. Re-screen this historical diagnosis using the sensing gate above before selecting repairs. [Evidence, case counts and figures](experiment_a1_1_detection.md#endpoint-diagnosis).
+
+**A1.1 joint coverage:** Burger A09 and forward-only QBot A04 both have connected faces but a gap inward of independent rectangle endcaps. It enters region construction from `(a,b,normal)` to rectangle union; no existing polygon is deleted, and the mechanism does not depend on the speed dimension. [Step-by-step diagnosis and figure](experiment_a1_1_detection.md#joint-construction-step).
 
 <a id="boundary-brt-inclusion"></a>
 ### 6.1 When does boundary coverage imply BRT inclusion?

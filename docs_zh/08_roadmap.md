@@ -56,7 +56,14 @@
 
 ## 下一步顺序
 
-**A1.1 geometry diagnosis（2026-12-24）：** 32/32 scan snapshots 已复现原 faces。A09 的 faces 共享端点，缺口在有限 inward rectangles 的 endcaps 后方；A04/A11 分属不同 occupancy components，未作 C-space 联合连接；A08 缺 local face。接下来先验证 joint/endcap completion，再处理跨 component 与 sensing scope。[证据、逐 case 统计与图](experiment_a1_1_detection.md#endpoint-diagnosis)。
+**Triangle terminal generality 对照（2026-12-24）：** 规则固定、无 case-specific 调参；cached rectangle `V₀` 只提供 initializer，terminal 使用精确 joint triangle。A09 恢复了大 rectangle 版本误判的 safe samples，但 A01 留有 0.348 mm 的 target gap，且该点已有 occupied-cell collision evidence。保留为 ablation；下一步以明确的 observed collision geometry 建立 coverage 条件。[全部 protocol、结果和反例](experiment_a1_1_detection.md#triangle-terminal-ablation)。
+
+**Joint-aware placement 原型（2026-12-24）：** 已完成 32-case geometry audit 与 Burger A09 / forward-only QBot A04 两例 complete max/min；两例均通过 matched-geometry strict checks。A09 的 4 个已证 unsafe 漏判修复，同时 7 个 physical-safe samples 新变为负值；保留 opt-in，先优化覆盖与保守性的权衡。8 个 negative controls 未触发 patches。详见 [算法、前后图和结果](experiment_a1_1_detection.md#joint-placement-prototype)。
+
+
+**Sensing-scope correction（2026-12-24）：** 先排除 sensing range / observation 不完整的 cases。完整 physical-obstacle range gate 通过 Burger 6/16、forward-only QBot 7/16；Burger A04/A08/A11 与 QBot A03 移出主诊断组。优先 A09：全部 obstacles 在 0.8 m range 内，两个 front faces 均有无遮挡与 scan evidence，但 represented rectangles 仍有 endcap gap。完整 range、完整 observation、完整 collision-target coverage 分别验收。[筛选标准与结果](experiment_a1_1_detection.md#sensing-scope-gate)。
+
+**A1.1 geometry diagnosis（2026-12-24）：** 32/32 scan snapshots 已复现原 faces。A09 的 faces 共享端点，缺口在有限 inward rectangles 的 endcaps 后方；A04/A11 分属不同 occupancy components，未作 C-space 联合连接；A08 缺 local face。该历史诊断按上方 sensing gate 重新筛选后再决定修复。[证据、逐 case 统计与图](experiment_a1_1_detection.md#endpoint-diagnosis)。
 
 **优先级更新：physical geometry coverage 尚未通过。** A01/A09 已找到同 state 的“physical-unsafe、rectangle-safe”独立反例，且 W 与 ODP rectangle-target value 几乎一致。先检查 detection / face fitting / inward rectangle union 的 containment，再推进 online 恢复；不能用更多 PDE iterations 消除 target 本身的差异。[全 A1 gap audit](experiment_a1_1_detection.md#gap-certificates)。
 

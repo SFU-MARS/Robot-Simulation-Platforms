@@ -23,7 +23,7 @@
 | 03 | [Local update](03_local_update.md) | PDE operator、max certificate、min convergence 与 online conditions |
 | 04 | [Experiment A1](04_experiment_a1.md) | Ideal represented-geometry protocol、验收、结果与复现 |
 | 05 | [A1 gallery](05_experiment_a1_gallery.md) | 主 A1 ideal-geometry 四图与 solver 补充图 |
-| A1.1 | [Detection / geometry coverage](experiment_a1_1_detection.md) | 旧 detected-A1、四图图集、physical coverage 缺口与诊断 |
+| A1.1 | [Detection / geometry coverage](experiment_a1_1_detection.md) | A1.1、四图图集、physical coverage 缺口与诊断 |
 | 06 | [Navigation experiments](06_navigation_experiments.md) | A2/B 设计、历史结果、paired settings 与运行命令 |
 | 07 | [Reproduction & deployment](07_reproduction_and_deployment.md) | 本地环境、assets、mars-14、smoke runs 与 ROS2/Gazebo |
 | 08 | [Roadmap](08_roadmap.md) | 当前决策、已完成内容与下一步 |

@@ -1,0 +1,1548 @@
+{
+  "source_sha256": {
+    "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a_joint_placement.py": "f87d9e9e09cb399a337193c16baecf9e0e693cccb20c3cfa7fba5df2d9826e44",
+    "../fast-brt/fast_brt/joint_placement.py": "36cce76b84b192c5bd0d044e19e75a96cb42ec5fd8f4cb5e26c5bf94ed3f7deb"
+  },
+  "component_audit_sha256": "d3d2028407f140c41a8954e7ab1deb49a65d23c7a23534dc63c26e6d35309312",
+  "assets_sha256": {
+    "burger": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+    "qbot_forward": "6b534604ad63a957c468f84e3736562fb943c628185512ed87cc4cf1099a89c5"
+  },
+  "cases": {
+    "burger_A01": {
+      "id": "burger_A01",
+      "world": "L",
+      "robot": "burger",
+      "snapshot_sha256": "e234f6e84ca170986b1ed11576cf98b8f7a09b02f31b0b0f11a7fd59c9b78a68",
+      "base_faces": 7,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            3,
+            4
+          ],
+          "index": 7,
+          "point": [
+            -1.292583299142314,
+            -1.9711716295723918
+          ],
+          "normal": [
+            -0.5766561083436934,
+            -0.8169869844189114
+          ],
+          "triangle": [
+            [
+              -1.292583299142314,
+              -1.9711716295723918
+            ],
+            [
+              -0.7654279282931568,
+              -1.956924187117009
+            ],
+            [
+              -1.4377431716223916,
+              -1.5249576087100434
+            ]
+          ],
+          "length": 1.4115283742248876,
+          "depth": 0.3156273396936566,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "skipped": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            4,
+            5
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            5,
+            6
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 352,
+      "uncovered_before": 48,
+      "uncovered_after": 0,
+      "focus_rectangle_distance_before_m": 0.021402250849370086,
+      "focus_rectangle_distance_after_m": -0.001677019546509343,
+      "cached_focus_value_before": 0.2140224958514374,
+      "cached_focus_value_after": -0.07499857720065806,
+      "added_target_nodes": 26,
+      "added_physical_free_target_nodes": 5
+    },
+    "burger_A02": {
+      "id": "burger_A02",
+      "world": "L",
+      "robot": "burger",
+      "snapshot_sha256": "1bdf3c3efb7b5cb309274b4baa7f926f428ecc780be691003a353997b6c5a0cd",
+      "base_faces": 6,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "index": 6,
+          "point": [
+            -2.3221248853753482,
+            -0.9477455372753476
+          ],
+          "normal": [
+            -0.9260887103260441,
+            -0.37730584491449964
+          ],
+          "triangle": [
+            [
+              -2.3221248853753482,
+              -0.9477455372753476
+            ],
+            [
+              -1.8144809631736611,
+              -1.286174818743139
+            ],
+            [
+              -2.238820338318168,
+              -0.5550241011486413
+            ]
+          ],
+          "length": 1.5314022770072073,
+          "depth": 0.342431959228603,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "skipped": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            3,
+            4
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 342,
+      "uncovered_before": 57,
+      "uncovered_after": 0,
+      "focus_rectangle_distance_before_m": 0.02792302447749498,
+      "focus_rectangle_distance_after_m": 0.00033310557571760574,
+      "cached_focus_value_before": 0.2792302271488607,
+      "cached_focus_value_after": 0.01489694004420139,
+      "added_target_nodes": 35,
+      "added_physical_free_target_nodes": 6
+    },
+    "burger_A03": {
+      "id": "burger_A03",
+      "world": "L",
+      "robot": "burger",
+      "snapshot_sha256": "09cc82fd2fd961849b38e20e76d806d5c35aa15c38dbee680c9ef14aca81a655",
+      "base_faces": 6,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            3,
+            4
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            4,
+            5
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 332,
+      "uncovered_before": 0,
+      "uncovered_after": 0,
+      "focus_rectangle_distance_before_m": -0.020799713144310096,
+      "focus_rectangle_distance_after_m": -0.020799713144310096,
+      "cached_focus_value_before": -1.5291458825660846,
+      "cached_focus_value_after": -1.5291458825660846,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0
+    },
+    "burger_A04": {
+      "id": "burger_A04",
+      "world": "L",
+      "robot": "burger",
+      "snapshot_sha256": "99d7237913f609a34922c878f271eecdf4b83b6433c693ee1ec97561be52f031",
+      "base_faces": 6,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            4,
+            5
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 364,
+      "uncovered_before": 71,
+      "uncovered_after": 71,
+      "focus_rectangle_distance_before_m": -0.006440024304826875,
+      "focus_rectangle_distance_after_m": -0.006440024304826875,
+      "cached_focus_value_before": -0.06440021596426582,
+      "cached_focus_value_after": -0.06440021596426582,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0
+    },
+    "burger_A05": {
+      "id": "burger_A05",
+      "world": "L",
+      "robot": "burger",
+      "snapshot_sha256": "72e452b40e29889d9d28078753f5d20c7a9daac7ec487e6f08d7d1c9e97b75a6",
+      "base_faces": 2,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "index": 2,
+          "point": [
+            -1.5268733132255556,
+            1.5090975189958136
+          ],
+          "normal": [
+            -0.6845820780923144,
+            0.7289357847950725
+          ],
+          "triangle": [
+            [
+              -1.5268733132255556,
+              1.5090975189958136
+            ],
+            [
+              -1.5086234971485566,
+              0.6148565312228556
+            ],
+            [
+              -0.6355356899757068,
+              1.4348193837249925
+            ]
+          ],
+          "length": 2.971008752496964,
+          "depth": 0.6643377532329965,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "skipped": [],
+      "corner_boundary_samples": 392,
+      "uncovered_before": 56,
+      "uncovered_after": 0,
+      "focus_rectangle_distance_before_m": 0.023576186916709263,
+      "focus_rectangle_distance_after_m": -0.02496713477924605,
+      "cached_focus_value_before": 0.23576188274563314,
+      "cached_focus_value_after": -1.1165642158134843,
+      "added_target_nodes": 111,
+      "added_physical_free_target_nodes": 8
+    },
+    "burger_A06": {
+      "id": "burger_A06",
+      "world": "L",
+      "robot": "burger",
+      "snapshot_sha256": "294c775fde2e70581e31439ca535d4b6c5b148510efdcf0e72bab22f1be7a1d4",
+      "base_faces": 5,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "index": 5,
+          "point": [
+            0.490410834057826,
+            2.1190056788482314
+          ],
+          "normal": [
+            0.20641134436024602,
+            0.9784653069574802
+          ],
+          "triangle": [
+            [
+              0.490410834057826,
+              2.1190056788482314
+            ],
+            [
+              -0.2521860714407857,
+              1.7191458066566716
+            ],
+            [
+              1.0395360124447413,
+              1.4129875923507689
+            ]
+          ],
+          "length": 2.5825178091189405,
+          "depth": 0.5774685374293694,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "skipped": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            3,
+            4
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 370,
+      "uncovered_before": 41,
+      "uncovered_after": 0,
+      "focus_rectangle_distance_before_m": 0.01914741184125618,
+      "focus_rectangle_distance_after_m": -0.027042817551196034,
+      "cached_focus_value_before": 0.19147404460474737,
+      "cached_focus_value_after": -1.266938687058202,
+      "added_target_nodes": 87,
+      "added_physical_free_target_nodes": 4
+    },
+    "burger_A07": {
+      "id": "burger_A07",
+      "world": "L",
+      "robot": "burger",
+      "snapshot_sha256": "cd0568bbfb965c48fc509745b2d16be2fdd66951ef88d4b3b25843aa56a09e4f",
+      "base_faces": 5,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            3,
+            4
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 394,
+      "uncovered_before": 0,
+      "uncovered_after": 0,
+      "focus_rectangle_distance_before_m": -0.020271647752472255,
+      "focus_rectangle_distance_after_m": -0.020271647752472255,
+      "cached_focus_value_before": -1.4165994190609557,
+      "cached_focus_value_after": -1.4165994190609557,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0
+    },
+    "burger_A08": {
+      "id": "burger_A08",
+      "world": "L",
+      "robot": "burger",
+      "snapshot_sha256": "fb37824d87fb4cff52904c8157412a18862376669e4d573c4b0bb4c5a9edd4ef",
+      "base_faces": 3,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "index": 3,
+          "point": [
+            6.59085236013907,
+            -12.155522822518291
+          ],
+          "normal": [
+            -0.3761682344281408,
+            0.9265513797988837
+          ],
+          "triangle": [
+            [
+              6.59085236013907,
+              -12.155522822518291
+            ],
+            [
+              6.578256043393397,
+              -13.049861311461065
+            ],
+            [
+              6.771783272795325,
+              -12.336453735174546
+            ]
+          ],
+          "length": 3.684647492818664,
+          "depth": 0.8239122267066583,
+          "vertex_containment_violation": 7.216449660063518e-16
+        }
+      ],
+      "skipped": [],
+      "corner_boundary_samples": 376,
+      "uncovered_before": 341,
+      "uncovered_after": 341,
+      "focus_rectangle_distance_before_m": 0.152721341880564,
+      "focus_rectangle_distance_after_m": 0.152721341880564,
+      "cached_focus_value_before": 1.5272135059383087,
+      "cached_focus_value_after": 1.5272135059383087,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0
+    },
+    "burger_A09": {
+      "id": "burger_A09",
+      "world": "L",
+      "robot": "burger",
+      "snapshot_sha256": "9b36e251b712e8a8cc4a3709fd9c14aa261bb82094c77ecd55f5d169ca865784",
+      "base_faces": 2,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "index": 2,
+          "point": [
+            0.8866901958093868,
+            1.4784352510850252
+          ],
+          "normal": [
+            0.5344045537269372,
+            0.8452288287534406
+          ],
+          "triangle": [
+            [
+              0.8866901958093868,
+              1.4784352510850252
+            ],
+            [
+              0.10881946559248445,
+              1.0369410528538106
+            ],
+            [
+              0.8214188006229362,
+              0.5863928502035345
+            ]
+          ],
+          "length": 3.527894913969827,
+          "depth": 0.7888612845112193,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "skipped": [],
+      "corner_boundary_samples": 324,
+      "uncovered_before": 26,
+      "uncovered_after": 0,
+      "focus_rectangle_distance_before_m": 0.012570620304119762,
+      "focus_rectangle_distance_after_m": -0.028885771289195963,
+      "cached_focus_value_before": 0.12570620573514857,
+      "cached_focus_value_after": -1.7289396427820107,
+      "added_target_nodes": 131,
+      "added_physical_free_target_nodes": 4
+    },
+    "burger_A10": {
+      "id": "burger_A10",
+      "world": "L",
+      "robot": "burger",
+      "snapshot_sha256": "fe4a6b78836baa4358959f96a667a0dad1d6786da6d021cb4b41c893759f7b68",
+      "base_faces": 4,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "index": 4,
+          "point": [
+            0.8772860771831315,
+            -1.6561727787198282
+          ],
+          "normal": [
+            0.5116350950774425,
+            -0.8592028453660384
+          ],
+          "triangle": [
+            [
+              0.8772860771831315,
+              -1.6561727787198282
+            ],
+            [
+              0.9855604020508345,
+              -0.7683233148046648
+            ],
+            [
+              0.18520046201107543,
+              -1.383532990924776
+            ]
+          ],
+          "length": 3.163793982441948,
+          "depth": 0.707445841154487,
+          "vertex_containment_violation": 1.1102230246251565e-16
+        }
+      ],
+      "skipped": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 358,
+      "uncovered_before": 35,
+      "uncovered_after": 0,
+      "focus_rectangle_distance_before_m": 0.011843974666887552,
+      "focus_rectangle_distance_after_m": -0.02846985011892241,
+      "cached_focus_value_before": 0.11843972164349603,
+      "cached_focus_value_after": -1.4667328221740392,
+      "added_target_nodes": 136,
+      "added_physical_free_target_nodes": 3
+    },
+    "burger_A11": {
+      "id": "burger_A11",
+      "world": "L",
+      "robot": "burger",
+      "snapshot_sha256": "57883b1f977c6ebeeff7d93c67c1372fdb05fd50fb15738f8de467cef2ed1642",
+      "base_faces": 4,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 350,
+      "uncovered_before": 134,
+      "uncovered_after": 134,
+      "focus_rectangle_distance_before_m": 0.03490468567797114,
+      "focus_rectangle_distance_after_m": 0.03490468567797114,
+      "cached_focus_value_before": 0.34904684643851547,
+      "cached_focus_value_after": 0.34904684643851547,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0
+    },
+    "burger_A12": {
+      "id": "burger_A12",
+      "world": "L",
+      "robot": "burger",
+      "snapshot_sha256": "eda1583cbabf8b4500eae8ce01e2ec2334f281b5fc568765e8e030f8547d8844",
+      "base_faces": 1,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [],
+      "corner_boundary_samples": 340,
+      "uncovered_before": 340,
+      "uncovered_after": 340,
+      "focus_rectangle_distance_before_m": 1.0609414353809918,
+      "focus_rectangle_distance_after_m": 1.0609414353809918,
+      "cached_focus_value_before": 38.50247148316281,
+      "cached_focus_value_after": 38.50247148316281,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0
+    },
+    "burger_A13": {
+      "id": "burger_A13",
+      "world": "wall",
+      "robot": "burger",
+      "snapshot_sha256": "c14cdfe12911045c71a8cd57174aee3de6117e79123740e865843b04d14dcfee",
+      "base_faces": 2,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 280,
+      "uncovered_before": 0,
+      "uncovered_after": 0,
+      "focus_rectangle_distance_before_m": -0.023172835524174366,
+      "focus_rectangle_distance_after_m": -0.02317283552417438,
+      "cached_focus_value_before": -1.9642535184529655,
+      "cached_focus_value_after": -1.9642535184529655,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0
+    },
+    "burger_A14": {
+      "id": "burger_A14",
+      "world": "convex",
+      "robot": "burger",
+      "snapshot_sha256": "3f4dd62be20d20f7a1d0c32377ad77080ed5210b3e328638f5790edbfa4bac53",
+      "base_faces": 3,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 346,
+      "uncovered_before": 0,
+      "uncovered_after": 0,
+      "focus_rectangle_distance_before_m": -0.04133395235171484,
+      "focus_rectangle_distance_after_m": -0.04133395235171484,
+      "cached_focus_value_before": -0.6423985473906206,
+      "cached_focus_value_after": -0.6423985473906206,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0
+    },
+    "burger_A15": {
+      "id": "burger_A15",
+      "world": "corridor",
+      "robot": "burger",
+      "snapshot_sha256": "3d99e8a9af1f65d70b22c1dfd28da3af2204f68d45472e7b1efe56640f94e8ae",
+      "base_faces": 6,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            3,
+            4
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 560,
+      "uncovered_before": 356,
+      "uncovered_after": 356,
+      "focus_rectangle_distance_before_m": 0.045902741333233896,
+      "focus_rectangle_distance_after_m": 0.04590274133323388,
+      "cached_focus_value_before": 1.5047912432227286,
+      "cached_focus_value_after": 1.5047912432227286,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0,
+      "straight_passage": {
+        "samples": 1587,
+        "physical_clearance_lower_m": 0.034875366700019006,
+        "before_clearance_lower_m": -0.014499810358976769,
+        "after_clearance_lower_m": -0.014499810358976769
+      }
+    },
+    "burger_A16": {
+      "id": "burger_A16",
+      "world": "separated",
+      "robot": "burger",
+      "snapshot_sha256": "987e0b559d6886852c26eefc90e21e7c5d13b204d6efd78055c5132fe9ceb65f",
+      "base_faces": 2,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [],
+      "corner_boundary_samples": 640,
+      "uncovered_before": 640,
+      "uncovered_after": 640,
+      "focus_rectangle_distance_before_m": 1.194316913142213,
+      "focus_rectangle_distance_after_m": 1.194316913142213,
+      "cached_focus_value_before": 44.46720417927484,
+      "cached_focus_value_after": 44.46720417927484,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0,
+      "straight_passage": {
+        "samples": 1931,
+        "physical_clearance_lower_m": 0.04363892472043479,
+        "before_clearance_lower_m": 0.4012749060289123,
+        "after_clearance_lower_m": 0.4012749060289123
+      }
+    },
+    "qbot_forward_A01": {
+      "id": "qbot_forward_A01",
+      "world": "L",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "2abc36c5a4cc2d4451aaa95ad1ac6edcf8e57e44bb02c3c0adeefef187d96190",
+      "base_faces": 6,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "index": 6,
+          "point": [
+            0.3507899908889338,
+            0.011383200091226245
+          ],
+          "normal": [
+            0.9937637686571843,
+            0.11150592856108685
+          ],
+          "triangle": [
+            [
+              0.3507899908889338,
+              0.011383200091226245
+            ],
+            [
+              0.28206068502667436,
+              0.0801125059534857
+            ],
+            [
+              0.3241493274046269,
+              -0.0309284419132613
+            ]
+          ],
+          "length": 0.2711767690047784,
+          "depth": 0.06063696894134107,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "skipped": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            3,
+            4
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            4,
+            5
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 3325,
+      "uncovered_before": 1566,
+      "uncovered_after": 1431,
+      "focus_rectangle_distance_before_m": 0.06122872884648978,
+      "focus_rectangle_distance_after_m": -0.00617630755360736,
+      "cached_focus_value_before": 0.038267956866370856,
+      "cached_focus_value_after": -0.017263305841563714,
+      "added_target_nodes": 5,
+      "added_physical_free_target_nodes": 1
+    },
+    "qbot_forward_A02": {
+      "id": "qbot_forward_A02",
+      "world": "L",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "d83336527d4110ea0b123901e173556e58c0f46eb08fb1d0800537f792dc3820",
+      "base_faces": 8,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            3,
+            4
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            4,
+            5
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            5,
+            6
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 3560,
+      "uncovered_before": 1418,
+      "uncovered_after": 1418,
+      "focus_rectangle_distance_before_m": -0.03938462423747878,
+      "focus_rectangle_distance_after_m": -0.03938462423747878,
+      "cached_focus_value_before": -0.09410329020717795,
+      "cached_focus_value_after": -0.09410329020717795,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0
+    },
+    "qbot_forward_A03": {
+      "id": "qbot_forward_A03",
+      "world": "L",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "f80829c98100aa4d08c74af19bfa1126ca887fc1d54cb5c43a734646d452a0ea",
+      "base_faces": 5,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "index": 5,
+          "point": [
+            -0.018656822004456813,
+            0.39287239624630416
+          ],
+          "normal": [
+            -0.10278354946830268,
+            0.9947037458252065
+          ],
+          "triangle": [
+            [
+              -0.018656822004456813,
+              0.39287239624630416
+            ],
+            [
+              -0.10619946554059957,
+              0.3224112441318478
+            ],
+            [
+              0.11499921478288563,
+              0.324680540742558
+            ]
+          ],
+          "length": 0.36478468809532194,
+          "depth": 0.08156833597321664,
+          "vertex_containment_violation": 2.0816681711721685e-17
+        }
+      ],
+      "skipped": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            3,
+            4
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 3184,
+      "uncovered_before": 1589,
+      "uncovered_after": 1434,
+      "focus_rectangle_distance_before_m": 0.068928731272963,
+      "focus_rectangle_distance_after_m": -0.03812904296377019,
+      "cached_focus_value_before": 0.04308046762234097,
+      "cached_focus_value_after": -0.10338821517693401,
+      "added_target_nodes": 8,
+      "added_physical_free_target_nodes": 2
+    },
+    "qbot_forward_A04": {
+      "id": "qbot_forward_A04",
+      "world": "L",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "06b394f8a92b0c06fac278475d2dc595ebb598801276706b6acb7859822695a8",
+      "base_faces": 6,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "index": 6,
+          "point": [
+            -0.1825801956052752,
+            0.27200665135595864
+          ],
+          "normal": [
+            -0.5425688085967895,
+            0.8400113617909347
+          ],
+          "triangle": [
+            [
+              -0.1825801956052752,
+              0.27200665135595864
+            ],
+            [
+              -0.21996460042784785,
+              0.154512807627873
+            ],
+            [
+              -0.1007855877689152,
+              0.262495650444754
+            ]
+          ],
+          "length": 0.35067159172448603,
+          "depth": 0.07841255168739716,
+          "vertex_containment_violation": 1.3877787807814457e-17
+        }
+      ],
+      "skipped": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            3,
+            4
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 3386,
+      "uncovered_before": 1516,
+      "uncovered_after": 1407,
+      "focus_rectangle_distance_before_m": 0.05134137872749295,
+      "focus_rectangle_distance_after_m": -0.05460862578844004,
+      "cached_focus_value_before": 0.032088358884555274,
+      "cached_focus_value_after": -0.1500226799500416,
+      "added_target_nodes": 6,
+      "added_physical_free_target_nodes": 0
+    },
+    "qbot_forward_A05": {
+      "id": "qbot_forward_A05",
+      "world": "L",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "4943cb5ffbe32512956d13d950e61f04a3ffbae9ba4e1ffedc806fc6dbb8675c",
+      "base_faces": 4,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "index": 4,
+          "point": [
+            -0.28699052201265035,
+            -0.00016152631763147185
+          ],
+          "normal": [
+            -0.9991257387149635,
+            -0.041806198550916294
+          ],
+          "triangle": [
+            [
+              -0.28699052201265035,
+              -0.00016152631763147185
+            ],
+            [
+              -0.17251374611449238,
+              -0.09174294703615782
+            ],
+            [
+              -0.16368264123214643,
+              0.1166564660007407
+            ]
+          ],
+          "length": 0.5728081388589813,
+          "depth": 0.12808379365537892,
+          "vertex_containment_violation": 1.3877787807814457e-17
+        }
+      ],
+      "skipped": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 3326,
+      "uncovered_before": 1522,
+      "uncovered_after": 1428,
+      "focus_rectangle_distance_before_m": 0.03604139720533772,
+      "focus_rectangle_distance_after_m": -0.07052894531563794,
+      "cached_focus_value_before": 0.022525867373331565,
+      "cached_focus_value_after": -0.2637982327697972,
+      "added_target_nodes": 12,
+      "added_physical_free_target_nodes": 0
+    },
+    "qbot_forward_A06": {
+      "id": "qbot_forward_A06",
+      "world": "L",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "36af552f51a1c66742e3dc0d9732452746c8686a3690c38d1eb23fde9544e032",
+      "base_faces": 5,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 3274,
+      "uncovered_before": 1407,
+      "uncovered_after": 1407,
+      "focus_rectangle_distance_before_m": -0.07095833572735455,
+      "focus_rectangle_distance_after_m": -0.07095833572735455,
+      "cached_focus_value_before": -0.20439858687063664,
+      "cached_focus_value_after": -0.20439858687063664,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0
+    },
+    "qbot_forward_A07": {
+      "id": "qbot_forward_A07",
+      "world": "L",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "1317536a5b59914131d4eeb2b2fe3c6d50740ceae283845dfea8dc8cea1c32e1",
+      "base_faces": 4,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "index": 4,
+          "point": [
+            0.026656710210477275,
+            -0.3035635010081848
+          ],
+          "normal": [
+            0.025615781497071263,
+            -0.9996718620318841
+          ],
+          "triangle": [
+            [
+              0.026656710210477275,
+              -0.3035635010081848
+            ],
+            [
+              0.10901366507453163,
+              -0.22120654614413046
+            ],
+            [
+              -0.08607053261918024,
+              -0.20183403796678653
+            ]
+          ],
+          "length": 0.46771242741972124,
+          "depth": 0.10458367816319014,
+          "vertex_containment_violation": 1.3877787807814457e-17
+        }
+      ],
+      "skipped": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 3422,
+      "uncovered_before": 1506,
+      "uncovered_after": 1408,
+      "focus_rectangle_distance_before_m": 0.03510205219292517,
+      "focus_rectangle_distance_after_m": -0.06786538554330514,
+      "cached_focus_value_before": 0.021938779394818586,
+      "cached_focus_value_after": -0.21991333564765456,
+      "added_target_nodes": 13,
+      "added_physical_free_target_nodes": 1
+    },
+    "qbot_forward_A08": {
+      "id": "qbot_forward_A08",
+      "world": "L",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "9129ad4e520554e0682f86f6c8ee381af1d9b7370e2c00fee1317fee56ac9a15",
+      "base_faces": 3,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "index": 3,
+          "point": [
+            0.2745720680768837,
+            0.13165035681740342
+          ],
+          "normal": [
+            0.9132992950506039,
+            0.40728908364952493
+          ],
+          "triangle": [
+            [
+              0.2745720680768837,
+              0.13165035681740342
+            ],
+            [
+              0.1361856628033863,
+              0.16836511740016802
+            ],
+            [
+              0.20897795149317003,
+              0.0033140417623114538
+            ]
+          ],
+          "length": 0.5016709765619446,
+          "depth": 0.11217704059311799,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "skipped": [],
+      "corner_boundary_samples": 3326,
+      "uncovered_before": 1556,
+      "uncovered_after": 1430,
+      "focus_rectangle_distance_before_m": 0.056150753826742505,
+      "focus_rectangle_distance_after_m": -0.07877693478731475,
+      "cached_focus_value_before": 0.035094216939249356,
+      "cached_focus_value_after": -0.2160613979468678,
+      "added_target_nodes": 12,
+      "added_physical_free_target_nodes": 0
+    },
+    "qbot_forward_A09": {
+      "id": "qbot_forward_A09",
+      "world": "L",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "1c45eac6c66e681194df55d54231239963ac9766236b3fc4e02b4edbb1f543cd",
+      "base_faces": 5,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "index": 5,
+          "point": [
+            -0.009819240792614328,
+            0.23728426163883196
+          ],
+          "normal": [
+            -0.03343662890725405,
+            0.9994408395934792
+          ],
+          "triangle": [
+            [
+              -0.009819240792614328,
+              0.23728426163883196
+            ],
+            [
+              -0.05702600089180477,
+              0.16175344548012724
+            ],
+            [
+              0.06748915254391172,
+              0.13024187086518058
+            ]
+          ],
+          "length": 0.49000061746259843,
+          "depth": 0.10956746896632087,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "skipped": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 3318,
+      "uncovered_before": 1687,
+      "uncovered_after": 1637,
+      "focus_rectangle_distance_before_m": 0.02448799380713912,
+      "focus_rectangle_distance_after_m": -0.04539702289481465,
+      "cached_focus_value_before": 0.015304993934627864,
+      "cached_focus_value_after": -0.23718298085271816,
+      "added_target_nodes": 12,
+      "added_physical_free_target_nodes": 0
+    },
+    "qbot_forward_A10": {
+      "id": "qbot_forward_A10",
+      "world": "L",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "4627013db1bd208db1a9c50c1f14ffb75fb5048ab3cccdae1832045a9b5a6380",
+      "base_faces": 4,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 3310,
+      "uncovered_before": 1494,
+      "uncovered_after": 1494,
+      "focus_rectangle_distance_before_m": -0.08907211167388662,
+      "focus_rectangle_distance_after_m": -0.08907211167388662,
+      "cached_focus_value_before": -0.10248128015322822,
+      "cached_focus_value_after": -0.10248128015322822,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0
+    },
+    "qbot_forward_A11": {
+      "id": "qbot_forward_A11",
+      "world": "L",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "375911303134f82f6044b4c8abd4ce721bd3f8d06003eac7f5f82b264f80ccd8",
+      "base_faces": 4,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "index": 4,
+          "point": [
+            0.19285928004478278,
+            -0.1840101607414023
+          ],
+          "normal": [
+            0.6728127219221451,
+            -0.7398128420213549
+          ],
+          "triangle": [
+            [
+              0.19285928004478278,
+              -0.1840101607414023
+            ],
+            [
+              0.1664254829238971,
+              -0.028344466585075834
+            ],
+            [
+              0.03373690678046137,
+              -0.14116952178562348
+            ]
+          ],
+          "length": 0.6205250168186419,
+          "depth": 0.13875361193456517,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "skipped": [],
+      "corner_boundary_samples": 3442,
+      "uncovered_before": 1766,
+      "uncovered_after": 1684,
+      "focus_rectangle_distance_before_m": 0.021515074302316806,
+      "focus_rectangle_distance_after_m": -0.07733807479043109,
+      "cached_focus_value_before": 0.013446923090046747,
+      "cached_focus_value_after": -0.2930256884204179,
+      "added_target_nodes": 19,
+      "added_physical_free_target_nodes": 0
+    },
+    "qbot_forward_A12": {
+      "id": "qbot_forward_A12",
+      "world": "L",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "d4b909ca166debcb2ea4c40c83611743d1dd74877f21891704b8b60ee2bf81b9",
+      "base_faces": 5,
+      "patch_count": 1,
+      "patches": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "index": 5,
+          "point": [
+            0.010147802996666871,
+            -0.24160789775249994
+          ],
+          "normal": [
+            0.048337290837416565,
+            -0.9988310699585286
+          ],
+          "triangle": [
+            [
+              0.010147802996666871,
+              -0.24160789775249994
+            ],
+            [
+              0.09650491773115796,
+              -0.09973549497440751
+            ],
+            [
+              -0.10556562230121395,
+              -0.08732333068865886
+            ]
+          ],
+          "length": 0.7141888989861905,
+          "depth": 0.15969749269088207,
+          "vertex_containment_violation": 1.3877787807814457e-17
+        }
+      ],
+      "skipped": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            3,
+            4
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 3392,
+      "uncovered_before": 1714,
+      "uncovered_after": 1664,
+      "focus_rectangle_distance_before_m": 0.02431607624450083,
+      "focus_rectangle_distance_after_m": -0.044991568537672916,
+      "cached_focus_value_before": 0.015197550414253913,
+      "cached_focus_value_after": -0.32052659427276775,
+      "added_target_nodes": 27,
+      "added_physical_free_target_nodes": 0
+    },
+    "qbot_forward_A13": {
+      "id": "qbot_forward_A13",
+      "world": "wall",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "9ca3d6f34e3d3f3e8bebc3a83aff8cec41a1105ec6f5ae9f6c31ea2f1b0812ab",
+      "base_faces": 2,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [],
+      "corner_boundary_samples": 3146,
+      "uncovered_before": 1572,
+      "uncovered_after": 1572,
+      "focus_rectangle_distance_before_m": -0.043175236429756916,
+      "focus_rectangle_distance_after_m": -0.043175236429756916,
+      "cached_focus_value_before": -0.4190183415361298,
+      "cached_focus_value_after": -0.4190183415361298,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0
+    },
+    "qbot_forward_A14": {
+      "id": "qbot_forward_A14",
+      "world": "convex",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "c093f8c79a0cde5cb84eff5f21b3ec0d763b6fc0dd855b38d07aa81dca5d7b03",
+      "base_faces": 4,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 1917,
+      "uncovered_before": 0,
+      "uncovered_after": 0,
+      "focus_rectangle_distance_before_m": -0.1254761350899869,
+      "focus_rectangle_distance_after_m": -0.1254761350899869,
+      "cached_focus_value_before": -0.14895499950953378,
+      "cached_focus_value_after": -0.14895499950953378,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0
+    },
+    "qbot_forward_A15": {
+      "id": "qbot_forward_A15",
+      "world": "corridor",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "6563f411b13d621b495773660bea2c925f6a7414a3424348b6088303e2f08a89",
+      "base_faces": 8,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            5,
+            6
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            6,
+            7
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 2882,
+      "uncovered_before": 853,
+      "uncovered_after": 853,
+      "focus_rectangle_distance_before_m": 0.011984848098349876,
+      "focus_rectangle_distance_after_m": 0.011984848098349876,
+      "cached_focus_value_before": 0.007490531863960537,
+      "cached_focus_value_after": 0.007490531863960537,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0,
+      "straight_passage": {
+        "samples": 3729,
+        "physical_clearance_lower_m": 0.04918977896863091,
+        "before_clearance_lower_m": -0.0127694520988905,
+        "after_clearance_lower_m": -0.0127694520988905
+      }
+    },
+    "qbot_forward_A16": {
+      "id": "qbot_forward_A16",
+      "world": "separated",
+      "robot": "qbot_forward",
+      "snapshot_sha256": "d47671112a3d4dbf9d7846bce764488d890120142fca587facaf0900b93fe3eb",
+      "base_faces": 6,
+      "patch_count": 0,
+      "patches": [],
+      "skipped": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "reason": "not an inward joint"
+        },
+        {
+          "pair": [
+            4,
+            5
+          ],
+          "reason": "not an inward joint"
+        }
+      ],
+      "corner_boundary_samples": 3358,
+      "uncovered_before": 1399,
+      "uncovered_after": 1399,
+      "focus_rectangle_distance_before_m": 0.07740575469283435,
+      "focus_rectangle_distance_after_m": 0.07740575469283435,
+      "cached_focus_value_before": 0.046742942514400254,
+      "cached_focus_value_after": 0.046742942514400254,
+      "added_target_nodes": 0,
+      "added_physical_free_target_nodes": 0,
+      "straight_passage": {
+        "samples": 3682,
+        "physical_clearance_lower_m": 0.023908936077754423,
+        "before_clearance_lower_m": -0.07015286297400737,
+        "after_clearance_lower_m": -0.07015286297400737
+      }
+    }
+  },
+  "scope": "Frozen detected faces, no true geometry used for placement; 32 geometry diagnostics, not 32 PDE solves. Boundary samples include unseen geometry and are not acceptance rates."
+}

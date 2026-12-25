@@ -1,5 +1,5 @@
 {
-  "source_sha256": "8489dedcb296f73f714b716c16a22770cabe0ee5a82bd93b3e1cd85e4b2f6aee",
+  "source_sha256": "829238f4cfb365b00890c1124f38582bcddaf81cab8d832f7c47bbb6c8fd8cd1",
   "dependencies_sha256": {
     "nav_core/mapping/obstacles.py": "6f3e7522b4245983805b9ef0a93a94e1f0d54b04d48a96626bc91fecb742d0d4",
     "nav_core/mapping/occupancy.py": "125a0dbb2b82e9b5b2b236c5d4a2d329f7b0c7dea643e06512c12f11a836c34b",
@@ -38,6 +38,51 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
+      },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 0.6761414574194005,
+        "range_margin_m": 0.12385854258059958,
+        "full_physical_obstacle_in_range": true,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 1
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 40
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 2
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 39
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
@@ -78,6 +123,51 @@
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
       },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 0.8448991668413818,
+        "range_margin_m": -0.04489916684138173,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 3
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 474,
+            "actual_beam_hits": 21
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 2
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 472,
+            "actual_beam_hits": 23
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
         "samples": 7,
@@ -116,6 +206,51 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": 0.2707999812855967,
         "nearest_focus_pair_same_component": false
+      },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 0.899043557073804,
+        "range_margin_m": -0.09904355707380397,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 2
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 418,
+            "actual_beam_hits": 28
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 1
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 413,
+            "actual_beam_hits": 30
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
@@ -156,6 +291,51 @@
         "nearest_focus_pair_endpoint_gap_m": 0.07964931426979598,
         "nearest_focus_pair_same_component": false
       },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 1.0404332522552062,
+        "range_margin_m": -0.24043325225520618,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 1
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 166,
+            "actual_beam_hits": 12
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 2
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 235,
+            "actual_beam_hits": 15
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
         "samples": 90,
@@ -190,6 +370,33 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
+      },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 0.6827038914727519,
+        "range_margin_m": 0.11729610852724814,
+        "full_physical_obstacle_in_range": true,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 50
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 50
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
@@ -229,6 +436,51 @@
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
       },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 0.7755483833581596,
+        "range_margin_m": 0.02445161664184048,
+        "full_physical_obstacle_in_range": true,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 1
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 39
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 1
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 39
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
         "samples": 6,
@@ -267,6 +519,51 @@
         "nearest_focus_pair_endpoint_gap_m": 0.21854256805893413,
         "nearest_focus_pair_same_component": false
       },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 0.9087842534419234,
+        "range_margin_m": -0.10878425344192333,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 1
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 357,
+            "actual_beam_hits": 20
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 2
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 366,
+            "actual_beam_hits": 20
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
         "samples": 0,
@@ -303,6 +600,51 @@
         "nearest_focus_pair_endpoint_gap_m": 0.8271063125340504,
         "nearest_focus_pair_same_component": false
       },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 1.065808611231387,
+        "range_margin_m": -0.2658086112313869,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 0,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 0,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 51,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 14,
+            "actual_beam_hits": 1
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
         "samples": 147,
@@ -337,6 +679,33 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
+      },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 0.6620494465455388,
+        "range_margin_m": 0.13795055345446128,
+        "full_physical_obstacle_in_range": true,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 42
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 40
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
@@ -375,6 +744,33 @@
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
       },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 0.7169484712648875,
+        "range_margin_m": 0.08305152873511257,
+        "full_physical_obstacle_in_range": true,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 39
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 39
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
         "samples": 20,
@@ -412,6 +808,51 @@
         "nearest_focus_pair_endpoint_gap_m": 0.09896457113973918,
         "nearest_focus_pair_same_component": false
       },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 0.9749955209869872,
+        "range_margin_m": -0.17499552098698712,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 1
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 178,
+            "actual_beam_hits": 10
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 112,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 64,
+            "actual_beam_hits": 3
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
         "samples": 159,
@@ -443,6 +884,51 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": null,
         "nearest_focus_pair_same_component": null
+      },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 1.1117615091442388,
+        "range_margin_m": -0.3117615091442387,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 0,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 0,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 0,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 0,
+            "actual_beam_hits": 0
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
@@ -479,6 +965,24 @@
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
       },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 0.6136445912175381,
+        "range_margin_m": 0.18635540878246193,
+        "full_physical_obstacle_in_range": true,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 44
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
         "samples": 0,
@@ -514,6 +1018,33 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
+      },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 1.014000658509713,
+        "range_margin_m": -0.21400065850971295,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 20
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 24
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
@@ -554,6 +1085,51 @@
         "nearest_focus_pair_endpoint_gap_m": 0.08115795794906921,
         "nearest_focus_pair_same_component": false
       },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 1.3380293382106052,
+        "range_margin_m": -0.5380293382106052,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 4
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 164,
+            "actual_beam_hits": 6
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 5
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 166,
+            "actual_beam_hits": 5
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
         "samples": 0,
@@ -588,6 +1164,51 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": 0.2943459857905883,
         "nearest_focus_pair_same_component": false
+      },
+      "sensing_scope": {
+        "sensor_range_m": 0.8,
+        "max_physical_vertex_distance_m": 1.3636011502416403,
+        "range_margin_m": -0.5636011502416403,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 0,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 0,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 0,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 0,
+            "actual_beam_hits": 0
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
@@ -627,6 +1248,51 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
+      },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 2.145758093163839,
+        "range_margin_m": -0.14575809316383914,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 2
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 437,
+            "actual_beam_hits": 18
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 2
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 436,
+            "actual_beam_hits": 18
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
@@ -669,6 +1335,51 @@
         "nearest_focus_pair_endpoint_gap_m": 0.25415150043499635,
         "nearest_focus_pair_same_component": true
       },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 2.047150944234179,
+        "range_margin_m": -0.04715094423417909,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 1
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 32
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 2
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 30
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
         "samples": 0,
@@ -706,6 +1417,51 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
+      },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 2.1333835476695846,
+        "range_margin_m": -0.1333835476695846,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 3
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 463,
+            "actual_beam_hits": 28
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 2
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 462,
+            "actual_beam_hits": 30
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
@@ -746,6 +1502,51 @@
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
       },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 1.59405340604258,
+        "range_margin_m": 0.40594659395742005,
+        "full_physical_obstacle_in_range": true,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 2
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 37
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 1
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 40
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
         "samples": 6,
@@ -782,6 +1583,42 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
+      },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 1.6029710778229438,
+        "range_margin_m": 0.3970289221770562,
+        "full_physical_obstacle_in_range": true,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 43
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 44
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
@@ -821,6 +1658,51 @@
         "nearest_focus_pair_endpoint_gap_m": 0.5981057570146753,
         "nearest_focus_pair_same_component": false
       },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 2.214139150736437,
+        "range_margin_m": -0.21413915073643697,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 2
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 386,
+            "actual_beam_hits": 17
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 1
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 382,
+            "actual_beam_hits": 17
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
         "samples": 0,
@@ -858,6 +1740,33 @@
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
       },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 1.2583502285312445,
+        "range_margin_m": 0.7416497714687555,
+        "full_physical_obstacle_in_range": true,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 63
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 67
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
         "samples": 5,
@@ -893,6 +1802,51 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
+      },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 1.7721820682115024,
+        "range_margin_m": 0.22781793178849763,
+        "full_physical_obstacle_in_range": true,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 38
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 39
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
@@ -932,6 +1886,33 @@
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
       },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 1.5913598861173086,
+        "range_margin_m": 0.4086401138826914,
+        "full_physical_obstacle_in_range": true,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 38
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 38
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
         "samples": 8,
@@ -968,6 +1949,51 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": 0.22776863612862916,
         "nearest_focus_pair_same_component": false
+      },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 2.3001798851444466,
+        "range_margin_m": -0.3001798851444466,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 277,
+            "actual_beam_hits": 17
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 341,
+            "actual_beam_hits": 21
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
@@ -1006,6 +2032,42 @@
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
       },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 2.0086205838912563,
+        "range_margin_m": -0.008620583891256306,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 0
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 35
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 499,
+            "in_range_unoccluded_samples": 499,
+            "actual_beam_hits": 34
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "missing_physical_field",
       "observed_corner_gap_counts": null
     },
@@ -1038,6 +2100,33 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
+      },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 1.748779709751466,
+        "range_margin_m": 0.2512202902485341,
+        "full_physical_obstacle_in_range": true,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 41
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 40
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "complete",
       "observed_corner_gap_counts": {
@@ -1074,6 +2163,24 @@
         "nearest_focus_pair_endpoint_gap_m": 2.246289262554395,
         "nearest_focus_pair_same_component": false
       },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 1.6587283660742247,
+        "range_margin_m": 0.3412716339257753,
+        "full_physical_obstacle_in_range": true,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 34
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "missing_physical_field",
       "observed_corner_gap_counts": null
     },
@@ -1105,6 +2212,33 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": 0.0,
         "nearest_focus_pair_same_component": true
+      },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 2.0705842026601853,
+        "range_margin_m": -0.07058420266018528,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 24
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 19
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "missing_physical_field",
       "observed_corner_gap_counts": null
@@ -1142,6 +2276,51 @@
         "nearest_focus_pair_endpoint_gap_m": 0.3471182240027358,
         "nearest_focus_pair_same_component": false
       },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 2.7845373433752627,
+        "range_margin_m": -0.7845373433752627,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 500,
+            "actual_beam_hits": 5
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 285,
+            "actual_beam_hits": 9
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 5
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 279,
+            "actual_beam_hits": 11
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
+      },
       "gap_reference_status": "missing_physical_field",
       "observed_corner_gap_counts": null
     },
@@ -1175,6 +2354,51 @@
         ],
         "nearest_focus_pair_endpoint_gap_m": 0.04500917114829432,
         "nearest_focus_pair_same_component": false
+      },
+      "sensing_scope": {
+        "sensor_range_m": 2.0,
+        "max_physical_vertex_distance_m": 2.3850435095926583,
+        "range_margin_m": -0.3850435095926583,
+        "full_physical_obstacle_in_range": false,
+        "front_facing_edge_samples": [
+          {
+            "box_index": 0,
+            "local_axis": 0,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 1
+          },
+          {
+            "box_index": 0,
+            "local_axis": 1,
+            "side": 1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 228,
+            "actual_beam_hits": 13
+          },
+          {
+            "box_index": 1,
+            "local_axis": 0,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 501,
+            "in_range_unoccluded_samples": 501,
+            "actual_beam_hits": 1
+          },
+          {
+            "box_index": 1,
+            "local_axis": 1,
+            "side": -1,
+            "samples": 501,
+            "unoccluded_samples": 500,
+            "in_range_unoccluded_samples": 217,
+            "actual_beam_hits": 12
+          }
+        ],
+        "scope": "All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate."
       },
       "gap_reference_status": "missing_physical_field",
       "observed_corner_gap_counts": null
@@ -1272,5 +2496,71 @@
       "scope": "Saved gap query state, not the scenario initial robot state; geometry only."
     }
   },
-  "scope": "1 mm boundary sampling in the archived corner ROI. Not a complete-boundary containment proof; no visibility claim. Gap counts retain the old initial-heading/speed slice and observed-center mask."
+  "scope": "1 mm boundary sampling in the archived corner ROI. Not a complete-boundary containment proof; no visibility claim. Gap counts retain the old initial-heading/speed slice and observed-center mask.",
+  "joint_comparison": {
+    "burger_A09": {
+      "physical_corner_xy_m": [
+        0.07423207224003411,
+        0.12279634241890666
+      ],
+      "nearest_join_m": [
+        0.08866901958093869,
+        0.14784352510850252
+      ],
+      "join_endpoint_gap_m": 0.0,
+      "nearest_faces": [
+        {
+          "index": 0,
+          "length_m": 0.45969497855345015,
+          "along_m": 0.474352003663339,
+          "outward_normal_m": -0.0249190373838583,
+          "endpoint_overshoot_m": 0.014657025109888866,
+          "segment_distance_m": 0.028909977675709842
+        },
+        {
+          "index": 1,
+          "length_m": 0.46742580520696053,
+          "along_m": -0.012570620304119744,
+          "outward_normal_m": -0.02603394542476599,
+          "endpoint_overshoot_m": 0.012570620304119744,
+          "segment_distance_m": 0.02890997767570985
+        }
+      ],
+      "physical_boundary_residual_m": -1.3877787807814457e-17,
+      "rectangle_clearance_m": 0.012570620304119762,
+      "scope": "Physical C-space corner point; geometry discrepancy, not BRT error or a navigation collision."
+    },
+    "qbot_forward_A04": {
+      "physical_corner_xy_m": [
+        -0.249279785968207,
+        0.37854095312477515
+      ],
+      "nearest_join_m": [
+        -0.29212831296844033,
+        0.4352106421695338
+      ],
+      "join_endpoint_gap_m": 0.0,
+      "nearest_faces": [
+        {
+          "index": 1,
+          "length_m": 0.8822486771553786,
+          "along_m": 0.9402626001446134,
+          "outward_normal_m": -0.041010177540684846,
+          "endpoint_overshoot_m": 0.0580139229892348,
+          "segment_distance_m": 0.07104540746958501
+        },
+        {
+          "index": 2,
+          "length_m": 0.5892179824845533,
+          "along_m": -0.05134137872749294,
+          "outward_normal_m": -0.049107155821524646,
+          "endpoint_overshoot_m": 0.05134137872749294,
+          "segment_distance_m": 0.07104540746958501
+        }
+      ],
+      "physical_boundary_residual_m": 0.0,
+      "rectangle_clearance_m": 0.05134137872749295,
+      "scope": "Physical C-space corner point; geometry discrepancy, not BRT error or a navigation collision."
+    }
+  }
 }

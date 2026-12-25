@@ -1,0 +1,1349 @@
+{
+  "scope": "32 frozen scans; geometry diagnostics, not physical BRT acceptance. Physical boundary samples may be unobserved.",
+  "source_sha256": {
+    "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a_joint_terminal.py": "b518e85341034f960ca26a62e6c09e53f680cbc3723dcd017dc4f5d7945fcaa3",
+    "../fast-brt/fast_brt/joint_terminal.py": "be67edd0ccabc7bb7c5b9464b9be2166bdf446b58e35f2e3150f6b0b455692a0",
+    "../fast-brt/fast_brt/joint_placement.py": "36cce76b84b192c5bd0d044e19e75a96cb42ec5fd8f4cb5e26c5bf94ed3f7deb",
+    "benchmarks/a_joint_placement.py": "f87d9e9e09cb399a337193c16baecf9e0e693cccb20c3cfa7fba5df2d9826e44"
+  },
+  "component_audit_sha256": "d3d2028407f140c41a8954e7ab1deb49a65d23c7a23534dc63c26e6d35309312",
+  "cases": {
+    "burger_A01": {
+      "id": "burger_A01",
+      "robot": "burger",
+      "patch_count": 1,
+      "range_pass": true,
+      "base_terminal_sha256": "a633d488f82e7222f9d96b14dc1a5f207f47247132f024860eaf35984e0e3ce1",
+      "rectangle_terminal_sha256": "7e7ee92a10cc336261f2d2a931be02fce05047de73a3e3cff0e7c33b516900d9",
+      "triangle_terminal_sha256": "5b9e5c38bc98bf8b0a8e34db5330b78491bbd0bff34398e515b1ec272c5df5c6",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 26,
+      "added_target_nodes_triangle": 11,
+      "added_physical_free_nodes_rectangle": 5,
+      "added_physical_free_nodes_triangle": 4,
+      "boundary_samples": 352,
+      "uncovered_boundary_base": 48,
+      "uncovered_boundary_rectangle": 0,
+      "uncovered_boundary_triangle": 0,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": false,
+      "patches": [
+        {
+          "pair": [
+            3,
+            4
+          ],
+          "index": 7,
+          "point": [
+            -1.292583299142314,
+            -1.9711716295723918
+          ],
+          "normal": [
+            -0.5766561083436934,
+            -0.8169869844189114
+          ],
+          "triangle": [
+            [
+              -1.292583299142314,
+              -1.9711716295723918
+            ],
+            [
+              -0.7654279282931568,
+              -1.956924187117009
+            ],
+            [
+              -1.4377431716223916,
+              -1.5249576087100434
+            ]
+          ],
+          "length": 1.4115283742248876,
+          "depth": 0.3156273396936566,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "snapshot_sha256": "e234f6e84ca170986b1ed11576cf98b8f7a09b02f31b0b0f11a7fd59c9b78a68"
+    },
+    "burger_A02": {
+      "id": "burger_A02",
+      "robot": "burger",
+      "patch_count": 1,
+      "range_pass": false,
+      "base_terminal_sha256": "e9aac40afbd697f84752ed67689d440ae144c760d1b91c4612e07a7e72b51ad5",
+      "rectangle_terminal_sha256": "e8dfe6c94e856d0a038e38956a51215cff25eb43858df4446c73ebd1a2d83f88",
+      "triangle_terminal_sha256": "e5e685ad59541893f7c3d67839e837d749b515d440c5996226de29493eadbc55",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 35,
+      "added_target_nodes_triangle": 12,
+      "added_physical_free_nodes_rectangle": 6,
+      "added_physical_free_nodes_triangle": 6,
+      "boundary_samples": 342,
+      "uncovered_boundary_base": 57,
+      "uncovered_boundary_rectangle": 0,
+      "uncovered_boundary_triangle": 17,
+      "boundary_coverage_lost_vs_rectangle": 17,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": false,
+      "patches": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "index": 6,
+          "point": [
+            -2.3221248853753482,
+            -0.9477455372753476
+          ],
+          "normal": [
+            -0.9260887103260441,
+            -0.37730584491449964
+          ],
+          "triangle": [
+            [
+              -2.3221248853753482,
+              -0.9477455372753476
+            ],
+            [
+              -1.8144809631736611,
+              -1.286174818743139
+            ],
+            [
+              -2.238820338318168,
+              -0.5550241011486413
+            ]
+          ],
+          "length": 1.5314022770072073,
+          "depth": 0.342431959228603,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "snapshot_sha256": "1bdf3c3efb7b5cb309274b4baa7f926f428ecc780be691003a353997b6c5a0cd"
+    },
+    "burger_A03": {
+      "id": "burger_A03",
+      "robot": "burger",
+      "patch_count": 0,
+      "range_pass": false,
+      "base_terminal_sha256": "f6f00e87f59342f9f552ad080739d6028a070a64b2811f8e3d58a692cd25c507",
+      "rectangle_terminal_sha256": "f6f00e87f59342f9f552ad080739d6028a070a64b2811f8e3d58a692cd25c507",
+      "triangle_terminal_sha256": "f6f00e87f59342f9f552ad080739d6028a070a64b2811f8e3d58a692cd25c507",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 332,
+      "uncovered_boundary_base": 0,
+      "uncovered_boundary_rectangle": 0,
+      "uncovered_boundary_triangle": 0,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": true,
+      "focus_covered_by_triangle": true,
+      "patches": [],
+      "snapshot_sha256": "09cc82fd2fd961849b38e20e76d806d5c35aa15c38dbee680c9ef14aca81a655"
+    },
+    "burger_A04": {
+      "id": "burger_A04",
+      "robot": "burger",
+      "patch_count": 0,
+      "range_pass": false,
+      "base_terminal_sha256": "0667ef4798b4d945eff9ad397d31d877ff5f1250a8ec17911b97d2e79ba3f9fc",
+      "rectangle_terminal_sha256": "0667ef4798b4d945eff9ad397d31d877ff5f1250a8ec17911b97d2e79ba3f9fc",
+      "triangle_terminal_sha256": "0667ef4798b4d945eff9ad397d31d877ff5f1250a8ec17911b97d2e79ba3f9fc",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 364,
+      "uncovered_boundary_base": 71,
+      "uncovered_boundary_rectangle": 71,
+      "uncovered_boundary_triangle": 71,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": true,
+      "focus_covered_by_triangle": true,
+      "patches": [],
+      "snapshot_sha256": "99d7237913f609a34922c878f271eecdf4b83b6433c693ee1ec97561be52f031"
+    },
+    "burger_A05": {
+      "id": "burger_A05",
+      "robot": "burger",
+      "patch_count": 1,
+      "range_pass": true,
+      "base_terminal_sha256": "ade45c2023294ed66d10060ed7e78834ae3eee9b39fe781178783b383535d76f",
+      "rectangle_terminal_sha256": "a2a440734f7c5c8550dc1144d401f2746f61094d30cbda732c1496dd5d074af2",
+      "triangle_terminal_sha256": "0cf2c0d7a5e0d4a9eb4739837b4008650e034d3593d0a17f68ba467781b15949",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 111,
+      "added_target_nodes_triangle": 44,
+      "added_physical_free_nodes_rectangle": 8,
+      "added_physical_free_nodes_triangle": 8,
+      "boundary_samples": 392,
+      "uncovered_boundary_base": 56,
+      "uncovered_boundary_rectangle": 0,
+      "uncovered_boundary_triangle": 0,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": true,
+      "patches": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "index": 2,
+          "point": [
+            -1.5268733132255556,
+            1.5090975189958136
+          ],
+          "normal": [
+            -0.6845820780923144,
+            0.7289357847950725
+          ],
+          "triangle": [
+            [
+              -1.5268733132255556,
+              1.5090975189958136
+            ],
+            [
+              -1.5086234971485566,
+              0.6148565312228556
+            ],
+            [
+              -0.6355356899757068,
+              1.4348193837249925
+            ]
+          ],
+          "length": 2.971008752496964,
+          "depth": 0.6643377532329965,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "snapshot_sha256": "72e452b40e29889d9d28078753f5d20c7a9daac7ec487e6f08d7d1c9e97b75a6"
+    },
+    "burger_A06": {
+      "id": "burger_A06",
+      "robot": "burger",
+      "patch_count": 1,
+      "range_pass": true,
+      "base_terminal_sha256": "c75b59ccc5f3f3fbc9b83beb9d84e1e03da8231f2a62254f9176f0a0502e9f36",
+      "rectangle_terminal_sha256": "125fa24888b25a7492d995f9ad602c62726c0feb3e659dede53e5b59676b7485",
+      "triangle_terminal_sha256": "56bebece7e45ce5982c05632316249c3c79890e0d7089ed1d4e218b30dde6b9c",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 87,
+      "added_target_nodes_triangle": 38,
+      "added_physical_free_nodes_rectangle": 4,
+      "added_physical_free_nodes_triangle": 4,
+      "boundary_samples": 370,
+      "uncovered_boundary_base": 41,
+      "uncovered_boundary_rectangle": 0,
+      "uncovered_boundary_triangle": 0,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": true,
+      "patches": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "index": 5,
+          "point": [
+            0.490410834057826,
+            2.1190056788482314
+          ],
+          "normal": [
+            0.20641134436024602,
+            0.9784653069574802
+          ],
+          "triangle": [
+            [
+              0.490410834057826,
+              2.1190056788482314
+            ],
+            [
+              -0.2521860714407857,
+              1.7191458066566716
+            ],
+            [
+              1.0395360124447413,
+              1.4129875923507689
+            ]
+          ],
+          "length": 2.5825178091189405,
+          "depth": 0.5774685374293694,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "snapshot_sha256": "294c775fde2e70581e31439ca535d4b6c5b148510efdcf0e72bab22f1be7a1d4"
+    },
+    "burger_A07": {
+      "id": "burger_A07",
+      "robot": "burger",
+      "patch_count": 0,
+      "range_pass": false,
+      "base_terminal_sha256": "9c4f91cf424f010ca140ddd4cbd25b3f3b94f75ba1f20212b52532ea32dc91c5",
+      "rectangle_terminal_sha256": "9c4f91cf424f010ca140ddd4cbd25b3f3b94f75ba1f20212b52532ea32dc91c5",
+      "triangle_terminal_sha256": "9c4f91cf424f010ca140ddd4cbd25b3f3b94f75ba1f20212b52532ea32dc91c5",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 394,
+      "uncovered_boundary_base": 0,
+      "uncovered_boundary_rectangle": 0,
+      "uncovered_boundary_triangle": 0,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": true,
+      "focus_covered_by_triangle": true,
+      "patches": [],
+      "snapshot_sha256": "cd0568bbfb965c48fc509745b2d16be2fdd66951ef88d4b3b25843aa56a09e4f"
+    },
+    "burger_A08": {
+      "id": "burger_A08",
+      "robot": "burger",
+      "patch_count": 1,
+      "range_pass": false,
+      "base_terminal_sha256": "05235d0f045ea21c1a8d3a8bae22e37074386742c3a2c8b06d7a38f478a5a084",
+      "rectangle_terminal_sha256": "05235d0f045ea21c1a8d3a8bae22e37074386742c3a2c8b06d7a38f478a5a084",
+      "triangle_terminal_sha256": "05235d0f045ea21c1a8d3a8bae22e37074386742c3a2c8b06d7a38f478a5a084",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 376,
+      "uncovered_boundary_base": 341,
+      "uncovered_boundary_rectangle": 341,
+      "uncovered_boundary_triangle": 341,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": false,
+      "patches": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "index": 3,
+          "point": [
+            6.59085236013907,
+            -12.155522822518291
+          ],
+          "normal": [
+            -0.3761682344281408,
+            0.9265513797988837
+          ],
+          "triangle": [
+            [
+              6.59085236013907,
+              -12.155522822518291
+            ],
+            [
+              6.578256043393397,
+              -13.049861311461065
+            ],
+            [
+              6.771783272795325,
+              -12.336453735174546
+            ]
+          ],
+          "length": 3.684647492818664,
+          "depth": 0.8239122267066583,
+          "vertex_containment_violation": 7.216449660063518e-16
+        }
+      ],
+      "snapshot_sha256": "fb37824d87fb4cff52904c8157412a18862376669e4d573c4b0bb4c5a9edd4ef"
+    },
+    "burger_A09": {
+      "id": "burger_A09",
+      "robot": "burger",
+      "patch_count": 1,
+      "range_pass": true,
+      "base_terminal_sha256": "3a0d1e91c149e76f8200510e90db92ab779360f9dcb1fa267a891ebdf1ff9101",
+      "rectangle_terminal_sha256": "6f4fcf1aa6c5043f175588d2d95f4454652eded6d747e06f6a4a38ba98833259",
+      "triangle_terminal_sha256": "98480eeb04e04e7c83d820a05c1d5f74f8d8f29496a20e2c48132d01c417f2b8",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 131,
+      "added_target_nodes_triangle": 34,
+      "added_physical_free_nodes_rectangle": 4,
+      "added_physical_free_nodes_triangle": 4,
+      "boundary_samples": 324,
+      "uncovered_boundary_base": 26,
+      "uncovered_boundary_rectangle": 0,
+      "uncovered_boundary_triangle": 0,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": true,
+      "patches": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "index": 2,
+          "point": [
+            0.8866901958093868,
+            1.4784352510850252
+          ],
+          "normal": [
+            0.5344045537269372,
+            0.8452288287534406
+          ],
+          "triangle": [
+            [
+              0.8866901958093868,
+              1.4784352510850252
+            ],
+            [
+              0.10881946559248445,
+              1.0369410528538106
+            ],
+            [
+              0.8214188006229362,
+              0.5863928502035345
+            ]
+          ],
+          "length": 3.527894913969827,
+          "depth": 0.7888612845112193,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "snapshot_sha256": "9b36e251b712e8a8cc4a3709fd9c14aa261bb82094c77ecd55f5d169ca865784"
+    },
+    "burger_A10": {
+      "id": "burger_A10",
+      "robot": "burger",
+      "patch_count": 1,
+      "range_pass": true,
+      "base_terminal_sha256": "ba61ebe379acc7e7ec36703e64cd12c05af13d07d79cdbd4a27c5b8e05ba41ec",
+      "rectangle_terminal_sha256": "cc54d18c68ff08f5cfbc7cc542013f3bb24b685362b3db4b9109339346a82de7",
+      "triangle_terminal_sha256": "8b1d82f6678fb6ed88f021828df9bc48659dfa07fb70881ffa5a77851b30ebeb",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 136,
+      "added_target_nodes_triangle": 32,
+      "added_physical_free_nodes_rectangle": 3,
+      "added_physical_free_nodes_triangle": 3,
+      "boundary_samples": 358,
+      "uncovered_boundary_base": 35,
+      "uncovered_boundary_rectangle": 0,
+      "uncovered_boundary_triangle": 0,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": true,
+      "patches": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "index": 4,
+          "point": [
+            0.8772860771831315,
+            -1.6561727787198282
+          ],
+          "normal": [
+            0.5116350950774425,
+            -0.8592028453660384
+          ],
+          "triangle": [
+            [
+              0.8772860771831315,
+              -1.6561727787198282
+            ],
+            [
+              0.9855604020508345,
+              -0.7683233148046648
+            ],
+            [
+              0.18520046201107543,
+              -1.383532990924776
+            ]
+          ],
+          "length": 3.163793982441948,
+          "depth": 0.707445841154487,
+          "vertex_containment_violation": 1.1102230246251565e-16
+        }
+      ],
+      "snapshot_sha256": "fe4a6b78836baa4358959f96a667a0dad1d6786da6d021cb4b41c893759f7b68"
+    },
+    "burger_A11": {
+      "id": "burger_A11",
+      "robot": "burger",
+      "patch_count": 0,
+      "range_pass": false,
+      "base_terminal_sha256": "be26a38b7e1bebeb70eba8cb945a0cfcd4f1b5d91cec853d9865605cb151f77a",
+      "rectangle_terminal_sha256": "be26a38b7e1bebeb70eba8cb945a0cfcd4f1b5d91cec853d9865605cb151f77a",
+      "triangle_terminal_sha256": "be26a38b7e1bebeb70eba8cb945a0cfcd4f1b5d91cec853d9865605cb151f77a",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 350,
+      "uncovered_boundary_base": 134,
+      "uncovered_boundary_rectangle": 134,
+      "uncovered_boundary_triangle": 134,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": false,
+      "patches": [],
+      "snapshot_sha256": "57883b1f977c6ebeeff7d93c67c1372fdb05fd50fb15738f8de467cef2ed1642"
+    },
+    "burger_A12": {
+      "id": "burger_A12",
+      "robot": "burger",
+      "patch_count": 0,
+      "range_pass": false,
+      "base_terminal_sha256": "d043d77219e47db8751c83f6c8593c64258eedf5e229d75842b6013f5799db03",
+      "rectangle_terminal_sha256": "d043d77219e47db8751c83f6c8593c64258eedf5e229d75842b6013f5799db03",
+      "triangle_terminal_sha256": "d043d77219e47db8751c83f6c8593c64258eedf5e229d75842b6013f5799db03",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 340,
+      "uncovered_boundary_base": 340,
+      "uncovered_boundary_rectangle": 340,
+      "uncovered_boundary_triangle": 340,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": false,
+      "patches": [],
+      "snapshot_sha256": "eda1583cbabf8b4500eae8ce01e2ec2334f281b5fc568765e8e030f8547d8844"
+    },
+    "burger_A13": {
+      "id": "burger_A13",
+      "robot": "burger",
+      "patch_count": 0,
+      "range_pass": true,
+      "base_terminal_sha256": "e21a2e5de64b1fe7ea7c363d3893ce423488e64033644441ea0573e91c62ce16",
+      "rectangle_terminal_sha256": "e21a2e5de64b1fe7ea7c363d3893ce423488e64033644441ea0573e91c62ce16",
+      "triangle_terminal_sha256": "e21a2e5de64b1fe7ea7c363d3893ce423488e64033644441ea0573e91c62ce16",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 280,
+      "uncovered_boundary_base": 0,
+      "uncovered_boundary_rectangle": 0,
+      "uncovered_boundary_triangle": 0,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": true,
+      "focus_covered_by_triangle": true,
+      "patches": [],
+      "snapshot_sha256": "c14cdfe12911045c71a8cd57174aee3de6117e79123740e865843b04d14dcfee"
+    },
+    "burger_A14": {
+      "id": "burger_A14",
+      "robot": "burger",
+      "patch_count": 0,
+      "range_pass": false,
+      "base_terminal_sha256": "dd39862f1d9cf820bef21e64a1e11b55a63ab2526c63af8c57ba8c5f93ca5147",
+      "rectangle_terminal_sha256": "dd39862f1d9cf820bef21e64a1e11b55a63ab2526c63af8c57ba8c5f93ca5147",
+      "triangle_terminal_sha256": "dd39862f1d9cf820bef21e64a1e11b55a63ab2526c63af8c57ba8c5f93ca5147",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 346,
+      "uncovered_boundary_base": 0,
+      "uncovered_boundary_rectangle": 0,
+      "uncovered_boundary_triangle": 0,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": true,
+      "focus_covered_by_triangle": true,
+      "patches": [],
+      "snapshot_sha256": "3f4dd62be20d20f7a1d0c32377ad77080ed5210b3e328638f5790edbfa4bac53"
+    },
+    "burger_A15": {
+      "id": "burger_A15",
+      "robot": "burger",
+      "patch_count": 0,
+      "range_pass": false,
+      "base_terminal_sha256": "1e57e9cc93a80701bd30f53e72587e322d674121121aa86858c476e3438d4a28",
+      "rectangle_terminal_sha256": "1e57e9cc93a80701bd30f53e72587e322d674121121aa86858c476e3438d4a28",
+      "triangle_terminal_sha256": "1e57e9cc93a80701bd30f53e72587e322d674121121aa86858c476e3438d4a28",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 560,
+      "uncovered_boundary_base": 356,
+      "uncovered_boundary_rectangle": 356,
+      "uncovered_boundary_triangle": 356,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": false,
+      "patches": [],
+      "snapshot_sha256": "3d99e8a9af1f65d70b22c1dfd28da3af2204f68d45472e7b1efe56640f94e8ae",
+      "straight_passage": {
+        "samples": 1587,
+        "physical_clearance_lower_m": 0.034875366700019006,
+        "before_clearance_lower_m": -0.014499810358976769,
+        "after_clearance_lower_m": -0.014499810358976769,
+        "triangle_clearance_lower_m": -0.014499810358976769
+      }
+    },
+    "burger_A16": {
+      "id": "burger_A16",
+      "robot": "burger",
+      "patch_count": 0,
+      "range_pass": false,
+      "base_terminal_sha256": "f2a512d28c860fc8d5af92025160ffb5dbba6615fe9e98af23eab7a7b3dd0011",
+      "rectangle_terminal_sha256": "f2a512d28c860fc8d5af92025160ffb5dbba6615fe9e98af23eab7a7b3dd0011",
+      "triangle_terminal_sha256": "f2a512d28c860fc8d5af92025160ffb5dbba6615fe9e98af23eab7a7b3dd0011",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 640,
+      "uncovered_boundary_base": 640,
+      "uncovered_boundary_rectangle": 640,
+      "uncovered_boundary_triangle": 640,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": false,
+      "patches": [],
+      "snapshot_sha256": "987e0b559d6886852c26eefc90e21e7c5d13b204d6efd78055c5132fe9ceb65f",
+      "straight_passage": {
+        "samples": 1931,
+        "physical_clearance_lower_m": 0.04363892472043479,
+        "before_clearance_lower_m": 0.4012749060289123,
+        "after_clearance_lower_m": 0.4012749060289123,
+        "triangle_clearance_lower_m": 0.4012749060289123
+      }
+    },
+    "qbot_forward_A01": {
+      "id": "qbot_forward_A01",
+      "robot": "qbot_forward",
+      "patch_count": 1,
+      "range_pass": false,
+      "base_terminal_sha256": "3255cd780e2f8c96a0badd202457cf65491ee32bb2a95f140d36c18f7cf15520",
+      "rectangle_terminal_sha256": "4e22c59536d356170e989489f96ce8efd441c916c2832fbc154218a348f6bd59",
+      "triangle_terminal_sha256": "72ff20a32b6d026cbbceababb3742d34f9db1f1c210ed58caaac037812787918",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 5,
+      "added_target_nodes_triangle": 2,
+      "added_physical_free_nodes_rectangle": 1,
+      "added_physical_free_nodes_triangle": 1,
+      "boundary_samples": 3325,
+      "uncovered_boundary_base": 1566,
+      "uncovered_boundary_rectangle": 1431,
+      "uncovered_boundary_triangle": 1489,
+      "boundary_coverage_lost_vs_rectangle": 58,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": false,
+      "patches": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "index": 6,
+          "point": [
+            0.3507899908889338,
+            0.011383200091226245
+          ],
+          "normal": [
+            0.9937637686571843,
+            0.11150592856108685
+          ],
+          "triangle": [
+            [
+              0.3507899908889338,
+              0.011383200091226245
+            ],
+            [
+              0.28206068502667436,
+              0.0801125059534857
+            ],
+            [
+              0.3241493274046269,
+              -0.0309284419132613
+            ]
+          ],
+          "length": 0.2711767690047784,
+          "depth": 0.06063696894134107,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "snapshot_sha256": "2abc36c5a4cc2d4451aaa95ad1ac6edcf8e57e44bb02c3c0adeefef187d96190"
+    },
+    "qbot_forward_A02": {
+      "id": "qbot_forward_A02",
+      "robot": "qbot_forward",
+      "patch_count": 0,
+      "range_pass": false,
+      "base_terminal_sha256": "428ee909886a926446520c68c171d7173b1b6ad9660ca8e00aff14aa078b5f1e",
+      "rectangle_terminal_sha256": "428ee909886a926446520c68c171d7173b1b6ad9660ca8e00aff14aa078b5f1e",
+      "triangle_terminal_sha256": "428ee909886a926446520c68c171d7173b1b6ad9660ca8e00aff14aa078b5f1e",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 3560,
+      "uncovered_boundary_base": 1418,
+      "uncovered_boundary_rectangle": 1418,
+      "uncovered_boundary_triangle": 1418,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": true,
+      "focus_covered_by_triangle": true,
+      "patches": [],
+      "snapshot_sha256": "d83336527d4110ea0b123901e173556e58c0f46eb08fb1d0800537f792dc3820"
+    },
+    "qbot_forward_A03": {
+      "id": "qbot_forward_A03",
+      "robot": "qbot_forward",
+      "patch_count": 1,
+      "range_pass": false,
+      "base_terminal_sha256": "d9e3e08e241e0aab69cc8f39b41bc2d8f81a1a5988ee37f3273261500ae5c407",
+      "rectangle_terminal_sha256": "c9c07113e06d36719a7fc85a582ec86017ee27e6d0569c2b05b841edbe01a974",
+      "triangle_terminal_sha256": "35d13005b6fa4f0e84cff81c1ea01e2ba7ab0b0d81161a2d11840963249078db",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 8,
+      "added_target_nodes_triangle": 5,
+      "added_physical_free_nodes_rectangle": 2,
+      "added_physical_free_nodes_triangle": 2,
+      "boundary_samples": 3184,
+      "uncovered_boundary_base": 1589,
+      "uncovered_boundary_rectangle": 1434,
+      "uncovered_boundary_triangle": 1434,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": true,
+      "patches": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "index": 5,
+          "point": [
+            -0.018656822004456813,
+            0.39287239624630416
+          ],
+          "normal": [
+            -0.10278354946830268,
+            0.9947037458252065
+          ],
+          "triangle": [
+            [
+              -0.018656822004456813,
+              0.39287239624630416
+            ],
+            [
+              -0.10619946554059957,
+              0.3224112441318478
+            ],
+            [
+              0.11499921478288563,
+              0.324680540742558
+            ]
+          ],
+          "length": 0.36478468809532194,
+          "depth": 0.08156833597321664,
+          "vertex_containment_violation": 2.0816681711721685e-17
+        }
+      ],
+      "snapshot_sha256": "f80829c98100aa4d08c74af19bfa1126ca887fc1d54cb5c43a734646d452a0ea"
+    },
+    "qbot_forward_A04": {
+      "id": "qbot_forward_A04",
+      "robot": "qbot_forward",
+      "patch_count": 1,
+      "range_pass": true,
+      "base_terminal_sha256": "cd40edbb0b54ab2cfb6d9a3d8bc53ab3adb150f1ae8a4d3cad0214692eda9880",
+      "rectangle_terminal_sha256": "408b5ed5e3314a467bf88e347072f263af872391eee97aa59e20a7e92c17b206",
+      "triangle_terminal_sha256": "178e0bb8158ba46071f3343253ed5ac7983664ea3e20c3fa2f0d6be079e124ac",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 6,
+      "added_target_nodes_triangle": 2,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 3386,
+      "uncovered_boundary_base": 1516,
+      "uncovered_boundary_rectangle": 1407,
+      "uncovered_boundary_triangle": 1407,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": true,
+      "patches": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "index": 6,
+          "point": [
+            -0.1825801956052752,
+            0.27200665135595864
+          ],
+          "normal": [
+            -0.5425688085967895,
+            0.8400113617909347
+          ],
+          "triangle": [
+            [
+              -0.1825801956052752,
+              0.27200665135595864
+            ],
+            [
+              -0.21996460042784785,
+              0.154512807627873
+            ],
+            [
+              -0.1007855877689152,
+              0.262495650444754
+            ]
+          ],
+          "length": 0.35067159172448603,
+          "depth": 0.07841255168739716,
+          "vertex_containment_violation": 1.3877787807814457e-17
+        }
+      ],
+      "snapshot_sha256": "06b394f8a92b0c06fac278475d2dc595ebb598801276706b6acb7859822695a8"
+    },
+    "qbot_forward_A05": {
+      "id": "qbot_forward_A05",
+      "robot": "qbot_forward",
+      "patch_count": 1,
+      "range_pass": true,
+      "base_terminal_sha256": "3da5478a9a7124380d37e14e584f6cdc6373c43ccb009610a41e502f26852a2f",
+      "rectangle_terminal_sha256": "f2c413341869a8eee6351f893becd2a5dfd7fc033945b57296c74075ddd02eba",
+      "triangle_terminal_sha256": "a7c2737e736574376fa23f3b1ceb680534e4a9752637fb648d6c43d0ce057359",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 12,
+      "added_target_nodes_triangle": 4,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 3326,
+      "uncovered_boundary_base": 1522,
+      "uncovered_boundary_rectangle": 1428,
+      "uncovered_boundary_triangle": 1428,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": true,
+      "patches": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "index": 4,
+          "point": [
+            -0.28699052201265035,
+            -0.00016152631763147185
+          ],
+          "normal": [
+            -0.9991257387149635,
+            -0.041806198550916294
+          ],
+          "triangle": [
+            [
+              -0.28699052201265035,
+              -0.00016152631763147185
+            ],
+            [
+              -0.17251374611449238,
+              -0.09174294703615782
+            ],
+            [
+              -0.16368264123214643,
+              0.1166564660007407
+            ]
+          ],
+          "length": 0.5728081388589813,
+          "depth": 0.12808379365537892,
+          "vertex_containment_violation": 1.3877787807814457e-17
+        }
+      ],
+      "snapshot_sha256": "4943cb5ffbe32512956d13d950e61f04a3ffbae9ba4e1ffedc806fc6dbb8675c"
+    },
+    "qbot_forward_A06": {
+      "id": "qbot_forward_A06",
+      "robot": "qbot_forward",
+      "patch_count": 0,
+      "range_pass": false,
+      "base_terminal_sha256": "0c3de8e3638931fd0af89c78f1f667d30e8a5ce21edb027c910d555d04f418c4",
+      "rectangle_terminal_sha256": "0c3de8e3638931fd0af89c78f1f667d30e8a5ce21edb027c910d555d04f418c4",
+      "triangle_terminal_sha256": "0c3de8e3638931fd0af89c78f1f667d30e8a5ce21edb027c910d555d04f418c4",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 3274,
+      "uncovered_boundary_base": 1407,
+      "uncovered_boundary_rectangle": 1407,
+      "uncovered_boundary_triangle": 1407,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": true,
+      "focus_covered_by_triangle": true,
+      "patches": [],
+      "snapshot_sha256": "36af552f51a1c66742e3dc0d9732452746c8686a3690c38d1eb23fde9544e032"
+    },
+    "qbot_forward_A07": {
+      "id": "qbot_forward_A07",
+      "robot": "qbot_forward",
+      "patch_count": 1,
+      "range_pass": true,
+      "base_terminal_sha256": "0b9440f17a37b92d520d0a74f37c17c557a69da97a133a89f44a950fce469007",
+      "rectangle_terminal_sha256": "f4f840ff9b5e25ee28aa4c0b8efb571d3e467531dd736e70bd46eb1acb43dd02",
+      "triangle_terminal_sha256": "11479034e70abe90b3143e3f4521d7c12a71e11825f46adc4deb5cab75f09996",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 13,
+      "added_target_nodes_triangle": 3,
+      "added_physical_free_nodes_rectangle": 1,
+      "added_physical_free_nodes_triangle": 1,
+      "boundary_samples": 3422,
+      "uncovered_boundary_base": 1506,
+      "uncovered_boundary_rectangle": 1408,
+      "uncovered_boundary_triangle": 1408,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": true,
+      "patches": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "index": 4,
+          "point": [
+            0.026656710210477275,
+            -0.3035635010081848
+          ],
+          "normal": [
+            0.025615781497071263,
+            -0.9996718620318841
+          ],
+          "triangle": [
+            [
+              0.026656710210477275,
+              -0.3035635010081848
+            ],
+            [
+              0.10901366507453163,
+              -0.22120654614413046
+            ],
+            [
+              -0.08607053261918024,
+              -0.20183403796678653
+            ]
+          ],
+          "length": 0.46771242741972124,
+          "depth": 0.10458367816319014,
+          "vertex_containment_violation": 1.3877787807814457e-17
+        }
+      ],
+      "snapshot_sha256": "1317536a5b59914131d4eeb2b2fe3c6d50740ceae283845dfea8dc8cea1c32e1"
+    },
+    "qbot_forward_A08": {
+      "id": "qbot_forward_A08",
+      "robot": "qbot_forward",
+      "patch_count": 1,
+      "range_pass": true,
+      "base_terminal_sha256": "fd9aec0430fbf4a8b13d201fe7219242c6a2a07c7ddb2aa0708d31e9c13d14aa",
+      "rectangle_terminal_sha256": "e9ba6b47f38e5dc78487dbc286435d64692f9d79ab6a6b44a448a48cc8815249",
+      "triangle_terminal_sha256": "ac6c8fde7081264e57b8fec99c20f1d2e93b043f2bcdb4447c662f2eb8a12234",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 12,
+      "added_target_nodes_triangle": 4,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 3326,
+      "uncovered_boundary_base": 1556,
+      "uncovered_boundary_rectangle": 1430,
+      "uncovered_boundary_triangle": 1430,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": true,
+      "patches": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "index": 3,
+          "point": [
+            0.2745720680768837,
+            0.13165035681740342
+          ],
+          "normal": [
+            0.9132992950506039,
+            0.40728908364952493
+          ],
+          "triangle": [
+            [
+              0.2745720680768837,
+              0.13165035681740342
+            ],
+            [
+              0.1361856628033863,
+              0.16836511740016802
+            ],
+            [
+              0.20897795149317003,
+              0.0033140417623114538
+            ]
+          ],
+          "length": 0.5016709765619446,
+          "depth": 0.11217704059311799,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "snapshot_sha256": "9129ad4e520554e0682f86f6c8ee381af1d9b7370e2c00fee1317fee56ac9a15"
+    },
+    "qbot_forward_A09": {
+      "id": "qbot_forward_A09",
+      "robot": "qbot_forward",
+      "patch_count": 1,
+      "range_pass": true,
+      "base_terminal_sha256": "dd45c03d0c5a04dcc0019d56dea0cb4328b5edd6dd07dfad58444f0f15f85cae",
+      "rectangle_terminal_sha256": "cde1f0df6d1b9fe2723061433a82e803acbec7675b46e5179a836c2d3b402c38",
+      "triangle_terminal_sha256": "c5f6333442963a3a2f4993bca213b11b82de2134334f38197ce89de59ee2a5ac",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 12,
+      "added_target_nodes_triangle": 3,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 3318,
+      "uncovered_boundary_base": 1687,
+      "uncovered_boundary_rectangle": 1637,
+      "uncovered_boundary_triangle": 1637,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": true,
+      "patches": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "index": 5,
+          "point": [
+            -0.009819240792614328,
+            0.23728426163883196
+          ],
+          "normal": [
+            -0.03343662890725405,
+            0.9994408395934792
+          ],
+          "triangle": [
+            [
+              -0.009819240792614328,
+              0.23728426163883196
+            ],
+            [
+              -0.05702600089180477,
+              0.16175344548012724
+            ],
+            [
+              0.06748915254391172,
+              0.13024187086518058
+            ]
+          ],
+          "length": 0.49000061746259843,
+          "depth": 0.10956746896632087,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "snapshot_sha256": "1c45eac6c66e681194df55d54231239963ac9766236b3fc4e02b4edbb1f543cd"
+    },
+    "qbot_forward_A10": {
+      "id": "qbot_forward_A10",
+      "robot": "qbot_forward",
+      "patch_count": 0,
+      "range_pass": false,
+      "base_terminal_sha256": "21868220b01c3a528df8bdc956945d1dcaef381d9d767638b1edfa17b22b43d5",
+      "rectangle_terminal_sha256": "21868220b01c3a528df8bdc956945d1dcaef381d9d767638b1edfa17b22b43d5",
+      "triangle_terminal_sha256": "21868220b01c3a528df8bdc956945d1dcaef381d9d767638b1edfa17b22b43d5",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 3310,
+      "uncovered_boundary_base": 1494,
+      "uncovered_boundary_rectangle": 1494,
+      "uncovered_boundary_triangle": 1494,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": true,
+      "focus_covered_by_triangle": true,
+      "patches": [],
+      "snapshot_sha256": "4627013db1bd208db1a9c50c1f14ffb75fb5048ab3cccdae1832045a9b5a6380"
+    },
+    "qbot_forward_A11": {
+      "id": "qbot_forward_A11",
+      "robot": "qbot_forward",
+      "patch_count": 1,
+      "range_pass": false,
+      "base_terminal_sha256": "ec7d4b125334272292e6698f22f373bfd5d15c85322bc7c55937dbf4862b2841",
+      "rectangle_terminal_sha256": "e09f4d270982afc39c25723e9e2811af074479292336066ac8bec5d249136244",
+      "triangle_terminal_sha256": "6f470fad04067b2f3511c805353b67bec73eec6a10dad1606f00f9045f49e58d",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 19,
+      "added_target_nodes_triangle": 5,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 3442,
+      "uncovered_boundary_base": 1766,
+      "uncovered_boundary_rectangle": 1684,
+      "uncovered_boundary_triangle": 1684,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": true,
+      "patches": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "index": 4,
+          "point": [
+            0.19285928004478278,
+            -0.1840101607414023
+          ],
+          "normal": [
+            0.6728127219221451,
+            -0.7398128420213549
+          ],
+          "triangle": [
+            [
+              0.19285928004478278,
+              -0.1840101607414023
+            ],
+            [
+              0.1664254829238971,
+              -0.028344466585075834
+            ],
+            [
+              0.03373690678046137,
+              -0.14116952178562348
+            ]
+          ],
+          "length": 0.6205250168186419,
+          "depth": 0.13875361193456517,
+          "vertex_containment_violation": 0.0
+        }
+      ],
+      "snapshot_sha256": "375911303134f82f6044b4c8abd4ce721bd3f8d06003eac7f5f82b264f80ccd8"
+    },
+    "qbot_forward_A12": {
+      "id": "qbot_forward_A12",
+      "robot": "qbot_forward",
+      "patch_count": 1,
+      "range_pass": true,
+      "base_terminal_sha256": "1d7bf89f003612a996b0d5954c79a79b2758ca1836c5d244177aff055c0da35c",
+      "rectangle_terminal_sha256": "c43d7614ca14669b77713877ccb7d0318202d55701a4bb4eb2f93d6ebf215e1d",
+      "triangle_terminal_sha256": "0656ad24b05c0fd71fc8d2047ea359bd388135833908f4c5cbfb195de505cfc5",
+      "terminal_ordering": true,
+      "unchanged_without_patch": false,
+      "added_target_nodes_rectangle": 27,
+      "added_target_nodes_triangle": 6,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 3392,
+      "uncovered_boundary_base": 1714,
+      "uncovered_boundary_rectangle": 1664,
+      "uncovered_boundary_triangle": 1664,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": true,
+      "patches": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "index": 5,
+          "point": [
+            0.010147802996666871,
+            -0.24160789775249994
+          ],
+          "normal": [
+            0.048337290837416565,
+            -0.9988310699585286
+          ],
+          "triangle": [
+            [
+              0.010147802996666871,
+              -0.24160789775249994
+            ],
+            [
+              0.09650491773115796,
+              -0.09973549497440751
+            ],
+            [
+              -0.10556562230121395,
+              -0.08732333068865886
+            ]
+          ],
+          "length": 0.7141888989861905,
+          "depth": 0.15969749269088207,
+          "vertex_containment_violation": 1.3877787807814457e-17
+        }
+      ],
+      "snapshot_sha256": "d4b909ca166debcb2ea4c40c83611743d1dd74877f21891704b8b60ee2bf81b9"
+    },
+    "qbot_forward_A13": {
+      "id": "qbot_forward_A13",
+      "robot": "qbot_forward",
+      "patch_count": 0,
+      "range_pass": true,
+      "base_terminal_sha256": "270e800f46c4a2132436c476062d510e020232179501ff857171f861a2db498f",
+      "rectangle_terminal_sha256": "270e800f46c4a2132436c476062d510e020232179501ff857171f861a2db498f",
+      "triangle_terminal_sha256": "270e800f46c4a2132436c476062d510e020232179501ff857171f861a2db498f",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 3146,
+      "uncovered_boundary_base": 1572,
+      "uncovered_boundary_rectangle": 1572,
+      "uncovered_boundary_triangle": 1572,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": true,
+      "focus_covered_by_triangle": true,
+      "patches": [],
+      "snapshot_sha256": "9ca3d6f34e3d3f3e8bebc3a83aff8cec41a1105ec6f5ae9f6c31ea2f1b0812ab"
+    },
+    "qbot_forward_A14": {
+      "id": "qbot_forward_A14",
+      "robot": "qbot_forward",
+      "patch_count": 0,
+      "range_pass": false,
+      "base_terminal_sha256": "d06c6185a4609b652488acdb04692d30fa9f4d8d8e47d527cb0a487f6c6dba56",
+      "rectangle_terminal_sha256": "d06c6185a4609b652488acdb04692d30fa9f4d8d8e47d527cb0a487f6c6dba56",
+      "triangle_terminal_sha256": "d06c6185a4609b652488acdb04692d30fa9f4d8d8e47d527cb0a487f6c6dba56",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 1917,
+      "uncovered_boundary_base": 0,
+      "uncovered_boundary_rectangle": 0,
+      "uncovered_boundary_triangle": 0,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": true,
+      "focus_covered_by_triangle": true,
+      "patches": [],
+      "snapshot_sha256": "c093f8c79a0cde5cb84eff5f21b3ec0d763b6fc0dd855b38d07aa81dca5d7b03"
+    },
+    "qbot_forward_A15": {
+      "id": "qbot_forward_A15",
+      "robot": "qbot_forward",
+      "patch_count": 0,
+      "range_pass": false,
+      "base_terminal_sha256": "95c511c868d1d317a270f0bfc267a3d928593b22552100158555d16e719e02b7",
+      "rectangle_terminal_sha256": "95c511c868d1d317a270f0bfc267a3d928593b22552100158555d16e719e02b7",
+      "triangle_terminal_sha256": "95c511c868d1d317a270f0bfc267a3d928593b22552100158555d16e719e02b7",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 2882,
+      "uncovered_boundary_base": 853,
+      "uncovered_boundary_rectangle": 853,
+      "uncovered_boundary_triangle": 853,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": false,
+      "patches": [],
+      "snapshot_sha256": "6563f411b13d621b495773660bea2c925f6a7414a3424348b6088303e2f08a89",
+      "straight_passage": {
+        "samples": 3729,
+        "physical_clearance_lower_m": 0.04918977896863091,
+        "before_clearance_lower_m": -0.0127694520988905,
+        "after_clearance_lower_m": -0.0127694520988905,
+        "triangle_clearance_lower_m": -0.0127694520988905
+      }
+    },
+    "qbot_forward_A16": {
+      "id": "qbot_forward_A16",
+      "robot": "qbot_forward",
+      "patch_count": 0,
+      "range_pass": false,
+      "base_terminal_sha256": "2eace63681654a0ca14dc0e8c5e372f78d418be91b7e17e94c866db84b582416",
+      "rectangle_terminal_sha256": "2eace63681654a0ca14dc0e8c5e372f78d418be91b7e17e94c866db84b582416",
+      "triangle_terminal_sha256": "2eace63681654a0ca14dc0e8c5e372f78d418be91b7e17e94c866db84b582416",
+      "terminal_ordering": true,
+      "unchanged_without_patch": true,
+      "added_target_nodes_rectangle": 0,
+      "added_target_nodes_triangle": 0,
+      "added_physical_free_nodes_rectangle": 0,
+      "added_physical_free_nodes_triangle": 0,
+      "boundary_samples": 3358,
+      "uncovered_boundary_base": 1399,
+      "uncovered_boundary_rectangle": 1399,
+      "uncovered_boundary_triangle": 1399,
+      "boundary_coverage_lost_vs_rectangle": 0,
+      "focus_covered_by_base": false,
+      "focus_covered_by_triangle": false,
+      "patches": [],
+      "snapshot_sha256": "d47671112a3d4dbf9d7846bce764488d890120142fca587facaf0900b93fe3eb",
+      "straight_passage": {
+        "samples": 3682,
+        "physical_clearance_lower_m": 0.023908936077754423,
+        "before_clearance_lower_m": -0.07015286297400737,
+        "after_clearance_lower_m": -0.07015286297400737,
+        "triangle_clearance_lower_m": -0.07015286297400737
+      }
+    }
+  },
+  "eligible_pde_cases": [
+    "burger_A01",
+    "burger_A05",
+    "burger_A06",
+    "burger_A09",
+    "burger_A10",
+    "qbot_forward_A04",
+    "qbot_forward_A05",
+    "qbot_forward_A07",
+    "qbot_forward_A08",
+    "qbot_forward_A09",
+    "qbot_forward_A12"
+  ]
+}

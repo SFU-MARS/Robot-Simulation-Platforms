@@ -23,7 +23,7 @@ Start with the unnumbered [Project Progress Report](../docs_zh/project_progress_
 | 03 | [Local update](03_local_update.md) | PDE operator, max certificate, min convergence and online conditions |
 | 04 | [Experiment A1](04_experiment_a1.md) | Ideal represented-geometry protocol, acceptance, results and reproduction |
 | 05 | [A1 gallery](05_experiment_a1_gallery.md) | Primary ideal-geometry A1 four-panel figures and solver supplements |
-| A1.1 | [Detection / geometry coverage](experiment_a1_1_detection.md) | Former detected-A1, four-panel gallery, physical coverage gaps and diagnostics |
+| A1.1 | [Detection / geometry coverage](experiment_a1_1_detection.md) | A1.1, four-panel gallery, physical coverage gaps and diagnostics |
 | 06 | [Navigation experiments](06_navigation_experiments.md) | A2/B design, historical outcomes, paired settings and commands |
 | 07 | [Reproduction & deployment](07_reproduction_and_deployment.md) | Local environment, assets, mars-14, smoke runs and ROS2/Gazebo |
 | 08 | [Roadmap](08_roadmap.md) | Current decisions, completed work and next steps |

@@ -49,12 +49,31 @@ def evaluate(task):
     if settings['unknown']=='free':assert len(faces)==n_obstacle
     for a,b in zip(faces.rectangles()[:n_obstacle],det['rectangles']):
         np.testing.assert_array_equal(np.r_[a[0],a[1:]],np.r_[b[0],b[1:]])
+    joint_records=[]
+    if settings.get('joint_patches',False):
+        from fast_brt.joint_placement import place_with_joints
+        assert settings['unknown']=='free', 'joint prototype requires the free-policy baseline'
+        aa=np.array([f.a for f in det['faces']])/profile.units.length
+        bb=np.array([f.b for f in det['faces']])/profile.units.length
+        nn=np.array([f.normal for f in det['faces']])
+        patched=place_with_joints(v0,aa,bb,nn,[f.obstacle for f in det['faces']])
+        for key in faces.__dataclass_fields__:
+            np.testing.assert_allclose(getattr(patched.faces,key)[:len(faces)],getattr(faces,key),rtol=0,atol=1e-12)
+        faces=patched.faces;joint_records=patched.patches
     rectangles=[dict(center=c.tolist(),half_length=float(hl),half_width=float(hw),beta=float(beta))
                 for c,hl,hw,beta in faces.rectangles()]
-    ell=np.broadcast_to(rectangles_plane(g,faces.rectangles(),v0.alpha)[:,:,None,None],op.shape).copy()
+    terminal_plane=rectangles_plane(g,faces.rectangles(),v0.alpha)
+    triangle_target=settings.get('joint_target','rectangle')=='triangle'
+    if triangle_target:
+        from fast_brt.joint_terminal import joint_terminal_plane
+        tight=joint_terminal_plane(g,faces,joint_records,v0.alpha)
+        assert np.all(tight>=terminal_plane)
+        assert np.all(tight<=rectangles_plane(g,faces.rectangles()[:n_obstacle],v0.alpha))
+        terminal_plane=tight
+    ell=np.broadcast_to(terminal_plane[:,:,None,None],op.shape).copy()
     detection_seconds=perf_counter()-begun
     snapshot=dict(scan_time_s=0.,noise_std=0.,unknown=kw['unknown'],
-        obstacle_faces=n_obstacle,frontier_faces=len(faces)-n_obstacle,
+        obstacle_faces=n_obstacle,frontier_faces=len(faces)-n_obstacle-len(joint_records),
         detected_faces=[dict(a=f.a.tolist(),b=f.b.tolist(),normal=f.normal.tolist()) for f in det['faces']],
         frontiers=[np.array([e.a,e.b]).tolist() for e in boundary_edges(det['grid'],footprint_radius=profile.footprint_radius) if e.kind=='frontier'],
         rectangles=rectangles,face_collapse=faces.collapse.tolist(),
@@ -65,6 +84,15 @@ def evaluate(task):
         geometry_sha256=digest_array(np.array([np.r_[c,hl,hw,beta] for c,hl,hw,beta in faces.rectangles()])),
         footprint_radius_m=profile.footprint_radius,face_tol_cells=kw['face_tol_cells'],
         short_face_support=kw['short_face_support'],placement=kw['placement'],seconds=detection_seconds)
+    if settings.get('joint_patches',False):
+        snapshot.update(joint_patch_faces=len(joint_records),joint_patches=joint_records,
+                        joint_patch_scope='Primitive bisector rectangles cover endcap triangles; no physical geometry used.')
+    if triangle_target:
+        snapshot.update(rectangle_role='cached primitive initializer supports, NOT the complete target',
+            initializer_geometry_sha256=snapshot['geometry_sha256'],geometry_sha256=digest_array(terminal_plane),
+            terminal_geometry=dict(kind='base_rectangles_union_joint_triangles',base_rectangle_count=n_obstacle,
+                triangles_model=[r['triangle'] for r in joint_records],
+                levelset='min(base, min_k max(patch_rectangle_k, triangle_halfplanes_k))'))
     write_json(out/(name+'_snapshot.json'),snapshot)
     np.savez_compressed(out/(name+'_scan.npz'),hits=det['grid'].hits,passes=det['grid'].passes,state=det['grid'].state())
     begun=perf_counter();raw=grid_min_value(v0,g,faces).reshape(ell.shape)
@@ -105,6 +133,9 @@ def evaluate(task):
         initializer=initialization,
         projection=dict(trace=trace,certified=trace[-1]['certified']),
         scope='Frozen initial scan; detected geometry with recorded unknown policy; archived grid/operator; terminal XY boundary; complete interior; actual V0 raw PDE query including fallback; no online windows/deadlines.')
+    if triangle_target:
+        result.update(terminal_geometry=snapshot['terminal_geometry'],
+            rectangle_role=snapshot['rectangle_role'])
     if not trace[-1]['certified']:
         result.update(passed=False,reason='strict supersolution certificate not reached',seconds=perf_counter()-start)
         np.savez_compressed(out/(name+'_failure.npz'),U=U,B=B,ell=ell)
@@ -121,8 +152,10 @@ def evaluate(task):
     print(name,'joint update',sw['sweeps'],'rF',sw['residual_F'],flush=True)
     write_json(out/(name+'_checkpoint.json'),dict(id=name,stage='references',projection=result['projection'],joint_update=sw,source=source))
     J,sj=op.solve(ell,ell,mode='full_f',tol=settings['reference_tolerance'],budget=settings['max_sweeps'])
+    print(name,'upper reference',sj['sweeps'],'rF',sj['residual_F'],flush=True)
     low=np.full(ell.shape,float(ell.min()));low[[0,-1]]=ell[[0,-1]];low[:,[0,-1]]=ell[:,[0,-1]]
     lower,sl=op.solve(low,ell,mode='full_f',tol=settings['reference_tolerance'],budget=settings['max_sweeps']);del low
+    print(name,'lower reference',sl['sweeps'],'rF',sl['residual_F'],flush=True)
     bracket=float(np.max(abs(J-lower)[interior]))
     stats={label:{key:comparison(A,J,m) for key,m in masks.items()} for label,A in [('raw',U),('certified',B),('updated',W)]}
     below=float(np.maximum(lower-B,0)[interior].max())
@@ -193,20 +226,33 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--cases',nargs='*');ap.add_argument('--workers',type=int,default=4)
     ap.add_argument('--unknown',choices=['free','occupied'],default='free')
+    ap.add_argument('--joint-patches',action='store_true',help='Opt-in connected-joint rectangle completion; separate results only')
+    ap.add_argument('--joint-target',choices=['rectangle','triangle'],default='rectangle',
+                    help='Triangle clips only the terminal; cached rectangle initializer is retained')
     ap.add_argument('--out',type=Path);args=ap.parse_args()
     if args.out is None:
-        args.out=OUT if args.unknown=='free' else OUT.parent/'a1_detection_occupied_v2'
+        args.out=(OUT.parent/'a11_joint_triangles' if args.joint_target=='triangle' else
+                  OUT.parent/'a11_joint_patches' if args.joint_patches else
+                  OUT if args.unknown=='free' else OUT.parent/'a1_detection_occupied_v2')
+    if args.joint_target=='triangle' and (not args.joint_patches or args.out.resolve()==(OUT.parent/'a11_joint_patches').resolve()):
+        ap.error('triangle terminal requires --joint-patches and a separate output directory')
+    if args.joint_patches and (args.unknown!='free' or args.out.resolve()==OUT.resolve()):
+        ap.error('joint patches require unknown=free and a separate output directory')
     if args.out.resolve()==LEGACY_OUT.resolve():ap.error('historical occupied outputs are immutable; choose a new --out')
     names=sorted(p.stem for p in BASE.glob('*_A*.json'))
     if args.cases:
         assert set(args.cases)<=set(names);names=[n for n in names if n in args.cases]
     assert names
     settings=dict(tolerance=1e-11,reference_tolerance=1e-12,max_sweeps=30000,unknown=args.unknown)
+    if args.joint_patches:settings['joint_patches']=True
+    if args.joint_target=='triangle':settings['joint_target']='triangle'
     files=[Path(__file__),Path('benchmarks/a_v0_reuse.py'),Path('benchmarks/a_theory_validation.py'),
            Path('benchmarks/run.py'),Path('benchmarks/a1_gallery.py'),Path('benchmarks/a_scenarios.py'),
            Path('nav_core/safety/scene.py'),Path('nav_core/mapping/occupancy.py'),
            Path('nav_core/mapping/obstacles.py'),MANIFEST]+[Path('../fast-brt/fast_brt')/f for f in
            ['initializer_certificate.py','upper_envelope.py','theory_reference.py','query.py','corner_numba.py','corner.py']]
+    if args.joint_patches:files.append(Path('../fast-brt/fast_brt/joint_placement.py'))
+    if args.joint_target=='triangle':files.append(Path('../fast-brt/fast_brt/joint_terminal.py'))
     source=dict(date='2026-12-23',code={str(p):sha(p) for p in files},
         assets={r:sha(Path('..')/load_profile(r).base_value) for r in ['burger','qbot_forward']},
         baselines={n:dict(theory=sha(BASE/(n+'.json')),ideal_certificate=sha(OUT.parent/'a1_initializer_certificate'/(n+'.json'))) for n in sorted(p.stem for p in BASE.glob('*_A*.json'))})

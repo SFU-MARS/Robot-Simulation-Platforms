@@ -4,7 +4,7 @@ import numpy as np
 from scipy.integrate import quad
 from benchmarks.a1_gap_certificates import segment, trig_range, unavoidable
 from nav_core.sim.world import Box, World
-from benchmarks.a1_boundary_coverage import rounded_boundary, face_coordinates
+from benchmarks.a1_boundary_coverage import rounded_boundary, face_coordinates, sensing_scope
 
 
 def test_trig_enclosure_crosses_periodic_extrema():
@@ -73,3 +73,23 @@ def test_connected_inward_faces_do_not_imply_boundary_containment():
         rects = World([Box((.5,-depth/2),(.5,depth/2)),
                        Box((-depth/2,.5),(depth/2,.5))])
         np.testing.assert_allclose(rects.distance(point), .01, atol=1e-14)
+
+
+def test_full_range_gate_uses_farthest_vertex_not_obstacle_center():
+    r = dict(robot='burger', snapshot=dict(sensor_pose=[0.,0.,0.], sensor_range_m=1., beam_count=360),
+             case=dict(room_half=3., boxes=[dict(center=[.9,0.], half=[.2,.1], yaw=0.)]))
+    result = sensing_scope(r)
+    assert not result['full_physical_obstacle_in_range']
+    np.testing.assert_allclose(result['max_physical_vertex_distance_m'], np.hypot(1.1,.1))
+    r['snapshot']['sensor_range_m'] = 1.2
+    assert sensing_scope(r)['full_physical_obstacle_in_range']
+
+
+def test_obstacles_in_range_can_still_be_occluded():
+    r = dict(robot='burger', snapshot=dict(sensor_pose=[0.,0.,0.], sensor_range_m=2., beam_count=360),
+             case=dict(room_half=3., boxes=[dict(center=[.5,0.], half=[.05,.2], yaw=0.),
+                                          dict(center=[1.,0.], half=[.1,.1], yaw=0.)]))
+    result = sensing_scope(r)
+    assert result['full_physical_obstacle_in_range']
+    back = [e for e in result['front_facing_edge_samples'] if e['box_index']==1]
+    assert len(back)==1 and back[0]['unoccluded_samples']==0 and back[0]['actual_beam_hits']==0

@@ -2,18 +2,241 @@
 
 Updated: 2026-12-24.
 
-This page holds the former detected-A1 results and figures. Original JSON/PNG records, unknown policies and acceptance flags are unchanged. The ideal represented-geometry A1 remains in [04](04_experiment_a1.md) and [05 gallery](05_experiment_a1_gallery.md).
+This page holds A1.1 results and figures. Original JSON/PNG records, unknown policies and acceptance flags are unchanged. The ideal represented-geometry A1 remains in [04](04_experiment_a1.md) and [05 gallery](05_experiment_a1_gallery.md).
 
+- [Triangle terminal: fixed rule and generality checks](#triangle-terminal-ablation)
+- [Joint-aware placement prototype and results](#joint-placement-prototype)
+- [Complete-sensing scope gate](#sensing-scope-gate)
 - [Current geometry diagnosis](#endpoint-diagnosis)
 - [Frozen-detection baseline and acceptance](#detection-followup)
 - [Four-panel gallery and historical controls](#detection-gallery)
 - [Independent safe / unsafe gap audit](#gap-certificates)
 - [Reproduction and artifacts](#reproduction)
 
+
+<!-- TRIANGLE_ABLATION_START -->
+
+<a id="triangle-terminal-ablation"></a>
+## Triangle terminal ablation: one rule, no per-case tuning (2026-12-24)
+
+**Separate two conclusions: decoupling terminal geometry from the cached primitive initializer reduces conservatism; the current endcap triangle is still not a general physical-coverage guarantee.** All preselected outcomes and the A01 counterexample are retained. No online default is changed. The enclosing-rectangle prototype below is the paired control.
+
+### What changes?
+
+The triangle is still constructed from shared endpoint `P` and the two parent rectangles' inward endcap points `A,B`, labeled in the figure. There is no triangle primitive and no new `V₀` computation. The enclosing rectangle supplies a cached initializer; the collision target is the union of base rectangles and the exact triangle.
+
+`g_T` is the maximum of three outward supporting-line signed distances: negative inside and positive outside, **not Euclidean signed distance**. For one patch (multiple patches combine by the same minimum):
+
+$$
+\ell_R=\min\{\ell_{\mathrm{base}},\ell_{\mathrm{patch}}\},\qquad
+\ell_T=\min\{\ell_{\mathrm{base}},\max(\ell_{\mathrm{patch}},g_T)\},
+$$
+
+$$
+\ell_R\le\ell_T\le\ell_{\mathrm{base}}.
+$$
+
+The algebraic ordering is checked at every grid node, without physical geometry or a reference. After changing `ell`, the pipeline remains actual `V₀ → terminal cap/common XY boundary → strict max certificate → complete min`, with independent upper/lower references for the **same triangle target/operator**. The final BRT is not geometrically clipped. A09 / QBot A04 raw cached initializer hashes match the enclosing-rectangle controls exactly; terminal capping and boundary data change with the new target.
+
+### Avoiding case-by-case tuning
+
+- One shared-endpoint / same-component / inward-joint rule, fixed `alpha`, assets, grids, CFL, tolerances and iteration budget. Placement reads no case ID, physical geometry or reference field.
+- **All 32 frozen scans receive geometry checks.** Sixteen have patches; sixteen do not. No-patch terminals remain exactly identical, including all 8 A13–A16 negative controls.
+- The PDE group was saved in `protocol.json` before solving: existing `G_range` pass plus a constructed joint, **11 cases = 5 Burger + 6 forward-only QBot**. Normal angles span approximately **56.24°–107.89°**, with different world rotations and lengths. `G_range` does not establish `G_observation` or complete closed-obstacle observation.
+- The other 5 patched, out-of-range cases retain geometry diagnostics outside the complete-sensing primary group. No case is excluded based on its outcome.
+- Tests cover triangle winding, rigid transforms, 25 varying joint angles/lengths, pointwise terminal ordering and no-joint identity: 25 kernel/query tests and 8 existing gap-certificate tests pass.
+
+### Geometry results
+
+Across all 32 archived XY grids, added target nodes decrease **640 → 205**, while physically free added nodes decrease **34 → 33**. These are discrete geometry samples, not continuous area or BRT-state counts. Much of the removed target lies inside physical obstacles or related existing geometry; node reduction is not a safety/conservatism improvement percentage.
+
+No primary-group case loses a physical-boundary sample covered by the enclosing rectangle in the original 1 mm audit. **This is not continuous coverage:** A01's narrow residual gap below escaped that sampling. Outside the range-selected group, Burger A02 / QBot A01 lose 17 / 58 boundary samples; both remain in the JSON. QBot whole-corner ROIs still contain unrepresented boundary and cannot be treated as failures restricted to fully observed geometry.
+
+![Base / rectangle / triangle target geometry](../nav_core/benchmarks/results/experiment_a/a11_joint_triangles/geometry_three_way.png)
+
+### Complete solves and independent state checks
+
+The archived unsafe/safe columns use independent trajectory/unavoidable-collision certificates in the **observed-corner initial heading/speed slice**, all originally nonnegative in the baseline. They are neither navigation rates nor all physically safe states. The final column expands evaluation to every observed-corner, physical-free interior slice node: admissible constant-turn circles must remain inside the original PDE domain and have positive clearance to the full physical scene, without preselecting numerical-reference disagreements. This expands the node set but uses only constant-speed circles; archived braking/prefix-circle witnesses remain separate. `0/0` means no such in-domain circle witness was found, not a safety pass.
+
+| Case | Solver | Max discrepancy vs matched `J_h` | Archived unsafe now negative | Archived safe now negative | Expanded circle audit: new negatives / safe |
+|---|---|---:|---:|---:|---:|
+| Burger A01 | PASS | 6.73e-11 | 4/5 | 0/0 | 0/0 |
+| Burger A05 | PASS | 4.06e-11 | 8/8 | 0/5 | 1/32 |
+| Burger A06 | PASS | 5.88e-11 | 6/6 | 0/0 | 0/0 |
+| Burger A09 | PASS | 3.80e-11 | 4/4 | 0/7 | 0/28 |
+| Burger A10 | PASS | 3.79e-11 | 3/3 | 0/9 | 0/34 |
+| forward-only QBot A04 | PASS | 4.73e-10 | 0/0 | 0/3 | 0/0 |
+| forward-only QBot A05 | PASS | 1.39e-09 | 0/0 | 0/2 | 0/60 |
+| forward-only QBot A07 | PASS | 1.56e-09 | 1/1 | 0/3 | 0/0 |
+| forward-only QBot A08 | PASS | 6.85e-10 | 0/0 | 0/2 | 0/0 |
+| forward-only QBot A09 | PASS | 5.93e-10 | 1/1 | 1/3 | 0/16 |
+| forward-only QBot A12 | PASS | 1.02e-09 | 0/0 | 0/3 | 0/0 |
+
+- **Burger A09:** retains 4/4 unsafe corrections while reducing archived safe-negative classifications from the rectangle's 7/7 to **0/7**. Among 28 safe states in the expanded circle audit, negative counts are baseline **14**, rectangle **23**, triangle **14**.
+- **forward-only QBot A04:** archived safe negatives change from rectangle **1/3** to triangle **0/3**. No independently unsafe samples exist in this subset, so this is not a proved collision correction.
+- **Five Burger cases:** **25/26** archived unsafe identified; **0/21** archived safe negative. The expanded circle audit finds **1** new negatives versus baseline; A09's recovery does not describe every case.
+- **Six forward-only QBot cases:** **2/2** archived unsafe identified; **1/16** archived safe negative. Expanded circle audit: **0** new negatives. QBot physical-reference acceptance limitations remain; independent certificates are interpreted separately.
+- Matched-geometry strict solver passes: **11/11**. This validates the discrete solve for the specified target, not physical coverage.
+
+![Complete-update BRT with the three targets](../nav_core/benchmarks/results/experiment_a/a11_joint_triangles/brt_three_way.png)
+
+Blue is physical C-space boundary; purple is complete-update `W<0` / `W=0`, not physical BRT ground truth. Green open circles have independent physical-safe witnesses; red crosses are independently unsafe. World coordinates, heading and speed are shared across columns.
+
+### A01 prevents a general-coverage claim
+
+At `(−0.115491, −0.170254) m`, physical clearance is approximately zero: a physical C-space boundary point, not a strictly physical-free initial state. The triangle target remains positive there, `ell = W = 0.00348110` model units, a **0.34811 mm** positive level. The target excludes the point; the max/min solver has converged correctly. This level is not the whole gap width.
+
+The point also lies inside an observed occupied cell inflated by the robot footprint, with clearance **−23.368 mm**. The scan therefore already contains collision evidence that the downstream face/rectangle/triangle representation does not preserve. This does not certify that occupancy geometry equals physical geometry.
+
+The closest original 1 mm boundary sample is **0.52855 mm** away and misses the narrow gap. A local **10 μm** audit finds **86 uncovered points out of 2000**. Only diagnostic sampling was refined; no case-dependent triangle resizing, epsilon or experiment parameter change was made.
+
+![A01 residual target gap](../nav_core/benchmarks/results/experiment_a/a11_joint_triangles/burger_A01_residual_geometry.png)
+
+**Next direction:** retain triangle as a conservatism ablation, without tuning an A01-specific patch size. A more general construction should retain the detector's filled observed collision geometry (e.g. occupancy/polygons with explicit observation scope and footprint), use it for `ell`, and use cached primitives as initializers with certificates/local updates. Coverage should be defined against that observed target, rather than indirectly through primitive rectangle length/thickness. Relating finite scans to full physical-obstacle coverage still needs explicit sensing/geometry assumptions.
+
+### Reproduction
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+export OPENBLAS_NUM_THREADS=1
+export NUMBA_NUM_THREADS=1
+
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_joint_terminal
+
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_detection_certificate \
+  --joint-patches --joint-target triangle --workers 3 \
+  --cases burger_A01 burger_A05 burger_A06 burger_A09 burger_A10 \
+  qbot_forward_A04 qbot_forward_A05 qbot_forward_A07 \
+  qbot_forward_A08 qbot_forward_A09 qbot_forward_A12
+
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_joint_terminal --analyze-pde
+```
+
+Results: [preselected protocol](../nav_core/benchmarks/results/experiment_a/a11_joint_triangles/protocol.json), [32-case geometry](../nav_core/benchmarks/results/experiment_a/a11_joint_triangles/geometry_summary.json), [11-case paired analysis and safe-circle samples](../nav_core/benchmarks/results/experiment_a/a11_joint_triangles/paired_summary.json), [A01 residual](../nav_core/benchmarks/results/experiment_a/a11_joint_triangles/burger_A01_residual_geometry.json). Code: [triangle terminal](../fast-brt/fast_brt/joint_terminal.py), [benchmark / figures](../nav_core/benchmarks/a_joint_terminal.py). The rectangle runner source is separately archived; historical results were not overwritten.
+
+
+<!-- TRIANGLE_ABLATION_END -->
+
+<a id="joint-placement-prototype"></a>
+## Joint-aware placement prototype: close the joint and measure conservatism (2026-12-24)
+
+**An opt-in prototype is implemented, with complete max/min comparisons for Burger A09 and forward-only QBot A04.** It changes connected detected C-space faces → primitive rectangles, retaining all base faces, actual cached `V₀`, length-dependent value shift and pose transform. Neither physical geometry nor a BRT reference determines the patch. Online navigation defaults are unchanged.
+
+### Construction
+
+1. Match only original faces in the **same occupancy component with a shared endpoint**, using `1e-9` model-unit tolerance. Each ray leaving the endpoint must lie on the other face's free side. Skip convex/collinear joints, separated observations and different components; do not recursively join new patches.
+2. For endpoint `p`, outward normals `n_i,n_j` and full inward rectangle thicknesses `d_i,d_j`, define the endcap triangle `T_ij`. Cover it with one additional cached primitive rectangle.
+3. Its front edge passes through `p`, its normal is the normal bisector `n`, and `t` is its unit tangent. The length below accommodates both tangential extent and the primitive length/thickness relation. Code adds a floating-point outward margin, checks the `L_ref` thickness cap and verifies all three vertices are contained.
+
+$$
+T_{ij}=\operatorname{conv}\{p,\ p-d_i n_i,\ p-d_j n_j\},
+\qquad n=\frac{n_i+n_j}{\|n_i+n_j\|}.
+$$
+
+$$
+d=\max_{z\in T_{ij}}[-n^\top(z-p)],\qquad
+L=\max\left\{2\max_{z\in T_{ij}}|t^\top(z-p)|,\sqrt{\alpha}\,d,L_{\min}\right\}.
+$$
+
+The **rectangle target and primitive union gain the same patch**. Updating `ell` alone does not justify retaining an uncertified initializer: the prototype performs the complete `U → max certificate → complete min` pipeline.
+
+The local guarantees are retention of every base rectangle and containment of `T_ij`. The patch lies in `nᵀ(x−p) ≤ 0`, so it cannot enter the parents' **common strict free wedge**: `n_iᵀ(x−p)>0` and `n_jᵀ(x−p)>0` imply `nᵀ(x−p)>0`. This is **not** full physical-obstacle containment, preservation of all physical free space, or a guarantee against additional BRT conservatism.
+
+### Results
+
+| Check | Burger A09 | forward-only QBot A04 |
+|---|---:|---:|
+| Added cached primitive rectangles | 1 | 1 |
+| Physical C-space corner  rectangle signed clearance | +12.571 → **−28.886 mm** | +51.341 → **−54.609 mm** |
+| Strict initializer certificate | Passed, 284 sweeps | Passed, 1017 sweeps |
+| Complete min sweeps | 239 | 2686 |
+| Maximum value discrepancy against each new target's discrete reference | 4.01e-11 | 4.73e-10 |
+| Matched-geometry discrete sign disagreement `miss / extra` | 0 / 0 | 0 / 0 |
+| Independent reference bracket width | 7.38e-12 | 1.04e-10 |
+| Measured total including both reference solves | 5.5 s | 397.9 s |
+
+`miss / extra` compares against the discrete reference for the **new patched represented geometry and common operator**, not a physical BRT. Times are one local two-worker measurement, not an online speed benchmark. QBot physical-reference acceptance restrictions remain.
+
+- **Burger A09:** all 4 independently physical-unsafe false-safe samples in the archived observed-corner audit now have `W<0`. The example state `(0.074232, 0.132796, θ=−132°, v=0.1)` changes **+0.059602 → −1.596990**. Uncovered 1 mm physical-boundary samples in that corner ROI decrease **26 → 0**.
+- **Conservatism remains explicit:** all 7 physical-safe witness samples in the same A09 audit also become negative. Their stored safe circles already intersected baseline represented rectangles, so the patch's added area alone does not explain every conservative classification. The established result is 7 new physical false-unsafe classifications in the final field; fitting, patch geometry and PDE discretization have not been individually attributed.
+- **forward-only QBot A04:** the marked corner geometry gap closes. Its baseline observed-corner audit has 3 safe / 0 independently proved unsafe / 3 unresolved states, so this is not evidence of fixing a proved navigation collision. One safe sample becomes negative while two remain nonnegative. Whole-ROI uncovered boundary samples decrease **1516 → 1407**, including regions absent from a single scan; these totals are not failure rates for fully observed faces.
+- **32-case geometry audit:** 16 patches total (7 Burger, 9 QBot); all 8 A13–A16 negative controls receive none. Their geometry and checked start→goal straight-line clearances remain identical. This does not certify their baseline passages; existing A15 overblocking is unresolved.
+- On the original XY grids, **34** added target nodes are physically free: **4** in A09 and **0** in QBot A04. These are geometry samples, not continuous area or BRT-state counts. Zero QBot grid nodes does not rule out continuous excess coverage.
+
+![Joint placement geometry before/after](../nav_core/benchmarks/results/experiment_a/a11_joint_patches/geometry_before_after.png)
+
+![Complete-update BRT before/after](../nav_core/benchmarks/results/experiment_a/a11_joint_patches/brt_before_after.png)
+
+First figure: orange base rectangles, purple **added rectangle geometry, not BRT**, red physical C-space corner. Second figure: purple complete-update `W<0` fill / `W=0` contour; blue is only the physical C-space boundary, **not an unaccepted QBot physical BRT**. Red crosses are independently physical-unsafe states; green open circles have independent physical-safe witnesses. These are archived initial heading/speed slices, not navigation trajectories.
+
+**Decision: retain opt-in, do not promote to default.** A09 validates the joint-completion direction against an independent counterexample, but a single rectangle covering the entire endcap triangle may be larger than necessary. Next compare tighter patches or multiple short primitives under an observed-corner coverage constraint, measuring the physical-safe samples and passage clearance explicitly. Do not tune patch size using these two ground-truth cases as an oracle. Cross-component joins, missing faces, global coverage and online cache/revisions are outside this prototype.
+
+### Reproduction and implementation
+
+Run from `nav_core`. Baseline artifacts remain unchanged; large NPZ files stay local, with JSON/PNG evidence retained.
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+export OPENBLAS_NUM_THREADS=1
+export NUMBA_NUM_THREADS=1
+
+# All 32 frozen-scan geometry checks; this does not solve 32 PDEs.
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_joint_placement
+
+# Two complete actual-V0 -> max certificate -> min update -> reference checks.
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_detection_certificate \
+  --joint-patches --cases burger_A09 qbot_forward_A04 --workers 2 \
+  --out benchmarks/results/experiment_a/a11_joint_patches
+
+# Before/after fields, independent state certificates and figures.
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_joint_placement --analyze-pde
+```
+
+Implementation: [joint placement kernel](../fast-brt/fast_brt/joint_placement.py), [geometry / paired analysis](../nav_core/benchmarks/a_joint_placement.py), [opt-in complete solver](../nav_core/benchmarks/a_detection_certificate.py). Results: [32-case geometry summary](../nav_core/benchmarks/results/experiment_a/a11_joint_patches/geometry_summary.json), [paired PDE summary](../nav_core/benchmarks/results/experiment_a/a11_joint_patches/paired_pde_summary.json). All 21 kernel/query tests and 8 existing gap-certificate tests passed.
+
+<a id="sensing-scope-gate"></a>
+## Updated scope: exclude incomplete observation first (2026-12-24)
+
+**The primary A1.1 diagnosis concerns sufficient sensing scope and observed obstacle geometry.** With obstacles beyond LiDAR range or relevant boundaries occluded/unobserved, disagreement with the full physical-scene BRT under `unknown=free` is an expected information limitation. Such gaps are not detection-conversion/local-update failures and should not all be called leaking corners requiring correction.
+
+The radius here is **LiDAR range `R_sensor`**, distinct from robot footprint radius `r_robot`. Separate three gates:
+
+| Gate | Check | Purpose |
+|---|---|---|
+| `G_range` | The current sensing disk contains all physical scenario obstacles | Exclude range truncation; test `case.boxes`, not the enclosing room walls |
+| `G_observation` | The physical boundary relevant to this comparison is unoccluded and supported by scan evidence; a full-obstacle claim requires complete observation evidence | Exclude unobserved/occluded geometry; in-range does not mean fully detected |
+| `G_representation` | Detection → footprint offset → rectangles covers the claimed collision geometry | An **outcome to validate**, not a selection gate that hides conversion failures |
+
+For boxes, full range containment is checked exactly at vertices, where the maximum distance is attained. All 32 snapshots now have `sensing_scope` records:
+
+| Dynamics | `G_range` passes / 16 | Cases |
+|---|---:|---|
+| Burger | **6** | A01, A05, A06, A09, A10, A13 |
+| forward-only QBot | **7** | A04, A05, A07, A08, A09, A12, A13 |
+
+**Burger A04/A08/A11 and QBot A03 fail this range gate.** Retain their component-split/missing-face observations as historical structural diagnostics, but remove them from the primary complete-sensing failure group. They do not justify asking the detector to reconstruct physical obstacles outside sensing range.
+
+Applying only `G_range` to the previous observed-corner unsafe samples leaves **26 Burger / 2 QBot** samples, replacing the unfiltered 208 / 4 as the range-selected counts. These are finite samples, not complete `G_observation` acceptance. QBot A13 lacks a physical field, and all earlier QBot physical-reference acceptance limitations remain.
+
+### A09: a conversion gap that survives exclusion of range truncation
+
+- The farthest physical vertex is **0.662049 m < R_sensor=0.8 m**, with **0.137951 m** range margin.
+- Each of the two LiDAR-facing physical faces has **501/501** unoccluded, in-range geometry samples. Of the original 360 beams, **42 / 40** first returns hit these faces.
+- This supports A09 as an **observed front-facing corner → representation** counterexample. Finite ray/geometry samples do not certify complete observation of a closed obstacle, particularly its backside; full physical-scene coverage has not passed.
+- At that observed corner, detected C-space faces share an endpoint but their rectangles leave a **7.431 mm** endcap gap. The point is inward of both supporting lines yet beyond the finite endcaps. Neither inadequate thickness nor out-of-range obstacles explain that specific gap.
+
+**If “complete coverage” means proven `K_physical ⊆ K_represented`, A09 does not satisfy it.** It demonstrates coverage loss in observation → represented collision geometry, not failure of local update after fully correct geometry was supplied. Actual target containment under common dynamics/horizon implies the corresponding continuous BRT inclusion. Discrete comparisons additionally require terminal ordering, a common monotone operator/boundary and convergence. Remaining sign gaps after those gates would motivate checks of discretization, boundary, initializer certificates and stopping rather than unobserved obstacles.
+
+The revised order is **`G_range`, then `G_observation` for the comparison region; use A09 to validate observed-corner rectangle coverage; only then test physical inclusion with complete max/min on coverage-accepted geometry.** Do not yet advance cross-component patches based on incomplete-range cases. Historical results below remain available but must be interpreted through this scope.
+
 <a id="endpoint-diagnosis"></a>
 ## Current diagnosis: not every gap is a disconnected detected face
 
-This audit reads historical fields and reconstructs geometry; it runs no PDE and changes no detector/navigation defaults. The former detected-A1 batch, with `unknown=free`, one initial scan and complete max/min, becomes **A1.1 baseline 1**. Primary ideal represented-geometry A1 and its 32/32 strict passes remain separate.
+This section records the baseline geometry diagnosis; the opt-in joint prototype above separately reruns two complete PDE comparisons without changing navigation defaults. The A1.1 batch, with `unknown=free`, one initial scan and complete max/min, is **A1.1 baseline 1**. Primary ideal represented-geometry A1 and its 32/32 strict passes remain separate.
 
 **Detected line segments, their filled inward rectangles, and the physical C-space collision set are distinct objects.** A blue/purple discrepancy is not automatically a leaking corner. Locally outward fitted lines do not establish complete target containment.
 
@@ -25,6 +248,40 @@ One LiDAR scan → occupancy components → fitted physical faces
 ```
 
 The final stages solve for the rectangle target. Additional iterations cannot reconstruct missing physical geometry. With a correct represented target, joint-dynamics leakage from the primitive union is the distinct problem addressed by local update.
+
+<a id="joint-construction-step"></a>
+### QBot A04 versus Burger A09: where does the gap enter the pipeline?
+
+**Both have the same local structure: connected offset faces, but their independently constructed inward rectangles do not cover the inward joint.** QBot here means forward-only QBot. The experiment is consistently named **A1.1**; `a1_detection_free` remains only as a stable artifact path.
+
+![Burger A09 and forward-only QBot A04 joint comparison](../nav_core/benchmarks/results/experiment_a/a1_boundary_coverage/burger_a09_qbot_a04_joint.png)
+
+This comparison uses each **physical C-space corner point**: blue is the physical C-space boundary, orange lines are detected C-space faces, orange fill is the rectangles, and the cross marks the physical corner. World-coordinate scales differ; this is geometry, not a BRT/performance comparison.
+
+| Check | Burger A09 | forward-only QBot A04 |
+|---|---:|---:|
+| Adjacent detected face indices (0-based) | 0 / 1 | 1 / 2 |
+| Shared endpoint | `(0.088669, 0.147844) m` | `(-0.292128, 0.435211) m` |
+| Endpoint gap between the two faces | **0** | **0** |
+| Physical C-space corner distance to rectangle union | **12.571 mm** | **51.341 mm** |
+| Point inward of both supporting lines? | Yes | Yes |
+| Point beyond both finite tangent endpoint ranges? | Yes | Yes |
+
+**A09's 12.571 mm and the earlier 7.431 mm refer to different positions.** This cross is the physical C-space corner; 7.431 mm is the saved witness's first physical boundary-entry point. Both measure distance to the rectangle union, not the total gap width.
+
+The code path is:
+
+1. **LiDAR → occupancy → contour runs.** The scan populates the grid; `extract_obstacles` extracts free/non-free contour runs assigned to obstacle components. The relevant faces in both cases belong to one component and meet at their endpoint; no missing relevant face is established here.
+2. **Line fitting + outward support + footprint offset.** `_run_faces` shifts each fitted line toward free space using `shift = max(0, max(dev)) + offset`, with robot radius as `offset`. Adjacent shifted-line intersections become shared endpoints. Rasterization/fitting displaces the detected corner from the physical C-space corner; outward support is intended to enclose contour samples conservatively.
+3. **The detector returns `(a, b, normal)` faces, not a fully filled collision polygon.** Connected edges do not supply a complete joint interior to the downstream PDE target.
+4. **The region discrepancy enters at face → rectangle union.** `PrimitiveV0.place()` independently assigns each face `half_len=L/2`, `half_wid=min(L,L_ref)/(2√α)`, and an inward-shifted center. Tangent extent stops at the face endpoints. It neither constructs a neighboring-face joint completion nor verifies containment of their inward corner region.
+5. **The PDE target already lacks this region.** A1.1 builds `ell` from those rectangles. Actual cached `V₀` reuse, max certification and complete min then solve that target; they do not reconstruct physical obstacles to add missing target geometry.
+
+The precise issue is **outward-fitted connected faces → independent finite inward rectangles without preservation of joint-area coverage**. An existing filled polygon was not deleted: that joint region was never constructed. Fitting determines the corner displacement, while independent rectangle placement does not preserve local outward conservatism at the region level. This does not establish global detector correctness, but these two points require neither a missed face nor PDE numerical error to explain them.
+
+This is a 2D geometry mechanism, not a consequence of QBot's extra speed dimension. QBot A04's six candidates in the observed-corner audit are **3 safe / 0 independently proved unsafe / 3 unresolved**. Its physical-reference overlay remains independently unaccepted; similar geometry gaps do not establish identical BRT failures or navigation collisions.
+
+Code: [face fitting / offset / intersection](../nav_core/nav_core/mapping/obstacles.py), [faces → primitive placement](../nav_core/nav_core/safety/scene.py), [independent rectangle construction](../fast-brt/fast_brt/query.py), [A1.1 rectangle terminal](../nav_core/benchmarks/a_detection_certificate.py). This section explains the baseline; the prototype above separately tests joint completion without changing production defaults.
 
 ### 1. Burger A09: connected faces, uncovered region behind rectangle endcaps
 
@@ -54,6 +311,8 @@ Physical unsafety is not inferred from a single failed rollout: the earlier inde
 A01 similarly has a shared-endpoint/endcap gap: its cross is **21.402 mm** outside the rectangle union. Its query state is already on the physical boundary, so it is a boundary-coverage counterexample; A09 is the strictly physical-free entry example. Thickening every remote rectangle can cover A01's cross via another rectangle, so the A09 depth result is not generalized to A01.
 
 ### 2. A04 / A11: separate occupancy components without a joint C-space connection
+
+**Historical / incomplete-range diagnostics: A04/A08/A11 below fail the new `G_range` and leave the primary group. Their local gaps alone are not evidence of failure under complete sensing.**
 
 ![Component and missing-face diagnostics](../nav_core/benchmarks/results/experiment_a/a1_boundary_coverage/detection_components.png)
 
@@ -111,6 +370,8 @@ An additional geometry-only check samples exact disk-inflated box boundaries at 
 
 ### 4. Repair order and acceptance
 
+These are candidate technical directions, subordinate to the [sensing-scope gate](#sensing-scope-gate). Complete observation-scope screening first; incomplete-range A04/A11 do not impose an immediate repair requirement.
+
 1. **Address represented joint/endcap coverage first.** Use A09 as a minimal counterexample for geometrically justified joint completion or overlapping rectangle placement while retaining actual cached V₀. Cover the relevant C-space joint without blind padding that blocks corridors. This completion is not yet implemented.
 2. **Handle cross-component inflated geometry.** Determine which runs connect in C-space, then extract the merged region's boundary. Endpoint proximity alone must not bridge unknown space. A04/A11 are regression cases.
 3. **Define sensing scope.** For missing-face cases such as A08, distinguish unobserved geometry from discarded observed evidence. Preserve `unknown=free`; require additional observation or explicitly limit the safety claim's domain. Max/min iterations cannot infer unseen geometry.
@@ -149,7 +410,7 @@ PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache OPENBLAS_NUM_TH
 
 ### First A1.1 result: frozen-detection baseline
 
-This is the previous detected-A1 **unknown=free + complete max/min** batch, now designated the first A1.1 baseline. Its experiment role is clarified without rerunning, changing settings or replacing results; earlier occupied/window-solver plots remain historical. Separate matched-solver agreement from physical coverage: visually enclosing orange boundaries are not coverage acceptance. See the [sufficient inclusion conditions in 02 §6.1](02_online_detection.md#boundary-brt-inclusion).
+This is the A1.1 **unknown=free + complete max/min** baseline. Occupied/window-solver controls retain their distinct settings and acceptance scope. Separate matched-solver agreement from physical coverage: visually enclosing orange boundaries are not coverage acceptance. See the [sufficient inclusion conditions in 02 §6.1](02_online_detection.md#boundary-brt-inclusion).
 
 <!-- DETECTION_FREE_RESULTS_START -->
 **Progress: 32/32 complete, 31 pass solver acceptance, 0 pending.** Practical agreement: 32/32; the post-hoc stage-closure criterion requires max discrepancy ≤ 1e-3, miss=extra=0 and a passed max certificate. A11 differs by 4.51e-4 from the unconverged upper-reference iterate; its reference bracket remains 0.755, so this is not an error bound to fixed J_h. Not passed (no convergence claim): qbot_forward_A11.
@@ -563,7 +824,7 @@ Completed cases resume only when settings/source/assets/baselines match and requ
 <a id="detection-gallery"></a>
 ## First A1.1 result: frozen-detection baseline
 
-This retains the previous detected-A1 unknown=free + complete max/min batch: 32/32 practical agreement, 31/32 strict, physical coverage not accepted. Original records and plots stay unchanged. **Local outward fitting of orange faces is not complete containment by the rectangle union**; see the [inclusion conditions](02_online_detection.md#boundary-brt-inclusion) and A01/A09 counterexamples below.
+This retains the A1.1 unknown=free + complete max/min batch: 32/32 practical agreement, 31/32 strict, physical coverage not accepted. Original records and plots stay unchanged. **Local outward fitting of orange faces is not complete containment by the rectangle union**; see the [inclusion conditions](02_online_detection.md#boundary-brt-inclusion) and A01/A09 counterexamples below.
 
 All detection, physical-reference and gap-audit figures below retain their original results and are evaluated separately from primary A1.
 

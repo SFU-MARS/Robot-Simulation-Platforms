@@ -349,4 +349,4 @@ PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
 </details>
 
 
-旧 detected-A1 的结果、四图图集和 physical-reference diagnostics 已移至 [A1.1 detection / geometry coverage](experiment_a1_1_detection.md#detection-gallery)。
+A1.1 的结果、四图图集和 physical-reference diagnostics 见 [A1.1 detection / geometry coverage](experiment_a1_1_detection.md#detection-gallery)。

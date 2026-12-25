@@ -349,4 +349,4 @@ PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
 </details>
 
 
-The former detected-A1 results, four-panel gallery and physical-reference diagnostics are now in [A1.1 detection / geometry coverage](experiment_a1_1_detection.md#detection-gallery).
+The A1.1 results, four-panel gallery and physical-reference diagnostics are now in [A1.1 detection / geometry coverage](experiment_a1_1_detection.md#detection-gallery).

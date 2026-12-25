@@ -98,6 +98,53 @@ def detector_trace(record):
                 nearest_focus_pair_same_component=(obstacles.faces[pair[0]].obstacle == obstacles.faces[pair[1]].obstacle) if len(pair)==2 else None)
 
 
+def sensing_scope(record):
+    """Separate exact full-obstacle range coverage from sampled visibility.
+
+    The maximum distance on a box occurs at a vertex. Room walls are context,
+    not the scenario obstacles for this gate. Front-facing visibility sampling
+    does not certify unseen backsides or complete observation by finite beams.
+    """
+    snapshot = record['snapshot']
+    sensor = np.array(snapshot['sensor_pose'][:2]); radius = snapshot['sensor_range_m']
+    world = scene(record['case'])['w']
+    maximum = 0.; edges = []
+    beam_angles = snapshot['sensor_pose'][2] + np.arange(snapshot['beam_count'])*2*np.pi/snapshot['beam_count']
+    # Archived A1 profiles use full-circle scans. Retain this assumption explicitly.
+    from benchmarks.a_scenarios import load_profile
+    assert np.isclose(load_profile(record['robot']).sensor.fov, 2*np.pi)
+    beam_ranges = world.raycast(sensor, beam_angles, radius)
+    finite = np.isfinite(beam_ranges)
+    hits = sensor + beam_ranges[finite, None]*np.column_stack((np.cos(beam_angles[finite]), np.sin(beam_angles[finite])))
+    for index, raw in enumerate(record['case']['boxes']):
+        box = Box(**raw); c, s = np.cos(box.yaw), np.sin(box.yaw)
+        rot = np.array([[c, s], [-s, c]])
+        corners = np.array([[-1,-1], [-1,1], [1,-1], [1,1]])*box.half
+        maximum = max(maximum, float(np.linalg.norm(corners@rot+box.center-sensor, axis=1).max()))
+        for dim in range(2):
+            for sign in (-1, 1):
+                normal = np.zeros(2); normal[dim] = sign; normal = normal@rot
+                middle = np.zeros(2); middle[dim] = sign*box.half[dim]; middle = middle@rot+box.center
+                if normal@(sensor-middle) <= 1e-9:
+                    continue
+                local = np.zeros((501, 2)); local[:, dim] = sign*box.half[dim]
+                local[:, 1-dim] = np.linspace(-box.half[1-dim], box.half[1-dim], 501)
+                pts = local@rot+box.center; delta = pts-sensor
+                distance = np.linalg.norm(delta, axis=1)
+                first = world.raycast(sensor, np.arctan2(delta[:, 1], delta[:, 0]), max(1., maximum+1.))
+                visible = np.abs(first-distance) <= 1e-7
+                local_hits = box.to_local(hits)
+                hit_mask = (np.abs(local_hits[:, dim]-sign*box.half[dim]) <= 1e-7) & (np.abs(local_hits[:, 1-dim]) <= box.half[1-dim]+1e-7)
+                edges.append(dict(box_index=index, local_axis=dim, side=sign,
+                    samples=501, unoccluded_samples=int(visible.sum()),
+                    in_range_unoccluded_samples=int(np.sum(visible & (distance < radius))),
+                    actual_beam_hits=int(hit_mask.sum())))
+    return dict(sensor_range_m=radius, max_physical_vertex_distance_m=maximum,
+                range_margin_m=radius-maximum, full_physical_obstacle_in_range=bool(maximum < radius),
+                front_facing_edge_samples=edges,
+                scope='All case.boxes, excluding enclosing room walls. Exact range gate; 501 samples per individually front-facing physical edge for visibility. Not a full closed-boundary or finite-beam coverage certificate.')
+
+
 def selected_entry(record, example):
     world, represented = scene(record['case'])['w'], rectangle_world(record)
     radius = record['snapshot']['footprint_radius_m']
@@ -140,7 +187,25 @@ def selected_entry(record, example):
                 scope='Saved gap query state, not the scenario initial robot state; geometry only.')
 
 
-def plot(records, selected):
+def focus_joint_audit(record):
+    """Compare both dynamics at their physical C-space corner, without PDEs."""
+    point = np.asarray(record['case']['focus'])
+    rows = sorted([dict(index=i, **face_coordinates(point, f))
+                   for i, f in enumerate(record['snapshot']['detected_faces'])],
+                  key=lambda f: f['segment_distance_m'])[:2]
+    a, b = [record['snapshot']['detected_faces'][f['index']] for f in rows]
+    gap, join = min([(float(np.linalg.norm(np.array(a[i])-b[j])), a[i])
+                     for i in ('a', 'b') for j in ('a', 'b')], key=lambda t: t[0])
+    return dict(physical_corner_xy_m=point.tolist(), nearest_join_m=join,
+                join_endpoint_gap_m=gap, nearest_faces=rows,
+                physical_boundary_residual_m=float(scene(record['case'])['w'].distance(point)[0]-record['snapshot']['footprint_radius_m']),
+                rectangle_clearance_m=float(rectangle_world(record).distance(point)[0]),
+                scope='Physical C-space corner point; geometry discrepancy, not BRT error or a navigation collision.')
+
+
+def plot(records, selected, filename='endpoint_gaps.png', point_key='boundary_entry_xy_m',
+         title='A1.1: connected detected faces can leave a gap behind their inward endcaps',
+         caption='Geometry detail only: blue is a physical collision set, not a BRT. Crosses are audited query states / entry points.'):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -152,9 +217,9 @@ def plot(records, selected):
     fig, axs = plt.subplots(1, 2, figsize=(12, 6.6))
     for ax, name in zip(axs, selected):
         r, e = records[name], selected[name]
-        q, join = np.array(e['boundary_entry_xy_m']), np.array(e['nearest_join_m'])
+        q, join = np.array(e[point_key]), np.array(e['nearest_join_m'])
         world = scene(r['case'])['w']; rad = r['snapshot']['footprint_radius_m']
-        mid = (q+join)/2; half = .085
+        mid = (q+join)/2; half = max(.085, .6*rad)
         xx, yy = np.meshgrid(np.linspace(mid[0]-half, mid[0]+half, 501), np.linspace(mid[1]-half, mid[1]+half, 501))
         clearance = (world.distance(np.column_stack((xx.ravel(), yy.ravel())))-rad).reshape(xx.shape)
         ax.contourf(xx, yy, clearance, levels=[-10, 0], colors=['#e1eff7'])
@@ -171,16 +236,17 @@ def plot(records, selected):
         ax.annotate('Physical boundary point\noutside rectangle union', xy=q, xytext=(.03,.93),
                     textcoords='axes fraction', fontsize=9, va='top', arrowprops=dict(arrowstyle='->', color=style.ROBOT))
         ax.set(xlim=(mid[0]-half, mid[0]+half), ylim=(mid[1]-half, mid[1]+half), aspect='equal', xlabel='world x (m)', ylabel='world y (m)')
-        ax.set_title(f'{name.replace("burger_", "Burger ")} | shared detected endpoint\nRectangle clearance at cross: {1000*e["rectangle_clearance_m"]:.2f} mm', fontsize=11)
-    fig.suptitle('A1.1: connected detected faces can leave a gap behind their inward endcaps', fontsize=13)
+        label = name.replace('burger_', 'Burger ').replace('qbot_forward_', 'forward-only QBot ')
+        ax.set_title(f'{label} | shared detected endpoint\nRectangle clearance at cross: {1000*e["rectangle_clearance_m"]:.2f} mm', fontsize=11)
+    fig.suptitle(title, fontsize=13)
     fig.legend(handles=[Patch(facecolor=style.PHYSICAL, label='Physical obstacle'),
                         Patch(facecolor='#e1eff7', edgecolor=style.CSPACE, label='Physical C-space: fill and boundary'),
                         Line2D([], [], color=style.DETECTED, lw=3, label='Detected C-space obstacle boundary'),
                         Patch(facecolor='#f5d9bb', edgecolor=style.DETECTED, label='Represented inward rectangles'),
                         Line2D([], [], color=style.ROBOT, marker='x', ls='', label='Uncovered physical boundary point')],
                loc='lower center', bbox_to_anchor=(.5,.035), ncol=2, fontsize=9, frameon=False)
-    fig.text(.5,.015,'Geometry detail only: blue is a physical collision set, not a BRT. Crosses are audited query states / entry points.', ha='center', fontsize=9)
-    fig.tight_layout(rect=(0,.18,1,.92)); fig.savefig(OUT/'endpoint_gaps.png', dpi=180); plt.close(fig)
+    fig.text(.5,.015,caption, ha='center', fontsize=9)
+    fig.tight_layout(rect=(0,.18,1,.92)); fig.savefig(OUT/filename, dpi=180); plt.close(fig)
 
 
 def plot_components(records, results):
@@ -239,11 +305,16 @@ def main():
             max_uncovered_distance_m=float(max(0, distances.max())) if len(points) else None,
             max_detected_face_outside_rectangle_m=float(max(0, rects.distance(front).max())),
             detector_trace=detector_trace(r),
+            sensing_scope=sensing_scope(r),
             gap_reference_status=gap['status'], observed_corner_gap_counts=gap.get('counts', {}).get('observed_corner_roi'))
         if name in examples:
             result['selected'][name] = selected_entry(r, examples[name])
     result['scope'] = '1 mm boundary sampling in the archived corner ROI. Not a complete-boundary containment proof; no visibility claim. Gap counts retain the old initial-heading/speed slice and observed-center mask.'
+    result['joint_comparison'] = {name: focus_joint_audit(records[name]) for name in ['burger_A09', 'qbot_forward_A04']}
     write_json(OUT/'summary.json', result); plot(records, result['selected']); plot_components(records, result['cases'])
+    plot(records, result['joint_comparison'], filename='burger_a09_qbot_a04_joint.png', point_key='physical_corner_xy_m',
+         title='A1.1: Burger A09 and forward-only QBot A04 have the same joint-coverage issue',
+         caption='Crosses mark physical C-space corners, not navigation starts. Geometry only; axis scales differ between robots.')
     print(json.dumps(result['selected'], indent=2))
 
 

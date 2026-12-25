@@ -1,0 +1,36 @@
+{
+  "id": "burger_A01",
+  "source_sha256": {
+    "/Users/hanyang/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a_joint_terminal.py": "b518e85341034f960ca26a62e6c09e53f680cbc3723dcd017dc4f5d7945fcaa3"
+  },
+  "independent_witness_sha256": "cb5e323346409b84df3cf7f963a5ebee904fc86a8ed0d458131d2bdf029f70b3",
+  "xy_m": [
+    -0.11549096492252167,
+    -0.17025421443646202
+  ],
+  "physical_clearance_m": 4.163336342344337e-17,
+  "represented_level_m": 0.0003481099897029577,
+  "terminal_model": 0.003481099897029466,
+  "updated_value": 0.003481099897029466,
+  "nearest_coarse_boundary_sample_distance_m": 0.0005285472250603698,
+  "dense_boundary_spacing_m": 1e-05,
+  "dense_local_samples": 2000,
+  "dense_local_uncovered": 86,
+  "dense_local_max_positive_level_m": 0.0003415279203199256,
+  "observed_collision_evidence": {
+    "scan_sha256": "df2593ed5ace7075e76a0c417fa4ae118ea7f2be904af2f2ed9885562ab10c4e",
+    "occupied_cells": 56,
+    "resolution_m": 0.02,
+    "nearest_cell_index": [
+      71,
+      66
+    ],
+    "nearest_cell_center_m": [
+      -0.17000000000000015,
+      -0.07000000000000028
+    ],
+    "inflated_cell_clearance_m": -0.023367612434807908,
+    "scope": "Distance to an observed OCCUPIED cell inflated by the robot radius; not a claim that all occupancy cells match true geometry."
+  },
+  "conclusion": "Physical-boundary point lies outside the triangle target; W equals ell there. Finite 1 mm boundary sampling missed this narrow geometry gap, not a max/min convergence failure."
+}

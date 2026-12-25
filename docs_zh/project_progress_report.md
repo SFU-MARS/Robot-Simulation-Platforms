@@ -18,7 +18,9 @@ GeoBRT 面向 unknown-environment navigation，核心是 **offline cached primit
 **A1.1 detection — unknown=free（2026-12-24）：32/32 已完成，32/32 practical agreement，31/32 strict acceptance。** 使用真实初始 scan → actual V₀ → 严格 max certificate → 完整 min update；practical 标准为观察结果后确定的 discrepancy ≤ 1e-3 且零符号差异。A11 尚未严格收敛，4.51e-4 不是 fixed-point error bound；physical reference 独立验收。[流程与当前结果](experiment_a1_1_detection.md#detection-followup) · [图集](experiment_a1_1_detection.md#detection-gallery)。
 <!-- DETECTION_FREE_STATUS_END -->
 
-**A1.1 geometry diagnosis（2026-12-24）：** 32/32 scan snapshots 已复现原 faces。A09 的 faces 共享端点，缺口在有限 inward rectangles 的 endcaps 后方；A04/A11 分属不同 occupancy components，未作 C-space 联合连接；A08 缺 local face。接下来先验证 joint/endcap completion，再处理跨 component 与 sensing scope。[证据、逐 case 统计与图](experiment_a1_1_detection.md#endpoint-diagnosis)。
+**Sensing-scope correction（2026-12-24）：** 先排除 sensing range / observation 不完整的 cases。完整 physical-obstacle range gate 通过 Burger 6/16、forward-only QBot 7/16；Burger A04/A08/A11 与 QBot A03 移出主诊断组。优先 A09：全部 obstacles 在 0.8 m range 内，两个 front faces 均有无遮挡与 scan evidence，但 represented rectangles 仍有 endcap gap。完整 range、完整 observation、完整 collision-target coverage 分别验收。[筛选标准与结果](experiment_a1_1_detection.md#sensing-scope-gate)。
+
+**A1.1 geometry diagnosis（2026-12-24）：** 32/32 scan snapshots 已复现原 faces。A09 的 faces 共享端点，缺口在有限 inward rectangles 的 endcaps 后方；A04/A11 分属不同 occupancy components，未作 C-space 联合连接；A08 缺 local face。该历史诊断按上方 sensing gate 重新筛选后再决定修复。[证据、逐 case 统计与图](experiment_a1_1_detection.md#endpoint-diagnosis)。
 
 
 
@@ -254,6 +256,10 @@ A1 主分支不使用 detection；它与检测后的 follow-up 共享 certified 
 四列分别为 cached union、certified initializer、complete update、与 matched reference 的差值；两排为 initial heading/speed 与最大 initial ordering deficit 对应的 slices。Orange 是 ideal faces，purple 为 method contour，teal 为同 rectangle target 的 reference contour。全部 32 cases 和协议见 [04](04_experiment_a1.md)，大图见 [primary gallery](05_experiment_a1_gallery.md#theory-gallery)。
 
 **A1.1：加入 detection 后的独立验证。** 一次 scan → 当前 detection → 冻结 inward rectangles → 同一 max/min 流程。保留全部结果：32/32 practical agreement、31/32 strict；QBot A11 仍未严格收敛，其 $4.51\times10^{-4}$ iterate discrepancy 不是 fixed-point error bound。更重要的是，Burger A01/A09 已有 physical-unsafe / rectangle-safe 的独立反例，说明求解器对 represented target 算对，也不能自动得到 physical coverage。下一步优先隔离 detection、face fitting、footprint offset、endpoint joining 与 rectangle representation，见 [detection 计划](02_online_detection.md#coverage-plan) 与 [follow-up 图集](experiment_a1_1_detection.md#detection-gallery)。
+
+**A1.1 triangle terminal 对照：** 固定同一 joint rule，保留实际 cached `V₀` initializer，将 terminal 改为精确 triangle。A09 的新增保守性明显减少，但 A01 仍有 0.348 mm target gap；不是任意 geometry coverage 的证明。原始 occupied map 已包含该点的 collision evidence，因此下一步应研究如何在转换中保留 observed collision geometry。[Protocol、完整结果与对照图](experiment_a1_1_detection.md#triangle-terminal-ablation)。
+
+**A1.1 joint prototype：** 同 component 的 connected faces 增加一个 cached primitive patch，补 endcap joint；A09 / QBot A04 完整 max/min 均通过。A09 的 4 个已证 unsafe 漏判消失，但新增 7 个 physical-safe 的负值分类，尚不设为 default。32-case geometry audit 的 8 个 negative controls 不变。[算法、对照图与限制](experiment_a1_1_detection.md#joint-placement-prototype)。
 
 ### 06.3　Legacy A2：Closed-loop effectiveness
 

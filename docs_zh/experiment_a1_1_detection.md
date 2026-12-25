@@ -2,18 +2,241 @@
 
 更新：2026-12-24。
 
-本页接收旧 detected-A1 的实验结果与图；原始 JSON/PNG、unknown policy 和验收状态保持原样。A1 的理想 represented-geometry 验证见 [04](04_experiment_a1.md) 与 [05 图集](05_experiment_a1_gallery.md)。
+本页记录 A1.1 的实验结果与图；原始 JSON/PNG、unknown policy 和验收状态保持原样。A1 的理想 represented-geometry 验证见 [04](04_experiment_a1.md) 与 [05 图集](05_experiment_a1_gallery.md)。
 
+- [Triangle terminal：统一规则与 generality 检查](#triangle-terminal-ablation)
+- [Joint-aware placement 原型与结果](#joint-placement-prototype)
+- [完整 sensing 筛选条件](#sensing-scope-gate)
 - [当前 geometry diagnosis](#endpoint-diagnosis)
 - [Frozen-detection baseline 与验收](#detection-followup)
 - [四图图集与 historical controls](#detection-gallery)
 - [独立 safe / unsafe gap audit](#gap-certificates)
 - [复现与 artifacts](#reproduction)
 
+
+<!-- TRIANGLE_ABLATION_START -->
+
+<a id="triangle-terminal-ablation"></a>
+## Triangle terminal 对照：统一规则测试，不做逐 case 调参（2026-12-24）
+
+**结论需要分两层：把 terminal geometry 与 cached primitive initializer 分开是有效的减保守性方向；当前 endcap triangle 仍不能作为通用 physical-coverage guarantee。** 本节保留全部预先选定的结果和 A01 反例，未提升为 online default。下方大 rectangle prototype 是对应的对照版本。
+
+### 改了什么，什么仍然共用？
+
+Triangle 仍由 shared endpoint `P` 与两 parent rectangles 的 inward endcap points `A,B` 构造，见图中的标注。没有 triangle primitive，也没有重新计算 `V₀`。新增大 rectangle 只用于 cached primitive initializer；最终 collision target 改为原 rectangles 与精确 triangle 的 union。
+
+`g_T` 是 triangle 三条边的 outward supporting-line signed distances 的 `max`：inside 为负，outside 为正；**它不是 Euclidean signed distance**。单个 patch 的 terminal 如下，多 patch 按同样的 `min` 组合：
+
+$$
+\ell_R=\min\{\ell_{\mathrm{base}},\ell_{\mathrm{patch}}\},\qquad
+\ell_T=\min\{\ell_{\mathrm{base}},\max(\ell_{\mathrm{patch}},g_T)\},
+$$
+
+$$
+\ell_R\le\ell_T\le\ell_{\mathrm{base}}.
+$$
+
+这个代数关系对每个 grid node 检查，不依赖真实 obstacle 或 reference。`ell` 改变后，继续执行实际 `V₀ → terminal cap/common XY boundary → strict max certificate → complete min`，并重新计算**相同 triangle target/operator** 的上下 reference。没有直接裁剪最终 BRT。A09 / QBot A04 的 raw cached initializer hash 与大 rectangle 版本完全一致；cap 与 boundary 随新 terminal 正常改变。
+
+### 如何避免 case-by-case？
+
+- 同一 shared-endpoint / same-component / inward-joint rule，固定 `alpha`、cached assets、grid、CFL、tolerance 与 iteration budget；placement 代码中没有 case ID、physical geometry 或 reference 输入。
+- **全部 32 cases 做 geometry audit**。16 个有 patch，16 个无 patch；无 patch 的 terminal 精确不变，包括 8 个 A13–A16 negative controls。
+- PDE 主组在运行前写入 `protocol.json`：现有 `G_range` 通过且有 joint，共 **11 cases = 5 Burger + 6 forward-only QBot**。被选的 normals 夹角覆盖约 **56.24°–107.89°**，world rotation 与 lengths 均不同。`G_range` 不等于 `G_observation`，不能因此宣称 closed-obstacle 全部被观测。
+- 其余 5 个有 patch 但不满足 range gate 的 cases 保留 geometry 结果，不纳入完整 sensing 主组。所有 excluded cases 仍可查，不依据试验成败删 case。
+- Kernel tests 覆盖 triangle vertex winding、rigid transforms、25 组变化的 joint angles / lengths、pointwise terminal ordering 与无 joint identity；共 25 个 kernel/query tests 和 8 个已有 gap-certificate tests 通过。
+
+### Geometry 结果
+
+全 32 个 archived XY grids 上，新增 target nodes 从 **640 → 205**；其中 physical-free nodes 从 **34 → 33**。这是离散 geometry samples，不是连续面积或 BRT 状态数。大部分被移除的 target 位于真实 obstacle 内部或既有 geometry 的相关区域；不能直接用 node reduction 推断安全性/保守性改善比例。
+
+11 个主组 cases 在原 1 mm physical-boundary samples 上，没有丢失大 rectangle 版本已覆盖的 samples。**这仍不是连续 coverage 证明**：下面 A01 的窄缝被这份采样漏掉。主组外 Burger A02 / QBot A01 分别丢失 17 / 58 个 boundary samples，也保留在 JSON 中。QBot 的全 corner ROI 仍包含未表示的 boundary，不能将其总数直接计为已完整观测部分的方法失效。
+
+![Base / rectangle / triangle target geometry](../nav_core/benchmarks/results/experiment_a/a11_joint_triangles/geometry_three_way.png)
+
+### 完整求解与独立状态检查
+
+本表 unsafe/safe 来自既有 **observed-corner、初始 heading/speed slice** 的独立轨迹/不可避免碰撞 certificates；它们原先都被 baseline 判为非负。不是 navigation success/collision rate，也不是穷尽所有 physical-safe states。最后一列另做了更宽的检查：对该 slice 的所有 observed-corner、physical-free interior nodes 搜索 admissible constant-turn circles，要求整圆在原 PDE domain 内、对 full physical scene 有正 clearance，不使用 numerical-reference disagreement 预筛选。这里扩展的是被检查的 nodes，控制族只包含 constant-speed circles；已有 braking / prefix-circle witnesses 仍单独保留。`0/0` 表示没有找到这一类 in-domain circle witness，不能解释为 safety 已通过。
+
+| Case | Solver | 与 matched `J_h` 的最大 discrepancy | 已存 unsafe 中识别为负值 | 已存 safe 中误判为负值 | 扩展 circle audit：新增负值 / safe |
+|---|---|---:|---:|---:|---:|
+| Burger A01 | PASS | 6.73e-11 | 4/5 | 0/0 | 0/0 |
+| Burger A05 | PASS | 4.06e-11 | 8/8 | 0/5 | 1/32 |
+| Burger A06 | PASS | 5.88e-11 | 6/6 | 0/0 | 0/0 |
+| Burger A09 | PASS | 3.80e-11 | 4/4 | 0/7 | 0/28 |
+| Burger A10 | PASS | 3.79e-11 | 3/3 | 0/9 | 0/34 |
+| forward-only QBot A04 | PASS | 4.73e-10 | 0/0 | 0/3 | 0/0 |
+| forward-only QBot A05 | PASS | 1.39e-09 | 0/0 | 0/2 | 0/60 |
+| forward-only QBot A07 | PASS | 1.56e-09 | 1/1 | 0/3 | 0/0 |
+| forward-only QBot A08 | PASS | 6.85e-10 | 0/0 | 0/2 | 0/0 |
+| forward-only QBot A09 | PASS | 5.93e-10 | 1/1 | 1/3 | 0/16 |
+| forward-only QBot A12 | PASS | 1.02e-09 | 0/0 | 0/3 | 0/0 |
+
+- **Burger A09：** 保留 4/4 unsafe 修正，同时大 rectangle 版本的 7/7 safe 负值分类恢复为 **0/7**。更宽 circle audit 的 28 个独立 safe states 中，负值数为 baseline **14**、大 rectangle **23**、triangle **14**。
+- **forward-only QBot A04：** 已存 safe 样本的负值数从大 rectangle **1/3** 变为 triangle **0/3**。该组没有 independently proved unsafe samples，不能称为修复了已证 collision。
+- **5 Burger 汇总：** 已存 unsafe 识别 **25/26**；safe 负值 **0/21**。更宽 circle audit 新增 **1** 个负值（相对 baseline），所以不能只用 A09 的恢复结果概括所有 cases。
+- **6 forward-only QBot 汇总：** 已存 unsafe 识别 **2/2**；safe 负值 **1/16**。更宽 circle audit 新增 **0** 个负值。QBot physical-reference acceptance 限制仍然保留，独立 certificates 与 numerical reference 分开解释。
+- Matched-geometry solver strict passes：**11/11**。这只验证当前 target 下的离散求解，不替代 physical coverage。
+
+![Complete-update BRT with the three targets](../nav_core/benchmarks/results/experiment_a/a11_joint_triangles/brt_three_way.png)
+
+蓝线是 physical C-space boundary，紫色是 complete-update `W<0` / `W=0`，不是把 physical BRT 当真值。绿色空心圈是 independent physical-safe states；红叉是 independent physical-unsafe states。三列 world coordinates / heading / speed 一致。
+
+### A01：为什么还不能说 general coverage 已解决？
+
+残留点 `(−0.115491, −0.170254) m` 的 physical clearance 约为零，即在真实 C-space boundary 上，不是严格 physical-free 起点。Triangle target 在这里仍为正：`ell = W = 0.00348110` model units，对应 **0.34811 mm** 的 positive level。因此该点的缺陷来自 target 没覆盖到，不是 max/min 未收敛；此 level 也不是整个 gap 的宽度。
+
+该点还位于本次 scan 已记录的一个 occupied cell 加 robot footprint 后的区域内，clearance 为 **−23.368 mm**。说明原始 observation 已提供 collision evidence，后续 face/rectangle/triangle 表示没有保留它；这不等于 occupancy representation 对真实 geometry 无误差。
+
+原 1 mm boundary sampling 距该点最近为 **0.52855 mm**，恰好漏过 narrow gap。局部改用 **10 μm** sampling 后，2000 个 points 中 **86 个**未覆盖。这里只加密诊断，没有根据该点修改 triangle 大小、加入 epsilon 或改变正式实验参数。
+
+![A01 residual target gap](../nav_core/benchmarks/results/experiment_a/a11_joint_triangles/burger_A01_residual_geometry.png)
+
+**下一步选择：** 保留 triangle 作为减保守性的 ablation，但不再围绕 A01 调一个专用 patch size。更 general 的方向是保留 detector 已观测部分的 filled collision geometry（例如明确 observation scope 的 occupancy / polygon 加 footprint），用该 geometry 定义 `ell`；cached primitives 负责 initializer，并由 certificate + local update 处理。Coverage 条件应针对这份明确的 observed target 建立，而不是由 rectangle 的长度/厚度间接决定。如何从有限 scan 保证真实 obstacle coverage，仍需要额外 sensing / geometry assumptions，不能由这个实验自动得到。
+
+### 复现
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+export OPENBLAS_NUM_THREADS=1
+export NUMBA_NUM_THREADS=1
+
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_joint_terminal
+
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_detection_certificate \
+  --joint-patches --joint-target triangle --workers 3 \
+  --cases burger_A01 burger_A05 burger_A06 burger_A09 burger_A10 \
+  qbot_forward_A04 qbot_forward_A05 qbot_forward_A07 \
+  qbot_forward_A08 qbot_forward_A09 qbot_forward_A12
+
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_joint_terminal --analyze-pde
+```
+
+结果：[预先固定的 protocol](../nav_core/benchmarks/results/experiment_a/a11_joint_triangles/protocol.json)、[32-case geometry](../nav_core/benchmarks/results/experiment_a/a11_joint_triangles/geometry_summary.json)、[11-case paired analysis 与 safe-circle samples](../nav_core/benchmarks/results/experiment_a/a11_joint_triangles/paired_summary.json)、[A01 residual](../nav_core/benchmarks/results/experiment_a/a11_joint_triangles/burger_A01_residual_geometry.json)。实现：[triangle terminal](../fast-brt/fast_brt/joint_terminal.py)、[benchmark / visualization](../nav_core/benchmarks/a_joint_terminal.py)。大 rectangle 的 runner source 已单独 archive，历史结果未被重写。
+
+
+<!-- TRIANGLE_ABLATION_END -->
+
+<a id="joint-placement-prototype"></a>
+## Joint-aware placement 原型：补 joint，并单独检查保守性（2026-12-24）
+
+**已经实现 opt-in 原型，并对 Burger A09 / forward-only QBot A04 完成完整 max/min 对照。** 修复位置在 connected detected C-space faces → primitive rectangles，保留已有 faces、实际 cached `V₀`、length-dependent value shift 和 pose transform。没有用 physical geometry 或 BRT reference 决定 patch，也没有改变 online navigation defaults。
+
+### 构造规则
+
+1. 只匹配**同一 occupancy component、共享 endpoint** 的两条原始 faces；endpoint tolerance 为 `1e-9` model units。两条离开 endpoint 的 rays 必须分别在另一条 face 的 free side。Convex / collinear joints、分离的 observations、不同 components 不补；不会递归连接新 patches。
+2. 设共享端点为 `p`，outward normals 为 `n_i,n_j`，原 rectangles 的完整 inward 厚度为 `d_i,d_j`。先定义由两条 endcaps 形成的 triangle `T_ij`，再用一个 cached primitive rectangle 包含它。
+3. 新 rectangle 的 front edge 经过 `p`，normal 沿两法向的角平分线 `n`，tangent 为单位向量 `t`。以下长度同时满足 tangent coverage 与 primitive 的 length/thickness 关系；实际代码额外加浮点 outward margin，并检查 `L_ref` thickness cap 和三个顶点的 containment。
+
+$$
+T_{ij}=\operatorname{conv}\{p,\ p-d_i n_i,\ p-d_j n_j\},
+\qquad n=\frac{n_i+n_j}{\|n_i+n_j\|}.
+$$
+
+$$
+d=\max_{z\in T_{ij}}[-n^\top(z-p)],\qquad
+L=\max\left\{2\max_{z\in T_{ij}}|t^\top(z-p)|,\sqrt{\alpha}\,d,L_{\min}\right\}.
+$$
+
+这意味着 **rectangle target 和 primitive union 同时增加同一个 patch**。不能只在 `ell` 中补 geometry，却仍用未补的 primitive union 而跳过 initializer certificate。当前原型走完整 `U → max certificate → complete min`。
+
+可以局部保证两件事：原 rectangles 完整保留；`T_ij` 被新增 rectangle 包含。新增 rectangle 全在 `nᵀ(x−p) ≤ 0` 内，所以不会进入两 parent faces 的**共同 strict free wedge**：若 `n_iᵀ(x−p)>0` 且 `n_jᵀ(x−p)>0`，则 `nᵀ(x−p)>0`，与 patch 不相交。这**不是**整个 physical obstacle 的 containment proof，也不是保留所有真实 free space 或 BRT 不增加保守性的保证。
+
+### 实测结果
+
+| 检查 | Burger A09 | forward-only QBot A04 |
+|---|---:|---:|
+| 新增 cached primitive rectangles | 1 | 1 |
+| Physical C-space corner 的 rectangle signed clearance | +12.571 → **−28.886 mm** | +51.341 → **−54.609 mm** |
+| 严格 initializer certificate | 通过，284 sweeps | 通过，1017 sweeps |
+| Complete min sweeps | 239 | 2686 |
+| 与各自新 target 的 discrete reference 的最大 value discrepancy | 4.01e-11 | 4.73e-10 |
+| 同 geometry 的离散符号差异 `miss / extra` | 0 / 0 | 0 / 0 |
+| Independent reference bracket width | 7.38e-12 | 1.04e-10 |
+| 全流程测量时间，含两条 reference solves | 5.5 s | 397.9 s |
+
+这里 `miss / extra` 是与**加入 patch 后相同 represented geometry/operator** 的 discrete reference 比较，不是 physical BRT 的符号验收。时间来自本地两个 workers 的一次运行，不是在线性能或加速 benchmark。QBot 的 physical-reference acceptance 限制仍保留。
+
+- **Burger A09：** archived observed-corner audit 中，4 个独立证明为 physical-unsafe 的漏判 samples 全部变为 `W<0`。典型 state `(0.074232, 0.132796, θ=−132°, v=0.1)` 的 `W` 从 **+0.059602 → −1.596990**。该 corner ROI 的 1 mm physical-boundary samples 中，未覆盖数 **26 → 0**。
+- **新增保守性必须保留：** 同一 A09 audit 的 7 个 physical-safe witness samples 也全部变为 `W<0`。这 7 条已存 physical-safe circles 原本也都与 baseline represented rectangles 相交，因此不能将所有保守性单独归因于新 patch 的几何面积；这里能确认的是 patch 后最终 field 新增了 7 个 physical false-unsafe classifications。尚未分解 fitting、patch target 和 PDE discretization 的各自贡献。
+- **forward-only QBot A04：** 红叉 corner 的 geometry 缺口闭合；baseline observed-corner audit 只有 3 safe / 0 independently proved unsafe / 3 unresolved，不能声称修复了已证实的 navigation collision。其中 1 个 safe sample 也新变为负值，另外 2 个仍非负。全 corner ROI 的 boundary samples 仍有未覆盖项，**1516 → 1407**，包括单次 scan 未表示的区域；不能把这个总数当作 fully observed faces 的 failure rate。
+- **32 cases geometry audit：** 共添加 16 个 patches（Burger 7、QBot 9）；8 个 A13–A16 negative controls 都添加 0 个。它们的 geometry 和检查的 start→goal 直线 clearance 完全不变，不代表这些通道 baseline 已经正确。尤其 A15 原有保守阻塞并未因此修复。
+- 原 XY grids 上，新增 target 中属于 physical-free 的 grid nodes 总共 **34**；A09 为 **4**，QBot A04 为 **0**。这是离散 geometry samples，既不是连续新增面积，也不是 BRT 状态计数；QBot 的零值也不能证明连续空间没有新增保守区域。
+
+![Joint placement geometry before/after](../nav_core/benchmarks/results/experiment_a/a11_joint_patches/geometry_before_after.png)
+
+![Complete-update BRT before/after](../nav_core/benchmarks/results/experiment_a/a11_joint_patches/brt_before_after.png)
+
+第一图：橙色为原 rectangles，紫色为**新增 rectangle geometry，不是 BRT**；红叉为 physical C-space corner。第二图：紫色填充/实线是 complete-update `W<0`/`W=0`，蓝线只是 physical C-space boundary，**没有画未经验收的 QBot physical BRT**。红叉为 independently proved physical-unsafe state，绿色空心圈为 independent physical-safe witness state；均取存档 initial heading/speed slice，不是 navigation trajectory。
+
+**当前决策：保留 opt-in，不设为 default。** Joint completion 的方向已由 A09 的独立反例验证，但覆盖整个 endcap triangle 的单 rectangle 可能比实际需要更大。下一步应以已观测 corner coverage 为约束，比较更紧的 patch / 多个短 primitives，显式衡量上述 physical-safe samples 和 passage clearance，不能直接把 patch 缩到恰好通过这两个 ground-truth cases。跨 components、缺失 faces、global coverage 与 online cache/revision 暂不由此原型解决。
+
+### 复现与实现
+
+以下命令在 `nav_core` 运行。Baseline artifacts 不覆盖；大 NPZ 留在本地，JSON 和 PNG 保留检查证据。
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+export PYTHONPATH=.:../fast-brt
+export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
+export OPENBLAS_NUM_THREADS=1
+export NUMBA_NUM_THREADS=1
+
+# All 32 frozen-scan geometry checks; this does not solve 32 PDEs.
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_joint_placement
+
+# Two complete actual-V0 -> max certificate -> min update -> reference checks.
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_detection_certificate \
+  --joint-patches --cases burger_A09 qbot_forward_A04 --workers 2 \
+  --out benchmarks/results/experiment_a/a11_joint_patches
+
+# Before/after fields, independent state certificates and figures.
+/opt/miniconda3/envs/hj_nav/bin/python -m benchmarks.a_joint_placement --analyze-pde
+```
+
+实现：[joint placement kernel](../fast-brt/fast_brt/joint_placement.py)、[geometry / paired analysis](../nav_core/benchmarks/a_joint_placement.py)、[完整 solver 的 opt-in](../nav_core/benchmarks/a_detection_certificate.py)。结果：[32-case geometry summary](../nav_core/benchmarks/results/experiment_a/a11_joint_patches/geometry_summary.json)、[paired PDE summary](../nav_core/benchmarks/results/experiment_a/a11_joint_patches/paired_pde_summary.json)。Kernel + query tests 21 项、已有 gap-certificate tests 8 项通过。
+
+<a id="sensing-scope-gate"></a>
+## 筛选条件更新：先排除 observation 不完整（2026-12-24）
+
+**A1.1 主诊断只研究 sensing scope 足够、相关 obstacle geometry 已被观测的情况。** 如果 obstacle 超出 LiDAR range，或相关 boundary 被遮挡、尚未完整观测，那么 `unknown=free` 下方法与全 physical-scene BRT 不同是预期的信息限制；不能将这类缺口计为 detection conversion / local-update failure。它们也不应统称为待修复的 leaking corner。
+
+这里的 radius 是 **LiDAR range `R_sensor`**，不是 robot footprint radius `r_robot`。筛选分三层，避免把 observation 与方法输出混在一起：
+
+| 层级 | 判断什么 | 用途 |
+|---|---|---|
+| `G_range` | 当前 LiDAR sensing disk 完整包含 case 的 physical obstacles | 先排除 range truncation；检查的是 `case.boxes`，不包括外围 room walls |
+| `G_observation` | 本次比较涉及的 physical boundary 确实无遮挡，并有 scan evidence；若宣称完整 obstacle coverage，需要完整观测证据 | 排除 occlusion / 尚未观测的 geometry；在 range 内不自动等于 fully detected |
+| `G_representation` | Detection → footprint offset → rectangles 是否覆盖声明要表示的 collision geometry | 方法的**待验证结果**，不能预先只选通过 cases 而隐藏 conversion failure |
+
+对 boxes，`G_range` 可精确检查所有顶点：最远点一定在顶点处。所有 32 个 snapshots 已补记 `sensing_scope`。当前结果：
+
+| Dynamics | `G_range` 通过 / 16 | Cases |
+|---|---:|---|
+| Burger | **6** | A01、A05、A06、A09、A10、A13 |
+| forward-only QBot | **7** | A04、A05、A07、A08、A09、A12、A13 |
+
+**Burger A04/A08/A11、QBot A03 均未通过这个 range gate。** 前一轮的 component-split / missing-face 分析保留为历史结构诊断，但它们现在移出“完整 sensing 下的方法缺陷”主组。不能据这些 cases 要求 detector 重建 range 以外的真实 obstacle。
+
+主组中仅经过 `G_range` 筛选的旧 observed-corner unsafe samples 为 Burger **26**、QBot **2**，不再使用未筛选的 208 / 4 作为主组结果。这些仍是 finite samples，而非完成 `G_observation` 的全域验收；QBot A13 缺 physical field，其他 QBot physical-reference acceptance 的限制保持不变。
+
+### A09：排除 range truncation 后仍然存在的 conversion 缺口
+
+- 全部 physical obstacle 顶点最大距离 **0.662049 m < R_sensor=0.8 m**，range margin 为 **0.137951 m**。
+- 两条朝向 LiDAR 的 physical faces，各自 **501/501** geometry samples 无遮挡且在 range 内；原 360 beams 中分别有 **42 / 40** 个 first-return hits 落在这两条 faces 上。
+- 这支持将 A09 作为 **已观测 front-facing corner → representation** 的主反例。有限 ray/geometry sampling 不是闭合 obstacle 全部表面（尤其 backside）均已完整观测的证明，不能据此宣称全 physical-scene coverage 已通过。
+- 在该已观测 corner 附近，detected C-space faces 共享端点，但 rectangles 留下 **7.431 mm** 的 endcap gap，详见下一节。该点相对每条 supporting line 都在 inward 一侧，但超出有限端点范围；不是因为 rectangle 厚度不足，也不是因为 obstacle 超出 sensing range。
+
+**如果“完整覆盖”指的是已经证明 `K_physical ⊆ K_represented`，那么 A09 并不满足这个条件。** 它显示的是 observation → represented collision geometry 的 coverage 丢失，不能称作“完整 geometry 已正确输入，但 local update 仍未修复”。在真正满足 target containment、共同 dynamics/horizon 等条件时，连续 BRT 应具有相应包含关系；离散比较还要满足 terminal ordering、共同 monotone operator / boundary 和收敛条件。到那一步若仍有符号缺口，才分别检查 numerical discretization、boundary、initializer certificate 和 stopping，而不是用未观测障碍物解释。
+
+接下来的顺序因此是：**先 `G_range`，再针对比较区域审核 `G_observation`；优先用 A09 验证已观测 corner 的 rectangle coverage；最后才把 coverage 通过的 geometry 交给完整 max/min 去验证 physical inclusion。** 暂不根据 incomplete-range cases 推进跨 component 补片。下方旧结果不删除，但按本节筛选解释。
+
 <a id="endpoint-diagnosis"></a>
 ## 当前诊断：并非所有缺口都是「detected faces 没接上」
 
-本轮只读历史 fields、重新验证 geometry，不重新求解 PDE，也不更改 detector 或 navigation defaults。旧 detected-A1 的 `unknown=free`、一次初始 scan、complete max/min 结果正式作为 **A1.1 baseline 1**。主 A1 的 ideal represented geometry 与其 32/32 strict passes 保持独立。
+本节记录 baseline 的 geometry diagnosis；上方 opt-in joint prototype 另行重跑了两例完整 PDE，未改变 navigation defaults。A1.1 的 `unknown=free`、一次初始 scan、complete max/min 结果构成 **A1.1 baseline 1**。主 A1 的 ideal represented geometry 与其 32/32 strict passes 保持独立。
 
 当前最重要的修正是：**检测出的线段、由线段放置出的 filled rectangles、真实 physical C-space collision set，是三个不同对象。** 不能把图上所有蓝紫差异统称为 leaking corner，更不能只凭橙色线段在真实 boundary 外侧，就认定 represented target 包含真实 target。
 
@@ -25,6 +248,40 @@
 ```
 
 最后三步只对这些 rectangles 构成的 target 工作。若 target 漏掉了 physical C-space 区域，再迭代不会自动恢复真实 obstacle。相反，若 represented target 本身正确，primitive union 的漏判才是 local update 应解决的 joint-dynamics / leaking-corner 问题。
+
+<a id="joint-construction-step"></a>
+### QBot A04 与 Burger A09：缺口发生在哪一步？
+
+**两者有相同的局部结构：offset 后的两条 faces 已连接，但分别构造的 inward rectangles 未覆盖 joint 内侧。** 这里 QBot 指 forward-only QBot。实验统一称为 **A1.1**；文件名中的 `a1_detection_free` 只作为稳定 artifact path 保留。
+
+![Burger A09 and forward-only QBot A04 joint comparison](../nav_core/benchmarks/results/experiment_a/a1_boundary_coverage/burger_a09_qbot_a04_joint.png)
+
+这张对照图统一在 **physical C-space 的 corner point** 检查：蓝线为真实 C-space boundary，橙线为 detected C-space faces，橙色填充为 rectangles，红叉为真实 corner。两图 world-coordinate 尺度不同；这是 geometry 对照，不是 BRT 或 performance 对比。
+
+| 检查项 | Burger A09 | forward-only QBot A04 |
+|---|---:|---:|
+| 相邻 detected face indices（0-based） | 0 / 1 | 1 / 2 |
+| 共同 endpoint | `(0.088669, 0.147844) m` | `(-0.292128, 0.435211) m` |
+| 两条 faces 的 endpoint gap | **0** | **0** |
+| 真实 C-space corner 到 rectangle union 的距离 | **12.571 mm** | **51.341 mm** |
+| 该点在两条 face 的 inward 一侧？ | 是 | 是 |
+| 该点超出两条有限 faces 的 tangent endpoint 范围？ | 是 | 是 |
+
+**这里 A09 的 12.571 mm 与前面 7.431 mm 对应不同位置。** 本图红叉是 physical C-space corner；7.431 mm 对应已有 witness 首次碰撞的 boundary-entry point。两者都是到 rectangle union 的距离，不是缺口整体宽度。
+
+按代码路径逐步看：
+
+1. **LiDAR → occupancy → contour runs。** 扫描被写入 grid，`extract_obstacles` 从 free/non-free contour 中提取属于 obstacle components 的 runs。两例的相关 faces 属于同一 component，最终也确实接上了；这里没有发现“丢掉了一条相关 face”的证据。
+2. **Line fitting + outward support + footprint offset。** `_run_faces` 用 `shift = max(0, max(dev)) + offset` 将每条拟合线向 free side 移动，`offset` 为 robot radius。相邻 shifted lines 的交点成为共享 endpoint。Rasterization / fitting 会使 detected corner 与真实 C-space corner 不完全重合；向外支持本来是为了保守包含 contour samples。
+3. **这一阶段返回的是 `(a, b, normal)` faces，不是已经填充完整的 collision polygon。** Detector 只保证这两条边相接；没有在输出中保存一个随后可直接用于 PDE 的完整 joint interior。
+4. **问题在 face → rectangle union 这一步具体出现。** `PrimitiveV0.place()` 分别计算每条 face 的 `half_len=L/2`、`half_wid=min(L,L_ref)/(2√α)`，并把 center 移到 face 内侧。Rectangle 的 tangent 范围仍只到两端。函数没有针对相邻 faces 构造 joint completion，也没有验证 rectangle union 包含它们共同表达的 inward corner region。
+5. **PDE 使用的 target 已经缺少该区域。** A1.1 的 `ell` 来自这些 rectangles；实际 cached `V₀` reuse、max certificate 和 complete min 随后求解的是这个 target。后续迭代不会依据真实 obstacle 自动补 target。
+
+因此更精确的定位是：**outward-fitted connected faces → 各自独立的有限 inward rectangles，没有保持 joint 的区域覆盖。** 不是先保存了完整 polygon，后来又把一块删掉；该 joint 区域没有被构造出来。上游 fitting 决定 corner 的偏移量，后续的独立 rectangle 表示没有保证这种局部 outward fitting 在区域层面仍然保守。不能据此声称 detector 在所有位置已经完全正确，但这两个点不需要用漏检或 PDE 数值误差来解释。
+
+这个机制是 2D geometry 问题，不由 QBot 多一个 speed dimension 引起。QBot A04 在原 observed-corner audit 中的 6 个候选 state samples 为 **3 safe / 0 independently proved unsafe / 3 unresolved**；physical-reference overlay 仍未通过独立验收，因此“同类 geometry gap”不等于已经证明相同的 BRT failure 或 navigation collision。
+
+代码入口：[face fitting / offset / intersection](../nav_core/nav_core/mapping/obstacles.py)、[faces → primitive placement](../nav_core/nav_core/safety/scene.py)、[独立 rectangle 构造](../fast-brt/fast_brt/query.py)、[A1.1 rectangle terminal](../nav_core/benchmarks/a_detection_certificate.py)。本节定位 baseline 原因；上方 prototype 单独验证 joint patch，production placement defaults 未改变。
 
 ### 1. Burger A09：faces 连着，但 rectangles 的端点后方有洞
 
@@ -54,6 +311,8 @@ A09 的两条 faces 共享端点 `(0.088669, 0.147844) m`，endpoint gap 恰好�
 A01 有类似的共享端点/endcap 缺口：红叉距 represented rectangles **21.402 mm**。但该 query state 已在 physical boundary 上（clearance 约零），所以它只作为 boundary-coverage 反例；严格从 physical-free state 进入碰撞的例子采用 A09。A01 若把所有远处 rectangles 一起加厚，其他 rectangle 可以遮住红叉，因此不把 A09 的厚度结论无条件推广到 A01。
 
 ### 2. A04 / A11：不同 occupancy components，C-space faces 没有做联合连接
+
+**Historical / incomplete-range diagnostics：以下 A04/A08/A11 不满足新的 `G_range`，移出主组；图中局部 gap 不能单独作为完整 sensing 下的方法失败证据。**
 
 ![Component and missing-face diagnostics](../nav_core/benchmarks/results/experiment_a/a1_boundary_coverage/detection_components.png)
 
@@ -111,6 +370,8 @@ QBot 已确认的对应 samples 为 **A03：2、A07：1、A09：1**。已有 11 
 
 ### 4. 修复顺序与验收条件
 
+以下是候选技术路线；执行顺序服从上方 [sensing-scope gate](#sensing-scope-gate)。先完成观测范围筛选，不以 incomplete-range 的 A04/A11 作为立即修复要求。
+
 1. **先解决 represented geometry 的 joint/endcap coverage。** 用 A09 做最小反例，构造有几何依据的 joint completion / overlapping rectangle placement，并保留 actual cached V₀。补片应覆盖需要保护的 C-space joint，不能只把 BRT 零线往外画，也不能靠 blind padding 把通道填死。该补法尚未实现。
 2. **再处理跨 component 的 inflated geometry。** 先确认 C-space 中哪些 runs 应连接，再从合并后的 obstacle region 提取边界；不能只因两个 endpoints 接近就跨 unknown region 连接。A04/A11 是回归 cases。
 3. **明确 sensing scope。** A08 等缺失 local face 的情况，必须区分未观测与已观测但丢失。`unknown=free` 保持原 setting；需要更完整 observation 或显式限制安全声明的适用区域，不能凭 max/min iteration 推断未见 geometry。
@@ -130,7 +391,7 @@ PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache OPENBLAS_NUM_TH
 
 
 <a id="figures"></a>
-## Frozen-detection baseline：旧 detected-A1 结果
+## Frozen-detection baseline：A1.1 结果
 
 <a id="detection-followup"></a>
 
@@ -149,7 +410,7 @@ PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache OPENBLAS_NUM_TH
 
 ### A1.1 第一组结果：Frozen-detection baseline
 
-这就是之前 detected-A1 的 **unknown=free + complete max/min** 版本，现在作为 A1.1 第一组 baseline。只明确实验归属，不重跑、改配置或替换结果；更早的 occupied/window-solver 图仍属历史版本。结果必须分成 matched solver agreement 与 physical coverage 两项；orange boundaries 看起来包住 obstacles 不是 coverage 验收。包含关系的充分条件见 [02 §6.1](02_online_detection.md#boundary-brt-inclusion)。
+这是 A1.1 的 **unknown=free + complete max/min** baseline。Occupied/window-solver 对照仍保留各自配置与验收范围。结果必须分成 matched solver agreement 与 physical coverage 两项；orange boundaries 看起来包住 obstacles 不是 coverage 验收。包含关系的充分条件见 [02 §6.1](02_online_detection.md#boundary-brt-inclusion)。
 
 <!-- DETECTION_FREE_RESULTS_START -->
 **进度：32/32 已完成，31 个通过 solver 验收，0 个待完成。** Practical agreement：32/32；采用本轮结果观察后确定的 max discrepancy ≤ 1e-3、miss=extra=0，并要求 max certificate 通过。 A11 的 4.51e-4 是与尚未收敛的 upper reference iterate 的差异；reference bracket 仍为 0.755，不能当成到 fixed J_h 的误差界。 未通过（不能声称收敛）：qbot_forward_A11.
@@ -563,7 +824,7 @@ Completed cases 仅在 settings/source/assets/baselines 相容、所需 arrays �
 <a id="detection-gallery"></a>
 ## A1.1 第一组结果：Frozen-detection baseline
 
-本节承接原 detected-A1 的 unknown=free + complete max/min batch：32/32 practical agreement、31/32 strict，physical coverage 未通过。原始记录和图保持不变。**Orange faces 的局部外包不等于 rectangle union 的完整覆盖**；见 [包含关系的条件](02_online_detection.md#boundary-brt-inclusion) 和下方 A01/A09 反例。
+本节记录 A1.1 的 unknown=free + complete max/min batch：32/32 practical agreement、31/32 strict，physical coverage 未通过。原始记录和图保持不变。**Orange faces 的局部外包不等于 rectangle union 的完整覆盖**；见 [包含关系的条件](02_online_detection.md#boundary-brt-inclusion) 和下方 A01/A09 反例。
 
 以下所有 detection、physical-reference 与 gap-audit 图保持原始结果，不与上面的主 A1 合并验收。
 
