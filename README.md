@@ -1,38 +1,30 @@
 # Robot Simulation Platforms
 
 <!-- A1_THEORY_STATUS_START -->
-**A1 — strict numerical validation of the theoretical pipeline: 32/32 strict passes.** Frozen ideal represented geometry → actual cached V₀ length/pose reuse → primitive union → strict max certificate → complete min update → matched discrete J_h. Mathematical proofs are in [03](docs/03_local_update.md); finite experiments do not replace proof or certify physical coverage. [A1 protocol and results](docs/04_experiment_a1.md) · [gallery](docs/05_experiment_a1_gallery.md).
+**A1 — strict numerical validation of the theoretical pipeline: 32/32 strict passes.** Frozen ideal represented geometry → actual cached V₀ length/pose reuse → primitive union → strict max certificate → complete min update → matched discrete J_h. Mathematical proofs are in [03](docs/03_local_update.md); finite experiments do not replace proof or certify physical coverage. [A1 protocol and results](docs/04.0_experiment_a1.0.md) · [gallery](docs/04.0_experiment_a1.0.md#theory-gallery).
 <!-- A1_THEORY_STATUS_END -->
 
-**Experiment route:** A1 core validation → A1.1 detection/geometry coverage → A1.2 online execution and real-time feasibility → A2 general online navigation. [Current stage definitions](docs/08_roadmap.md#experiment-stages).
+**Experiment route:** A1.0 core validation → A1.1 detection/geometry coverage → A1.2 online execution and real-time feasibility → A2 general online navigation. [Current stage definitions](docs/08_roadmap.md#experiment-stages).
 
 <!-- OBSERVED_ELL_STATUS_START -->
-**Current A1.1 occupied-cell `ell`: 32/32 strict PASS.** Actual LiDAR detection + cached `V₀` + strict max certificate + complete min; Burger / forward-only QBot each pass 16/16, with maximum matched discrepancies `8.45e-11` / `1.53e-09` and zero full-state sign differences. This closes frozen-observation geometry solver correctness; conservatism, primitive acceleration benefits and online deployment remain unaccepted. [All results and 32 figures](docs/experiment_a1_1_detection.md#observed-full32) · [Proposed A1.2 order](docs/08_roadmap.md#a12-online-order).
+**Current A1.1 occupied-cell `ell`: 32/32 strict PASS.** Actual LiDAR detection + cached `V₀` + strict max certificate + complete min; Burger / forward-only QBot each pass 16/16, with maximum matched discrepancies `8.45e-11` / `1.53e-09` and zero full-state sign differences. This closes frozen-observation geometry solver correctness; conservatism, primitive acceleration benefits and online deployment remain unaccepted. [All results and 32 figures](docs/04.1_experiment_a1.1.md#observed-full32) · [Proposed A1.2 order](docs/08_roadmap.md#a12-online-order).
 <!-- OBSERVED_ELL_STATUS_END -->
 
+<!-- A12_OBSERVATION_STATUS_START -->
+**Execution mode: blocking replay, not online real-time.** The 0.1 s scan interval is simulation time; each frame waits for completion. Parallel case workers are not asynchronous controller/PDE execution.
+
+**A1.2 step 1: four cases / 24 events pass.** Successive LiDAR scans, fixed query-covering grids and complete cached-`V₀` → max/min updates match the same-problem discrete reference with zero full-state sign differences (max discrepancy `3.764e-10`). 15 complete updates and 9 reuses; real-time latency remains unresolved. Exact geometry reuse and full/sparse warm comparisons also pass 24 replay events plus four deletion controls per arm; sparse/full fields are bitwise equal, but real-time budgets remain unmet. [Step 2 results](docs/08_roadmap.md#a12-step2). [Settings, commands and figures](docs/08_roadmap.md#a12-step1).
+**Certificate inheritance study:** all 28 events pass; added-geometry frames skip max iteration, but this upward-rounded implementation does not improve median latency. It remains opt-in and blocking. [Proof](docs/03_local_update.md#certificate-reuse) · [Results and next steps](docs/08_roadmap.md#a12-certificate-reuse).
+<!-- A12_OBSERVATION_STATUS_END -->
+
+
 <!-- DETECTION_FREE_STATUS_START -->
-**A1.1 rectangle-geometry comparison — unknown=free (2026-12-24): 32/32 complete, 32/32 practical agreement, 31/32 strict acceptance.** Actual initial scan → cached V₀ → strict upward certificate → complete descending update. Practical agreement uses the post-hoc 1e-3 value-discrepancy threshold and zero sign differences. A11 remains strictly unconverged; its 4.51e-4 discrepancy is not a fixed-point error bound. Physical-reference acceptance is separate. [Protocol and live results](docs/experiment_a1_1_detection.md#detection-followup); [gallery](docs/experiment_a1_1_detection.md#detection-gallery).
+**A1.1 rectangle-geometry comparison — unknown=free (2026-12-24): 32/32 complete, 32/32 practical agreement, 31/32 strict acceptance.** Actual initial scan → cached V₀ → strict upward certificate → complete descending update. Practical agreement uses the post-hoc 1e-3 value-discrepancy threshold and zero sign differences. A11 remains strictly unconverged; its 4.51e-4 discrepancy is not a fixed-point error bound. Physical-reference acceptance is separate. [Protocol and live results](docs/04.1_experiment_a1.1.md#detection-followup); [gallery](docs/04.1_experiment_a1.1.md#detection-gallery).
 <!-- DETECTION_FREE_STATUS_END -->
-
-## Check the saved results
-
-The tracked JSON can be inspected without local solver arrays. For fresh solves and scan replay, follow [07](docs/07_reproduction_and_deployment.md#a12-reproduction).
-
-```bash
-cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
-/opt/miniconda3/envs/hj_nav/bin/python - <<'CHECK'
-import json
-from pathlib import Path
-p = Path('benchmarks/results/experiment_a/a11_observed_cells_full/acceptance.json')
-a = json.loads(p.read_text())
-print('Completed / strict PASS:', a['completed'], a['passed'])
-print(a['groups'])
-CHECK
-```
 
 ## Current documentation
 
-Start with the [documentation index](docs/README.md) / [中文入口](docs_zh/README.md), the shared [Project progress report](docs_zh/project_progress_report.md), [local-update theory](docs/03_local_update.md) and [current A1 protocol](docs/04_experiment_a1.md).
+Start with the [documentation index](docs/README.md) / [中文入口](docs_zh/README.md), the shared [Project progress report](docs_zh/project_progress_report.md), [local-update theory](docs/03_local_update.md) and [current A1 protocol](docs/04.0_experiment_a1.0.md).
 
 New API/CLI/ROS defaults use `unknown=free`; occupancy still retains UNKNOWN evidence. Historical study manifests retain their explicit policy. The certified complete-grid max/min baseline is not yet the online window solver or a rerun of historical A2/B. Executable `run_sim.py` still defaults to `MPPI + hj_backup`; M4/M5 research comparisons select HJ-CBF explicitly.
 
@@ -45,7 +37,7 @@ These entries record earlier investigation stages. Follow the current documents 
 
 
 <!-- DETECTION_STATUS_START -->
-**Occupied baseline A1 (2026-12-23): 16/32 complete, 16 pass.** Actual initial scan → cached V₀ → strict upward certificate → complete descending update. Pending cases are not passes. [Protocol and live results](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/49_theory_first_a1.md); [gallery](docs/05_experiment_a1_gallery.md).
+**Occupied baseline A1 (2026-12-23): 16/32 complete, 16 pass.** Actual initial scan → cached V₀ → strict upward certificate → complete descending update. Pending cases are not passes. [Protocol and live results](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/49_theory_first_a1.md); [gallery](docs/04.0_experiment_a1.0.md#theory-gallery).
 <!-- DETECTION_STATUS_END -->
 
 **A1 stage closure (2026-12-23, §9.9):** all 32 frozen cases pass actual cached V₀ → reference-free upward certificate → complete descending update. Burger / forward-only QBot maximum full-interior errors are 5.76e-11 / 3.59e-10; final sign misses/extras are zero. All original initializer hashes match. Includes 32 case figures and a concrete distinction between a lower-order defect and a leaking-corner sign miss. This closes the fixed represented-geometry/common-operator stage, not online-window or detection validation. [English](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/49_theory_first_a1.md) · [中文](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/49_theory_first_a1.md).

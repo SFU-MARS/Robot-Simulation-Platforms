@@ -1,0 +1,7 @@
+{
+  "workers": 2,
+  "numba_threads_per_worker": 1,
+  "openblas_threads_per_worker": 1,
+  "command": "python -u -m benchmarks.a12_observation --workers 2",
+  "timing_scope": "Exploratory concurrent run. Method includes detection/raw query, max/min and final field audit; excludes references, stale-field diagnostics, checkpoint I/O, plots, asset loading. Not a real-time service latency benchmark."
+}

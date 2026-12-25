@@ -1,116 +1,175 @@
-# 01 Primitive：定义、计算与 numerical reuse
+# 01 Primitive：从一个 offline V₀ 到不同长度、位置和方向的障碍面
 
-更新：2026-12-24。
+更新：2026-12-25。
 
-**Primitive 就是实际 offline canonical value function $V_0$。** “2D”指用于构造它的空间几何；table 仍包括完整 robot state，即 heading，以及 QBot 的 speed。Placed $V_i$ 是同一 primitive 的 instance；对应 rectangle 是 represented obstacle，不是另一种 value-function primitive。
+**我们的 primitive 就是 offline 计算并保存的 `V₀`。** Online 时，先根据 detected boundary 的长度做 value shift，再把 robot state 转到这个 boundary 对应的局部坐标系，查询同一个 `V₀`。不同长度、位置和方向的 face 可以复用这张表，不需要每次重新计算 single-face BRT。
 
-- [定义与长度适配](#definition)
-- [Pose、单位与 inward placement](#placement)
-- [实际 assets 与 query path](#assets)
-- [Resolution、短面和 extensions](#numerics)
-- [证据与复现](#evidence)
+本章按这个顺序解释：rectangle 怎么定义 → 怎么放到 detected boundary 上 → 实际保存和查询了什么 → 图中的 numerical error 从哪里来。这里的“2D”指障碍物的空间几何；`V₀` 本身还包括 heading，QBot 还包括 speed。
 
 <a id="definition"></a>
 ## 1. 定义与长度适配
 
-Linear canonical terminal 使用 model coordinates：
+### 1.1 先看 rectangle 的位置和尺寸
+
+![Canonical rectangle 的中心、长度和厚度](../docs/figures/primitive_definition.png)
+
+图中的 rectangle **中心在原点**，长度是 $L$，厚度是 $L/\sqrt\alpha$。Orange 上边是面向 free space 的一面。它的中点在 $(0,L/(2\sqrt\alpha))$，不在原点。这一点决定了后面 placement 时为什么还需要向 obstacle 内侧移动 rectangle center。
+
+我们使用下面的函数描述这个区域，所有量先使用 model units：
 
 $$
-\ell_0(p')=\max\{|x'|,\sqrt\alpha|y'|\},\qquad
-\ell_L(p')=\ell_0(p')-L/2,\qquad \alpha=20.
+\ell_0(x',y')=\max\{|x'|,\sqrt\alpha|y'|\},\qquad
+\ell_L(x',y')=\ell_0(x',y')-L/2,\qquad \alpha=20.
 $$
 
-Nonpositive set 是长 $L$、厚 $L/\sqrt\alpha$ 的 rectangle。Canonical terminal 中心在原点；length shift 后，若 free space 朝正 $y'$，free-facing edge 位于 $y'=L/(2\sqrt\alpha)$。因此 canonical origin 是 **rectangle center**，通常不是 facing edge 的中点。
+`ell_L <= 0` 正好表示图中的 rectangle；等于零是 boundary，内部为负，外部为正。这是 rectangle 的一种 level-set 表示，不要求它处处等于 Euclidean distance。
 
-对相容的 dynamics、controls、boundary treatment 和相同 horizon，continuous avoidance value 满足：
+### 1.2 为什么不同长度只需要减去 L/2？
+
+`V₀` 是以 `ell₀` 为初始函数，求解 HJ PDE 后得到的 value function；`ell₀` 和 `V₀` 不是同一个东西。在相同 dynamics、control bounds、horizon，以及相容的 boundary 条件下：
 
 $$
-V_L(x,t)=V_0(x,t)-L/2.
+V_L(z,t)=V_0(z,t)-L/2.
 $$
 
-常数可移出 trajectory minimum 和 control supremum。这是 value shift，不是缩放 robot dynamics 或 XY distances，也不要求 $V_0$ stationary。换 dynamics、control limits、encoding 或 horizon 需要对应 primitive；改变 detected face length 不需要重算。
+原因是 `ell_L` 只比 `ell₀` 少一个常数；沿 trajectory 取 minimum、再对 controls 取 supremum 时，都可以把这个常数移出来。所以 `length reuse` 指 **value shift**，不是把 robot 的速度、转弯半径或 XY distances 等比例缩放。这个关系也不要求 `V₀` 已经收敛到 stationary solution。
 
-Avoidance 使用 BRT，考虑 horizon 内任何时刻的碰撞；只看终点的 BRS 不表达同一目标，见 [BRT recursion](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/12_local_update_brt.md)。
-
-术语约定：`length reuse` = **对应长度的 value shift + placement 坐标转换**。
+这里采用 BRT：只要在所考虑的 horizon 内任意时刻发生碰撞，就计入 unsafe；只检查最终时刻的 BRS 是另一个问题。换 dynamics、control bounds 或 horizon，需要相应的 cache；只换 face length 不需要重算。
 
 <a id="placement"></a>
-## 2. Pose、单位与 inward placement
+## 2. 如何把 primitive 放到 detected boundary 上？
 
-Detected C-space face endpoints 为 $a,b$，长度 $L$，tangent angle 为 $\beta$，朝 free space 的单位 normal 为 $n$。调整 tangent 方向，使 $n$ 为其 left normal。在共同 model units 中：
+![从 canonical frame 到 detected boundary 的 inward placement](../docs/figures/primitive_placement.png)
+
+左边仍是上一节的 rectangle；右边把它旋转、平移到一个斜着的 obstacle 附近。Orange 线是 **Detected C-space obstacle boundary**，已经考虑 robot footprint。我们要对齐的是这条线和 rectangle 的 facing edge。
+
+### 2.1 图中的 a、b、L、beta、n 分别是什么？
+
+- $a,b$：这条 detected boundary 的两个 endpoints。
+- $L=\|b-a\|$：face length。
+- $\beta$：face tangent 相对 world x axis 的角度；选择 tangent 的方向，使其 left normal 指向 free space。
+- $n$：指向 free space 的单位 normal。
+- $m=(a+b)/2$：face midpoint。
+- $c$：放置后 rectangle 的中心，也是查询这个 primitive 时使用的局部坐标原点。
+
+Rectangle 的厚度向 obstacle 内侧延伸，所以：
 
 $$
-c=\frac{a+b}{2}-\frac{L}{2\sqrt\alpha}n,
-\qquad p'=R(-\beta)(p-c),\qquad
-\theta'=\operatorname{wrap}(\theta-\beta),
+c=m-\frac{L}{2\sqrt\alpha}n.
 $$
+
+**不是把 canonical origin 直接放在 face midpoint 上。** 那样会有一半 rectangle 伸到 face 外侧。这里先沿 `-n` 移动半个厚度，才能使 rectangle 的 facing edge 与 detected boundary 重合。
+
+### 2.2 Robot state 如何变换并查询 V₀？
+
+对 world position $p$ 和 heading $\theta$，先转到该 primitive 的坐标系：
+
+$$
+p'=R(-\beta)(p-c),\qquad
+\theta'=\operatorname{wrap}(\theta-\beta).
+$$
+
+然后查询：
 
 $$
 V_i(p,\theta,v)=V_0(p',\theta',v)-L/2.
 $$
 
-Pose adaptation 不改变 speed；Burger 没有 speed axis。这样 rectangle 的 free-facing edge 与 C-space face 重合，厚度向 obstacle 一侧延伸。Physical coordinates 和 length 必须先按 profile 统一换算。Spatial gradients 按 rotation 和 units 转换；theta/speed derivatives 按各自轴处理。
+Speed 不随平面旋转改变；Burger 没有 speed axis。Physical positions 和 lengths 必须先除以 profile 中的 length unit，time 和 speed 也按对应单位换算。返回 world gradients 时再做相应 rotation 和单位转换。
 
-Pose invariance 来自这些 dynamics 的 planar equivariance；它不意味着旋转/插值后的 sampled array 仍是另一套 world-grid PDE 的精确离散解。当前 [initializer certificate](03_local_update.md#certificate) 保留实际 cache，处理这个 discrete compatibility 问题。
+这些公式描述普通长度、无额外 extension 的 placement。实际代码对过短、过长 faces 还有处理，见第 4.2 节；不能把这些工程处理也当作上面的精确 identity。
+
+**重画本节两张示意图**（只画几何，不运行 PDE）：
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms
+MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+  /opt/miniconda3/envs/hj_nav/bin/python nav_core/scripts/plot_primitive_geometry.py
+```
+
+### 2.3 为什么还需要 initializer certificate？是不是所有地方都用 offline grid？
+
+**不是。** `V₀` 文件保留了它自己的 grid 信息，查询时必须用这些信息解释 table。但是 local update 可以在另一张 grid 上进行；这张 grid 上的节点转回 canonical frame 后，通常落在 `V₀` 的节点之间，需要 interpolation。即使两张 grid 的 spacing 一样，rotation 或半格 translation 也可能使节点不重合。
+
+因此要分清两件事：
+
+1. **连续坐标变换：** 同一 robot–obstacle 相对状态，只换坐标表示，理论 value 不变。
+2. **离散求解：** 旋转后的 cache 查询结果，不一定是另一张 grid 上 HJ stencil 的精确解，也不一定满足后续迭代要求的 $J_h\leq U\leq\ell$。
+
+我们的处理是：**仍从实际 `V₀` 查询得到初值，不丢掉 primitive；然后在选定的 update grid 上，用该 grid 的 operator 检查、修正初值。** Max iteration 通过检查后得到 $B$，满足 $J_h\leq B\leq\ell$，再做 min iteration。这就是 [03 中的 initializer certificate](03_local_update.md#certificate)。它不是统一所有 grid，也不是把原始 `V₀` 改写成“无误差的表”。
 
 <a id="assets"></a>
-## 3. 实际 assets 与 query path
+## 3. Offline 保存了什么，online 怎么读取？
 
-| Profile | State/table | Physical length / time unit | Offline grid | Physical horizon |
+### 3.1 NPZ 文件与当前 assets
+
+**NPZ 是 NumPy 用来在一个文件里保存多个数组的格式，扩展名是 `.npz`。** 这里存放 `V₀` value table，以及解释它所需的 grid、dynamics、horizon 等 metadata。它是文件格式，不是一种新的 BRT 方法。
+
+| Profile | State / table axes | Physical length / time unit | Offline grid | Physical horizon |
 |---|---|---|---|---|
 | Burger (`burger`) | state $(x,y,\theta)$ | 0.1 m / 1 s | $241^2\times60$ | 2 s |
 | forward-only QBot (`qbot_forward`) | state $(x,y,\theta,v)$；table `(x,y,v,theta)` | 1.6 m / 2 s | $385^2\times11\times36$ | 3.2 s |
-| normal-QBot (`qbot`) | 可倒车、含 zero speed 的 Dubins4D | 见其 profile / asset metadata | 独立 asset | 见 metadata |
+| normal-QBot (`qbot`) | 含 zero speed、可倒车 | 见 profile / metadata | 独立 asset | 见 metadata |
 
-实际 NPZ 由 `optimized_dp` offline 计算，使用 BRT、linear encoding、alpha 20、`accuracy="low"`。历史 `medium`、quadratic、小 grid 都是对照，不能据此任意混用 local-update contract。相同 scheme order 也不足以证明 ordering。
+当前 cache 由 `optimized_dp` offline 计算，采用 BRT、linear encoding、alpha 20、`accuracy="low"`。Forward-only QBot 与 normal-QBot 是不同 dynamics，不能共用同一份 cache。
 
-[Profiles](../robots) 与 [release manifest](../robots/v0_release.yaml) 记录 assets 和 units；[PrimitiveV0](../fast-brt/fast_brt/query.py) 加载/查询 cache，[scene placement](../nav_core/nav_core/safety/scene.py) 创建 instances。大型 NPZ 不随文档提交。Forward-only asset 与 normal-QBot asset 不同；不能用可倒车 cache 代表 positive-speed-floor dynamics。
+[Robot profiles](../robots) 和 [release manifest](../robots/v0_release.yaml) 记录路径、单位和校验信息。读取与 placement 在 [query.py](../fast-brt/fast_brt/query.py)，navigation 如何创建这些 instances 在 [scene.py](../nav_core/nav_core/safety/scene.py)。大型 NPZ 不随文档提交。
 
-<a id="numerics"></a>
-## 4. Resolution、短面与 extensions
-
-![Burger 三种长度的 primitive reuse](figures/study_primitive_lengths.png)
-
-此图的 analytic front 是 Burger 特定 fixed-heading、constant-speed 的比较，不是任意 scene/dynamics 的解析 reference。它与 interpolated zero contour 的差别包含 finite-grid PDE、存储和查询误差；不是每处差异都来自长度公式。
-
-| Layer | 变化 / 不能自动保证的性质 |
-|---|---|
-| Physical geometry → rectangles | 有限厚度、有限 segments 可能少覆盖或过覆盖真实 C-space geometry |
-| Offline PDE/table | Grid spacing、theta/speed nodes、horizon、boundary 影响数值结果 |
-| Placement query | Multilinear interpolation、translation phase、rotation 引入 target-grid discrepancy |
-| Joint composition | 单独可避让 faces 的 minimum 会遗漏 shared-control interactions |
-| Online query continuation | `primitive_extension` / `window_extension` 改善查询连续性，不是域外 PDE solve |
-
-Short-face heuristic 要求 rectangle thickness 大致能覆盖两个 spatial cells：
-
-$$
-L_{\min}\approx2\,\Delta x\sqrt\alpha.
-$$
-
-历史 Burger 241-grid setting 下约为 0.45 model units，即 4.5 cm。它取决于 asset resolution、encoding 和 units；robot radius 影响上游 C-space geometry，但不是 minimum primitive length 的唯一来源。短面可能被延长，长面可能触发 thickness cap / tangential collapse；这些都超出了精确 length-shift formula。
-
-更大的 alpha 让 rectangle 更薄，可能减轻 backside over-coverage，也更难在 grid 上 resolve。历史图在某些 settings 下表现为 single-face unsafe front 被低估，但这不是对所有 states、rotations、dynamics 的 universal one-sided error bound。增加 theta resolution 可能改善 heading interpolation，不能单独修好 XY discretization 或 speed-boundary incompatibility。
-
-## 5. 当前已建立的结论
-
-- 在指定相容构造下，同-grid single-rectangle length-shift controls 达到 floating-point precision。
-- Actual ODP-cache replay 和 speed-boundary controls 隔离了实现层差异；constrained speed treatment 不是换一个 interpolator。
-- Raw reused union 不一定满足 $J_h\leq U$。Max certificate 在其 comparison assumptions 下建立 corrected initializer，然后做 complete min updates。
-- 主 A1 和独立 detection follow-up 全程保留 actual $V_0$，不换成新求解的 single-face fields，见 [A1](04_experiment_a1.md)。
-
-<a id="evidence"></a>
-## 6. 证据与复现
-
-从 repo root：
+**下载 / 检查已有 assets：**
 
 ```bash
-cd nav_core
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
 export PYTHONPATH=.:../fast-brt
 PY=/opt/miniconda3/envs/hj_nav/bin/python
 $PY scripts/fetch_v0.py
 $PY scripts/forward_v0.py --verify
 ```
 
-新 forward-only ODP job、remote export、传输和安装命令见 [07: forward-only V₀](07_reproduction_and_deployment.md#forward-v0)。这些命令保留，但当前文档整理阶段不要求重算 primitive。每次实验保留所用 asset hash 和 dynamics metadata。
+需要新算 forward-only cache 时，使用 [07 的 mars-14 命令](07_reproduction_and_deployment.md#forward-v0)。本次文档修改不要求重算。
 
-具体 single-face/grid controls 见[理论调查归档](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/49_theory_first_a1.md) §§9.3–9.8；[早期 primitive study](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/10_primitive_alpha_accuracy.md) 保留 alpha/accuracy sweeps、图片和注明原配置的 legacy commands。当前 accepted complete-update baseline 使用 [A1 复现流程](04_experiment_a1.md#reproduction)，这些不同 experiments 不能混用。
+### 3.2 当前 interpolation 是什么？
+
+`PrimitiveV0.interpolate()` 使用 **multilinear interpolation**：Burger 在 `(x,y,theta)` 上，QBot 在 `(x,y,v,theta)` 上，按相邻节点的距离加权。Heading 是 periodic axis，需要跨越 `-pi/pi` 接缝。Spatial 查询超出可靠范围时，另有 fallback / extension 处理，不能当作仍在 table 内插值。
+
+<a id="numerics"></a>
+## 4. 图中的 gap、短面与 extensions
+
+### 4.1 Analytic front 和 interpolated zero contour 为什么不重合？
+
+![Burger 三种长度的 primitive reuse](figures/study_primitive_lengths.png)
+
+**这张图主要展示连续解析边界与离散计算/查询边界之间的 numerical discrepancy，不是 length-shift 公式失效。** Analytic front 是 Burger 特定 heading 和 constant-speed 条件下的比较；interpolated zero contour 是从有限 grid 的缓存值查询后画出的 `V=0` 线。
+
+从连续 PDE 到这条 contour，中间至少经过：
+
+1. **PDE discretization：** offline 只在有限 XY/theta nodes 上计算，数值传播本身有误差。
+2. **存储与 interpolation：** 保存的有限精度数值，再按相邻节点加权得到查询值；zero contour 还要从这些值之间提取。
+3. **Horizon / boundary：** 只有在比较相同问题时，才可以把剩余差别归因于 numerical error。单靠这张图，不能分离每一项误差的占比。
+
+提高 theta resolution 可能减少 heading 方向的误差，但不能消除 XY discretization。更高阶 interpolation 也不会自动恢复 ordering，甚至可能出现 overshoot。当前做法仍用明确的 multilinear query，再由 local-update 的初值检查处理 ordering。
+
+这个 gap 与“用 rectangle 代替真实 obstacle”是两类误差：前者是在同一个 rectangle 问题中的数值误差；后者是 geometry approximation，会改变我们求解的障碍物区域。
+
+### 4.2 为什么短 face 需要特别处理？
+
+如果 $L$ 很小，rectangle 厚度 $L/\sqrt\alpha$ 可能小到只占一个甚至不到一个 spatial cell，数值上就难以表示。当前 minimum-length heuristic 大致要求厚度跨过两个 cells：
+
+$$
+L_{\min}\approx2\Delta x\sqrt\alpha.
+$$
+
+历史 Burger 241-grid setting 下约为 0.45 model units，即 4.5 cm。这主要取决于 grid resolution、alpha 和单位；robot radius 通过上游 C-space geometry 影响 face，不直接决定唯一的 minimum length。
+
+`PrimitiveV0.place()` 会延长短 face；长 face 超过 reference length 时，会限制 rectangle 厚度并对切向坐标作 collapse。这些都属于工程近似，不是纯粹的 `V₀−L/2`。
+
+### 4.3 两种 extension 分别做什么？
+
+- `primitive_extension`：处理 primitive 可靠查询范围边缘的数值延拓。
+- `window_extension`：处理 local-update window 的查询边缘。
+
+它们用于减轻查询切换时的突变，不是在边界外重新求解 PDE，也不自动保证等价于完整-domain BRT。Speed-boundary stencil 是另一层问题，不等于 interpolation 选项。
+
+<a id="evidence"></a>
+## 5. 接下来读什么？
+
+[02](02_online_detection.md) 说明如何从 LiDAR 得到 boundary 与 `ell`；[03](03_local_update.md) 说明如何从 cached union 得到合格初值并更新；[A1.0](04.0_experiment_a1.0.md) 保存固定 geometry 下的验证、全部图和重算命令。本章负责说明 primitive 本身，具体实验结果放在对应实验中。

@@ -1,163 +1,264 @@
-# 02 Online detection：从 LiDAR 到 primitive geometry
+# 02 Online detection：从 LiDAR scan 到 boundary 和 ell
 
-更新：2026-12-24。
+更新：2026-12-25。
 
-**结论：当前 A1.1 的 detection → cached `V₀` + occupied-cell `ell` → complete max/min 为 32/32 strict PASS。** Detection 仍负责 occupancy evidence 和 fitted C-space boundaries；faces 用于 primitive reuse，`ell` 直接保留 observed occupied cells 加 footprint 的区域。Unknown 默认 free；不证明未观测 obstacles 的完整 coverage。A1.2 首先测试连续 scan 导致的新增、删除和不变三类 map revisions。
+**Detection 做两件事：累积“哪里观测到障碍物”的 evidence，以及从这些 evidence 拟合可供 primitive reuse 的 boundary。** 下面先看整个流程，再按图中的模块解释。实验用了哪些参数、结果是否通过，放在对应实验文档；本章只说明方法和代码如何工作。
 
-## 复现 commands
+![Method flow](../docs/figures/detection_flow.png)
 
-以下是带 noise 的 geometry demo，不是 noiseless A1.1 验收。连续 scan 的复现见 [07](07_reproduction_and_deployment.md#a12-reproduction)，完整结果见 [A1.1](experiment_a1_1_detection.md#observed-full32)。
+<details>
+<summary>流程图源码（Mermaid）</summary>
+
+```mermaid
+flowchart TD
+  A["1. LiDAR scan + 对应时刻的 sensor pose"] --> B["2. 累积 hits / passes，得到 occupancy map"]
+  B --> C["3. Obstacle components + FREE/non-FREE contour"]
+  C --> D["4. 拟合直线、朝 free space 平移、处理 endpoints"]
+  D --> E["Detected C-space boundaries: a, b, normal"]
+  E --> F["5a. Inward placement + cached V0 queries → union U"]
+  B --> G["5b. Occupied cells + robot footprint → ell"]
+  F --> H["Local-update solver：U 提供初值，ell 定义障碍物区域"]
+  G --> H
+  B --> I["6. 下一次 scan：重新检查 map / geometry 是否改变"]
+  I --> C
+```
+
+重画上面的 PNG（不需要 Mermaid 插件，也不运行 PDE）：
 
 ```bash
-cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
-export PYTHONPATH=.:../fast-brt
-export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
-export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
-PY=/opt/miniconda3/envs/hj_nav/bin/python
-$PY scripts/detect_demo.py --seed 0 --polygons 6 --shapes poly \
-  --views 30 --scans 5 --range 1.5 --rays 360 --noise 0.01 \
-  --res 0.02 --offset 0.124 --out outputs/detection/polygons.png
+cd /Users/hanyang/projects/Robot-Simulation-Platforms
+MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+  /opt/miniconda3/envs/hj_nav/bin/python nav_core/scripts/plot_primitive_geometry.py
 ```
 
-## 1. 术语与 data flow
+</details>
 
-| Term | 含义 |
+图中 `5a/5b` 是当前完整更新方法的数据接口。已有 navigation `SceneFilter` 仍有自己的 rectangle/window 路径；**画出这个接口不表示新的 `ell` 与 certified max/min 已接入 production navigation**。执行状态在 [03](03_local_update.md#local-execution) 说明。
+
+<a id="scan-pose"></a>
+## 1. Scan 必须配上正确时刻的 sensor pose
+
+每束 ray 的角度是相对 LiDAR 的角度，range 是以米为单位的距离。将它放到 world coordinates 时，用的是 **LiDAR pose**，不是直接用 robot center：sensor mounting offset 由 robot profile 指定，`sensor_pose()` 做相应变换。
+
+Simulation 使用当前 state 生成 sensor pose；ROS 接口用 pose history 对应 scan timestamp。这样避免把旧 scan 按新的 robot pose 放入地图。当前是 known-pose mapping，不在这个模块中估计 SLAM pose；输入 pose 的误差会传到后面的 map 和 boundary。
+
+Timestamp 对齐与 pose interpolation 见 [conversions.py](../ros2/fastbrt_nav/fastbrt_nav/conversions.py)，实际 scan callback 见 [nav_node.py](../ros2/fastbrt_nav/fastbrt_nav/nav_node.py)。
+
+`OccupancyGrid.integrate_scan()` 对 ranges 的处理是：
+
+| Reading | 处理 |
 |---|---|
-| Physical obstacle | 真实场景几何，用于合成 sensing 和评估 |
-| Physical C-space obstacle boundary | Physical obstacle 经 robot footprint 膨胀后的边界 |
-| Detected physical face | 从观测 occupancy 拟合、未加 footprint offset 的 enclosing face |
-| Detected C-space obstacle boundary | 加 robot-radius offset 的 fitted face；当前 gallery 的 orange |
-| Rectangle approximation | 用于实例化 $V_0$ 的有限厚度 inward geometry |
-| Frontier | Observed/unobserved 分界，不自动代表 obstacle |
+| `range_min <= range < range_max` | 沿 ray 记录 free evidence，在 endpoint cell 记录 hit |
+| `+inf` 或 `range >= range_max` | 视为有效范围内没有 return，沿 ray 记录 free evidence，不制造 endpoint obstacle |
+| `NaN`、`-inf`、小于 `range_min` | 跳过，不把整条 ray 当作 free |
 
-![Detection pipeline](figures/detect_pipeline.png)
+<a id="mapping"></a>
+## 2. 从 scan 到 occupancy map
 
-```text
-scan + timestamped sensor pose
-  → occupancy evidence: FREE / OCCUPIED / UNKNOWN
-  → obstacle components 与 FREE/non-FREE contours
-  → obstacle-labelled runs → simplified enclosing faces
-  → footprint offset + endpoints → C-space faces
-  → inward rectangles → actual cached V0 queries
-```
+### 2.1 Grid 和 ray integration
 
-MPPI 和 HJ 使用同一份累积观测；navigation 时都不预先获得完整 obstacle map。Simulator ground truth 只负责 ray casting、scenario feasibility 和 scoring。
+Map cell 用 `(row_y, column_x)` 索引，中心位置是 `origin + (column+0.5, row+0.5)*resolution`。当前实现沿 ray 以半个 cell 的距离采样，free samples 停在 endpoint 前约半个 cell；实际 hit 独立写入 endpoint cell。它是当前采用的 ray rasterization，不是对连续 ray 与所有 cells 交集的精确几何计算。
 
-## 2. 从 scan 到 occupancy evidence
+同一 scan 中，一个 cell 最多增加一次 hit 或 pass；如果两者都出现，**hit 优先**。这样不会因为同一帧很多 grazing rays，把一个刚看到的 surface cell 立即覆盖成 free。
 
-Rays 按 sensor range 和 pose 更新经过的 free cells 以及有限距离 hits。UNKNOWN 保持独立状态；ROS 用 pose history 对应 scan timestamp。Sensor mounting offset 和角度采样来自 robot/sensor profile，细节见 [mapping reference](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/03_mapping.md) 和 [ROS interface](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/06_simulation_and_ros.md)。
+### 2.2 默认 counts model 如何分类？
 
-`unknown=free` 是 query/geometry policy，不删除 UNKNOWN evidence。显式 `unknown=occupied` 会额外把 frontier 加入 modeled obstacle boundary，历史 study manifests 记录了这个选择。
+每个 cell 保存累计 `hits` 和 `passes`。令 $N=\mathrm{hits}+\mathrm{passes}$，默认 `tau=0.2`：
 
-## 3. 按执行顺序的 face extraction
+$$
+\mathrm{state}=\begin{cases}
+\mathrm{UNKNOWN},&N=0,\\
+\mathrm{OCCUPIED},&N>0\ \text{且}\ \mathrm{hits}/N\geq\tau,\\
+\mathrm{FREE},&\text{其余已观测 cells}.
+\end{cases}
+$$
 
-| Stage | 操作 | 关键限制 |
-|---|---|---|
-| Components | Occupied mask 膨胀辅助 bridge、8-connected labeling，再保留原 occupied cells | 很近的 objects 可能共享 ID |
-| Contour | FREE mask 上 0.5 marching squares | 是 FREE/non-FREE 样本边界，不是 CAD edge |
-| Labels/runs | 归属 occupied component 或 frontier，补同一 object 的短 gap | Occlusion 可拆分或连接 runs |
-| Simplification | Douglas–Peucker、corner snapping、shallow-turn merging | 更少 segments 可能需要更大 enclosing shift |
-| Enclosing lines | 给 segments 分配 contour samples，向 free space 推移 | 只建立 line-side 性质，不是全局 physical coverage |
-| Offset/endpoints | 加 footprint offset，求相邻 shifted lines 交点，延长 open ends | Finite segments 和 corners 处理仍影响 coverage |
+例如 `hits=1, passes=3` 时比例为 0.25，仍是 OCCUPIED；之后累计到 `hits=1, passes=5` 时比例约为 0.167，就会变成 FREE。**即便 physical obstacle 没有移动，累计 map 的 classification 也可能变化。** 不应把“环境静态”直接等同于“map 只增长”。
 
-对 anchor 为 $a$、朝 free space 的 normal 为 $n$ 的 segment，assigned samples 为 $p_j$、footprint offset 为 $r$：
+默认 `graze=0.3` 还保护已经有 obstacle evidence 的 cells：只有 ray 从 cell center 附近通过，才给它增加 pass；仅擦过 corner 的 ray 不足以否定已有 hit。代码同时保留 clipped log-odds model，但它不是 counts model，也不能混用参数解释。
+
+### 2.3 UNKNOWN 与 unknown=free 是两层含义
+
+Map 始终保留 UNKNOWN 标签。`unknown=free` 表示后续 geometry / planning 不把 unknown frontier 自动建成障碍物，**不是删掉 UNKNOWN，也不是宣称未观测空间安全**。显式选择 `unknown=occupied` 时，frontier 可以进入 modeled boundary；它是 sensing/occlusion 的边界，不一定是真实墙壁。
+
+MPPI 和 HJ 使用同一份累计观测，navigation 时不预先知道完整 obstacles map。Simulator 的 physical map 用来 raycast 和评估，不是给 nominal controller 的隐藏输入。
+
+具体实现见 [occupancy.py](../nav_core/nav_core/mapping/occupancy.py)。
+
+<a id="contours"></a>
+## 3. 从 occupancy 找到属于各 obstacle 的 contour
+
+### 3.1 Obstacle components
+
+先取 OCCUPIED mask，用 `bridge` 做小范围 dilation 后进行 8-connected labeling；随后把非原始 occupied cells 的 label 清零。**Dilation 只帮助判断哪些 cells 属于同一 component，不把扩出来的区域永久写成 occupied。** 因此相近 objects 可能拥有同一 ID，但这个 ID 本身不是完整 polygon。
+
+### 3.2 Contour 与连续 runs
+
+在 FREE mask 上用 marching squares 提取值为 0.5 的轮廓，即 FREE/non-FREE 的分界。Non-FREE 可能是 occupied，也可能是 unknown；所以 contour 不是 physical CAD boundary。
+
+代码查找 contour 背后的 occupied component，把同一 obstacle 对应的连续点列组成 run。夹在同一 obstacle 两段之间的短 gap 可以按 `max_gap` 补标签；没有 obstacle label 的 run 不作为普通 obstacle face。闭合 contour 还会调整起点，避免把一条直边从中间切开。
+
+<a id="fitting"></a>
+## 4. 从 contour 拟合 Detected C-space obstacle boundary
+
+### 4.1 Simplification 和 normal
+
+先用 Douglas–Peucker 减少点数，再做 corner snapping 和 shallow-turn merging。之后在每段 midpoint 两侧查询 FREE 状态，选择朝向 free space 的单位 normal `n`。Curve 通常会得到多段线，不强行拟合成一条。
+
+### 4.2 为什么还要把直线向外推？
+
+简化后的 chord 可能穿过原始 contour。我们把 contour samples 分配给最近的 segment；对 anchor 为 $a$ 的 line，assigned samples 为 $p_j$，robot radius 为 $r$：
 
 $$
 \delta=\max\{0,\max_j n^\top(p_j-a)\}+r.
 $$
 
-将 line 移动 $\delta n$，可对这些 assigned samples 建立局部 enclosing half-plane relation。它**不能证明**最终有限 thin rectangles 的 union 包含所有 observed occupied cells、全部 physical C-space boundary 或未观测区域。Endpoint joins、labels、短面删除和后续 placement 都需要考虑。
+将 line 移动 $\delta n$。第一项让这些 assigned samples 留在 line 的 obstacle 一侧；第二项加入 footprint。`offset=0` 得到 fitted physical faces，`offset=r` 得到 **Detected C-space obstacle boundaries**。
 
-| Parameter | Detector default | 作用 |
+这只说明 assigned samples 与该直线的相对位置。它不说明最终有限长度 rectangle 覆盖了整个 occupied region，更不能覆盖未观测 obstacle。
+
+### 4.3 Endpoints 和 short-face support
+
+相邻 shifted lines 有明显夹角时，用交点连接；近乎共线或平行时，用代码规定的 midpoint 方式连接。Open run 的两端沿 tangent 延长 `offset`。这会产生类似 square corner 的外包，而 circular robot 的精确 C-space boundary 是 rounded corner，两者可能有保守性差异。
+
+`short_face_support` 用邻近 contour support 重新估计短 chord 的方向，并检查不能反转原来的转角或产生不合理的近似平行连接。它不同于 placement 中的 minimum-length extension：前者改 fitted line，后者为了查询 primitive 而延长 face。
+
+### 4.4 参数和输出
+
+| Parameter | Detector 默认值 | 含义 |
 |---|---:|---|
-| `bridge` | 1 cell | 跨小 evidence gaps 连接 components |
-| `max_gap` | 4 contour vertices | 补同一 obstacle 的短 frontier gap |
-| `tol` | 1.5 cells | Fit tolerance；caller 可以覆盖 |
-| `min_turn_deg` | 20° | Corner / shallow-merge threshold |
-| `min_len` | 1 cell | 移除更短 faces |
-| `offset` | 0 或 radius | Physical / C-space extraction |
-| `short_face_support` | 显式 option | 用相邻 contour support 重拟合短 chords |
+| `bridge` | 1 cell | Component labeling 时跨小 gap |
+| `max_gap` | 4 contour vertices | 补同一 obstacle 的短 label gap |
+| `tol` | 1.5 cells | Simplification tolerance；caller 可覆盖 |
+| `min_turn_deg` | 20° | 识别 corner / 合并浅转角 |
+| `min_len` | 1 cell | 丢弃过短输出 faces |
+| `offset` | 0，C-space 调用时用 radius | Footprint offset |
+| `short_face_support` | False，显式 option | 短 chord 的方向修正 |
 
-完整原始 pseudocode、endpoint construction 和单/多障碍物例子保留在 [detection archive](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/18_obstacle_detection.md)。代码见 [obstacles.py](../nav_core/nav_core/mapping/obstacles.py)。
+输出包括 `Face(a,b,normal,obstacle)` 和相邻 faces 的 `Corner`。这些 detector corners 不等于所有需要 PDE update 的 candidates：local update 还会考虑不同 runs/objects 的相互影响。
 
-## 4. Footprint、短面与 placement
+本节执行代码在 [obstacles.py](../nav_core/nav_core/mapping/obstacles.py)；参数单位是 cells 还是 metres 必须分清，例如同为 1.5 cells，在 2-cm 与 4-cm maps 上分别是 3 cm 与 6 cm。
 
-`extract_obstacles(grid, offset=0)` 和 `extract_obstacles(grid, offset=radius)` 都从 grid 重新拟合。Open endpoints 沿 tangent 延长 offset；joined lines 可能形成 square corner，与 circular footprint 的 rounded Minkowski boundary 不同。这可能在 PDE update 前就封闭窄通道。
+**查看 polygon fitting**（参数在命令中显式给出）：
 
-Short-face support 用 contour support 改善短 chord 方向并保留 enclosing construction；它与 primitive minimum-length extension 不同。历史 normal-QBot 的 `6 cm + short_face_support` 中，6 cm 是 4-cm map 上的 1.5 cells，不是 Burger 2-cm map 上也必须采用的统一物理 tolerance。
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+  /opt/miniconda3/envs/hj_nav/bin/python scripts/detect_demo.py \
+  --seed 0 --polygons 6 --shapes poly --views 30 --scans 5 \
+  --range 1.5 --rays 360 --noise 0.01 --res 0.02 --offset 0.124 \
+  --out outputs/detection/polygons.png
+```
 
-Inward placement 将 rectangle free-facing edge 对齐到 detected C-space face；length、thickness、minimum-length extension、long-face collapse 见 [primitive](01_primitive.md)。更精细 fitting 会增加 segments、candidate pairs 和 PDE 工作量，应同时比较 coverage、误封通道与 computation。
+<a id="geometry-output"></a>
+## 5. Detection 的两个输出如何交给 local update？
 
-## 5. Frontier policy 与 geometry changes
+### 5.1 Boundaries → cached V₀ → union U
 
-当前 free policy 不放置 frontier primitives。Occupied policy 可能在 sensing range 或 occlusion 边界封闭空间；历史通道问题有一部分来自这个模型，而不是真实墙壁。Free policy 又可能导致较晚发现障碍物，因此 sensing range、dynamics、occlusion 和 publication delay 仍需配对 navigation 验证。
+每条 detected C-space boundary 用 endpoints、length、normal 做 inward placement，再查询实际 cached `V₀`，得到 $V_i$；取 $U_{\rm raw}=\min_iV_i$。具体坐标和长度公式见 [01](01_primitive.md#placement)。
 
-Geometry 每次从 accumulated map 重新提取。`ObstacleTracker` 按 occupied-cell overlap 匹配，记录 new、merged、split、updated、removed。稳定 obstacle ID 不等于 faces 固定。ROS tracker 描述 physical faces；`SceneFilter` 独立追踪其 C-space geometry。
+这个 `U_raw` 提供一个有 dynamics 信息的初值。但是“有限线段相接”不代表“各自 inward rectangles 的内部没有 gap”，所以不能只凭 faces 看起来相连，就认为 rectangles 包住了 occupied region。
 
-Local-update jobs **不只是由 tracker event 触发**：每轮对当前 placed faces 做 pairing/grouping，并与可复用 window geometry 比较。Associated geometry 未改变时可以在 tolerance 下复用；新 observations、refitting、normal、endpoints、frontier 消失，都可能在 physical object 静止时改变 field。见 [candidate windows](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/46_candidate_windows.md) 和 [online conditions](03_local_update.md#local-execution)。
+### 5.2 Occupied cells + footprint → ell
 
-Detector corners 连接同一 contour 的相邻 faces；local-update candidates 还可能来自跨 run/object、接近的 endpoints 和 crossing segments。Detector corner list 不是完整 PDE seed list。
+为了不在 face-to-rectangle 转换中丢掉已经观测到的障碍物区域，完整更新方法直接从 occupied cells 定义 `ell`。对每个 closed square cell $Q$，用它的 signed distance $d_Q$，在 physical units 中：
 
-## 6. 如何评估准确性
+$$
+\ell_{\rm phys}(p)=\min_{Q\in\mathrm{occupied}}d_Q(p)-r.
+$$
 
-- **Geometry diagnostics**：比较 observed contour samples、fitted faces、真实 C-space boundary 与 placed rectangles，分别统计 under-coverage、excess coverage、人工封闭通道。
-- **Detection follow-up**：一次 initial scan 后冻结 geometry，再比较 solver。32 次 scan/geometry replays 和 independent cached-query checks 已保留，但 solver pass count 不是 detection-coverage theorem。
-- **Navigation diagnostics**：跨 map/window revisions 固定 robot state，区分 perception jump 和 query-window switch，再看实际 command / trajectory。
+再除以 length unit 转到 model units，并沿 heading/speed axes 复制。它的 nonpositive set 是 occupied 方格的 union 加一个圆形 robot footprint；**footprint 只加一次**。Unknown cells 不填进去，也不额外做 convex hull。代码见 [collision.py](../nav_core/nav_core/mapping/collision.py)。
 
-![曲线边界与 fitted faces](figures/detect_curve_zoom.png)
+因此两条路径的作用很明确：`U_raw` 帮助开始求解，`ell` 决定本次到底对哪个障碍物区域求 BRT。改变 `ell` 后，要在新问题上重新检查 initializer；不能直接假设旧的 bound 仍成立。`ℓ` 在这里是 level-set function；overlap 内不要求等于整个 union 的精确 signed distance。
 
-历史 curved-obstacle 实验产生多个 tangent-like segments；有限 noisy polygons/curves 不能证明任意位置的 coverage。后续 coverage benchmark 需要分别定义 visibility、masks、robot footprint、几何 coverage/distance criteria 和 endpoint/corner 处理。Physical-reference 数值误差另见 [audit](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/45_a1_reference_audit.md)。
+<a id="geometry-revisions"></a>
+## 6. 下一次 scan 来了，哪些东西可能改变？
+
+Map 从累计 evidence 重新分类，faces 也重新提取。`ObstacleTracker` 用 occupied-cell overlap 维持 IDs，报告 new、merged、split、updated、removed；ID 不变不表示 endpoints、normal 或 `ell` 不变。ROS tracker 与 `SceneFilter` 的 C-space geometry tracking 也不是同一个对象。
+
+是否复用 PDE 结果，要看 **`ell`、grid、operator、boundary 所定义的问题是否相同**。Physical obstacle 静止、robot pose 相同，甚至 faces 不变，都不足以保证问题不变。反过来，如果这些输入都不变，就不必重新求解相同问题。当前 navigation 的 window reuse 还有 tolerance 和 usable-region 条件，见 [03](03_local_update.md#local-execution)。
 
 
-**Sensing-scope correction（2026-12-24）：** 先排除 sensing range / observation 不完整的 cases。完整 physical-obstacle range gate 通过 Burger 6/16、forward-only QBot 7/16；Burger A04/A08/A11 与 QBot A03 移出主诊断组。优先 A09：全部 obstacles 在 0.8 m range 内，两个 front faces 均有无遮挡与 scan evidence，但 represented rectangles 仍有 endcap gap。完整 range、完整 observation、完整 collision-target coverage 分别验收。[筛选标准与结果](experiment_a1_1_detection.md#sensing-scope-gate)。
+### 6.1 “离散问题没有变化”具体比较什么？
 
-**A1.1 geometry diagnosis（2026-12-24）：** 32/32 scan snapshots 已复现原 faces。A09 的 faces 共享端点，缺口在有限 inward rectangles 的 endcaps 后方；A04/A11 分属不同 occupancy components，未作 C-space 联合连接；A08 缺 local face。该历史诊断按上方 sensing gate 重新筛选后再决定修复。[证据、逐 case 统计与图](experiment_a1_1_detection.md#endpoint-diagnosis)。
+当前 certified benchmark 先计算完整 `ell` 数组的 SHA256，再把它与 grid/operator/boundary contract 一起构成 reuse key。Contract 包含 array shape、origin、spacing、theta/speed nodes、dynamics 参数、单位、CFL/dt 和 boundary rule；运行 protocol 还固定验收精度，并检查实现与 asset 的 source hashes。**不是比较图片、obstacle ID、faces 数量，也没有用 epsilon 把小变化忽略掉。**
 
-**A1.1 joint coverage：** Burger A09 与 forward-only QBot A04 都存在“faces 已连接、独立 inward rectangles 漏掉 joint 内侧”的结构。缺口在 `(a,b,normal)` → rectangle union 的 region construction 阶段出现；不是把已有 polygon 删除，也不是 speed dimension 引起。[逐步定位与配图](experiment_a1_1_detection.md#joint-construction-step)。
+```text
+problem key = hash(grid/operator/boundary contract, hash(ell array))
+key 已存在，并且对应 field 已通过验收 → 复用这个完整 field
+key 不存在 → 新问题，需要求解并检查
+```
+
+如果 fitting 只改变 faces/endpoints，而 `ell` 和离散配置不变，已收敛的联合 field 也可以继续复用：raw initializer 变了，但最终求解的问题没变。这针对当前 certified complete-update 路径；直接查询 raw primitive union 的 M4 并不自动拥有这个不变性。
+
+这里比较 `ell` 的全部数值，不只比较 `ell<=0` 区域，因为 initializer bound、boundary values 和离散 value iteration 都使用这些数值。Robot 在同一个固定 world grid 内移动，只是换了查询 state，不会单独使 stationary field 失效；moving grid、dynamics 或 boundary 改变则是另外的问题。
+
+`ell` 表示**已观测 occupied cells 加 robot footprint**，不是完整 physical ground truth。`unknown=free` 下，UNKNOWN→FREE 或 hits/passes 数量变化，如果没有改变 OCCUPIED 集合，就不改变这个 `ell`。扫描仍持续积分，不能为了复用而停止接收新 evidence。
+
+<a id="geometry-reuse"></a>
+### 6.2 怎样尽可能复用不变的 observed geometry？
+
+新增 opt-in [OccupiedLevelCache](../nav_core/nav_core/mapping/reuse.py) 先比较 OCCUPIED mask 与几何配置，避免每帧先重算整个 `ell` 才发现它没变。它只缓存 geometry，尚未接入 production navigation：
+
+| 当前变化 | 处理 | 保留什么 |
+|---|---|---|
+| Occupied mask、map origin/resolution、query coordinates、footprint 全部相同 | 直接返回已缓存 `ell` | 全部已观测 geometry 的计算 |
+| 只有新增 occupied cells | 只计算新增 cells 的 level，再与旧 `ell` 取 `min` | 所有旧 cells 的贡献 |
+| 删除 occupied cells，或同时新增/删除 | 完整重建 `ell` | 不继续沿用可能过于保守的旧 minimum |
+| Query grid、footprint 或 map 坐标配置变化 | 完整重建 | 不跨不相容配置复用 |
+
+判断基于**累计 occupancy map**，不是当前这一帧的 hits。一个 obstacle 暂时离开 LiDAR 视野，不会因此自动从缓存 geometry 删除；只有 accumulated classification 真的改变，才按上述规则处理。若噪声使 occupied/free 来回变化，当前仍如实更新，不用 cache tolerance 隐藏这种变化。
+
+仅新增时成立的原因是定义本身就是对 cells 取 minimum：
+
+$$
+\ell_{\rm new}(p)=\min\{\ell_{\rm old}(p),\min_{c\in C_{\rm added}}[d(p,c)-r]\}.
+$$
+
+因此这一步没有引入拟合 tolerance 或额外膨胀。删除时，旧 minimum 可能来自被删除 cell，简单加一个新 minimum 不能撤销它；当前先采取完整重建，之后再研究更细的 component/tile cache。
+
+**不要把 geometry reuse 和联合 BRT reuse 混为一谈。** 一个 obstacle 没变，它的 cells 或 primitive queries 可以复用；但新增另一个 obstacle 可能产生联合 leaking-corner interaction，影响原 obstacle 周围的 BRT。只有整个离散问题相同，才能直接复用完整 BRT；否则先用旧 field 做 warm start，再通过 certificate 和更新处理传播。不能凭“这个 object 没变”就冻结其附近的 PDE nodes。
+
+`ObstacleTracker` 的 stable IDs 适合追踪 object；其 `updated` event 使用 endpoint tolerance，不能替代 exact occupied-mask / `ell` 判断。Per-face primitive query cache 也应使用精确 placement 参数、`V₀` identity、grid 和 query policy；当前新增实现只缓存 `ell`，尚未把 per-face cache 宣称为已完成。
+
+验证 geometry cache（无 PDE solve）：
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+PYTHONPATH=.:../fast-brt /opt/miniconda3/envs/hj_nav/bin/python -m pytest -q tests/test_observed_reuse.py
+```
 
 <a id="boundary-brt-inclusion"></a>
-### 6.1 Boundary coverage 何时能推出 BRT inclusion？
+## 7. Geometry coverage 能保证什么？
 
-这里必须区分 **orange fitted segments** 与 PDE 实际使用的 **filled rectangle union**。令 $K_{\rm phys}$ 为真实 physical obstacles 经 robot footprint 膨胀后的 collision set，$K_{\rm rep}=\bigcup_iR_i$ 为 placed rectangles 的 union；在完整 state space 中，将这些 XY sets 与允许的 heading/speed axes 作笛卡尔积。
-
-对相同 dynamics、admissible controls、horizon $T$ 和相容的 domain/boundary 语义，连续 avoidance BRT 满足：
+要区分“detected 线段位于真实边界外侧”和“整个障碍物区域被包含”。令 $K_{\rm phys}$ 是真实障碍物加 footprint 的区域，$K_{\rm rep}=\{p:\ell(p)\leq0\}$ 是本次求解所表示的区域。对相同 dynamics、controls、horizon 和相容的 boundary：
 
 $$
 K_{\rm phys}\subseteq K_{\rm rep}
 \quad\Longrightarrow\quad
-\operatorname{BRT}_T(K_{\rm phys})\subseteq
-\operatorname{BRT}_T(K_{\rm rep}).
+\operatorname{BRT}_T(K_{\rm phys})\subseteq\operatorname{BRT}_T(K_{\rm rep}).
 $$
 
-理由是每条进入 $K_{\rm phys}$ 的 trajectory 同时进入 $K_{\rm rep}$；如果所有 admissible controls 都无法避免前者，也无法避免后者。它说明扩大 collision target 会扩大或保持 unsafe BRT，不要求两套 value 的数值相同。
+因为无法避免进入较小的区域时，也无法避免进入包含它的区域。若只覆盖一部分 boundary，上面的前提不成立。另一种足够条件是完整的 closed boundary barrier：从它外侧开始的连续 trajectory，进入 obstacle 前必先穿过 barrier；当前局部 open faces 不自动满足这个条件。
 
-**完整 boundary barrier 是另一个充分条件，但有明确作用域。** 若整个 $\partial K_{\rm phys}\subseteq K_{\rm rep}$，对从 $K_{\rm phys}$ 外部出发的连续 trajectories，进入 physical collision set 必先穿过这层 barrier。因此在这些初始 states 上也可推出包含关系，即便 rectangle union 没有填满 obstacle 内部。若覆盖的是更外侧的 enclosing closed boundary，initial state 还需在该 enclosing region 外部。这使用 closed-set collision / 接触即碰撞的定义；不是有限 grid 上严格负值计数的自动证明。
-
-当前 detector 输出的是局部、可能 open 的 finite segments，而不是已经认证的完整 closed barrier。某段 orange line 在真实边界外侧，只建立局部 line-side 关系；经过 finite-length / inward-thickness placement 后，endpoints、接缝或其他未观测处仍可能留下可穿越路径。所以“orange 看起来 cover”不能直接视为上述任一前提已经满足。Unknown=free 和 observed-center mask 也不补齐这些前提。
-
-**离散层另验。** 几何集合包含不自动给出不同 encodings 的 pointwise value ordering。一个足够的离散条件是共同 monotone propagation/grid、$\ell_{\rm rep}\leq\ell_{\rm phys}$ 和相应有序的 boundary values；此时 terminal-start iterations 保持 ordering。A1 的 max certificate 只认证给定 $\ell_{\rm rep}$ 问题的 initializer，不能补齐 physical geometry coverage。
+对于离散 **value ordering**，还需要共同 monotone operator/grid、有序的 boundary，以及例如 $\ell_{\rm rep}\leq\ell_{\rm phys}$ 的数值条件；单凭几何包含不能比较两种任意 encoding 的 value。
 
 <a id="coverage-plan"></a>
-### A1.1：已完成的 geometry 修正与下一步
+### 7.1 如何检查 detection？
 
-Rectangle 配置的 A01/A09 反例说明：相连的 detected faces 不保证 inward rectangle union 覆盖已观测障碍区域。逐层定位、joint 补充和保守性检查保留在 [A1.1 诊断](experiment_a1_1_detection.md#joint-construction-step)。当前方案保留 cached `V₀` 作为 initializer，改由 occupied closed cells + 一次 robot-footprint inflation 定义 `ell`；因此 face-to-rectangle 缺口不再决定 PDE 的障碍集合。
+先看 scan 是否实际观测到所讨论的 surface，再依次对比 occupancy、contour samples、fitted C-space boundaries 和最终 `ell<=0` 区域。记录哪里少覆盖、哪里多覆盖、是否误封 passage；不要把 sensing range 外的缺口与已经看到却在转换中丢失的缺口混在一起。具体 case、指标和图片属于 [A1.1](04.1_experiment_a1.1.md)。
 
-**这套配置的冻结观测求解已完成 32/32 strict PASS。** 完整记录见 [A1.1](experiment_a1_1_detection.md#observed-full32)。Unknown=free 不保证 unseen geometry；栅格保守性和 physical coverage 仍单独检查。下一步按 [A1.2 顺序](08_roadmap.md#a12-online-order) 验证连续 observation/map revisions，不要求单次 scan 重建整个未知场景。
+![Curve contour 与拟合直线](figures/detect_curve_zoom.png)
 
-## 7. 复现与相关证据
+**查看 curve fitting：**
 
 ```bash
 cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
-export PYTHONPATH=.:../fast-brt
-PY=/opt/miniconda3/envs/hj_nav/bin/python
-$PY scripts/detect_demo.py --seed 0 --polygons 6 --shapes poly \
-  --views 30 --scans 5 --range 1.5 --rays 360 --noise 0.01 \
-  --res 0.02 --offset 0.124 --out outputs/detection/polygons.png
-$PY scripts/detect_demo.py --seed 0 --polygons 6 --shapes curve \
-  --views 30 --scans 5 --range 1.5 --rays 360 --noise 0.01 \
-  --res 0.02 --offset 0.124 --out outputs/detection/curves.png
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+  /opt/miniconda3/envs/hj_nav/bin/python scripts/detect_demo.py \
+  --seed 0 --polygons 6 --shapes curve --views 30 --scans 5 \
+  --range 1.5 --rays 360 --noise 0.01 --res 0.02 --offset 0.124 \
+  --out outputs/detection/curves.png
 ```
 
-Geometry demos 使用显式 noise/range，不是 noiseless A1 manifest。当前 frozen-detection commands 和全部图片见 [A1.1](experiment_a1_1_detection.md#observed-full32)、[复现指南](07_reproduction_and_deployment.md#a12-reproduction)。
-
-[normal-QBot geometry audit](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/29_qbot_geometry.md)、[fit comparison](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/30_qbot_fit.md)、[controller/feedback comparisons](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/35_qbot_feedback.md)、[Burger fitting control](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/39_burger_feedback.md) 都保留原 settings，不能将其 success rate 改称当前 max/min pipeline 的成绩。
+这些带 noise 的 demos 用于看 geometry，不是完整 safety proof。当前方法的细节直接在本章维护；旧版本的结果和参数应放在对应实验记录中，以 commit/hash 追溯，不作为理解当前流程的必读跳转。

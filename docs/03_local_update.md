@@ -1,69 +1,133 @@
-# 03 Local HJ update: theory and implementation contract
+# 03 Local update: from a primitive union to the joint-obstacle BRT
 
-Updated: 2026-12-24.
+Updated: 2026-12-25.
 
-**Current conclusion:** retain the actual cached primitive $V_0$. A reference-free upward certificate can establish the initializer bound required by complete descending updates, for the positive-speed finite-grid operator specified below. This complete-grid correctness baseline is implemented and tested in A1; it has not replaced the navigation window solver.
+**We retain offline `V₀` and use HJ PDE updates to resolve shared-control interactions at leaking corners.** First form the cached union, use max iteration to obtain a valid initializer, then descend with min iteration toward the specified discrete $J_h$.
 
-Read [A1 protocol and results](04_experiment_a1.md) for evidence, [candidate corners/windows](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/46_candidate_windows.md) for the online walkthrough, and the [Git-history snapshot](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/13_online_local_update.md) for early timing tables and decisions. Definitions and proofs live here; case counts live in A1.
+![Method flow](figures/local_update_flow.png)
 
-**A1.2 conclusion and scope:** complete A1.1 with occupied-cell `ell` passes 32/32 strict checks. The sparse 32/32 result below is execution equivalence with rectangle `ell`, not online acceptance of the new configuration. Validate per-frame successive-scan correctness first, then sparse/warm starts and asynchronous execution; see [08](08_roadmap.md#a12-online-order).
+<details>
+<summary>Diagram source (Mermaid)</summary>
 
-## Reproduction commands
+```mermaid
+flowchart TD
+  A["Actual cached V0: length reuse + placement"] --> U["Primitive union: U_raw = min_i V_i"]
+  E["Fix ell, update grid, operator and boundary"] --> C
+  U --> C["Set min(U_raw, ell) and common boundary → U_c"]
+  C --> B["Max iteration: raise values where needed, never above ell"]
+  B --> Q{"Full initializer check: F_up(B) ≤ B?"}
+  Q -->|No| B
+  Q -->|Yes| I["J_h ≤ B ≤ ell; initialize W = B"]
+  I --> M["Min iteration: HJ step, then min(W, ell, PDE step)"]
+  M --> R{"Full residual / convergence check"}
+  R -->|Continue| M
+  R -->|Pass| O["Updated field for this discrete problem"]
+```
 
-These check kernels and observed-cell geometry without rerunning the expensive full batch: `--noconftest` isolates these self-contained tests from the legacy ODP-dependent test fixtures.
+Redraw the PNG without a Mermaid plugin or PDE solve:
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms
+MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+  /opt/miniconda3/envs/hj_nav/bin/python nav_core/scripts/plot_primitive_geometry.py
+```
+
+</details>
+
+This is the complete-solve correctness path, not a finite-time guarantee for max certification. Sparse nodes, finite windows and publication timing are subsequent implementation choices; they cannot remove initializer/boundary requirements. Settings and outcomes belong in [A1.0](04.0_experiment_a1.0.md) / [A1.1](04.1_experiment_a1.1.md).
+
+<a id="objects"></a>
+## 1. Start with the union: which initialization condition is needed?
+
+### 1.1 Why is the union not already the joint BRT?
+
+Query actual cached primitives for each face and form
+
+$$
+U_{\rm raw}(z)=\min_iV_i(z).
+$$
+
+Each $V_i$ describes avoidance of one face. Controls that avoid different faces may conflict: turning right for one and left for another does not supply a common safe control. Joint PDE propagation resolves this leaking-corner interaction.
+
+A separate issue is that finite cache precision, grid transfer, rotation/interpolation and boundary differences can put some cached values **below** the intended $J_h$. Descending-only updates cannot raise them; arbitrary cached unions therefore need an initialization check.
+
+### 1.2 What are ell and J_h?
+
+`ell<=0` defines the obstacle region, with positive values outside. It can encode rectangles or occupied cells plus footprint and need not be exact Euclidean signed distance. $J_h$ is the stationary discrete limit obtained from `ell` with a fixed grid, operator and boundary. Changing these inputs changes the problem; it is not an analytic physical-scene BRT.
+
+### 1.3 The squeeze argument requires J_h ≤ B ≤ ell
+
+$$
+J_h\leq B\leq\ell.
+$$
+
+The upper bound is obtained by setting interior values
+
+$$
+U_c=\min(U_{\rm raw},\ell)
+$$
+
+and assigning the common XY boundary $b=\ell|_{\partial\Omega}$. Earlier prose called this a **cap**: it only limits the initializer from above by `ell`. **This is a min operation, not max iteration, and does not establish $J_h\leq U_c$.** The next stage establishes that lower bound without reading an unknown reference.
+
+<a id="certificate"></a>
+## 2. Max iteration: construct a valid initializer
+
+### 2.1 A single update F
+
+Let $S_h(W)$ be one discrete HJ propagation step on the array; §3 gives its stencil. The BRT step is
+
+$$
+F_\ell(W)=\min\{\ell,S_h(W)\}.
+$$
+
+The initializer check uses an upward-rounded enclosure $F_\uparrow$, with $F_\ell(W)\leq F_\uparrow(W)$ for the stored-coefficient operator, preventing roundoff from falsely accepting the inequality.
+
+### 2.2 Which values are raised?
+
+Starting at $B^0=U_c$, update the full interior:
+
+$$
+B^{k+1}=\min\{\ell,\max(B^k,F_\uparrow(B^k))\}.
+$$
+
+Where `F_up(B)>B`, raise the value; elsewhere keep it. The outer minimum keeps it below `ell`. No preselection of locations with $U<J_h$ and no reference input are required.
+
+**Performing max iterations is not itself acceptance.** Accept only after every interior node satisfies
+
+$$
+F_\uparrow(B)\leq B,
+$$
+
+recorded as `positive_residual=0` and `violating_nodes=0`. Even a small positive violation fails this strict check. Finite completion within an online budget is not guaranteed.
+
+### 2.3 Why is the check sufficient?
+
+For the finite-domain stencil in §3, nonnegative weights, common fixed boundary and **strictly positive speed at every node**,
+
+$$
+B\leq\ell,\quad B|_{\partial\Omega}=b,\quad F_\ell(B)\leq B
+\quad\Longrightarrow\quad J_h\leq B\leq\ell.
+$$
+
+Since $F_\ell(B)\leq F_\uparrow(B)\leq B$, the computable check supplies this premise. This is an **initializer certificate**, not a detection-coverage or final safety certificate: $B\geq J_h$ may still leave unsafe states positive. Min updating remains necessary. The proof excludes normal-QBot with zero-speed nodes; the implementation rejects that case. See §4 for the argument.
+
+**Check the max-certificate kernels:**
 
 ```bash
 cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
-export PYTHONPATH=.:../fast-brt
-export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
-export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
-PY=/opt/miniconda3/envs/hj_nav/bin/python
-$PY -m pytest --noconftest -q ../fast-brt/tests/test_initializer_certificate.py \
-  ../fast-brt/tests/test_upper_envelope.py ../fast-brt/tests/test_sparse_update.py \
-  tests/test_observed_collision.py tests/test_a1_gap_certificates.py
+PYTHONPATH=.:../fast-brt NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  /opt/miniconda3/envs/hj_nav/bin/python -m pytest --noconftest -q \
+  ../fast-brt/tests/test_initializer_certificate.py ../fast-brt/tests/test_upper_envelope.py
 ```
 
-Full solver/replay commands are in [07](07_reproduction_and_deployment.md#a12-reproduction); rectangle sparse commands are in [section 10](#sparse-validation).
-
-## Contents
-
-- [Objects and the two errors](#objects)
-- [Discrete operator](#operator)
-- [Max certificate](#certificate)
-- [Complete min convergence](#convergence)
-- [Local execution and current deployment](#local-execution)
-- [Comparison with the time-indexed method](#time-indexed)
-- [CFL, time and acceleration](#cfl)
-- [Code and validation](#implementation)
-
-<a id="objects"></a>
-## 1. Objects and the two errors
-
-| Symbol | Definition |
-|---|---|
-| $V_0$ | Actual offline canonical primitive; a finite-horizon cached table |
-| $V_i$ | Placed/length-adapted instance queried from that table |
-| $U_{\rm raw}=\min_iV_i$ | Raw cached union |
-| $\ell$ | Level-set function of the frozen obstacle region; primary A1 uses the minimum of rectangle encodings |
-| $U_c$ | Terminal-capped union with the prescribed XY boundary |
-| $B$ | Initializer accepted by the full supersolution certificate |
-| $W^k$ | Joint descending iterate starting from $B$ |
-| $J_h$ | Stationary limit of the same discrete problem from $\ell$ |
-
-$J_h$ refers to a specific grid, operator, terminal and boundary, not an analytical physical-obstacle BRT. Primary A1 freezes ideal-face placed rectangles; the separate detection follow-up freezes rectangles from one scan. Changing geometry or boundary changes the problem and therefore its $J_h$.
-
-Two errors can coexist. Joint avoidance may require incompatible single-face controls, making the minimum optimistic near a leaking corner. Separately, discretization/transfer/boundary mismatch can put cached values below $J_h$. Downward-only updates cannot raise those underestimated values. A positive $U_{\rm raw}$ is not itself a defect; the necessary ordering is $J_h\leq U_c\leq\ell$, not $U_c\leq0$.
-
-Length shifts and pose changes are exact identities for compatible continuous values. Finite tables queried on a different grid do not automatically inherit the discrete ordering. Same spacing alone is insufficient: origin, orientation, heading/speed nodes, operator, horizon and boundary all matter. The proof below keeps the actual cache as initializer and certifies its corrected bound without querying $J_h$.
-
-The A1.1 occupied-cell comparison computes `ell` directly from observed occupied squares inflated by the robot footprint, while retaining the actual cached `V₀` initializer. `ell` need not be an exact Euclidean signed distance; the new problem still requires its own initializer certificate. See [the two calculation paths](experiment_a1_1_detection.md#observed-collision-target).
+These self-contained tests do not require legacy ODP fixtures, hence `--noconftest`.
 
 <a id="operator"></a>
-## 2. The discrete propagation operator
+## 3. HJ propagation and descending min iteration
 
-Arrays use $(x,y,v,\theta)$, with a singleton speed axis for Burger. On a finite rectangular XY grid, fix $b=\ell|_{\partial\Omega}$, use periodic heading, and substitute the current node for an unavailable speed neighbor. The latter implements the constrained speed control choice; it is not a sign-dependent ghost extrapolation.
+### 3.1 What does S_h(W) actually do?
 
-For the validated first-order stencil:
+It updates values from neighboring states and the robot dynamics; it does not move obstacles or repeat placement. Array order is `(x,y,v,theta)`, with singleton speed for Burger. The first-order stencil is
 
 $$
 \begin{aligned}
@@ -78,29 +142,41 @@ q_0={}&1-q_x-q_y-q_\theta-q_v\geq0.
 \end{aligned}
 $$
 
-Spatial neighbors follow the signs of $v\cos\theta$ and $v\sin\theta$; Burger has $q_v=0$. With valid CFL weights this is a continuous, order-preserving max of convex combinations. Boundary nodes are held fixed. Define
+Spatial neighbors follow the signs of `v*cos(theta)` and `v*sin(theta)`; heading/speed maxima represent avoidance control choices. Burger has $q_v=0$. Heading is periodic. Missing speed-endpoint neighbors use the current node, constraining controls at the limits rather than using sign-dependent speed ghosts.
+
+XY boundary values remain $b=\ell|_{\partial\Omega}$. Nonnegative weights make this operator continuous and order preserving: $A\leq B$ implies $S_h(A)\leq S_h(B)$. This is not a statement about every numerical scheme.
+
+### 3.2 Descend from valid B
+
+Set $W^0=B$ and update all interior nodes:
 
 $$
-F_\ell(W)=\min\{\ell,S_h(W)\},\qquad
-G_\ell(W)=\min\{W,F_\ell(W)\}.
+W^{k+1}=\min\{W^k,F_\ell(W^k)\}
+       =\min\{W^k,\ell,S_h(W^k)\}.
 $$
 
-$F_\ell$ is the terminal-capped BRT step. $G_\ell$ additionally forbids increases. A fixed point of $G_\ell$ only implies $W\leq F_\ell(W)$; it need not be a fixed point of $F_\ell$.
+This propagates joint interactions. Valid initialization preserves $J_h\leq W^{k+1}\leq W^k$, and the limit is the same problem's $J_h$. **Max establishes the initializer condition; min completes the joint BRT update.**
 
-The terminal-start iterates $Z^0=\ell$, $Z^{k+1}=F_\ell(Z^k)$ decrease. They are bounded below, for example by the minimum terminal value under this convex stencil and common terminal boundary. Continuity therefore gives a limit $J_h$ with $F_\ell(J_h)=J_h$.
+### 3.3 Stopping
 
-<a id="certificate"></a>
-## 3. Reference-free max initializer certificate
+The theorem concerns the limit; implementations stop finitely. Record full-$F$ residual, reference bracket, value discrepancy and sign differences separately. A small residual is not automatically a small value error; no remaining downward changes is not a full fixed-point check.
 
-### 3.1 Comparison result and its assumptions
-
-Assume the finite domain and stencil above, nonnegative weights, common fixed boundary, and **strictly positive speed at every node**. If
+With $[x]_+=\max(x,0)$,
 
 $$
-B\leq\ell,\qquad B|_{\partial\Omega}=b,\qquad F_\ell(B)\leq B,
+r_-(W)=\max_j[W_j-F_\ell(W)_j]_+,\qquad
+r_+(W)=\max_j[F_\ell(W)_j-W_j]_+.
 $$
 
-then $J_h\leq B\leq\ell$.
+Descending-only stopping can inspect only $r_-$. A full-$F$ check must also see $r_+$. Concrete tolerances and solve commands belong in [A1.0 acceptance](04.0_experiment_a1.0.md#acceptance).
+
+<a id="convergence"></a>
+<a id="134-the-stationary-local-update"></a>
+## 4. Proof: establish the bound, then squeeze the iterates
+
+### 4.1 Why does the initializer check imply J_h ≤ B?
+
+Under the positive-speed finite-domain assumptions above:
 
 **Proof.** Suppose $d=\max_j(J_{h,j}-B_j)>0$. A maximizing node is interior. There $B_j<J_{h,j}\leq\ell_j$, so $F_\ell(B)_j\leq B_j$ requires $S_h(B)_j\leq B_j$. Also $J_{h,j}\leq S_h(J_h)_j$. Convex weights and the max inequality give
 
@@ -112,38 +188,11 @@ Equality forces every positive-weight spatial neighbor to attain the same differ
 
 This is a discrete maximum principle, not an assertion that every continuous controlled trajectory exits the domain. Normal-QBot with a zero-speed node is outside this proof; the certificate implementation rejects that case. Different stencils or boundary rules need their own comparison argument.
 
-### 3.2 Constructing and accepting the bound
+### 4.2 Why does valid initialization reach the same J_h?
 
-Initialize $U_c=\min(U_{\rm raw},\ell)$ in the interior and assign the common boundary. Then
+Let $Z^0=\ell$, $Z^{k+1}=F_\ell(Z^k)$. With common fixed boundary these iterates decrease and are bounded below, for example by the minimum terminal value. Continuity gives a limit $J_h$ satisfying $F_\ell(J_h)=J_h$.
 
-$$
-B^0=U_c,\qquad
-B^{k+1}=\min\{\ell,\max(B^k,F_\uparrow(B^k))\}.
-$$
-
-$F_\uparrow$ is an outward-rounded upper enclosure of $F_\ell$ for the stored coefficients. The implementation rounds every stencil subtraction, nonnegative multiplication and addition upward, disables fast-math, and requires a strict monotone CFL margin. Min/max preserve the enclosure. The iteration keeps $U_c\leq B^k\leq\ell$.
-
-**Intermediate iterates are not certified.** Accept only after a complete interior check establishes
-
-$$
-\max_j[F_\uparrow(B)_j-B_j]_+=0
-\quad\text{and}\quad \mathrm{violating\_nodes}=0.
-$$
-
-This supplies $F_\ell(B)\leq B$, so the comparison proof applies without any reference field. A positive residual, even $10^{-10}$, does not pass this exact inequality check. There is no guarantee of finite termination or an online time budget.
-
-The arithmetic enclosure concerns the real-arithmetic operator with stored floating-point coefficients and sampled terminals. It does not certify trigonometric sampling, cached-table accuracy, detection coverage or the continuous physical BRT. Also $B\geq J_h$ can leave unsafe nodes positive: an initializer certificate is not a final safety certificate.
-
-<a id="convergence"></a>
-<a id="134-the-stationary-local-update"></a>
-## 4. Complete min convergence after certification
-
-More generally, let $F_\ell$ be continuous and order preserving on a common finite grid/boundary, with bounded terminal-start iterates. If $J_h\leq B\leq\ell$, then
-
-$$
-W^0=B,\qquad W^{k+1}=G_\ell(W^k)
-\quad\Longrightarrow\quad W^k\to J_h.
-$$
+More generally, continuity, order preservation, bounded terminal-start iterates on the common finite grid and $J_h\leq B\leq\ell$ suffice for $W^k\to J_h$:
 
 **Proof.** By induction,
 
@@ -161,27 +210,79 @@ Thus $J_h\leq W^k\leq Z^k\to J_h$. The max certificate supplies the prerequisite
 
 A useful diagnostic construction uses $V_i=F_i^{N_i}(\ell_i)$ under the same propagation and common boundary, where $F_i(W)=\min(\ell_i,S_h(W))$. Induction gives $J_h\leq V_i\leq\ell_i$, hence $J_h\leq\min_iV_i\leq\ell$. This explains earlier direct single-face controls. They are **not** the cached initializer used by the current method; arbitrary resampling of actual $V_0$ does not inherit their proof.
 
+### 4.3 What does the floating-point check enclose?
+
+`F_up` rounds stencil subtractions, nonnegative products and additions upward, disables fast-math and requires a strict CFL margin. Min/max preserve the enclosure. It concerns the operator defined by **stored coefficients and sampled ell**, not trig sampling, cache accuracy or physical geometry. Different stencils/boundaries require their own comparison argument.
+
+<a id="certificate-reuse"></a>
+### 4.4 Can added obstacles avoid the next max iteration?
+
+**Yes, provided the previous final field still passes a certificate.** Being close to a numerical reference is insufficient. Keep the grid, $S_h$, and boundary rule fixed. Only add occupied cells, so $\ell_{\rm new}\leq\ell_{\rm old}$ over the entire array; check this relation rather than assume observations are monotone.
+
+Let the previous field $C$ satisfy $C\leq\ell_{\rm old}$ and $F_{\rm old}(C)\leq C$. Set
+
+$$
+U=\min(C,\ell_{\rm new}).
+$$
+
+This also sets the new XY boundary. Since $U\leq C$ and $S_h$ is order preserving,
+
+$$
+F_{\rm new}(U)\leq F_{\rm new}(C)
+\leq F_{\rm old}(C)\leq C,
+\qquad F_{\rm new}(U)\leq\ell_{\rm new}.
+$$
+
+Hence $F_{\rm new}(U)\leq U$. **The initializer inherits the certificate without max iteration; min iteration must still propagate the added obstacles' influence.** Deletions do not satisfy this argument and require recertification.
+
+Descent must retain the certificate. In exact arithmetic, $F(W)\leq W$ and $W^+=F(W)$ imply $F(W^+)\leq F(W)=W^+$. This holds at every step, without requiring an exact fixed point first.
+
+**Floating-point arithmetic creates an implementation gap.** The previous max stage checked an upward-rounded proposal, while min used ordinary rounding. Its output can have a tiny positive residual and fail the strict check. Instead of discarding that residual, the opt-in `CertificateOperator` preserves the certificate during descent. Historical A1 and production navigation kernels remain unchanged.
+
+Fix a lower bound $L$ below every field and terminal value throughout reuse. Since the weights sum to one, the same §3.1 stencil can be written
+
+$$
+S_h(W)_j=L+q_0(W_j-L)+q_x(W_{j_x}-L)+q_y(W_{j_y}-L)
++q_\theta(\max W_\theta-L)+q_v(\max W_v-L).
+$$
+
+Every parenthesized term is nonnegative. Compute an upward-rounded bound for $q_0=1-q_x-q_y-q_\theta-q_v$ and round each subtraction, product and addition upward. The resulting $\widehat S_L$ both bounds the same stored-coefficient $S_h$ and is monotone in floating-point arithmetic. Define $T_{\ell,L}(W)=\min(\ell,\widehat S_L(W))$ and use it for both checking and descent:
+
+$$
+T_{\ell,L}(W)\leq W,\qquad
+W^+=\min(W,T_{\ell,L}(W)).
+$$
+
+The inheritance and descent arguments apply to this $T$ without ignoring any positive residual. $L$ is a fixed numerical lower bound, not obstacle padding or an adjustment to $\ell$. Changes to $L$, grid, operator or boundary rules invalidate automatic inheritance. The prototype copies the operator, checks its coefficient contract, and retains full pre/post inheritance audits in measured timings.
+
+This path encloses the original stencil in floating-point arithmetic. **It does not promise bitwise equality with legacy ordinary-rounded iterates or identify its rounded fixed point with exact $J_h$.** Independently check the original-$F$ residual, same-problem reference value discrepancy and sign differences. Bitwise equality is required between full and sparse execution of the new operator. Settings, one-time conversion costs and timing results are in [08 §2.6](08_roadmap.md#a12-certificate-reuse).
+
+```bash
+cd fast-brt
+PYTHONPATH=. /opt/miniconda3/envs/hj_nav/bin/python -m pytest --noconftest -q tests/test_certificate_reuse.py
+```
+
 <a id="local-execution"></a>
-## 5. Local execution and current deployment
+## 5. Requirements for local and online execution
 
-### 5.1 Conditions for replacing complete sweeps
+### 5.1 Skipping nodes while retaining the same problem
 
-Sparse/active-set execution must detect every initially pending update and revisit all stencil dependencies affected by a committed change. Fair revisiting and correct limiting residuals are needed for convergence; an exact synchronous match additionally requires preserving the Jacobi read/commit semantics. A positive activation tolerance or a hard iteration cap changes the finite result.
+Sparse/active-set execution must find every initial pending update and reactivate all dependencies of each committed change. Stepwise Jacobi equivalence additionally requires old-array reads and simultaneous commits. Positive activation tolerances and hard iteration caps change finite results.
 
-Truncating the spatial domain is a separate approximation. A finite window must cover relevant dependencies and impose a boundary compatible with the target problem. Increasing padding may improve agreement but does not by itself prove equivalence to the full domain. Changing geometry requires a new bound/certificate or a justified transfer of the old one.
+Spatial windows truncate the domain and need dependency coverage and compatible boundaries. Padding may improve agreement without proving full-domain equivalence. Geometry changes also require re-establishing initialization conditions.
 
-### 5.2 What the navigation code currently does
+### 5.2 Current navigation versus the complete pipeline
 
-| Component | Current behavior | What remains unproved |
+| Part | Navigation behavior | Missing condition |
 |---|---|---|
-| Initializer | Fresh cached union, terminal cap before frozen masks/bounds | Lower ordering to the target $J_h$ |
-| Candidates/windows | Face pairs, grouping, padding, usable inset | Exhaustive joint-interaction coverage |
-| Seeds | Geometric interaction bands, prior activity as priority | Complete initial dependency coverage |
-| Frozen nodes | Obstacle interiors and outer XY layers | Equivalence to complete interior updates |
-| Stopping | Full unfrozen-grid downward residual and reactivation | Full fixed point and initializer certificate |
-| Publication | `sync`, modeled `delayed`, or real `thread` | Field validity under changing geometry/latency |
+| Initialization | Fresh cached union, `min(U,ell)` | No certified max stage |
+| Windows | Face pairing, grouping, padding, usable inset | No exhaustive interaction coverage |
+| Seeds | Geometric bands; previous activity as priority | Not complete initial residual coverage |
+| Frozen nodes | Obstacle interiors and outer XY layers | Not complete-interior execution |
+| Stopping | Full unfrozen-window downward residual and reactivation | Not full fixed-point/max certification |
+| Publication | `sync`, modeled `delayed`, actual `thread` | Version and field-age validation |
 
-The certified max stage is presently a separate offline baseline, **not enabled inside `SceneFilter`**. The production 4D default remains `corner_speed_boundary="legacy"`; opt-in `"constrained"` replaces the speed stencil but does not replace XY boundary treatment, initializer certification or window selection.
+Certified max/min remains a separate complete-solve baseline, **not enabled in `SceneFilter`**. Production 4D still defaults to `corner_speed_boundary="legacy"`; `"constrained"` only changes the speed stencil, not initialization, XY boundaries or window selection.
 
 ```python
 from nav_core.safety import make_filter
@@ -190,25 +291,29 @@ gate = make_filter(profile, "hj_cbf", v0, corners=True,
                    corner_speed_boundary="constrained")
 ```
 
-The constrained option requires maximizing controls and speed-grid endpoints matching dynamics limits. Unknown defaults to free, with historical study configurations preserved separately.
+The option requires maximizing controls and speed endpoints matching dynamics limits. Queue exhaustion triggers a full unfrozen-window scan and reactivation of downward violations. Its `converged=True` describes that check, not all conditions of the theorem.
 
-### 5.3 Residuals and stopping
+<a id="sparse-execution"></a>
+### 5.3 Can one scheduling step perform several PDE steps?
 
-On unfrozen nodes, distinguish
+Yes, but isolated nodes cannot simply update repeatedly without propagating dependencies. Expand reverse dependencies from pending nodes; a batch of $K$ microsteps includes another $K-1$ layers, and each microstep retains Jacobi reads/commits. This reduces scheduling cost while preserving numerical propagation.
 
-$$
-r_-(W)=\max_j[W_j-F_\ell(W)_j]_+,\qquad
-r_+(W)=\max_j[F_\ell(W)_j-W_j]_+.
-$$
+**Validate sparse/batched kernels:**
 
-The current online closure checks the downward residual $r_-$ using the solve's fixed operator/bounds. Queue exhaustion triggers a full scan; violations reactivate nodes within one total sweep budget. The historical first pass is retained, while default closure commits only above-threshold changes so every closure write triggers dependent checks. `converged=True` describes that downward tolerance on unfrozen nodes, not $r_+=0$ or the max certificate.
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+PYTHONPATH=.:../fast-brt NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  /opt/miniconda3/envs/hj_nav/bin/python -m pytest --noconftest -q \
+  ../fast-brt/tests/test_sparse_update.py
+```
 
-A small residual is not a value-error bound without further comparison/rate information. A1 records full $F$ residuals, upper/lower reference brackets, value differences and sign counts independently. The detection follow-up's practical $10^{-3}$ criterion does not relax the strict max certificate.
+<a id="sparse-validation"></a>
+Sparse settings, timings, figures and reproduction commands are in the [A1.1 execution comparison](04.1_experiment_a1.1.md#sparse-validation). Execution equivalence is not automatic acceptance of the new occupied-cell configuration or online navigation.
 
 <a id="time-indexed"></a>
-## 6. Why the method differs from Chong's time-indexed update
+## 6. Difference from Chong's time-indexed method
 
-The original time-indexed approach reconstructs face-composed fields $U^n$ at successive look-back times. In our BRT adaptation, an active region reads the previous corrected slice; outside it the prescribed reconstructed slice is used:
+Time-indexed updating requires reconstructed unions $U^n$ at successive look-back times. In our avoidance-BRT notation, active nodes read the previous corrected slice and exterior nodes use the corresponding reconstructed slice:
 
 $$
 Y_j^{n+1}=\begin{cases}
@@ -217,116 +322,32 @@ U_j^{n+1},&j\notin\mathcal R_n.
 \end{cases}
 $$
 
-The terminal cap is our avoidance-BRT adaptation. Recovering a prescribed finite horizon requires the time history and compatible active-region rules. See [12](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/12_local_update_brt.md).
+Here $F_\ell=\min(\ell,S_h)$ is the avoidance-BRT treatment. Recovering a specified finite horizon requires time history and compatible active-region/boundary rules.
 
-Our cached asset contains one exported slice. We therefore seek a stationary discrete solution through numerical sweeps, using a certified initializer when validating correctness. The sweep index is not a recovered offline time index. The stationary unsafe set can exceed the primitive export-horizon set without contradicting the length identity. The old unqualified assumption that every placed table is already an exact single-face fixed point has been replaced by explicit operator/boundary/order conditions.
+Our cache contains one exported slice, so the complete update seeks a **stationary discrete solution**. Sweep index is not the offline time index. A larger stationary unsafe set than the export-horizon set does not contradict length reuse. Explicit initialization checks replace the assumption that every placed cache is already an exact single-face fixed point.
 
 <a id="cfl"></a>
-## 7. CFL, model time and acceleration
+## 7. CFL, model time and wall time
 
-CFL means **Courant–Friedrichs–Lewy condition**. The current global step uses
+CFL means **Courant–Friedrichs–Lewy condition**, here ensuring nonnegative stencil weights. The global step is
 
 $$
-\Delta\tau=\frac{0.8}{v_{\max}/h_x+v_{\max}/h_y+
-\omega_{\max}/h_\theta+a_{\max}/h_v}.
+\Delta\tau=\frac{0.8}{v_{\max}/h_x+v_{\max}/h_y+\omega_{\max}/h_\theta+a_{\max}/h_v}.
 $$
 
-Omit acceleration in 3D. This is PDE pseudo-time, not solver wall time or the control period. Physical time divided by the profile's time unit is model time. `sync`/`thread` determine execution/publication, not the CFL rule.
+Omit acceleration in 3D. This is PDE pseudo-time; model time is physical time divided by the profile time unit; wall time measures computation duration. `sync` waits for computation and `thread` runs it in the background; they are not CFL choices.
 
-Local CFL uses state-dependent motion rates in place of global XY bounds. It remains an opt-in research method: identical algebraic stationary inequalities do not establish identical finite-tolerance fields, active sets or interpolated control decisions. A lossless acceleration claim needs matched operators/boundaries and full-field, zero-set, residual and paired control checks. Keep global CFL as the comparison baseline; preserve [Local CFL evidence](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/25_solver_decision.md) and discuss a provable sparse implementation before switching defaults.
+Local CFL uses state-dependent motion rates and remains a research option. Equal stationary algebraic inequalities do not eliminate finite-precision field/residual/control comparisons. Global CFL remains the baseline.
 
 <a id="implementation"></a>
-## 8. Code, evidence and next step
+## 8. Code locations
 
-| Responsibility | Code / evidence |
+| Function | Code |
 |---|---|
-| Common discrete operator | [theory_reference.py](../fast-brt/fast_brt/theory_reference.py) |
-| Upward certificate | [initializer_certificate.py](../fast-brt/fast_brt/initializer_certificate.py), [upper_envelope.py](../fast-brt/fast_brt/upper_envelope.py) |
-| Frozen detection runner | [a_detection_certificate.py](../nav_core/benchmarks/a_detection_certificate.py) |
-| Online window solver | [corner.py](../fast-brt/fast_brt/corner.py), [corner_numba.py](../fast-brt/fast_brt/corner_numba.py) |
+| Complete discrete operator | [theory_reference.py](../fast-brt/fast_brt/theory_reference.py) |
+| Max iteration / arithmetic enclosure | [initializer_certificate.py](../fast-brt/fast_brt/initializer_certificate.py), [upper_envelope.py](../fast-brt/fast_brt/upper_envelope.py) |
+| Sparse scheduling | [sparse_update.py](../fast-brt/fast_brt/sparse_update.py) |
+| Existing window solver | [corner.py](../fast-brt/fast_brt/corner.py), [corner_numba.py](../fast-brt/fast_brt/corner_numba.py) |
 | Online orchestration | [scene.py](../nav_core/nav_core/safety/scene.py) |
-| Candidate/seed examples | [46](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/46_candidate_windows.md) |
-| Terminal-cap / stopping fixes | [47](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/47_deployment_correctness.md), [48](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/48_stopping_reactivation.md) |
 
-From the repository root, focused kernel verification is:
-
-```bash
-PYTHONPATH=fast-brt NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-  /opt/miniconda3/envs/hj_nav/bin/python -m pytest --noconftest -q \
-  fast-brt/tests/test_theory_reference.py \
-  fast-brt/tests/test_initializer_certificate.py \
-  fast-brt/tests/test_upper_envelope.py \
-  fast-brt/tests/test_reactivation.py fast-brt/tests/test_speed_boundary.py
-```
-
-The occupied-cell A1.1 baseline now passes all 32 strict checks. First validate continuous observations/map revisions on a fixed query-covering grid; then restore sparse/warm starts, asynchronous publication and moving windows/controller integration against matched complete-grid baselines. See [A1.2 order](08_roadmap.md#a12-online-order). Keep `epsilon=adaptive` as a research idea, not a substitute for these conditions. Historical primitive/grid controls and the cold-envelope alternative remain in the [A1 investigation in Git history](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/49_theory_first_a1.md).
-
-<a id="sparse-execution"></a>
-## 9. A1.2: restoring online computation with sparse and batched execution
-
-The opt-in [sparse backend](../fast-brt/fast_brt/sparse_update.py) runs the same frozen-domain A1 operators. It is not yet wired into `SceneFilter`, and introduces no spatial window, geometry revision, publication deadline or controller change. Actual cached $V_0$, terminal cap, prescribed XY boundary, constrained speed stencil and global CFL remain unchanged.
-
-The first comparison separates full max + sparse min from sparse max + sparse min. If the two max stages produce identical certified $B$, one descending run validates both compositions. Full sweeps remain the baseline. `batch_sweeps` counts ordinary Jacobi microsteps; the total budget still counts those microsteps, not batches.
-
-- A compact index list replaces scanning every grid node to find active nodes.
-- Every committed change, including changes below the stopping tolerance, activates its reverse stencil dependencies. There is no positive activation threshold. XY edges follow reverse advection, theta wraps, and speed endpoints retain constrained neighbors.
-- A generation-stamped membership array deduplicates queue insertions without clearing a full mask every sweep.
-- Dense fallback avoids constructing large lists. The exploratory max/min thresholds are 0.5/0.1 of interior states; the lower min threshold was selected after the Burger pilot showed queue overhead could exceed saved stencil work. These are scheduling parameters, not new PDE coefficients or navigation defaults.
-- Every microstep reads the previous field before committing changes. Max proposals retain outward rounding and the strict full-domain certificate. Min stopping retains a full-domain residual check; a failed audit reactivates computation within the original total budget.
-
-### Several updates per batch
-
-For a batch of $K$ microsteps, expand the next-step active set by another $K-1$ reverse-dependency layers before execution. Evaluate that fixed enlarged set with Jacobi reads/commits at each microstep. No node outside it can acquire a new dependency change before the batch ends. The final microstep's changed nodes seed the next batch. This preserves the original numerical sequence, unlike repeatedly updating isolated nodes against frozen neighbors.
-
-The halo includes heading and speed, not only XY. Batching reduces queue rebuilds but may increase PDE evaluations or trigger dense fallback; larger $K$ is not automatically faster. It neither increases the CFL timestep nor grants more wall time within a control period. Kernel tests compare prefixes for $K=1,2,4,8$, periodic/state-boundary propagation, capped failures and complete certification/descent.
-
-Initial optimized Burger A09/A15 pilots were elementwise identical to full max/min. With the same 0.5 dense threshold for both stages, total speedups were about 1.26–1.37×; sparse min alone was slower. A separate 0.1 min-threshold pilot brought min time close to full-sweep time. These are exploratory measurements under concurrent machine load, not real-time latency guarantees. The 32-case run uses max/min thresholds 0.5/0.1 and `batch_sweeps=1`; unfinished cases are not passes.
-
-See [A1 execution validation](03_local_update.md#sparse-validation) for current results, commands and the distinction between scheduling equivalence and fixed-point convergence.
-
-Raw pilot records: [Burger A09](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A09.json) · [Burger A15](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A15.json) · [min-stage density control](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/density_pilot.json)。
-
-<a id="sparse-validation"></a>
-## 10. A1.2: sparse-execution validation on frozen rectangle-ell problems
-
-This follow-up reconstructs detection and actual cached V₀ and requires the raw/terminal-capped union, terminal and observed-map hashes to match the original records. It compares full and sparse max/min fields over **all interior states**, without solving a new physical/reference PDE. Original detection-baseline artifacts and strict/practical acceptance flags remain untouched.
-
-Scheduling acceptance requires elementwise equal max/min fields (`max_abs=0`, zero sign differences), a strict max certificate, identical descending sweep counts and matching convergence flags at the same budget. A11 may match the 30,000-sweep baseline exactly while both remain unconverged: that passes the execution comparison, not a new fixed-point theorem test.
-
-The runner records setup, kernel, queue and final-audit wall times, stencil evaluations, dense sweeps and batching. It warms Numba before timing and preserves source/asset/input signatures plus baseline arrays for compatible resumes. Full-budget cases use the original 1e-11 descending tolerance and 30,000-sweep cap. Timings are exploratory paired measurements under the recorded worker concurrency.
-
-<!-- SPARSE_EXECUTION_STATUS_START -->
-**Sparse scheduling: 32/32 complete; 32/32 pass the execution-equivalence comparison.** Pending cases are not passes; this does not change the detection baseline fixed-point convergence flags.
-
-| Dynamics | Completed / 16 | Median max speedup | Median min speedup | Median total speedup | Median max / min work ratio |
-|---|---:|---:|---:|---:|---:|
-| Burger | 16 | 1.72× | 0.98× | 1.47× | 0.335 / 0.924 |
-| forward-only QBot | 16 | 1.71× | 1.03× | 1.29× | 0.202 / 0.716 |
-
-Speedup > 1 is faster; work ratio < 1 means fewer stencil evaluations. Timings exclude JIT and include setup/queue/final audit, under the recorded concurrency; they are not isolated-core latency guarantees.
-
-[Execution summary](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/summary.json)
-
-![Sparse execution comparison](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/scheduling.png)
-<!-- SPARSE_EXECUTION_STATUS_END -->
-
-```bash
-cd nav_core
-export PYTHONPATH=.:../fast-brt
-export NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
-PY=/opt/miniconda3/envs/hj_nav/bin/python
-
-# All 32 frozen cases; a separate output directory, no original A1 overwrite.
-$PY -m benchmarks.a_sparse_update --workers 4 --batches 1 \
-  --dense-fraction 0.5 --min-dense-fraction 0.1 \
-  --out outputs/a1_sparse_full32
-$PY -m benchmarks.plot_a_sparse_update --source outputs/a1_sparse_full32
-# In a separate terminal while the run is active: publish completed cases and update EN/ZH status.
-$PY -m benchmarks.plot_a_sparse_update --source outputs/a1_sparse_full32 --watch
-
-# Separate batching comparison; settings/source signatures prevent mixed resumes.
-$PY -m benchmarks.a_sparse_update --cases burger_A09 burger_A15 qbot_forward_A04 \
-  --workers 1 --batches 1 2 4 --dense-fraction 0.5 --min-dense-fraction 0.5 \
-  --out outputs/a1_sparse_batching
-```
+See [08](08_roadmap.md#a12-online-order) for restoring online conditions. Keep theorem and current navigation implementation distinct; a finite experiment does not imply arbitrary deployment safety.

@@ -1,35 +1,25 @@
 # Project Progress Report
 
-更新：2026-12-24。
+更新：2026-12-25。
 
-**结论：A1 和当前 A1.1 均为 32/32 strict PASS；下一步进入 A1.2 的连续 observation 验证。** GeoBRT 面向 unknown-environment navigation，保留两个核心：offline cached primitive `V₀` 的 length/pose reuse，以及联合 geometry 的 local HJ update。当前完整求解已验证同 geometry/operator 的 discrete `J_h`，尚未证明 online latency 或任意 physical coverage。
+> **当前 A1.2 仍是 blocking replay，尚未实现 online real-time。** `0.1 s` 是 scan 的模拟时间间隔，程序等待每帧求解完成再继续；two workers 只并行不同 cases。
 
-A1.1 使用 **occupied cells + robot footprint → `ell`**，以及 **detected boundaries → cached `V₀` → initializer**。Burger / forward-only QBot 各 16/16 strict PASS，最大 discrepancy 分别为 `8.45e-11` / `1.53e-09`，full-state 符号差异为零。Rectangle 配置的 A11 practical-only 结果作为历史对照保留，不能与当前结果混用。[完整结果与图](experiment_a1_1_detection.md#observed-full32)。
+**结论：A1/A1.1 均为 32/32 strict PASS；A1.2 第一步已通过 4 cases / 24 events。** 这一步加入连续 scan 与 map revisions，保留固定 grid 和完整 max/min；所有 full-state 符号一致，最大 value discrepancy 为 `3.764e-10`。Exact geometry reuse、previous-field warm start 和 sparse 对照现已通过 24 events + 4 人工 deletion controls；仍未达到实时预算，async 尚未接入。GeoBRT 的核心仍是 offline cached `V₀` reuse 与 online local HJ update。
 
-已有 A1.2 先导证据分开看：rectangle `ell` 的 sparse scheduling 32/32 execution-equivalent；occupied-cell `ell` 的 Burger A09/A15 blocking scan replay 14/14 events 通过。后者尚未验证实时性，A15 的机器人还在原 detail grid 外，下一步必须补 query coverage。新的 certified baseline 尚未用于重跑闭环 A2。
+A1.1 使用 **occupied cells + robot footprint → `ell`**，以及 **detected boundaries → cached `V₀` → initializer**。Burger / forward-only QBot 各 16/16 strict PASS，最大 discrepancy 分别为 `8.45e-11` / `1.53e-09`，full-state 符号差异为零。Rectangle 配置的 A11 practical-only 结果作为历史对照保留，不能与当前结果混用。[完整结果与图](04.1_experiment_a1.1.md#observed-full32)。
 
-## 复现 commands
+A1.2 本轮包括 Burger A09/A15、forward-only QBot A04/A15，16 次实际 scan、15 次完整更新、9 次复用；A15 的 query coverage 已补齐。完整更新尚不满足 0.1 s scan period，不能当作实时导航结果。设置、commands、四组图与完整验收见 [08 §2](08_roadmap.md#a12-step1)。历史 rectangle sparse 与早期 Burger pilot 仍保留为不同配置的证据；新的 certified baseline 尚未重跑闭环 A2。
 
-下面检查已保存结果，不需本地 `.npz`。完整重算与 scan replay 见 [07](07_reproduction_and_deployment.md#a12-reproduction)；按 [08 Roadmap](08_roadmap.md#a12-online-order) 逐项恢复 online 条件。
+本轮还验证了 [A1.2 第二步](08_roadmap.md#a12-step2)：16 次实际 scans 的 cell-to-grid contribution 计算次数减少 `71.6%`，每帧 `ell` 与完整重建逐值相同；sparse 与 full warm 的最终 `B/W` 逐值完全相同。具体 cold/warm 耗时对照及删除控制结果见该节；不能把 warm start 直接假设为最快路径。
 
-```bash
-cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
-/opt/miniconda3/envs/hj_nav/bin/python - <<'CHECK'
-import json
-from pathlib import Path
-p = Path('benchmarks/results/experiment_a/a11_observed_cells_full/acceptance.json')
-a = json.loads(p.read_text())
-print('Completed / strict PASS:', a['completed'], a['passed'])
-print(a['groups'])
-CHECK
-```
+新增的 [certificate 继承研究](08_roadmap.md#a12-certificate-reuse) 已通过 28 events：11 次新增 geometry 更新都跳过 max，符号差异为零。但严格舍入使 min 更贵，当前四组中位耗时均未改善，因此保留为 opt-in，先优化 kernel，再考虑 asynchronous integration。数学条件见 [03 §4.4](03_local_update.md#certificate-reuse)。
 
 <a id="experiment-stages"></a>
-## 实验路线：A1 → A1.1 → A1.2 → A2
+## 实验路线：A1.0 → A1.1 → A1.2 → A2
 
 | 阶段 | 改变什么 | 验证目标与当前状态 |
 |---|---|---|
-| A1 | Ideal represented geometry；actual cached V₀ → max certificate → complete min | 核心理论流程的严格数值验证；32/32 strict passes |
+| A1.0 | Ideal represented geometry；actual cached V₀ → max certificate → complete min | 核心理论流程的严格数值验证；32/32 strict passes |
 | A1.1 | 实际 LiDAR detection；occupied cells + footprint 定义 ell，cached V₀ 提供初值；冻结后完整 max/min | 32/32 strict PASS，收束 frozen observed-geometry solver correctness；完整 physical coverage 和保守性另验收 |
 | A1.2 | 先连续 scan/map revisions，再 sparse/warm start、asynchronous publication、moving windows 与实时预算 | 逐帧对照 complete baseline；旧 rectangle sparse 结果不能代替当前 ell 的验收 |
 | A2 | 上述流程走通后，general online navigation tests | 每 dynamics 120 feasible pairs、3 maps，配对 M0/M4/M5；新 baseline 尚未运行 |
@@ -254,17 +244,17 @@ A1 主分支不使用 detection；A1.1 的 detected boundaries 为实际 cached 
 
 ![主 A1 Burger A09](../nav_core/benchmarks/results/experiment_a/a1_initializer_certificate/burger_A09.png)
 
-四列分别为 cached union、certified initializer、complete update、与 matched reference 的差值；两排为 initial heading/speed 与最大 initial ordering deficit 对应的 slices。Orange 是 ideal faces，purple 为 method contour，teal 为同 rectangle target 的 reference contour。全部 32 cases 和协议见 [04](04_experiment_a1.md)，大图见 [primary gallery](05_experiment_a1_gallery.md#theory-gallery)。
+四列分别为 cached union、certified initializer、complete update、与 matched reference 的差值；两排为 initial heading/speed 与最大 initial ordering deficit 对应的 slices。Orange 是 ideal faces，purple 为 method contour，teal 为同 rectangle target 的 reference contour。全部 32 cases 和协议见 [04](04.0_experiment_a1.0.md)，大图见 [primary gallery](04.0_experiment_a1.0.md#theory-gallery)。
 
-**A1.1 rectangle ell 配置对照（保留原结果）。** 一次 scan → 当前 detection → 冻结 inward rectangles → 同一 max/min 流程。保留全部结果：32/32 practical agreement、31/32 strict；QBot A11 仍未严格收敛，其 $4.51\times10^{-4}$ iterate discrepancy 不是 fixed-point error bound。更重要的是，Burger A01/A09 已有 physical-unsafe / rectangle-safe 的独立反例，说明求解器对 represented target 算对，也不能自动得到 physical coverage。下一步优先隔离 detection、face fitting、footprint offset、endpoint joining 与 rectangle representation，见 [detection 计划](02_online_detection.md#coverage-plan) 与 [follow-up 图集](experiment_a1_1_detection.md#detection-gallery)。
+**A1.1 rectangle ell 配置对照（保留原结果）。** 一次 scan → 当前 detection → 冻结 inward rectangles → 同一 max/min 流程。保留全部结果：32/32 practical agreement、31/32 strict；QBot A11 仍未严格收敛，其 $4.51\times10^{-4}$ iterate discrepancy 不是 fixed-point error bound。更重要的是，Burger A01/A09 已有 physical-unsafe / rectangle-safe 的独立反例，说明求解器对 represented target 算对，也不能自动得到 physical coverage。下一步优先隔离 detection、face fitting、footprint offset、endpoint joining 与 rectangle representation，见 [detection 计划](02_online_detection.md#coverage-plan) 与 [follow-up 图集](04.1_experiment_a1.1.md#detection-gallery)。
 
-**直接计算 `ell` 的后续结果（2026-12-24）：** 三个 forward-only QBot cases 的 matched full-grid 检查全部通过；Burger A09/A15 累计扫描 replay 为 14/14 events 通过。Faces 不变时 `ell` 仍可能变化，occupied classifications 也会增减。Exact reuse 为 21～42 ms，Burger 完整更新仍需 3～5 s。该 blocking pilot 之后，先补固定 grid 的 query coverage 与 QBot 连续 observations，再按 roadmap 恢复 sparse/async/windows；physical 保守性单独评估。[结果](experiment_a1_1_detection.md#observed-qbot-sequence)。
+**直接计算 `ell` 的后续结果（2026-12-24）：** 三个 forward-only QBot cases 的 matched full-grid 检查全部通过；Burger A09/A15 累计扫描 replay 为 14/14 events 通过。Faces 不变时 `ell` 仍可能变化，occupied classifications 也会增减。Exact reuse 为 21～42 ms，Burger 完整更新仍需 3～5 s。该 pilot 的 query coverage 与 QBot 连续 observations 已在 [A1.2 第一步](08_roadmap.md#a12-step1) 补齐；上述时间仍是此前 pilot 的数据。当前继续按 roadmap 恢复 sparse/async/windows，physical 保守性单独评估。[结果](04.1_experiment_a1.1.md#observed-qbot-sequence)。
 
-**从已观测障碍物计算 `ell` 的 Burger pilot（2026-12-24）：** 保留原 cached `V₀` initializer，用 occupied 闭合方格 + footprint 定义 target。Burger A01/A09/A15 的 matched-target strict 求解全部通过；A01 缺口被包含，A15 通道 clearance 下界 26.3 mm。A09 的七条 physical-safe 圆轨迹被 cell target 排除。保留 opt-in correctness baseline；完整逐帧验证见上；asynchronous deployment 与 observation uncertainty 尚未验证。[结果与图片](experiment_a1_1_detection.md#observed-collision-target)。
+**从已观测障碍物计算 `ell` 的 Burger pilot（2026-12-24）：** 保留原 cached `V₀` initializer，用 occupied 闭合方格 + footprint 定义 target。Burger A01/A09/A15 的 matched-target strict 求解全部通过；A01 缺口被包含，A15 通道 clearance 下界 26.3 mm。A09 的七条 physical-safe 圆轨迹被 cell target 排除。保留 opt-in correctness baseline；完整逐帧验证见上；asynchronous deployment 与 observation uncertainty 尚未验证。[结果与图片](04.1_experiment_a1.1.md#observed-collision-target)。
 
-**A1.1 triangle terminal 对照：** 固定同一 joint rule，保留实际 cached `V₀` initializer，将 terminal 改为精确 triangle。A09 的新增保守性明显减少，但 A01 仍有 0.348 mm target gap；不是任意 geometry coverage 的证明。原始 occupied map 已包含该点的 collision evidence，这促成了当前 occupied-cell `ell` 的修正；不是仍待执行的下一步。[Protocol、完整结果与对照图](experiment_a1_1_detection.md#triangle-terminal-ablation)。
+**A1.1 triangle terminal 对照：** 固定同一 joint rule，保留实际 cached `V₀` initializer，将 terminal 改为精确 triangle。A09 的新增保守性明显减少，但 A01 仍有 0.348 mm target gap；不是任意 geometry coverage 的证明。原始 occupied map 已包含该点的 collision evidence，这促成了当前 occupied-cell `ell` 的修正；不是仍待执行的下一步。[Protocol、完整结果与对照图](04.1_experiment_a1.1.md#triangle-terminal-ablation)。
 
-**A1.1 joint prototype：** 同 component 的 connected faces 增加一个 cached primitive patch，补 endcap joint；A09 / QBot A04 完整 max/min 均通过。A09 的 4 个已证 unsafe 漏判消失，但新增 7 个 physical-safe 的负值分类，尚不设为 default。32-case geometry audit 的 8 个 negative controls 不变。[算法、对照图与限制](experiment_a1_1_detection.md#joint-placement-prototype)。
+**A1.1 joint prototype：** 同 component 的 connected faces 增加一个 cached primitive patch，补 endcap joint；A09 / QBot A04 完整 max/min 均通过。A09 的 4 个已证 unsafe 漏判消失，但新增 7 个 physical-safe 的负值分类，尚不设为 default。32-case geometry audit 的 8 个 negative controls 不变。[算法、对照图与限制](04.1_experiment_a1.1.md#joint-placement-prototype)。
 
 ### 06.3　Legacy A2：Closed-loop effectiveness
 

@@ -1,116 +1,149 @@
-# 01 Primitive: definition, computation and numerical reuse
+# 01 Primitive: reuse one offline V₀ at different face lengths and poses
 
-Updated: 2026-12-24.
+Updated: 2026-12-25.
 
-**Primitive means the actual offline canonical value function $V_0$.** Its geometry is two-dimensional, but the table includes the full robot state: heading and, for QBot, speed. A placed $V_i$ is an instance of the same primitive. The rectangle associated with an instance is the represented obstacle, not another value-function primitive.
-
-- [Definition and length adaptation](#definition)
-- [Pose, units and inward placement](#placement)
-- [Actual assets and query path](#assets)
-- [Resolution, short faces and extensions](#numerics)
-- [Evidence and reproduction](#evidence)
+**The primitive is the actual offline canonical value function `V₀`.** Online reuse applies a length-dependent value shift and transforms the robot state into the placed face frame before querying that same table. “2D” describes the obstacle's spatial geometry; the value table also contains heading and, for QBot, speed.
 
 <a id="definition"></a>
-## 1. Definition and length adaptation
+## 1. Rectangle definition and length reuse
 
-For the linear canonical terminal in model coordinates,
+### 1.1 Center and dimensions
 
-$$
-\ell_0(p')=\max\{|x'|,\sqrt\alpha|y'|\},\qquad
-\ell_L(p')=\ell_0(p')-L/2,\qquad \alpha=20.
-$$
+![Canonical center, length and thickness](figures/primitive_definition.png)
 
-Its nonpositive set is a rectangle of length $L$ and thickness $L/\sqrt\alpha$. The canonical terminal is centered at the origin; after shifting, its free-facing edge is at $y'=L/(2\sqrt\alpha)$ when free space is in positive $y'$. It is therefore the **rectangle center**, not generally the midpoint of that facing edge, that is the canonical origin.
+The rectangle is centered at the origin, with length $L$ and thickness $L/\sqrt\alpha$. Its orange upper edge faces free space. That edge's midpoint is $(0,L/(2\sqrt\alpha))$, **not the origin**.
 
-For compatible dynamics, controls, boundary treatment and a fixed horizon, the continuous avoidance value satisfies
+In model coordinates,
 
 $$
-V_L(x,t)=V_0(x,t)-L/2.
+\ell_0(x',y')=\max\{|x'|,\sqrt\alpha|y'|\},\qquad
+\ell_L(x',y')=\ell_0(x',y')-L/2,\qquad\alpha=20.
 $$
 
-The constant moves through the trajectory minimum and control supremum. This is a value shift, not a rescaling of robot dynamics or XY distances, and does not require a stationary $V_0$. Changing dynamics, control limits, encoding or horizon requires a corresponding primitive. Changing the observed face length does not.
+The set `ell_L <= 0` is exactly this rectangle. Values are negative inside, zero on its boundary and positive outside; this level-set encoding need not equal Euclidean signed distance everywhere.
 
-Avoidance uses a BRT, accounting for a hit at any time within the horizon. A terminal-only BRS does not express that objective; see [BRT recursion](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/12_local_update_brt.md).
+### 1.2 Why subtract L/2?
 
-Terminology: `length reuse` = **length-dependent value shift + placement coordinate transformation**.
+`V₀` is the HJ value obtained from initial function `ell₀`; they are different functions. With common dynamics, control bounds, horizon and compatible boundary treatment,
+
+$$
+V_L(z,t)=V_0(z,t)-L/2.
+$$
+
+The constant passes through the trajectory minimum and control supremum. This is a value shift, not spatial or dynamics scaling, and does not require stationarity. We use a BRT, which considers collision at any time in the horizon, rather than a BRS that checks only the final time. Changing dynamics or horizon requires an appropriate cache; changing face length alone does not.
 
 <a id="placement"></a>
-## 2. Pose, units and inward placement
+## 2. Place the primitive on a detected boundary
 
-Let a detected C-space face have endpoints $a,b$, length $L$, tangent angle $\beta$ and free-space unit normal $n$. Choose the tangent orientation so that $n$ is its left normal. In common model units,
+![Canonical frame and inward placement](figures/primitive_placement.png)
+
+The orange world-frame segment is a **Detected C-space obstacle boundary**, already accounting for the footprint. Align the rectangle's facing edge with this segment.
+
+### 2.1 Geometry variables
+
+- $a,b$: detected endpoints; $L=\|b-a\|$ is their separation.
+- $\beta$: tangent angle relative to the world x axis, oriented so its left normal faces free space.
+- $n$: unit normal toward free space.
+- $m=(a+b)/2$: face midpoint.
+- $c$: placed rectangle center and primitive frame origin.
+
+To put the thickness inward,
 
 $$
-c=\frac{a+b}{2}-\frac{L}{2\sqrt\alpha}n,
-\qquad p'=R(-\beta)(p-c),\qquad
-\theta'=\operatorname{wrap}(\theta-\beta),
+c=m-\frac{L}{2\sqrt\alpha}n.
+$$
+
+Placing the canonical origin directly at $m$ would put half the rectangle outside the face. Instead move its center inward by half the thickness.
+
+### 2.2 State transformation and query
+
+$$
+p'=R(-\beta)(p-c),\qquad\theta'=\operatorname{wrap}(\theta-\beta),
 $$
 
 $$
 V_i(p,\theta,v)=V_0(p',\theta',v)-L/2.
 $$
 
-Speed is unchanged by pose adaptation; Burger has no speed axis. This places the rectangle's free-facing edge on the C-space face and its thickness on the obstacle side. Physical coordinates and length must first be converted consistently with the robot profile. Spatial gradients transform by the corresponding rotation and units; theta/speed derivatives must follow their own axes.
+Speed is unchanged by planar rotation; Burger has no speed axis. Convert physical positions/lengths and other state units using the profile first. Rotate and rescale gradients when returning them to world coordinates. These formulas describe ordinary-length placement without the short/long-face approximations in §4.2.
 
-Pose invariance follows from planar equivariance of these dynamics. It does not assert that a sampled array remains an exact solution of a separately discretized world-grid PDE after rotation/interpolation. The current [initializer certificate](03_local_update.md#certificate) handles that discrete compatibility problem while retaining the actual cache.
-
-<a id="assets"></a>
-## 3. Actual assets and query path
-
-| Profile | State/table | Physical length / time unit | Offline grid | Physical horizon |
-|---|---|---|---|---|
-| Burger (`burger`) | state $(x,y,\theta)$ | 0.1 m / 1 s | $241^2\times60$ | 2 s |
-| forward-only QBot (`qbot_forward`) | state $(x,y,\theta,v)$; table `(x,y,v,theta)` | 1.6 m / 2 s | $385^2\times11\times36$ | 3.2 s |
-| normal-QBot (`qbot`) | reversible Dubins4D, including zero speed | Read its profile and asset metadata | Separate asset | Read metadata |
-
-Actual NPZ assets are generated offline with `optimized_dp`, BRT mode, linear encoding, alpha 20 and `accuracy="low"`. Historical `medium`, quadratic and smaller-grid results are comparisons, not a recommendation to mix arbitrary schemes into one local-update contract. Same scheme order alone does not establish ordering.
-
-The [profiles](../robots) and [release manifest](../robots/v0_release.yaml) identify assets and units. [PrimitiveV0](../fast-brt/fast_brt/query.py) loads and queries the cache; [scene placement](../nav_core/nav_core/safety/scene.py) creates instances. NPZ fields are not committed with the documentation. The forward-only asset is distinct from normal-QBot's; loading the reversible cache does not implement the positive-speed-floor dynamics.
-
-<a id="numerics"></a>
-## 4. Resolution, short faces and extensions
-
-![Burger primitive reuse at three face lengths](../docs_zh/figures/study_primitive_lengths.png)
-
-The analytic front in this Burger illustration is a special fixed-heading constant-speed comparison, not an analytic reference for every scene/dynamics. Its difference from the interpolated zero contour includes finite-grid PDE, storage and query errors. The exact length-shift identity is not the source of every visible discrepancy.
-
-| Layer | What changes / what is not guaranteed |
-|---|---|
-| Physical geometry → rectangles | Finite-thickness, finite-segment representation can under-cover or over-cover true C-space geometry |
-| Offline PDE/table | Grid spacing, theta/speed nodes, horizon and boundary influence the numerical approximation |
-| Placement query | Multilinear interpolation, translation phase and rotation introduce target-grid discrepancies |
-| Joint composition | A minimum of individually avoidable faces can miss shared-control interactions |
-| Online query continuation | `primitive_extension` / `window_extension` smooth query behavior; they are not external-domain PDE solves |
-
-The short-face heuristic resolves roughly two spatial cells across the rectangle thickness:
-
-$$
-L_{\min}\approx2\,\Delta x\sqrt\alpha.
-$$
-
-For the historical Burger 241-grid setting this is about 0.45 model units, or 4.5 cm. It depends on asset resolution, encoding and units; robot radius also affects the upstream C-space geometry, but is not the sole definition of a minimum primitive length. Short faces may be extended; long faces can invoke thickness caps/tangential collapse. These are implementation modifications beyond the exact shift formula.
-
-Larger alpha makes rectangles thinner, potentially reducing backside over-coverage while making the terminal harder to resolve. Historical plots show underestimation of the single-face unsafe front in some settings, but do **not** establish a universal one-sided error bound for all states, rotations or dynamics. Higher theta resolution can help heading interpolation; it cannot alone fix XY discretization or speed-boundary incompatibility.
-
-## 5. What is established
-
-- Matched single-rectangle length-shift controls agree to floating-point precision under the specified compatible construction.
-- Actual ODP-cache replay and separate speed-boundary controls identify implementation-specific discrepancies; constrained speed treatment is not just a new interpolator.
-- A raw reused union need not satisfy $J_h\leq U$. The max certificate supplies a sufficient corrected initializer under its comparison assumptions, followed by complete min updates.
-- Primary A1 and the separate detection follow-up keep the actual $V_0$ throughout; neither substitutes freshly solved single-face fields. See [A1](04_experiment_a1.md).
-
-<a id="evidence"></a>
-## 6. Evidence and reproduction
-
-From the repository root:
+**Redraw the two geometry diagrams** without a PDE solve:
 
 ```bash
-cd nav_core
+cd /Users/hanyang/projects/Robot-Simulation-Platforms
+MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+  /opt/miniconda3/envs/hj_nav/bin/python nav_core/scripts/plot_primitive_geometry.py
+```
+
+### 2.3 Does certification mean every operation uses the offline grid?
+
+**No.** The cache retains its own grid metadata for interpreting the table. A local update may use another grid. Transforming its nodes into the canonical frame usually puts them between cached nodes, requiring interpolation. Equal spacing alone does not align nodes after rotation or a half-cell translation.
+
+Continuous coordinate invariance and discrete PDE compatibility are different statements. The same relative robot–obstacle state has the same continuous value under a coordinate change, but a resampled cache is not necessarily an exact solution of another grid's stencil or a valid $J_h\leq U\leq\ell$ initializer.
+
+We **keep actual cached `V₀` queries as the starting point**, then check/correct that field using the selected update grid and operator. After max certification gives $J_h\leq B\leq\ell$, min iteration begins. The [certificate](03_local_update.md#certificate) neither unifies all grids nor makes the original cached table error-free.
+
+<a id="assets"></a>
+## 3. What is stored and queried?
+
+### 3.1 NPZ and current assets
+
+**NPZ is NumPy's format for storing multiple arrays in one `.npz` file.** Here it contains the value table and metadata describing its grid, dynamics and horizon. It is a file format, not a reachability method.
+
+| Profile | State / table axes | Physical length / time unit | Offline grid | Physical horizon |
+|---|---|---|---|---|
+| Burger (`burger`) | $(x,y,\theta)$ | 0.1 m / 1 s | $241^2\times60$ | 2 s |
+| forward-only QBot (`qbot_forward`) | state $(x,y,\theta,v)$; table `(x,y,v,theta)` | 1.6 m / 2 s | $385^2\times11\times36$ | 3.2 s |
+| normal-QBot (`qbot`) | Includes zero speed and reversing | See profile / metadata | Separate asset | See metadata |
+
+Actual caches were computed with `optimized_dp`: BRT, linear encoding, alpha 20 and `accuracy="low"`. Forward-only and normal-QBot require different assets. [Profiles](../robots) and the [release manifest](../robots/v0_release.yaml) record paths, units and verification data. [query.py](../fast-brt/fast_brt/query.py) loads and places the cache; [scene.py](../nav_core/nav_core/safety/scene.py) constructs navigation instances. Large NPZ files are not committed with the docs.
+
+**Fetch / verify existing assets:**
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
 export PYTHONPATH=.:../fast-brt
 PY=/opt/miniconda3/envs/hj_nav/bin/python
 $PY scripts/fetch_v0.py
 $PY scripts/forward_v0.py --verify
 ```
 
-A new forward-only ODP job, remote export, transfer and installation procedure is documented in [07: forward-only V₀](07_reproduction_and_deployment.md#forward-v0). It remains available, but this documentation stage does not require recomputing the primitive. Keep the checked asset's hash and dynamics metadata with each experiment.
+For a new forward-only computation, use the [mars-14 commands](07_reproduction_and_deployment.md#forward-v0). This documentation change needs no recomputation.
 
-For specific single-face/grid controls, consult the preserved [theory-first investigation](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/49_theory_first_a1.md), §§9.3–9.8. [The earlier primitive study](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/10_primitive_alpha_accuracy.md) preserves alpha/accuracy sweeps, figures and legacy commands with their original settings. Use the [current A1 reproduction procedure](04_experiment_a1.md#reproduction) for the accepted complete-update baseline; those older commands are not interchangeable experiments.
+### 3.2 Current interpolation
+
+`PrimitiveV0.interpolate()` uses **multilinear interpolation** on `(x,y,theta)` or `(x,y,v,theta)`, weighting adjacent table nodes. Heading is periodic across `-pi/pi`. Spatial queries outside the reliable range use separate fallback/extension logic, not ordinary interpolation within the table.
+
+<a id="numerics"></a>
+## 4. Contour gaps, short faces and extensions
+
+### 4.1 Why do the analytic front and interpolated zero contour differ?
+
+![Burger primitive reuse at three lengths](../docs_zh/figures/study_primitive_lengths.png)
+
+**The visible gap primarily illustrates numerical discrepancy between a continuous analytic boundary and a discretely computed/queried contour, not failure of the constant-shift identity.** The analytic front is a special constant-speed Burger comparison at a specified heading. The queried contour is extracted from finite-grid values.
+
+The path includes PDE discretization on finite XY/heading nodes, finite-precision storage, interpolation and contour extraction. Horizon and boundary must also describe the same problem before attributing remaining differences to numerical error. This figure alone does not isolate each contribution.
+
+More heading nodes may reduce heading errors but cannot remove XY discretization. Higher-order interpolation need not preserve ordering and may overshoot. We retain explicit multilinear queries and check initialization for the update operator. Replacing a physical obstacle by a rectangle is a **separate geometry approximation**, changing the obstacle region being solved.
+
+### 4.2 Why treat short faces specially?
+
+A thin rectangle may span fewer than one or two spatial cells. The minimum-length heuristic approximately requires
+
+$$
+L_{\min}\approx2\Delta x\sqrt\alpha.
+$$
+
+The historical Burger 241-grid setting gives about 0.45 model units, or 4.5 cm. Resolution, alpha and units matter; the robot radius affects upstream C-space geometry but does not uniquely determine minimum length.
+
+`PrimitiveV0.place()` extends short faces. Above the reference length it caps thickness and collapses tangential coordinates. These are engineering approximations beyond pure `V₀−L/2` reuse.
+
+### 4.3 Extensions
+
+`primitive_extension` handles the primitive's reliable query edge; `window_extension` handles a local-update window's query edge. They reduce query-switch discontinuities but do not solve the PDE outside the grid or establish full-domain equivalence. The speed-boundary stencil is a separate numerical choice, not an interpolation option.
+
+<a id="evidence"></a>
+## 5. Reading next
+
+[02](02_online_detection.md) explains LiDAR-to-boundary and `ell` construction; [03](03_local_update.md) explains initialization and updates; [A1.0](04.0_experiment_a1.0.md) contains the fixed-geometry experiment, figures and reproduction commands. Experimental results belong in their experiment chapters.

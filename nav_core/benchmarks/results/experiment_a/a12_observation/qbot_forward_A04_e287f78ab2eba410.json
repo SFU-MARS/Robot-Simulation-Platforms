@@ -1,0 +1,85 @@
+{
+  "protocol_signature": "5d642e7426cccbc91bb6e22946c14f0bfc478af86fe2fb37e031681d7586421b",
+  "key": "e287f78ab2eba4105c3e8bef079ffd656c59473fc6787764974d12cb55dd67e7",
+  "raw_sha256": "399d72b18bfe46e5b56cae4eeb74567e372c5332feeb0c4182219435b35cb8ba",
+  "info": {
+    "passed": true,
+    "checks": {
+      "certificate": true,
+      "method_converged": true,
+      "references_converged": true,
+      "full_residual": true,
+      "reference_bracket": true,
+      "matched_value": true,
+      "full_state_signs": true,
+      "initializer_order": true,
+      "terminal_bound": true
+    },
+    "certificate": {
+      "certified": true,
+      "positive_residual": 0.0,
+      "violating_nodes": 0
+    },
+    "max_seconds": 86.37126287491992,
+    "max_sweeps": 865,
+    "min": {
+      "sweeps": 1331,
+      "evaluations": 4132715070,
+      "seconds": 48.569958584033884,
+      "residual_down": 9.588330129872702e-12,
+      "residual_F": 9.588330129872702e-12,
+      "residual_per_dt": 7.078628174904513e-10,
+      "converged": true,
+      "max_proposed_increase": 1.3322676295501878e-15,
+      "minimum": -0.1834630957029847,
+      "maximum": 2.992246695683358
+    },
+    "upper": {
+      "sweeps": 1439,
+      "evaluations": 4468051830,
+      "seconds": 52.41887825005688,
+      "residual_down": 9.693357228002242e-13,
+      "residual_F": 9.693357228002242e-13,
+      "residual_per_dt": 7.156164906105704e-11,
+      "converged": true,
+      "max_proposed_increase": 1.3322676295501878e-15,
+      "minimum": -0.1834630957029847,
+      "maximum": 2.992246695683358
+    },
+    "lower": {
+      "sweeps": 1569,
+      "evaluations": 4871697930,
+      "seconds": 57.15882379200775,
+      "residual_down": 1.3322676295501878e-15,
+      "residual_F": 9.7488683792335e-13,
+      "residual_per_dt": 9.835526156599296e-14,
+      "converged": true,
+      "max_proposed_increase": 1.2015592289662362,
+      "minimum": -0.1834630957029847,
+      "maximum": 2.992246695683358
+    },
+    "method_seconds": 134.94769966695458,
+    "evaluator_seconds": 109.68353966693394,
+    "comparison": {
+      "samples": 3104970,
+      "max_abs": 3.7642045036534455e-10,
+      "mean_abs": 3.4928209504575384e-13,
+      "min_difference": -1.3322676295501878e-15,
+      "max_difference": 3.7642045036534455e-10,
+      "miss": 0,
+      "extra": 0,
+      "reference_negative": 220698,
+      "sign_disagreement_reference_abs_max": 0.0,
+      "reference_abs_quantiles": [
+        1.762951955798682e-06,
+        0.0019162247681331996,
+        0.014191648109122823,
+        0.13600002652840096,
+        0.9472695576418441,
+        2.921551674265154
+      ]
+    },
+    "reference_bracket": 8.302603049514801e-11
+  },
+  "arrays_sha256": "06bfdc3d3495579df86497d4ae39b812b2da4d59d7b26fca2cc522652bf14522"
+}

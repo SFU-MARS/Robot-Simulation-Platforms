@@ -98,4 +98,4 @@ python -m pytest -q tests                                               # quick 
   - use `$...$` / `$$...$$` for Markdown math, outside code fences;
   - don't reintroduce the old sandwich certificate / B&B material.
 
-- For A1.2-related documentation, put the current conclusion first, reproducible commands second, then the ordered explanation. Distinguish tracked-record inspection, fresh solves and plots requiring local ignored arrays.
+- Write Chinese explanations in plain sequential prose with English variables/terminology defined on first use. Method chapters explain the current method with an overview diagram and matching sections; keep experiment results in experiment chapters. Put reproduction commands beside the section they reproduce, not in one opening/final block. Keep current details locally in their topic chapter; pinned historical links are provenance, not required reading. Distinguish tracked-record inspection, fresh solves and plots requiring local ignored arrays.

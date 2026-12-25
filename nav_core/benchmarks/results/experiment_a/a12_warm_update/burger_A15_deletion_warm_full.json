@@ -1,0 +1,79 @@
+{
+  "identity": {
+    "protocol": "ffd1436a8a53b215a3760ad6cff9ac612d110cc8979832f64409ea46912b0ca2",
+    "initial": "f07f50203037da2722cedb050f7f6787207b0b493a82128e2007cf75028f44c6",
+    "ell": "9627fb0e2537ef2b9eec00e922dd3a6e18c82204723a0f7ac7d567d99c33f42e",
+    "method": "full"
+  },
+  "passed": true,
+  "checks": {
+    "certificate": true,
+    "full_residual": true,
+    "matched_value": true,
+    "signs": true,
+    "bracket": true,
+    "initializer_order": true,
+    "terminal_bound": true,
+    "query": true,
+    "min_converged": true
+  },
+  "comparison": {
+    "samples": 918750,
+    "max_abs": 3.0091484859440243e-12,
+    "mean_abs": 2.5351970366411927e-14,
+    "min_difference": -3.0091484859440243e-12,
+    "max_difference": 3.126388037344441e-13,
+    "miss": 0,
+    "extra": 0,
+    "reference_negative": 92897,
+    "sign_disagreement_reference_abs_max": 0.0,
+    "reference_abs_quantiles": [
+      4.591227388698119e-06,
+      0.005053397536380589,
+      0.05135819267047921,
+      0.5573716647243098,
+      3.5322175779543494,
+      11.712991932368375
+    ]
+  },
+  "residual": 1.0658141036401503e-14,
+  "reference_bracket": 1.2682743744107938e-11,
+  "query": {
+    "value": 2.1314190723855884,
+    "reference": 2.1314190723855235,
+    "error": 6.483702463810914e-14
+  },
+  "certificate": {
+    "certified": true,
+    "positive_residual": 0.0,
+    "violating_nodes": 0
+  },
+  "stats": {
+    "max": {
+      "certified": true,
+      "positive_residual": 0.0,
+      "violating_nodes": 0,
+      "seconds": 13.522587332990952,
+      "sweeps": 411,
+      "evaluations": 377606250
+    },
+    "min": {
+      "sweeps": 1,
+      "evaluations": 918750,
+      "seconds": 0.03556583309546113,
+      "residual_down": 1.0658141036401503e-14,
+      "residual_F": 1.0658141036401503e-14,
+      "residual_per_dt": 3.300646195393078e-13,
+      "converged": true,
+      "max_proposed_increase": 0.0,
+      "minimum": -1.339999999999998,
+      "maximum": 11.851982279242526
+    },
+    "seconds": 13.5611109159654,
+    "wrapper_seconds": 13.561176458955742,
+    "audit_seconds": 0.07663233403582126
+  },
+  "B_sha256": "c7579a3f2c002a8a48d1ff607a83f6101c257d3eefa9b3ce473a36d2a764d345",
+  "W_sha256": "6991a1aae13eb6456a63e4611d958ee9fe4a9026baf5a2c0ba4acd360a8ed7b2",
+  "arrays_sha256": "5a157d54a439534ce16a6a9ca157e0b443e4ff956fd21d2aa136937d404f38b8"
+}

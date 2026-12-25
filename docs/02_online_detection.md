@@ -1,163 +1,250 @@
-# 02 Online detection: LiDAR to primitive geometry
+# 02 Online detection: LiDAR scans to boundaries and ell
 
-Updated: 2026-12-24.
+Updated: 2026-12-25.
 
-**Conclusion: current A1.1 detection → cached `V₀` + occupied-cell `ell` → complete max/min passes 32/32 strict checks.** Detection supplies occupancy evidence and fitted C-space boundaries; faces support primitive reuse, while `ell` preserves occupied cells plus the footprint. Unknown defaults to free; this does not establish coverage of unseen obstacles. A1.2 first tests successive scans with additions, deletions and unchanged map revisions.
+**Detection accumulates obstacle evidence and fits boundaries for primitive reuse.** This chapter describes the method in execution order; experiment-specific settings and outcomes belong in experiment chapters.
 
-## Reproduction commands
+![Method flow](figures/detection_flow.png)
 
-This noisy geometry demo is not the noiseless A1.1 acceptance run. See [07](07_reproduction_and_deployment.md#a12-reproduction) for scan replay and [A1.1](experiment_a1_1_detection.md#observed-full32) for complete results.
+<details>
+<summary>Diagram source (Mermaid)</summary>
+
+```mermaid
+flowchart TD
+  A["1. LiDAR scan + matching sensor pose"] --> B["2. Accumulate hits / passes into occupancy"]
+  B --> C["3. Components + FREE/non-FREE contours"]
+  C --> D["4. Fit lines, shift outward, join endpoints"]
+  D --> E["Detected C-space boundaries: a, b, normal"]
+  E --> F["5a. Inward placement + cached V0 queries → union U"]
+  B --> G["5b. Occupied cells + robot footprint → ell"]
+  F --> H["Local-update solver: U initializes; ell defines the obstacle region"]
+  G --> H
+  B --> I["6. Next scan: check map / geometry revisions"]
+  I --> C
+```
+
+Redraw the PNG without a Mermaid plugin or PDE solve:
 
 ```bash
-cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
-export PYTHONPATH=.:../fast-brt
-export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
-export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
-PY=/opt/miniconda3/envs/hj_nav/bin/python
-$PY scripts/detect_demo.py --seed 0 --polygons 6 --shapes poly \
-  --views 30 --scans 5 --range 1.5 --rays 360 --noise 0.01 \
-  --res 0.02 --offset 0.124 --out outputs/detection/polygons.png
+cd /Users/hanyang/projects/Robot-Simulation-Platforms
+MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+  /opt/miniconda3/envs/hj_nav/bin/python nav_core/scripts/plot_primitive_geometry.py
 ```
 
-## 1. Terms and data flow
+</details>
 
-| Term | Meaning |
+Branches 5a/5b describe the current complete-update interface. Navigation `SceneFilter` still has its rectangle/window path: this diagram does **not** mean occupied-cell `ell` and certified max/min are already integrated into production navigation. See [execution status](03_local_update.md#local-execution).
+
+<a id="scan-pose"></a>
+## 1. Pair each scan with its sensor pose
+
+Ray angles are relative to LiDAR and ranges are in metres. World integration needs the **sensor pose**, including the profile's mounting offset through `sensor_pose()`, rather than the robot center alone. Simulation uses the current state; ROS uses pose history at the scan timestamp. This is known-pose mapping, not a SLAM pose estimator; input pose errors propagate into the map.
+
+Timestamp alignment and pose interpolation are in [conversions.py](../ros2/fastbrt_nav/fastbrt_nav/conversions.py); the scan callback is in [nav_node.py](../ros2/fastbrt_nav/fastbrt_nav/nav_node.py).
+
+| Reading | Integration |
 |---|---|
-| Physical obstacle | Actual map geometry, used for synthetic sensing and evaluation |
-| Physical C-space obstacle boundary | Physical obstacle inflated by the robot footprint |
-| Detected physical face | Enclosing fitted face from observed occupancy, with zero footprint offset |
-| Detected C-space obstacle boundary | Face fitted with robot-radius offset; orange in the current gallery |
-| Rectangle approximation | Finite-thickness inward geometry used to instantiate $V_0$ |
-| Frontier | Observed/unobserved boundary; not automatically an obstacle |
+| `range_min <= range < range_max` | Free evidence along the ray and a hit at its endpoint |
+| `+inf` or `range >= range_max` | No return within range; free evidence without an artificial endpoint obstacle |
+| `NaN`, `-inf`, below `range_min` | Skip the reading; do not mark the whole ray free |
 
-![Detection pipeline](figures/detect_pipeline.png)
+<a id="mapping"></a>
+## 2. Scans to occupancy
 
-```text
-scan + timestamped sensor pose
-  → occupancy evidence: FREE / OCCUPIED / UNKNOWN
-  → obstacle components and FREE/non-FREE contours
-  → obstacle-labelled runs → simplified, enclosing faces
-  → footprint offset + endpoints → C-space faces
-  → inward rectangles → actual cached V0 queries
-```
+### 2.1 Grid and ray integration
 
-Both MPPI and HJ use the accumulated observed map. Neither is supplied an initially complete obstacle map during navigation. Simulator ground truth is used for ray casting, scenario feasibility checks and scoring.
+Cells use `(row_y,column_x)` and centers `origin + (column+0.5,row+0.5)*resolution`. The implementation samples rays at half-cell spacing, stopping free samples about half a cell before the endpoint; hits are inserted separately. This rasterization is not an exact continuous ray/cell-intersection calculation.
 
-## 2. From a scan to occupancy evidence
+A cell receives at most one hit or pass per scan, and **hits take precedence**. Multiple grazing rays in the same scan cannot immediately overwrite a newly observed surface hit.
 
-Rays update traversed free cells and finite-range hit cells, accounting for sensor range and pose. UNKNOWN remains a distinct state. The ROS integration associates scan timestamps with pose history; sensor mounting offset and angular samples belong to the robot/sensor profile. See [mapping reference](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/03_mapping.md) and [ROS interface](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/06_simulation_and_ros.md).
+### 2.2 Default counts model
 
-`unknown=free` is a query/geometry policy, not a deletion of UNKNOWN evidence. With explicit `unknown=occupied`, the frontier additionally enters the modeled obstacle boundary; historical study manifests record that choice explicitly.
+Each cell accumulates `hits` and `passes`. With $N=\mathrm{hits}+\mathrm{passes}$ and default `tau=0.2`,
 
-## 3. Face extraction, in execution order
+$$
+\mathrm{state}=\begin{cases}
+\mathrm{UNKNOWN},&N=0,\\
+\mathrm{OCCUPIED},&N>0\ \text{and}\ \mathrm{hits}/N\geq\tau,\\
+\mathrm{FREE},&\text{otherwise when observed}.
+\end{cases}
+$$
 
-| Stage | Operation | Important limit |
-|---|---|---|
-| Components | Dilate occupied mask for bridge matching, 8-connected labeling, retain original occupied cells | Close objects can share an ID |
-| Contour | Marching squares on FREE mask at 0.5 | Boundary is between FREE and non-FREE samples, not a CAD edge |
-| Labels/runs | Attribute contour to occupied component or frontier; bridge short same-object gaps | Occlusion can split or join runs |
-| Simplification | Douglas–Peucker, corner snapping, shallow-turn merging | Fewer segments can require larger enclosing shifts |
-| Enclosing lines | Assign contour samples to segments and shift toward free space | A line-side property, not global physical coverage |
-| Offset/endpoints | Add footprint offset; intersect adjacent shifted lines; extend open ends | Finite segments and corner treatment matter |
+For example, one hit and three passes give 0.25 (occupied); one hit and five passes give about 0.167 (free). **A static physical obstacle does not imply monotonically growing occupied classifications.**
 
-For a segment anchored at $a$, outward/free-space normal $n$, assigned contour samples $p_j$ and footprint offset $r$,
+Default `graze=0.3` protects cells with obstacle evidence: a passing ray must pass near the cell center to count against that evidence; clipping its corner is insufficient. A clipped log-odds model also exists, but its parameters and interpretation differ from counts.
+
+### 2.3 UNKNOWN versus unknown=free
+
+UNKNOWN remains a map label. `unknown=free` means downstream geometry/planning does not automatically construct obstacles at unknown frontiers; it neither erases unknown evidence nor certifies unseen space. Explicit `unknown=occupied` can include frontiers, which may be sensing or occlusion boundaries rather than walls.
+
+MPPI and HJ receive the accumulated observations, not a complete initial obstacle map. Simulator physical geometry supplies raycasting and evaluation. Implementation: [occupancy.py](../nav_core/nav_core/mapping/occupancy.py).
+
+<a id="contours"></a>
+## 3. Assign contours to obstacle components
+
+### 3.1 Components
+
+Dilate the occupied mask by `bridge` for 8-connected labeling, then remove labels outside the original occupied cells. **Dilation assists grouping; it does not permanently fill those extra cells.** Nearby objects can share an ID, which is not itself a complete polygon.
+
+### 3.2 Contours and runs
+
+Marching squares at 0.5 on the FREE mask gives FREE/non-FREE contours. Non-FREE includes occupied and unknown cells, so this is not a CAD boundary. The code associates contour points with occupied components behind them, forms consecutive runs, and fills short label gaps between parts of the same obstacle using `max_gap`. Unlabelled runs do not become ordinary obstacle faces. Closed contours are re-anchored to avoid splitting a straight edge at an arbitrary starting point.
+
+<a id="fitting"></a>
+## 4. Fit Detected C-space obstacle boundaries
+
+### 4.1 Simplification and normal
+
+Douglas–Peucker simplification, corner snapping and shallow-turn merging reduce the contour to segments. Probes on both sides of each midpoint select the normal toward free space. A curve generally retains multiple segments.
+
+### 4.2 Enclosing shift and footprint
+
+A simplified chord can cut through its samples. Assign each contour point to its nearest segment; for line anchor $a$, normal $n$, assigned samples $p_j$ and footprint radius $r$,
 
 $$
 \delta=\max\{0,\max_j n^\top(p_j-a)\}+r.
 $$
 
-The line moves by $\delta n$. For those assigned samples, this supplies a local enclosing half-plane relation. It does **not** prove that the final finite union of thin rectangles contains every observed occupied cell, every physical C-space boundary point, or an unobserved portion of the obstacle. Endpoint joining, labels, removed short faces and subsequent placement must also be considered.
+Shift the line by $\delta n$. The first term encloses assigned samples on the obstacle side; the second adds the footprint. `offset=0` produces fitted physical faces; `offset=r` produces detected C-space boundaries. This is a local line-side property, not a proof that finite rectangles cover the occupied region or unseen obstacles.
 
-| Parameter | Detector default | Role |
+### 4.3 Endpoints and short-face support
+
+Consecutive shifted lines meet at intersections when they have a clear angle; nearly parallel/collinear joins use the prescribed midpoint rule. Open endpoints extend tangentially by `offset`. These joins can give square corners instead of the circular footprint's exact rounded boundary, introducing conservatism.
+
+`short_face_support` refits a short chord from nearby contour support, checking that it does not reverse turns or create unsuitable nearly parallel joins. It differs from primitive minimum-length extension: one changes a fitted line, the other extends a face for cache queries.
+
+### 4.4 Parameters and outputs
+
+| Parameter | Detector default | Purpose |
 |---|---:|---|
-| `bridge` | 1 cell | Join components across small evidence gaps |
-| `max_gap` | 4 contour vertices | Bridge short frontier gaps of the same obstacle |
-| `tol` | 1.5 cells | Fit tolerance; callers can override |
-| `min_turn_deg` | 20° | Corner / shallow-merge threshold |
-| `min_len` | 1 cell | Remove shorter faces |
-| `offset` | 0 or radius | Physical vs C-space extraction |
-| `short_face_support` | Explicit option | Refit short chords using neighboring contour support |
+| `bridge` | 1 cell | Connect small evidence gaps for labeling |
+| `max_gap` | 4 contour vertices | Fill short same-obstacle label gaps |
+| `tol` | 1.5 cells | Simplification tolerance; caller may override |
+| `min_turn_deg` | 20° | Corner/shallow-turn threshold |
+| `min_len` | 1 cell | Remove shorter output faces |
+| `offset` | 0, radius for C-space calls | Footprint offset |
+| `short_face_support` | False, explicit option | Refit short chords |
 
-The complete original pseudocode, endpoint construction and worked one-/multi-obstacle examples are retained in the [earlier detection chapter in Git](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/18_obstacle_detection.md). Code: [obstacles.py](../nav_core/nav_core/mapping/obstacles.py).
+Outputs include `Face(a,b,normal,obstacle)` and adjacent-face `Corner` records. Detector corners are not the full PDE candidate list: interactions can involve different runs or objects. See [obstacles.py](../nav_core/nav_core/mapping/obstacles.py). Distinguish cells from metres: 1.5 cells is 3 cm on a 2-cm map and 6 cm on a 4-cm map.
 
-## 4. Footprint, short faces and placement
+**Inspect polygon fitting:**
 
-`extract_obstacles(grid, offset=0)` and `extract_obstacles(grid, offset=radius)` each fit geometry from the grid. Open endpoints are extended tangentially by the offset; joined lines can yield square corners rather than the rounded Minkowski boundary of a circular footprint. These differences can close a narrow passage before any PDE update occurs.
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+  /opt/miniconda3/envs/hj_nav/bin/python scripts/detect_demo.py \
+  --seed 0 --polygons 6 --shapes poly --views 30 --scans 5 \
+  --range 1.5 --rays 360 --noise 0.01 --res 0.02 --offset 0.124 \
+  --out outputs/detection/polygons.png
+```
 
-Short-face support changes the fitted chord direction using contour support while retaining the enclosing construction. It is separate from the primitive minimum-length extension. Historical normal-QBot experiments used `6 cm + short_face_support`; 6 cm corresponds to 1.5 cells at 4-cm resolution, not a universal tolerance for Burger's 2-cm grid.
+<a id="geometry-output"></a>
+## 5. Two outputs for local updating
 
-Inward placement aligns a rectangle's free-facing edge to the detected C-space face. Length, thickness, minimum-length extension and long-face collapse are described in [primitive](01_primitive.md). More accurate fitting can increase segment count, candidate pairs and PDE work; compare coverage and passage errors alongside computation.
+### 5.1 Boundaries → cached V₀ → union U
 
-## 5. Frontier policy and geometry changes
+Place each detected face inward using its endpoints, length and normal, query the actual cache for $V_i$, and form $U_{\rm raw}=\min_iV_i$. [01](01_primitive.md#placement) gives the transforms. This provides dynamics-informed initialization. Connected segments do not imply a gap-free union of inward rectangles.
 
-Current free policy omits frontier primitives. Occupied policy can close space at range limits or occlusions; some historical passage failures came from that model rather than from a physical wall. Free policy can expose the robot to late discovery, so sensing range, dynamics, occlusion and publication delay still need paired navigation evaluation.
+### 5.2 Occupied cells + footprint → ell
 
-Geometry is extracted again from the accumulated map. `ObstacleTracker` matches components by occupied-cell overlap and records new, merged, split, updated and removed events. A stable obstacle ID does not freeze its faces. The ROS tracker describes physical faces; `SceneFilter` tracks its C-space geometry separately.
+To avoid losing observed obstacle regions during face-to-rectangle conversion, the complete-update method defines `ell` from occupied closed square cells $Q$. Using each cell's signed distance $d_Q$, in physical units,
 
-Local-update jobs are **not** triggered solely by tracker events. Current placed faces are paired, grouped into windows and compared with reusable window geometry. Unchanged associated geometry can reuse a result within tolerance. New observations, refitting, normals, endpoint changes and frontier disappearance can change the field even for a static physical object. See [candidate windows](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/46_candidate_windows.md) and [online conditions](03_local_update.md#local-execution).
+$$
+\ell_{\rm phys}(p)=\min_{Q\in\mathrm{occupied}}d_Q(p)-r.
+$$
 
-Detector corners join consecutive faces of one contour. Local-update candidates also include pairs across runs/obstacles, near endpoints and crossing segments. Do not treat the detector's corner list as the complete PDE seed list.
+Divide by the length unit and broadcast across heading/speed. The nonpositive set is the occupied-cell union inflated by the circular footprint **once**. Unknown cells are not filled, and no convex hull is added. See [collision.py](../nav_core/nav_core/mapping/collision.py).
 
-## 6. How accuracy is evaluated
+`U_raw` starts the computation; `ell` specifies the obstacle region whose BRT is sought. A new `ell` needs a fresh initialization check. Within overlaps this level-set function need not equal the exact signed distance to the complete union.
 
-- **Geometry diagnostics:** compare observed contour samples, fitted faces, true C-space boundary and placed rectangles; separate under-coverage, excess coverage and artificial passage closure.
-- **Detection follow-up:** replay one initial scan and freeze its geometry before solver comparison. All 32 scan/geometry replays and independent cached-query checks are retained, but the solver pass count is not a detection-coverage theorem.
-- **Navigation diagnostics:** hold the robot state fixed across map/window revisions to distinguish perception jumps from query-window switches; then inspect actual command/trajectory effects.
+<a id="geometry-revisions"></a>
+## 6. What changes on the next scan?
 
-![Curved boundaries and fitted faces](figures/detect_curve_zoom.png)
+Accumulated evidence is reclassified and faces refitted. `ObstacleTracker` uses occupied-cell overlap for IDs and reports new/merged/split/updated/removed events. Stable IDs do not fix endpoints, normals or `ell`. ROS tracking and `SceneFilter` C-space tracking are distinct.
 
-Historical curve experiments produce several tangent-like segments, but selected noisy polygons/curves do not establish arbitrary-position coverage. Any future coverage benchmark must define visibility, masks, robot footprint, geometric distance/coverage criteria and corner/end treatment separately from BRT consistency. See [physical reference audit](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/45_a1_reference_audit.md).
+Reuse depends on the problem defined by **`ell`, grid, operator and boundary**. Static objects, unchanged poses, or unchanged fitted faces alone do not guarantee an unchanged problem. If the problem is unchanged, it need not be solved again. Existing navigation-window reuse also has tolerance and usable-region requirements; see [03](03_local_update.md#local-execution).
 
 
-**Sensing-scope correction (2026-12-24):** Exclude incomplete range/observation before method diagnosis. Full physical-obstacle range containment passes Burger 6/16 and forward-only QBot 7/16; Burger A04/A08/A11 and QBot A03 leave the primary group. Prioritize A09: all obstacles are within 0.8 m and both front faces have visibility/scan evidence, yet represented rectangles leave an endcap gap. Range, observation and collision-target coverage are separate checks. [Scope and results](experiment_a1_1_detection.md#sensing-scope-gate).
+### 6.1 What exactly counts as an unchanged discrete problem?
 
-**A1.1 geometry diagnosis (2026-12-24):** All 32 scan snapshots reproduce their recorded faces. A09 has connected faces but a gap behind finite inward endcaps; A04/A11 have separate occupancy components without a joint C-space connection; A08 lacks a local face. Re-screen this historical diagnosis using the sensing gate above before selecting repairs. [Evidence, case counts and figures](experiment_a1_1_detection.md#endpoint-diagnosis).
+The certified benchmark hashes the complete `ell` array with SHA256 and combines it with the grid/operator/boundary contract. The contract includes shape, origin, spacing, theta/speed nodes, dynamics parameters, units, CFL/dt and boundary rule; the run protocol additionally fixes acceptance accuracy and checks implementation/asset source hashes. **This is not image similarity, stable obstacle IDs or face counts; no epsilon suppresses small changes.**
 
-**A1.1 joint coverage:** Burger A09 and forward-only QBot A04 both have connected faces but a gap inward of independent rectangle endcaps. It enters region construction from `(a,b,normal)` to rectangle union; no existing polygon is deleted, and the mechanism does not depend on the speed dimension. [Step-by-step diagnosis and figure](experiment_a1_1_detection.md#joint-construction-step).
+```text
+problem key = hash(grid/operator/boundary contract, hash(ell array))
+existing key with an accepted field → reuse that complete field
+new key → solve and check the new problem
+```
+
+If fitting changes faces/endpoints while `ell` and the discrete configuration stay fixed, an already converged joint field remains reusable: the raw initializer changes, but the final problem does not. This applies to the certified complete-update path; M4 querying the raw primitive union does not automatically share this invariance.
+
+Compare all `ell` values, not merely its nonpositive region: initializer bounds, boundary values and discrete value iteration use those values. Robot motion within the same fixed world grid changes the queried state, not this stationary field; moving grids, dynamics or boundaries are separate changes.
+
+`ell` represents **observed occupied cells plus robot footprint**, not complete physical ground truth. With `unknown=free`, UNKNOWN→FREE or new hits/passes do not change this `ell` unless OCCUPIED membership changes. Continue integrating scans; do not discard evidence to preserve a cache.
+
+<a id="geometry-reuse"></a>
+### 6.2 Reusing unchanged observed geometry
+
+The opt-in [OccupiedLevelCache](../nav_core/nav_core/mapping/reuse.py) compares the occupied mask and geometry configuration before rebuilding `ell`. It caches geometry only and is not integrated into production navigation:
+
+| Change | Action | Reused work |
+|---|---|---|
+| Same occupied mask, map origin/resolution, query coordinates and footprint | Return cached `ell` | All observed-geometry computation |
+| Only added occupied cells | Evaluate those cells and take `min` with old `ell` | Every existing cell's contribution |
+| Removed cells, with or without additions | Rebuild `ell` | Do not retain an overly conservative old minimum |
+| Changed query grid, footprint or map coordinates | Rebuild | No reuse across incompatible geometry configurations |
+
+Compare the **accumulated occupancy map**, not just hits in the current scan. An obstacle leaving the LiDAR field of view does not automatically remove it from cached geometry; act only when accumulated classification changes. If noise causes occupied/free flicker, this cache follows those changes rather than hiding them with a tolerance.
+
+For additions, this follows directly from the cell-minimum definition:
+
+$$
+\ell_{\rm new}(p)=\min\{\ell_{\rm old}(p),\min_{c\in C_{\rm added}}[d(p,c)-r]\}.
+$$
+
+No fitting tolerance or extra inflation is introduced. When a cell is removed, the old minimum may have come from that cell; another minimum cannot undo it. Rebuild first; finer component/tile caching remains future work.
+
+**Geometry reuse and joint BRT reuse are different.** An unchanged obstacle's cells or primitive queries may be reusable, but another obstacle can introduce a joint leaking-corner interaction and change the surrounding BRT. Reuse a whole BRT only for an identical problem. Otherwise use the previous field as a warm initializer, renew its certificate and propagate updates; do not freeze PDE nodes merely because their nearby object is unchanged.
+
+Stable `ObstacleTracker` IDs help track objects, but its endpoint-tolerance-based `updated` events cannot replace exact occupied-mask / `ell` checks. A future per-face primitive-query cache needs exact placement parameters, `V₀` identity, grid and query policy. The new implementation caches `ell` only; per-face caching is not yet implemented.
+
+Check the geometry cache without PDE solves:
+
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+PYTHONPATH=.:../fast-brt /opt/miniconda3/envs/hj_nav/bin/python -m pytest -q tests/test_observed_reuse.py
+```
 
 <a id="boundary-brt-inclusion"></a>
-### 6.1 When does boundary coverage imply BRT inclusion?
+## 7. What does geometry coverage imply?
 
-Distinguish **orange fitted segments** from the **filled rectangle union** actually supplied to the PDE. Let $K_{\rm phys}$ be physical obstacles inflated by the robot footprint and $K_{\rm rep}=\bigcup_iR_i$ the placed-rectangle union. Lift these XY sets to the complete state space by taking their product with the admissible heading/speed axes.
-
-For common dynamics, admissible controls, horizon $T$ and compatible domain/boundary semantics, continuous avoidance BRTs satisfy
+Distinguish outward fitted segments from inclusion of whole regions. Let $K_{\rm phys}$ be the physical obstacles inflated by the footprint and $K_{\rm rep}=\{p:\ell(p)\leq0\}$. With common dynamics, controls, horizon and compatible boundaries,
 
 $$
 K_{\rm phys}\subseteq K_{\rm rep}
 \quad\Longrightarrow\quad
-\operatorname{BRT}_T(K_{\rm phys})\subseteq
-\operatorname{BRT}_T(K_{\rm rep}).
+\operatorname{BRT}_T(K_{\rm phys})\subseteq\operatorname{BRT}_T(K_{\rm rep}).
 $$
 
-Every trajectory entering the physical target also enters the represented target. If all admissible controls fail to avoid the former, they also fail to avoid the latter. Enlarging the collision target therefore enlarges or preserves the unsafe BRT; this does not require equal numerical values.
+Inevitable entry into the smaller region implies inevitable entry into the larger one. Partial boundary coverage does not establish the premise. A complete closed barrier is another sufficient condition for continuous trajectories starting outside it; local open faces do not automatically form such a barrier.
 
-**A complete boundary barrier is another sufficient condition, with a restricted scope.** If the entire $\partial K_{\rm phys}\subseteq K_{\rm rep}$, a continuous trajectory starting outside $K_{\rm phys}$ must cross that barrier before entering the physical collision set. Inclusion consequently holds for those initial states even if the obstacle interior is not filled by rectangles. If the barrier is a farther-out enclosing closed boundary, initial states must start outside that enclosing region. This uses closed-set collision, including contact; it is not an automatic proof about strictly negative samples on a finite grid.
-
-The current detector returns local, possibly open finite segments, not a certified complete closed barrier. An orange segment lying outward of the true boundary establishes only a local line-side relation. Finite-length/inward-thickness placement can leave traversable endpoint, seam or unobserved gaps. Visual orange coverage thus establishes neither sufficient premise. Unknown=free and an observed-center mask do not supply the missing conditions.
-
-**Check the discrete layer separately.** Geometry inclusion alone does not order values under different encodings. Sufficient discrete conditions include common monotone propagation/grid, $\ell_{\rm rep}\leq\ell_{\rm phys}$ and appropriately ordered boundary values; terminal-start iterations then preserve ordering. A1's max certificate certifies initialization for the specified $\ell_{\rm rep}$ problem, not physical geometry coverage.
+Discrete **value ordering** additionally needs common monotone operators/grids, ordered boundary values and suitable encodings, for example $\ell_{\rm rep}\leq\ell_{\rm phys}$. Geometric inclusion alone does not order arbitrary encodings.
 
 <a id="coverage-plan"></a>
-### A1.1: completed geometry correction and next step
+### 7.1 How to check detection
 
-Rectangle-geometry A01/A09 counterexamples show that connected detected faces do not imply that the inward rectangle union covers the observed obstacle region. Stage-by-stage diagnosis, joint supplements and conservatism controls remain in the [A1.1 investigation](experiment_a1_1_detection.md#joint-construction-step). The current configuration keeps cached `V₀` as initializer and defines `ell` from occupied closed cells plus one robot-footprint inflation; face-to-rectangle gaps therefore no longer define the PDE obstacle set.
+First establish whether the surface was actually observed, then compare occupancy, contour samples, fitted boundaries and `ell<=0`. Measure missing/excess coverage and artificial passage closure. Separate out-of-range geometry from evidence lost after observation. Cases, metrics and images belong in [A1.1](04.1_experiment_a1.1.md).
 
-**Frozen-observation solves now pass all 32 strict checks.** See [A1.1 results](experiment_a1_1_detection.md#observed-full32). Unknown=free does not establish unseen geometry; raster conservatism and physical coverage remain separate checks. Next follow the [A1.2 order](08_roadmap.md#a12-online-order) for continuous observations/map revisions, without requiring a single scan to reconstruct the entire unknown scene.
+![Curved contour and fitted faces](figures/detect_curve_zoom.png)
 
-## 7. Reproduction and further evidence
+**Inspect curve fitting:**
 
 ```bash
 cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
-export PYTHONPATH=.:../fast-brt
-PY=/opt/miniconda3/envs/hj_nav/bin/python
-$PY scripts/detect_demo.py --seed 0 --polygons 6 --shapes poly \
-  --views 30 --scans 5 --range 1.5 --rays 360 --noise 0.01 \
-  --res 0.02 --offset 0.124 --out outputs/detection/polygons.png
-$PY scripts/detect_demo.py --seed 0 --polygons 6 --shapes curve \
-  --views 30 --scans 5 --range 1.5 --rays 360 --noise 0.01 \
-  --res 0.02 --offset 0.124 --out outputs/detection/curves.png
+PYTHONPATH=.:../fast-brt MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+  /opt/miniconda3/envs/hj_nav/bin/python scripts/detect_demo.py \
+  --seed 0 --polygons 6 --shapes curve --views 30 --scans 5 \
+  --range 1.5 --rays 360 --noise 0.01 --res 0.02 --offset 0.124 \
+  --out outputs/detection/curves.png
 ```
 
-These geometry demos use explicit noise/range settings; they are not the noiseless A1 manifest. Current frozen-detection commands and all case images are in [A1.1](experiment_a1_1_detection.md#observed-full32) and [reproduction guide](07_reproduction_and_deployment.md#a12-reproduction).
-
-The [normal-QBot geometry audit](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/29_qbot_geometry.md), [fit comparison](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/30_qbot_fit.md), [controller/feedback comparisons](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/35_qbot_feedback.md) and [Burger fitting control](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/39_burger_feedback.md) retain their original configurations. Their success rates must not be relabeled as current max/min pipeline results.
+These noisy geometry demos are not safety proofs. Maintain current method details here; retain old settings/results with their experiment records and commit/hash provenance, rather than making historical documents prerequisites for understanding the present method.

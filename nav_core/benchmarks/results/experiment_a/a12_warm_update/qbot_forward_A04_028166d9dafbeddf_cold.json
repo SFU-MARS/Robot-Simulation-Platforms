@@ -1,0 +1,79 @@
+{
+  "identity": {
+    "protocol": "ffd1436a8a53b215a3760ad6cff9ac612d110cc8979832f64409ea46912b0ca2",
+    "initial": "46c04db9743de575e8d80597eb70a104ac447b64743381f32375fdc4b79b255d",
+    "ell": "46c04db9743de575e8d80597eb70a104ac447b64743381f32375fdc4b79b255d",
+    "method": "cold"
+  },
+  "passed": true,
+  "checks": {
+    "certificate": true,
+    "full_residual": true,
+    "matched_value": true,
+    "signs": true,
+    "bracket": true,
+    "initializer_order": true,
+    "terminal_bound": true,
+    "query": true,
+    "min_converged": true
+  },
+  "comparison": {
+    "samples": 3104970,
+    "max_abs": 3.7816194620177157e-10,
+    "mean_abs": 3.5054639398503813e-13,
+    "min_difference": -1.3322676295501878e-15,
+    "max_difference": 3.7816194620177157e-10,
+    "miss": 0,
+    "extra": 0,
+    "reference_negative": 218651,
+    "sign_disagreement_reference_abs_max": 0.0,
+    "reference_abs_quantiles": [
+      1.7534383190641583e-06,
+      0.0019507053279702446,
+      0.014191648109122823,
+      0.1370202679584116,
+      0.9522620410959095,
+      2.921551674265154
+    ]
+  },
+  "residual": 9.637290965258671e-12,
+  "reference_bracket": 8.244283034031241e-11,
+  "query": {
+    "value": 0.17036585271107813,
+    "reference": 0.17036585271107813,
+    "error": 0.0
+  },
+  "certificate": {
+    "certified": true,
+    "positive_residual": 0.0,
+    "violating_nodes": 0
+  },
+  "stats": {
+    "max": {
+      "certified": true,
+      "positive_residual": 0.0,
+      "violating_nodes": 0,
+      "seconds": 0.1017939590383321,
+      "sweeps": 0,
+      "evaluations": 0
+    },
+    "min": {
+      "sweeps": 1339,
+      "evaluations": 4157554830,
+      "seconds": 48.62824512505904,
+      "residual_down": 9.637290965258671e-12,
+      "residual_F": 9.637290965258671e-12,
+      "residual_per_dt": 7.114773733530015e-10,
+      "converged": true,
+      "max_proposed_increase": 1.3322676295501878e-15,
+      "minimum": -0.1834630957029847,
+      "maximum": 2.992246695683358
+    },
+    "seconds": 48.73526720900554,
+    "wrapper_seconds": 48.735511041013524,
+    "audit_seconds": 0.2530409579630941
+  },
+  "B_sha256": "46c04db9743de575e8d80597eb70a104ac447b64743381f32375fdc4b79b255d",
+  "W_sha256": "6de1ddc51015dd0b07c24c5a6a26762f5e8edb4bdae2d2edad8c60ebf90b8b18",
+  "arrays_sha256": "59307302ce6095fc97ff85c50fb634ea510935f2b011c30b6eb7d427e6f1fd60"
+}

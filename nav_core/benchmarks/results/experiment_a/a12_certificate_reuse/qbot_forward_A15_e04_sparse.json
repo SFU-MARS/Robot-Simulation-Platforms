@@ -1,0 +1,69 @@
+{
+  "tag": "e04",
+  "problem_sha256": "4a511a4bc56b00e28cace2f97b7c90766631da7076701823111ea52ae6715bb3",
+  "time_s": 0.2,
+  "synthetic_deletion": false,
+  "ell_sha256": "76bc9fb22e699595325e6be2fb12b844cc8dd20d69e114021a2aeaf722be8973",
+  "lower_anchor": -1.0,
+  "action": "exact_field_reuse",
+  "identity": {
+    "protocol": "a8e860ce0a5b0461595a98d380387759d4dcc145f7a52a68d230b8bc6f174690",
+    "seed": "3b603e719a903b7ae520ce10321fac9a394b156e6c7ced1733c5df704884f11a",
+    "ell": "76bc9fb22e699595325e6be2fb12b844cc8dd20d69e114021a2aeaf722be8973",
+    "action": "exact_field_reuse"
+  },
+  "stats": {
+    "seconds": 6.170803681015968e-05,
+    "max_sweeps": 0
+  },
+  "passed": true,
+  "checks": {
+    "certificate": true,
+    "residual": true,
+    "value": true,
+    "signs": true,
+    "bracket": true,
+    "upper_bound": true,
+    "terminal_bound": true,
+    "query": true
+  },
+  "comparison": {
+    "samples": 3104970,
+    "max_abs": 3.7824886625625886e-10,
+    "mean_abs": 2.2165533640228813e-13,
+    "min_difference": -3.975320073124067e-11,
+    "max_difference": 3.7824886625625886e-10,
+    "miss": 0,
+    "extra": 0,
+    "reference_negative": 287334,
+    "sign_disagreement_reference_abs_max": 0.0,
+    "reference_abs_quantiles": [
+      1.1186746980805387e-06,
+      0.001567760708599028,
+      0.011599362422024032,
+      0.11140587054751193,
+      0.9137550140146746,
+      2.9720858064381983
+    ]
+  },
+  "certificate": {
+    "certified": true,
+    "positive_residual": 0.0,
+    "violating_nodes": 0,
+    "negative_residual": 9.620748642191757e-12
+  },
+  "residual_F": 9.621942131943229e-12,
+  "reference_bracket": 8.155454089830982e-11,
+  "query": {
+    "value": 0.2497502850124395,
+    "reference": 0.249750284991612,
+    "error": 2.082750638621178e-11
+  },
+  "legacy_outward_check": {
+    "certified": true,
+    "positive_residual": 0.0,
+    "violating_nodes": 0
+  },
+  "W_sha256": "3b603e719a903b7ae520ce10321fac9a394b156e6c7ced1733c5df704884f11a",
+  "arrays_sha256": "3c0f0be74838d0be556ade89776eb510c305790ba3eb98cbc2d387782188d983"
+}

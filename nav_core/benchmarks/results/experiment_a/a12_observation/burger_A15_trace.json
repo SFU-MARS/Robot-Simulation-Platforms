@@ -1,0 +1,773 @@
+{
+  "protocol_signature": "5d642e7426cccbc91bb6e22946c14f0bfc478af86fe2fb37e031681d7586421b",
+  "case": {
+    "id": "burger_A15",
+    "robot": "burger",
+    "world": "corridor",
+    "room_half": 1.35,
+    "boxes": [
+      {
+        "center": [
+          -0.04831302693587922,
+          0.18737155981709983
+        ],
+        "half": [
+          0.40036132606571956,
+          0.022500000000000003
+        ],
+        "yaw": -2.88924316213536
+      },
+      {
+        "center": [
+          0.04831302693587922,
+          -0.18737155981709983
+        ],
+        "half": [
+          0.40036132606571956,
+          0.022500000000000003
+        ],
+        "yaw": -2.88924316213536
+      }
+    ],
+    "faces": [
+      [
+        [
+          0.37594632500976766,
+          0.1454735444015562
+        ],
+        [
+          -0.39941621923184856,
+          -0.054450667797900434
+        ],
+        [
+          0.24967972576681757,
+          -0.9683284745069758
+        ]
+      ],
+      [
+        [
+          0.39941621923184856,
+          0.054450667797900434
+        ],
+        [
+          -0.37594632500976766,
+          -0.1454735444015562
+        ],
+        [
+          -0.24967972576681757,
+          0.9683284745069758
+        ]
+      ]
+    ],
+    "focus": [
+      0.0,
+      0.0
+    ],
+    "angle_deg": null,
+    "arm_m": 0.40036132606571956,
+    "rotation": -2.88924316213536,
+    "approach": "direct",
+    "offset_deg": -0.02387474534590872,
+    "start": [
+      -0.8570439341401898,
+      -0.22829574543115716,
+      0.2599141033710568
+    ],
+    "goal": [
+      0.6725023084585128,
+      0.18986085339443565
+    ],
+    "scenario_seed": 294695704,
+    "mppi_seed": 3738313408,
+    "lidar_seed": 1679496626,
+    "attempt": 1,
+    "reference": [
+      2,
+      2,
+      2,
+      3,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      3,
+      0
+    ],
+    "chord_clearance_m": 0.03537526506909258,
+    "reference_m": 1.498429800300587
+  },
+  "grid": {
+    "case": "burger_A15",
+    "robot": "burger",
+    "pad_cells_each_side": 35,
+    "original_shape": [
+      107,
+      107,
+      1,
+      30
+    ],
+    "fixed_contract": {
+      "shape": [
+        177,
+        177,
+        1,
+        30
+      ],
+      "grid_shape": [
+        177,
+        177,
+        30
+      ],
+      "lo": [
+        -8.8,
+        -8.8,
+        -3.141592653589793
+      ],
+      "dx": [
+        0.10000000000000002,
+        0.10000000000000002,
+        0.20943951023931953
+      ],
+      "theta": [
+        -3.141592653589793,
+        -2.9321531433504737,
+        -2.722713633111154,
+        -2.5132741228718345,
+        -2.303834612632515,
+        -2.0943951023931957,
+        -1.8849555921538759,
+        -1.6755160819145565,
+        -1.4660765716752369,
+        -1.2566370614359172,
+        -1.0471975511965979,
+        -0.8377580409572785,
+        -0.6283185307179586,
+        -0.41887902047863923,
+        -0.20943951023931984,
+        0.0,
+        0.2094395102393194,
+        0.4188790204786388,
+        0.6283185307179586,
+        0.837758040957278,
+        1.0471975511965974,
+        1.2566370614359172,
+        1.4660765716752362,
+        1.675516081914556,
+        1.8849555921538759,
+        2.094395102393195,
+        2.3038346126325147,
+        2.5132741228718345,
+        2.7227136331111534,
+        2.9321531433504733
+      ],
+      "speeds": [
+        1
+      ],
+      "dt": 0.03229107394569508,
+      "cfl": 0.8,
+      "w_max": 1,
+      "a_max": 0.0,
+      "length_unit": 0.1,
+      "boundary": "XY=ell; periodic theta; constrained speed",
+      "operator": "MonotoneReference; complete full_g method, full_f evaluator"
+    },
+    "original_queries_inside": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "events": [
+      {
+        "time_s": 0.0,
+        "action": "scan"
+      },
+      {
+        "time_s": 0.0,
+        "action": "same_snapshot"
+      },
+      {
+        "time_s": 0.1,
+        "action": "scan"
+      },
+      {
+        "time_s": 0.2,
+        "action": "scan"
+      },
+      {
+        "time_s": 0.3,
+        "action": "scan"
+      },
+      {
+        "time_s": 0.4,
+        "action": "scan"
+      },
+      {
+        "time_s": 0.4,
+        "action": "same_snapshot"
+      }
+    ],
+    "states": [
+      [
+        -0.8570439341401898,
+        -0.22829574543115716,
+        0.2599141033710568
+      ],
+      [
+        -0.8570439341401898,
+        -0.22829574543115716,
+        0.2599141033710568
+      ],
+      [
+        -0.8473798135709684,
+        -0.22572577001813224,
+        0.2599141033710568
+      ],
+      [
+        -0.837715693001747,
+        -0.22315579460510734,
+        0.2599141033710568
+      ],
+      [
+        -0.8280515724325257,
+        -0.22058581919208242,
+        0.2599141033710568
+      ],
+      [
+        -0.8183874518633043,
+        -0.21801584377905753,
+        0.2599141033710568
+      ],
+      [
+        -0.8183874518633043,
+        -0.21801584377905753,
+        0.2599141033710568
+      ]
+    ],
+    "control": [
+      0.0
+    ]
+  },
+  "events": [
+    {
+      "event": 0,
+      "time_s": 0.0,
+      "action": "scan",
+      "state_physical": [
+        -0.8570439341401898,
+        -0.22829574543115716,
+        0.2599141033710568
+      ],
+      "map_version": 1,
+      "ell_version": 1,
+      "map_sha256": "c4e800d2099067d4b14e0177fe3849ef0f28baa3a7131510627149de47ed3b5c",
+      "ell_sha256": "9627fb0e2537ef2b9eec00e922dd3a6e18c82204723a0f7ac7d567d99c33f42e",
+      "problem_sha256": "91f8aae87fab6967b0346711bf52d5119189113295e0fad6b2e8efccea049f71",
+      "faces_sha256": "1354b76dbf447e832c5af917acc074c071f2b6fb747be772b25e7304e4f752c7",
+      "raw_initializer_sha256": "623aad3cc22ab8a66c78374d2d660c60b853602934fc53b766aa3ac8b0e6393c",
+      "faces_changed": true,
+      "occupied_added": 81,
+      "occupied_removed": 0,
+      "reused": false,
+      "source_event": 0,
+      "resumed_checkpoint": false,
+      "passed": true,
+      "comparison": {
+        "samples": 918750,
+        "max_abs": 5.517408752098163e-11,
+        "mean_abs": 4.578911162483501e-14,
+        "min_difference": -6.972200594645983e-14,
+        "max_difference": 5.517408752098163e-11,
+        "miss": 0,
+        "extra": 0,
+        "reference_negative": 92897,
+        "sign_disagreement_reference_abs_max": 0.0,
+        "reference_abs_quantiles": [
+          4.591227388698119e-06,
+          0.005053397536380589,
+          0.05135819267047921,
+          0.5573716647243098,
+          3.5322175779543494,
+          11.712991932368375
+        ]
+      },
+      "current_state_query": {
+        "inside_fixed_grid": true,
+        "value": 2.5194188493165366,
+        "reference": 2.519418849292121,
+        "lower": 2.5194188492909837,
+        "passed": true
+      },
+      "strict_certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0
+      },
+      "reference_bracket": 1.2682743744107938e-11,
+      "residual_F": 8.113953953170494e-12,
+      "observation_and_query_seconds": 0.3952336669899523,
+      "raw_query_seconds": 0.3152497500414029,
+      "max_seconds": 11.913346749963239,
+      "min_seconds": 3.2303208749508485,
+      "method_seconds": 15.558633749955334,
+      "reference_seconds": 11.447744999895804,
+      "audit_seconds": 0.018030042061582208,
+      "meets_0p1s_scan_period": false,
+      "stale_field": null,
+      "physical_clearance_m": 0.3689560658598104,
+      "publication": "blocking; completed field matches the current problem; no controller consumes it"
+    },
+    {
+      "event": 1,
+      "time_s": 0.0,
+      "action": "same_snapshot",
+      "state_physical": [
+        -0.8570439341401898,
+        -0.22829574543115716,
+        0.2599141033710568
+      ],
+      "map_version": 1,
+      "ell_version": 1,
+      "map_sha256": "c4e800d2099067d4b14e0177fe3849ef0f28baa3a7131510627149de47ed3b5c",
+      "ell_sha256": "9627fb0e2537ef2b9eec00e922dd3a6e18c82204723a0f7ac7d567d99c33f42e",
+      "problem_sha256": "91f8aae87fab6967b0346711bf52d5119189113295e0fad6b2e8efccea049f71",
+      "faces_sha256": "1354b76dbf447e832c5af917acc074c071f2b6fb747be772b25e7304e4f752c7",
+      "raw_initializer_sha256": "623aad3cc22ab8a66c78374d2d660c60b853602934fc53b766aa3ac8b0e6393c",
+      "faces_changed": false,
+      "occupied_added": 0,
+      "occupied_removed": 0,
+      "reused": true,
+      "source_event": 0,
+      "resumed_checkpoint": false,
+      "passed": true,
+      "comparison": {
+        "samples": 918750,
+        "max_abs": 5.517408752098163e-11,
+        "mean_abs": 4.578911162483501e-14,
+        "min_difference": -6.972200594645983e-14,
+        "max_difference": 5.517408752098163e-11,
+        "miss": 0,
+        "extra": 0,
+        "reference_negative": 92897,
+        "sign_disagreement_reference_abs_max": 0.0,
+        "reference_abs_quantiles": [
+          4.591227388698119e-06,
+          0.005053397536380589,
+          0.05135819267047921,
+          0.5573716647243098,
+          3.5322175779543494,
+          11.712991932368375
+        ]
+      },
+      "current_state_query": {
+        "inside_fixed_grid": true,
+        "value": 2.5194188493165366,
+        "reference": 2.519418849292121,
+        "lower": 2.5194188492909837,
+        "passed": true
+      },
+      "strict_certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0
+      },
+      "reference_bracket": 1.2682743744107938e-11,
+      "residual_F": 8.113953953170494e-12,
+      "observation_and_query_seconds": 0.07583716604858637,
+      "raw_query_seconds": 0.007752291043289006,
+      "max_seconds": 0.0,
+      "min_seconds": 0.0,
+      "method_seconds": 0.09343104099389166,
+      "reference_seconds": 0.0,
+      "audit_seconds": 0.017593874945305288,
+      "meets_0p1s_scan_period": true,
+      "stale_field": {
+        "query_value": 2.5194188493165366,
+        "obstacle_nodes_old_nonnegative": 0,
+        "residual": 8.113953953170494e-12
+      },
+      "physical_clearance_m": 0.3689560658598104,
+      "publication": "blocking; completed field matches the current problem; no controller consumes it"
+    },
+    {
+      "event": 2,
+      "time_s": 0.1,
+      "action": "scan",
+      "state_physical": [
+        -0.8473798135709684,
+        -0.22572577001813224,
+        0.2599141033710568
+      ],
+      "map_version": 2,
+      "ell_version": 2,
+      "map_sha256": "9d2c89d653305086c910162df2a92067758d052caa9885221d7e41245ccc8410",
+      "ell_sha256": "017016a07727f88192b1d9efb8b55117213a894e3057574708314492600d9dc9",
+      "problem_sha256": "c1455a230cebe4593c510b3f49125aac2bc6f671ef3249d7ee1070aa73fce075",
+      "faces_sha256": "0eb2c3089c9bac3041333af2eb7e38e53c287181e488159cd28a4ce6bb6f1c03",
+      "raw_initializer_sha256": "d333f05a2ef20e8d11497817de563eaf476c980d474dbdd10d645a3077266978",
+      "faces_changed": true,
+      "occupied_added": 8,
+      "occupied_removed": 0,
+      "reused": false,
+      "source_event": 2,
+      "resumed_checkpoint": false,
+      "passed": true,
+      "comparison": {
+        "samples": 918750,
+        "max_abs": 5.4089621670527777e-11,
+        "mean_abs": 3.7614181291823455e-14,
+        "min_difference": -1.7696955012524995e-12,
+        "max_difference": 5.4089621670527777e-11,
+        "miss": 0,
+        "extra": 0,
+        "reference_negative": 94655,
+        "sign_disagreement_reference_abs_max": 0.0,
+        "reference_abs_quantiles": [
+          6.701466140592721e-06,
+          0.004856517561419086,
+          0.050243187709042826,
+          0.5498569239537818,
+          3.5186464630606986,
+          11.712991932368375
+        ]
+      },
+      "current_state_query": {
+        "inside_fixed_grid": true,
+        "value": 2.4067898957723366,
+        "reference": 2.406789895751369,
+        "lower": 2.406789895750554,
+        "passed": true
+      },
+      "strict_certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0
+      },
+      "reference_bracket": 8.731237954862081e-12,
+      "residual_F": 8.356426661748628e-12,
+      "observation_and_query_seconds": 0.08772879105526954,
+      "raw_query_seconds": 0.008515457971952856,
+      "max_seconds": 16.695397790987045,
+      "min_seconds": 3.2242018340621144,
+      "method_seconds": 20.02900795696769,
+      "reference_seconds": 11.392601749976166,
+      "audit_seconds": 0.019289332907646894,
+      "meets_0p1s_scan_period": false,
+      "stale_field": {
+        "query_value": 2.4239070361115966,
+        "obstacle_nodes_old_nonnegative": 939,
+        "residual": 0.2000000000000004
+      },
+      "physical_clearance_m": 0.3786201864290317,
+      "publication": "blocking; completed field matches the current problem; no controller consumes it"
+    },
+    {
+      "event": 3,
+      "time_s": 0.2,
+      "action": "scan",
+      "state_physical": [
+        -0.837715693001747,
+        -0.22315579460510734,
+        0.2599141033710568
+      ],
+      "map_version": 3,
+      "ell_version": 3,
+      "map_sha256": "2b1a15e68e4fab47e561b564ad8b2ef14d271c0db32f0fd7cb9920a98786f87f",
+      "ell_sha256": "05be0e5ae0b443d93b6fdf7101a6540c8ea86d733a3f116a2eec6522717440b9",
+      "problem_sha256": "7e64a997ceed483d942f844ba71ef9921c481d4008fa46188547eb178457fa1f",
+      "faces_sha256": "75c612b8d6fa03b9a9f0b2d754a34dee37721c012bacc0b6e612b843868af920",
+      "raw_initializer_sha256": "0316c160f3f260c19fc2df888e28ea616a82d8750bcb0e711616f6b39f5b2c1a",
+      "faces_changed": true,
+      "occupied_added": 7,
+      "occupied_removed": 0,
+      "reused": false,
+      "source_event": 3,
+      "resumed_checkpoint": false,
+      "passed": true,
+      "comparison": {
+        "samples": 918750,
+        "max_abs": 5.370459632558777e-11,
+        "mean_abs": 5.362018611056448e-14,
+        "min_difference": -2.2448709557920665e-12,
+        "max_difference": 5.370459632558777e-11,
+        "miss": 0,
+        "extra": 0,
+        "reference_negative": 98610,
+        "sign_disagreement_reference_abs_max": 0.0,
+        "reference_abs_quantiles": [
+          4.013848106209153e-06,
+          0.004810693583134991,
+          0.04836508836835786,
+          0.5399999999999969,
+          3.4604100326337797,
+          11.548275880665075
+        ]
+      },
+      "current_state_query": {
+        "inside_fixed_grid": true,
+        "value": 2.3103030438196597,
+        "reference": 2.310303043800308,
+        "lower": 2.3103030437995122,
+        "passed": true
+      },
+      "strict_certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0
+      },
+      "reference_bracket": 9.255263222485155e-12,
+      "residual_F": 8.22497625563301e-12,
+      "observation_and_query_seconds": 0.09792866697534919,
+      "raw_query_seconds": 0.008878667023964226,
+      "max_seconds": 16.682644083048217,
+      "min_seconds": 3.2528715420048684,
+      "method_seconds": 20.05256304203067,
+      "reference_seconds": 11.463664958951995,
+      "audit_seconds": 0.017356166965328157,
+      "meets_0p1s_scan_period": false,
+      "stale_field": {
+        "query_value": 2.3103032063297837,
+        "obstacle_nodes_old_nonnegative": 2225,
+        "residual": 0.20000000000000062
+      },
+      "physical_clearance_m": 0.3705497596467977,
+      "publication": "blocking; completed field matches the current problem; no controller consumes it"
+    },
+    {
+      "event": 4,
+      "time_s": 0.3,
+      "action": "scan",
+      "state_physical": [
+        -0.8280515724325257,
+        -0.22058581919208242,
+        0.2599141033710568
+      ],
+      "map_version": 4,
+      "ell_version": 4,
+      "map_sha256": "2c6187e2c505bc70d4a2df0198ee6a2553ab650083a31f97811f5e1ca7e5c7bf",
+      "ell_sha256": "4dfe2f01c8901fb96d48f7d9f77904f0c1bbe8b2d62f0683e0caacc28f8081df",
+      "problem_sha256": "88ac0f063068b75dfa9e7a78a1059374bbf93a8b9f5d4192ca64df9ddeb6f19a",
+      "faces_sha256": "4ab6430b14b4a02a4ac14e4c330a9f3c943c00535546ce34533530c6c7410ffa",
+      "raw_initializer_sha256": "086e155a6cd2dff1ed8d54f345d00159c06776705aeaa27a41fb1f49a81d94df",
+      "faces_changed": true,
+      "occupied_added": 2,
+      "occupied_removed": 0,
+      "reused": false,
+      "source_event": 4,
+      "resumed_checkpoint": false,
+      "passed": true,
+      "comparison": {
+        "samples": 918750,
+        "max_abs": 5.3296922430945415e-11,
+        "mean_abs": 5.783700304965512e-14,
+        "min_difference": -1.1368683772161603e-12,
+        "max_difference": 5.3296922430945415e-11,
+        "miss": 0,
+        "extra": 0,
+        "reference_negative": 99014,
+        "sign_disagreement_reference_abs_max": 0.0,
+        "reference_abs_quantiles": [
+          3.572973723087701e-06,
+          0.004750367158282305,
+          0.046890607379174436,
+          0.5400000000000014,
+          3.460410032633175,
+          11.548275880665075
+        ]
+      },
+      "current_state_query": {
+        "inside_fixed_grid": true,
+        "value": 2.211700152737779,
+        "reference": 2.2117001527248648,
+        "lower": 2.211700152724281,
+        "passed": true
+      },
+      "strict_certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0
+      },
+      "reference_bracket": 8.774314608217537e-12,
+      "residual_F": 7.641887123099877e-12,
+      "observation_and_query_seconds": 0.09257333306595683,
+      "raw_query_seconds": 0.008674749988131225,
+      "max_seconds": 17.584806542028673,
+      "min_seconds": 3.1808148339623585,
+      "method_seconds": 20.882127458113246,
+      "reference_seconds": 11.411961624980904,
+      "audit_seconds": 0.022074125008657575,
+      "meets_0p1s_scan_period": false,
+      "stale_field": {
+        "query_value": 2.2117140574234555,
+        "obstacle_nodes_old_nonnegative": 136,
+        "residual": 0.2000000000000004
+      },
+      "physical_clearance_m": 0.36115332853062043,
+      "publication": "blocking; completed field matches the current problem; no controller consumes it"
+    },
+    {
+      "event": 5,
+      "time_s": 0.4,
+      "action": "scan",
+      "state_physical": [
+        -0.8183874518633043,
+        -0.21801584377905753,
+        0.2599141033710568
+      ],
+      "map_version": 5,
+      "ell_version": 5,
+      "map_sha256": "51cf37c11d60b18f5d3c7ee23e973fa10623acbe0268fcaf4d40529594693773",
+      "ell_sha256": "672968f659d122bc48db27b0fa8fc7a20b9a5e55fcf002de9eb7b397ef5d7935",
+      "problem_sha256": "ebd64ab747ab2794bd94d5fceae35c3cdd04325255b2391cc2c3b64ed95a9b05",
+      "faces_sha256": "a3f6f35d0df5968b6d61007802c627d7ff2b3903111706ea9b2e7c4bd6814fbc",
+      "raw_initializer_sha256": "7ee111c0d1441db0c564dd6e62dce14043da69e65608a2691666cbeba1cbfc8e",
+      "faces_changed": true,
+      "occupied_added": 4,
+      "occupied_removed": 0,
+      "reused": false,
+      "source_event": 5,
+      "resumed_checkpoint": false,
+      "passed": true,
+      "comparison": {
+        "samples": 918750,
+        "max_abs": 5.829825511227682e-11,
+        "mean_abs": 5.555257963273627e-14,
+        "min_difference": -2.283506717049022e-12,
+        "max_difference": 5.829825511227682e-11,
+        "miss": 0,
+        "extra": 0,
+        "reference_negative": 102874,
+        "sign_disagreement_reference_abs_max": 0.0,
+        "reference_abs_quantiles": [
+          1.7850681531280874e-05,
+          0.004512471694491379,
+          0.04495007710208866,
+          0.5321697879159598,
+          3.4083779206137272,
+          11.384579200908052
+        ]
+      },
+      "current_state_query": {
+        "inside_fixed_grid": true,
+        "value": 2.1152898499706754,
+        "reference": 2.1152898499656736,
+        "lower": 2.1152898499652273,
+        "passed": true
+      },
+      "strict_certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0
+      },
+      "reference_bracket": 8.94173624033101e-12,
+      "residual_F": 8.207656776448857e-12,
+      "observation_and_query_seconds": 0.0964288329705596,
+      "raw_query_seconds": 0.009528832975775003,
+      "max_seconds": 17.52724920900073,
+      "min_seconds": 3.218389582936652,
+      "method_seconds": 20.857729166047648,
+      "reference_seconds": 11.444768082932569,
+      "audit_seconds": 0.013888458022847772,
+      "meets_0p1s_scan_period": false,
+      "stale_field": {
+        "query_value": 2.115294653083836,
+        "obstacle_nodes_old_nonnegative": 2088,
+        "residual": 0.2000000000000005
+      },
+      "physical_clearance_m": 0.3517815040561948,
+      "publication": "blocking; completed field matches the current problem; no controller consumes it"
+    },
+    {
+      "event": 6,
+      "time_s": 0.4,
+      "action": "same_snapshot",
+      "state_physical": [
+        -0.8183874518633043,
+        -0.21801584377905753,
+        0.2599141033710568
+      ],
+      "map_version": 5,
+      "ell_version": 5,
+      "map_sha256": "51cf37c11d60b18f5d3c7ee23e973fa10623acbe0268fcaf4d40529594693773",
+      "ell_sha256": "672968f659d122bc48db27b0fa8fc7a20b9a5e55fcf002de9eb7b397ef5d7935",
+      "problem_sha256": "ebd64ab747ab2794bd94d5fceae35c3cdd04325255b2391cc2c3b64ed95a9b05",
+      "faces_sha256": "a3f6f35d0df5968b6d61007802c627d7ff2b3903111706ea9b2e7c4bd6814fbc",
+      "raw_initializer_sha256": "7ee111c0d1441db0c564dd6e62dce14043da69e65608a2691666cbeba1cbfc8e",
+      "faces_changed": false,
+      "occupied_added": 0,
+      "occupied_removed": 0,
+      "reused": true,
+      "source_event": 5,
+      "resumed_checkpoint": false,
+      "passed": true,
+      "comparison": {
+        "samples": 918750,
+        "max_abs": 5.829825511227682e-11,
+        "mean_abs": 5.555257963273627e-14,
+        "min_difference": -2.283506717049022e-12,
+        "max_difference": 5.829825511227682e-11,
+        "miss": 0,
+        "extra": 0,
+        "reference_negative": 102874,
+        "sign_disagreement_reference_abs_max": 0.0,
+        "reference_abs_quantiles": [
+          1.7850681531280874e-05,
+          0.004512471694491379,
+          0.04495007710208866,
+          0.5321697879159598,
+          3.4083779206137272,
+          11.384579200908052
+        ]
+      },
+      "current_state_query": {
+        "inside_fixed_grid": true,
+        "value": 2.1152898499706754,
+        "reference": 2.1152898499656736,
+        "lower": 2.1152898499652273,
+        "passed": true
+      },
+      "strict_certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0
+      },
+      "reference_bracket": 8.94173624033101e-12,
+      "residual_F": 8.207656776448857e-12,
+      "observation_and_query_seconds": 0.09512637509033084,
+      "raw_query_seconds": 0.009967999998480082,
+      "max_seconds": 0.0,
+      "min_seconds": 0.0,
+      "method_seconds": 0.11284166714176536,
+      "reference_seconds": 0.0,
+      "audit_seconds": 0.017715292051434517,
+      "meets_0p1s_scan_period": false,
+      "stale_field": {
+        "query_value": 2.1152898499706754,
+        "obstacle_nodes_old_nonnegative": 0,
+        "residual": 8.207656776448857e-12
+      },
+      "physical_clearance_m": 0.3517815040561948,
+      "publication": "blocking; completed field matches the current problem; no controller consumes it"
+    }
+  ],
+  "complete": true,
+  "all_passed": true
+}

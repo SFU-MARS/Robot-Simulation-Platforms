@@ -1,6 +1,6 @@
 # 07 Reproduction 与 ROS 2 deployment
 
-**结论：A1/A1.1 均已完成 32/32 strict validation；A1.2 当前可复现的是 Burger 累计 scan pilot 和 rectangle sparse 对照，完整 online integration 尚未完成。** 先检查环境与 assets，再按本页顺序运行；不要用历史 navigation 默认值替代新 certified pipeline。
+**结论：A1/A1.1 均已完成 32/32 strict validation；A1.2 连续 scan + 固定 grid + 完整更新通过 4 cases / 24 events。** 具体命令、结果和图见 [08 §2](08_roadmap.md#a12-step1)。先检查下面的环境与 assets；sparse/warm start、async 和完整 online integration 仍需逐步验证。
 
 更新：2026-12-24。
 
@@ -28,7 +28,7 @@ python scripts/forward_v0.py --verify
 |---|---|
 | Primitive metadata、length/pose reuse | [Primitive](01_primitive.md) |
 | LiDAR detection demos | [Detection](02_online_detection.md) |
-| Ideal-geometry A1：cached V₀、max certificate、complete min update | [A1 protocol 与 reproduction](04_experiment_a1.md) |
+| Ideal-geometry A1：cached V₀、max certificate、complete min update | [A1 protocol 与 reproduction](04.0_experiment_a1.0.md) |
 | A2 smoke/full study、B paired runs | [Navigation experiments](06_navigation_experiments.md) |
 | Batch options、旧单项实验 | [Simulation command reference](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/19_simulation_runs.md) |
 
@@ -96,9 +96,13 @@ $PY -m benchmarks.a_observed_collision \
   --out benchmarks/results/experiment_a/a11_observed_cells_full
 ```
 
-Rectangle sparse 对照的独立 commands 在 [03 §10](03_local_update.md#sparse-validation)。下一步的 QBot 连续 scan、移动窗口和 asynchronous 尚无已验收 runner，不提供会误用旧配置的占位命令。
+**④ A1.2 连续 scan：** Burger A09/A15 与 forward-only QBot A04/A15 的固定 grid、完整 max/min runner 已实现；设置、复现命令、逐帧检查和图统一放在 [08 §2](08_roadmap.md#a12-step1)。它包括 robot query coverage 检查，同一 snapshot 不重新积分 scan。移动窗口和 asynchronous publication 尚未接入。
+
+Rectangle sparse 对照的独立 commands 在 [03 §10](03_local_update.md#sparse-validation)；这是先前 rectangle `ell` 的结果，不代替当前 occupied-cell 配置的 sparse 验收。
 
 <a id="forward-v0"></a>
+A1.2 的 exact geometry reuse、full warm/cold 与 sparse 对照命令见 [08 §2.5](08_roadmap.md#a12-step2)。当前所有这些步骤仍是 **blocking replay，尚未实现 online real-time**；0.1 s 为模拟 scan 间隔。
+
 ### 1.2 Forward-only QBot：mars-14 计算与本地安装
 
 当前已安装 asset 可直接 `--verify`，无需重新计算。需要生成新表时，以下三步依次在本地、remote、再回本地运行。假设已有 SSH alias `mars-14`，remote `odp` environment 已配置 optimized_dp/HeteroCL。使用 fresh remote job directory，避免覆盖已有结果。

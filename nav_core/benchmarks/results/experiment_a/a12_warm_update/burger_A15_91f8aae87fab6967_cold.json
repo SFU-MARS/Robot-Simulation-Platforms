@@ -1,0 +1,79 @@
+{
+  "identity": {
+    "protocol": "ffd1436a8a53b215a3760ad6cff9ac612d110cc8979832f64409ea46912b0ca2",
+    "initial": "9627fb0e2537ef2b9eec00e922dd3a6e18c82204723a0f7ac7d567d99c33f42e",
+    "ell": "9627fb0e2537ef2b9eec00e922dd3a6e18c82204723a0f7ac7d567d99c33f42e",
+    "method": "cold"
+  },
+  "passed": true,
+  "checks": {
+    "certificate": true,
+    "full_residual": true,
+    "matched_value": true,
+    "signs": true,
+    "bracket": true,
+    "initializer_order": true,
+    "terminal_bound": true,
+    "query": true,
+    "min_converged": true
+  },
+  "comparison": {
+    "samples": 918750,
+    "max_abs": 3.4281466554375584e-11,
+    "mean_abs": 4.3507592712312035e-15,
+    "min_difference": -5.329070518200751e-15,
+    "max_difference": 3.4281466554375584e-11,
+    "miss": 0,
+    "extra": 0,
+    "reference_negative": 92897,
+    "sign_disagreement_reference_abs_max": 0.0,
+    "reference_abs_quantiles": [
+      4.591227388698119e-06,
+      0.005053397536380589,
+      0.05135819267047921,
+      0.5573716647243098,
+      3.5322175779543494,
+      11.712991932368375
+    ]
+  },
+  "residual": 7.426503856322597e-12,
+  "reference_bracket": 1.2682743744107938e-11,
+  "query": {
+    "value": 2.519418849292121,
+    "reference": 2.519418849292121,
+    "error": 0.0
+  },
+  "certificate": {
+    "certified": true,
+    "positive_residual": 0.0,
+    "violating_nodes": 0
+  },
+  "stats": {
+    "max": {
+      "certified": true,
+      "positive_residual": 0.0,
+      "violating_nodes": 0,
+      "seconds": 0.032650375040248036,
+      "sweeps": 0,
+      "evaluations": 0
+    },
+    "min": {
+      "sweeps": 373,
+      "evaluations": 342693750,
+      "seconds": 4.242857666919008,
+      "residual_down": 7.426503856322597e-12,
+      "residual_F": 7.426503856322597e-12,
+      "residual_per_dt": 2.2998627635649354e-10,
+      "converged": true,
+      "max_proposed_increase": 3.552713678800501e-15,
+      "minimum": -1.339999999999998,
+      "maximum": 11.851982279242526
+    },
+    "seconds": 4.277156042051502,
+    "wrapper_seconds": 4.277248083031736,
+    "audit_seconds": 0.08350337494630367
+  },
+  "B_sha256": "9627fb0e2537ef2b9eec00e922dd3a6e18c82204723a0f7ac7d567d99c33f42e",
+  "W_sha256": "33b1fddae8c393865c397142c4bd8e2bba539740899827beac6619d123fc5e05",
+  "arrays_sha256": "58d37ef71b7e78972f60730d53c23ea491135cfb9c1371aed5169ab68d3d973f"
+}

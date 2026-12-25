@@ -1,0 +1,2801 @@
+{
+  "requested_cases": [
+    "burger_A09",
+    "burger_A15",
+    "qbot_forward_A04",
+    "qbot_forward_A15"
+  ],
+  "completed": 4,
+  "cases": [
+    {
+      "protocol_signature": "5d642e7426cccbc91bb6e22946c14f0bfc478af86fe2fb37e031681d7586421b",
+      "case": {
+        "id": "burger_A09",
+        "robot": "burger",
+        "world": "L",
+        "room_half": 1.35,
+        "boxes": [
+          {
+            "center": [
+              0.20637089828840807,
+              -0.02589588717480791
+            ],
+            "half": [
+              0.20676869838767872,
+              0.022500000000000003
+            ],
+            "yaw": -0.016439047362008186
+          },
+          {
+            "center": [
+              -0.11883684968250996,
+              0.17069665430368394
+            ],
+            "half": [
+              0.20676869838767872,
+              0.022500000000000003
+            ],
+            "yaw": 2.0705681111560126
+          }
+        ],
+        "faces": [
+          [
+            [
+              0.07423207224003411,
+              0.12279634241890666
+            ],
+            [
+              0.4155198704515483,
+              0.11718539069213334
+            ],
+            [
+              0.016438306951077824,
+              0.9998648819038412
+            ]
+          ],
+          [
+            [
+              0.07423207224003411,
+              0.12279634241890666
+            ],
+            [
+              -0.08934375957136931,
+              0.422382375528848
+            ],
+            [
+              0.8776919514417196,
+              0.4792252480560953
+            ]
+          ]
+        ],
+        "focus": [
+          0.07423207224003411,
+          0.12279634241890666
+        ],
+        "angle_deg": 119.57670199667295,
+        "arm_m": 0.41353739677535745,
+        "rotation": 1.0270645318970022,
+        "approach": "direct",
+        "offset_deg": -9.383193729650378,
+        "start": [
+          0.3376828665546138,
+          0.48344198903271507,
+          -2.344280600559548
+        ],
+        "goal": [
+          -0.4150917482741946,
+          -0.5899316376554146
+        ],
+        "scenario_seed": 331231441,
+        "mppi_seed": 4085239141,
+        "lidar_seed": 3945294406,
+        "attempt": 1,
+        "reference": [
+          0,
+          0,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          4,
+          2,
+          4,
+          1,
+          4,
+          1,
+          3,
+          1,
+          3,
+          1,
+          3,
+          1,
+          3,
+          1,
+          3,
+          1,
+          3,
+          0
+        ],
+        "chord_clearance_m": -0.12473224220643106,
+        "reference_m": 1.671253042835203
+      },
+      "grid": {
+        "case": "burger_A09",
+        "robot": "burger",
+        "pad_cells_each_side": 0,
+        "original_shape": [
+          91,
+          91,
+          1,
+          30
+        ],
+        "fixed_contract": {
+          "shape": [
+            91,
+            91,
+            1,
+            30
+          ],
+          "grid_shape": [
+            91,
+            91,
+            30
+          ],
+          "lo": [
+            -3.757679277599659,
+            -3.2720365758109335,
+            -3.141592653589793
+          ],
+          "dx": [
+            0.1,
+            0.1,
+            0.20943951023931953
+          ],
+          "theta": [
+            -3.141592653589793,
+            -2.9321531433504737,
+            -2.722713633111154,
+            -2.5132741228718345,
+            -2.303834612632515,
+            -2.0943951023931957,
+            -1.8849555921538759,
+            -1.6755160819145565,
+            -1.4660765716752369,
+            -1.2566370614359172,
+            -1.0471975511965979,
+            -0.8377580409572785,
+            -0.6283185307179586,
+            -0.41887902047863923,
+            -0.20943951023931984,
+            0.0,
+            0.2094395102393194,
+            0.4188790204786388,
+            0.6283185307179586,
+            0.837758040957278,
+            1.0471975511965974,
+            1.2566370614359172,
+            1.4660765716752362,
+            1.675516081914556,
+            1.8849555921538759,
+            2.094395102393195,
+            2.3038346126325147,
+            2.5132741228718345,
+            2.7227136331111534,
+            2.9321531433504733
+          ],
+          "speeds": [
+            1
+          ],
+          "dt": 0.032291073945695074,
+          "cfl": 0.8,
+          "w_max": 1,
+          "a_max": 0.0,
+          "length_unit": 0.1,
+          "boundary": "XY=ell; periodic theta; constrained speed",
+          "operator": "MonotoneReference; complete full_g method, full_f evaluator"
+        },
+        "original_queries_inside": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "events": [
+          {
+            "time_s": 0.0,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.0,
+            "action": "same_snapshot"
+          },
+          {
+            "time_s": 0.1,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.2,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.3,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.4,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.4,
+            "action": "same_snapshot"
+          }
+        ],
+        "states": [
+          [
+            0.3376828665546138,
+            0.48344198903271507,
+            -2.344280600559548
+          ],
+          [
+            0.3376828665546138,
+            0.48344198903271507,
+            -2.344280600559548
+          ],
+          [
+            0.33069654250177355,
+            0.47628718112273555,
+            -2.344280600559548
+          ],
+          [
+            0.3237102184489332,
+            0.4691323732127561,
+            -2.344280600559548
+          ],
+          [
+            0.31672389439609294,
+            0.46197756530277656,
+            -2.344280600559548
+          ],
+          [
+            0.30973757034325267,
+            0.45482275739279704,
+            -2.344280600559548
+          ],
+          [
+            0.30973757034325267,
+            0.45482275739279704,
+            -2.344280600559548
+          ]
+        ],
+        "control": [
+          0.0
+        ]
+      },
+      "events": [
+        {
+          "event": 0,
+          "time_s": 0.0,
+          "action": "scan",
+          "state_physical": [
+            0.3376828665546138,
+            0.48344198903271507,
+            -2.344280600559548
+          ],
+          "map_version": 1,
+          "ell_version": 1,
+          "map_sha256": "7dd40ab7e46740c778e6927c2aaf665366dd59e8303c7472013a249f5f6ffdff",
+          "ell_sha256": "2b3698edef377e6ec1af44b3287da528fd50aa36c4a6833f9c37f3433a4b7966",
+          "problem_sha256": "5ffdf84f9e8186e799bc1cc2c862015db1b1110751589f25d5c455c295edf044",
+          "faces_sha256": "a3839e42fa5664ceba09a8a63ec08047c55245d745e5aa9f7cf8619a24abb6b1",
+          "raw_initializer_sha256": "8e1988076f1a7e0f61290113f59b8dcf0e8b593a9012e802f0ccd8693a939606",
+          "faces_changed": true,
+          "occupied_added": 45,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 0,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 237630,
+            "max_abs": 4.146816223737915e-11,
+            "mean_abs": 2.5327590590969877e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 4.146816223737915e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99527,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              2.95514387520443e-05,
+              0.0028085742546787393,
+              0.01681713143878495,
+              0.1679634241890686,
+              0.8726064891365509,
+              4.466307093723143
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 2.4352137767362905,
+            "reference": 2.4352137767357953,
+            "lower": 2.435213776735761,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 7.769784815536696e-12,
+          "residual_F": 7.641443033890027e-12,
+          "observation_and_query_seconds": 0.3890894999494776,
+          "raw_query_seconds": 0.3664588750107214,
+          "max_seconds": 2.1855120830005035,
+          "min_seconds": 0.7543706250144169,
+          "method_seconds": 3.334788457956165,
+          "reference_seconds": 1.9253291670465842,
+          "audit_seconds": 0.005271082976832986,
+          "meets_0p1s_scan_period": false,
+          "stale_field": null,
+          "physical_clearance_m": 0.3649276018840984,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 1,
+          "time_s": 0.0,
+          "action": "same_snapshot",
+          "state_physical": [
+            0.3376828665546138,
+            0.48344198903271507,
+            -2.344280600559548
+          ],
+          "map_version": 1,
+          "ell_version": 1,
+          "map_sha256": "7dd40ab7e46740c778e6927c2aaf665366dd59e8303c7472013a249f5f6ffdff",
+          "ell_sha256": "2b3698edef377e6ec1af44b3287da528fd50aa36c4a6833f9c37f3433a4b7966",
+          "problem_sha256": "5ffdf84f9e8186e799bc1cc2c862015db1b1110751589f25d5c455c295edf044",
+          "faces_sha256": "a3839e42fa5664ceba09a8a63ec08047c55245d745e5aa9f7cf8619a24abb6b1",
+          "raw_initializer_sha256": "8e1988076f1a7e0f61290113f59b8dcf0e8b593a9012e802f0ccd8693a939606",
+          "faces_changed": false,
+          "occupied_added": 0,
+          "occupied_removed": 0,
+          "reused": true,
+          "source_event": 0,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 237630,
+            "max_abs": 4.146816223737915e-11,
+            "mean_abs": 2.5327590590969877e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 4.146816223737915e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99527,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              2.95514387520443e-05,
+              0.0028085742546787393,
+              0.01681713143878495,
+              0.1679634241890686,
+              0.8726064891365509,
+              4.466307093723143
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 2.4352137767362905,
+            "reference": 2.4352137767357953,
+            "lower": 2.435213776735761,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 7.769784815536696e-12,
+          "residual_F": 7.641443033890027e-12,
+          "observation_and_query_seconds": 0.017433083965443075,
+          "raw_query_seconds": 0.002113083959557116,
+          "max_seconds": 0.0,
+          "min_seconds": 0.0,
+          "method_seconds": 0.021724125952459872,
+          "reference_seconds": 0.0,
+          "audit_seconds": 0.004291041987016797,
+          "meets_0p1s_scan_period": true,
+          "stale_field": {
+            "query_value": 2.4352137767362905,
+            "obstacle_nodes_old_nonnegative": 0,
+            "residual": 7.641443033890027e-12
+          },
+          "physical_clearance_m": 0.3649276018840984,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 2,
+          "time_s": 0.1,
+          "action": "scan",
+          "state_physical": [
+            0.33069654250177355,
+            0.47628718112273555,
+            -2.344280600559548
+          ],
+          "map_version": 2,
+          "ell_version": 1,
+          "map_sha256": "ef0da56730fd7a7718c128df8dea5aa2305e7d7c8c767073961557d5c3770e74",
+          "ell_sha256": "2b3698edef377e6ec1af44b3287da528fd50aa36c4a6833f9c37f3433a4b7966",
+          "problem_sha256": "5ffdf84f9e8186e799bc1cc2c862015db1b1110751589f25d5c455c295edf044",
+          "faces_sha256": "a3839e42fa5664ceba09a8a63ec08047c55245d745e5aa9f7cf8619a24abb6b1",
+          "raw_initializer_sha256": "8e1988076f1a7e0f61290113f59b8dcf0e8b593a9012e802f0ccd8693a939606",
+          "faces_changed": false,
+          "occupied_added": 0,
+          "occupied_removed": 0,
+          "reused": true,
+          "source_event": 0,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 237630,
+            "max_abs": 4.146816223737915e-11,
+            "mean_abs": 2.5327590590969877e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 4.146816223737915e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99527,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              2.95514387520443e-05,
+              0.0028085742546787393,
+              0.01681713143878495,
+              0.1679634241890686,
+              0.8726064891365509,
+              4.466307093723143
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 2.3404327549123187,
+            "reference": 2.3404327549119444,
+            "lower": 2.340432754911917,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 7.769784815536696e-12,
+          "residual_F": 7.641443033890027e-12,
+          "observation_and_query_seconds": 0.01787029195111245,
+          "raw_query_seconds": 0.002047333982773125,
+          "max_seconds": 0.0,
+          "min_seconds": 0.0,
+          "method_seconds": 0.02355012495536357,
+          "reference_seconds": 0.0,
+          "audit_seconds": 0.0056798330042511225,
+          "meets_0p1s_scan_period": true,
+          "stale_field": {
+            "query_value": 2.3404327549123187,
+            "obstacle_nodes_old_nonnegative": 0,
+            "residual": 7.641443033890027e-12
+          },
+          "physical_clearance_m": 0.3576589173789017,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 3,
+          "time_s": 0.2,
+          "action": "scan",
+          "state_physical": [
+            0.3237102184489332,
+            0.4691323732127561,
+            -2.344280600559548
+          ],
+          "map_version": 3,
+          "ell_version": 2,
+          "map_sha256": "ecf321c5f93c1c4fb784ae7eaa50ced4cccc28782887a4e5577438da6cc250f6",
+          "ell_sha256": "5c1589c267e9b1d7d19dc589b59975632d6244319d2edc61fdec9c22b448b124",
+          "problem_sha256": "196868ff600edbbc9d72e04d7e16a872d2a59000888ba71058399507b18841d9",
+          "faces_sha256": "a3839e42fa5664ceba09a8a63ec08047c55245d745e5aa9f7cf8619a24abb6b1",
+          "raw_initializer_sha256": "8e1988076f1a7e0f61290113f59b8dcf0e8b593a9012e802f0ccd8693a939606",
+          "faces_changed": false,
+          "occupied_added": 1,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 3,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 237630,
+            "max_abs": 4.1513903425993703e-11,
+            "mean_abs": 2.541386074079338e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 4.1513903425993703e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99638,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.7375504966764613e-05,
+              0.002830686969681747,
+              0.016864057933083515,
+              0.1679634241890686,
+              0.8726064891365509,
+              4.466307093723143
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 2.245783667853604,
+            "reference": 2.245783667853328,
+            "lower": 2.245783667853307,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 7.774669796845046e-12,
+          "residual_F": 7.649880728877179e-12,
+          "observation_and_query_seconds": 0.01852537493687123,
+          "raw_query_seconds": 0.0019210419850423932,
+          "max_seconds": 2.181268792017363,
+          "min_seconds": 0.7500116670271382,
+          "method_seconds": 2.9545242089079693,
+          "reference_seconds": 1.9241157079814002,
+          "audit_seconds": 0.004208249971270561,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 2.2457836720369215,
+            "obstacle_nodes_old_nonnegative": 62,
+            "residual": 0.18564270178872677
+          },
+          "physical_clearance_m": 0.3503902328737051,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 4,
+          "time_s": 0.3,
+          "action": "scan",
+          "state_physical": [
+            0.31672389439609294,
+            0.46197756530277656,
+            -2.344280600559548
+          ],
+          "map_version": 4,
+          "ell_version": 3,
+          "map_sha256": "cb8125f89a6fa529f17da0377b19ce17a4987ac020e0e25be9e1d37abec46d80",
+          "ell_sha256": "534764b4c0b8a51522ef44ba697ef1e2ef0a01ea2fed96d11b23256c62d020be",
+          "problem_sha256": "f7145c1430702f41e8b9a11f71e4d86b381cf041a253730ded079f2247942df7",
+          "faces_sha256": "96a7cebc4f835cb1a671cd2f03d1765c5904372c736cc932eb746966c4cd79f4",
+          "raw_initializer_sha256": "bcbaad28836e982dbb9e2bd6f21c14d76b92eaec6cfb4c98b990695cf5b41887",
+          "faces_changed": true,
+          "occupied_added": 1,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 4,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 237630,
+            "max_abs": 3.9598990753120233e-11,
+            "mean_abs": 2.3082894877070376e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 3.9598990753120233e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99767,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.131476031557277e-05,
+              0.0028178299080693016,
+              0.016719231986766985,
+              0.1679634241890686,
+              0.8726064891365517,
+              4.466307093723143
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 2.148347452892363,
+            "reference": 2.148347452892171,
+            "lower": 2.1483474528921547,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 7.533529355896462e-12,
+          "residual_F": 7.293721182577428e-12,
+          "observation_and_query_seconds": 0.020704500027932227,
+          "raw_query_seconds": 0.0020372919971123338,
+          "max_seconds": 2.1938710419926792,
+          "min_seconds": 0.749017708003521,
+          "method_seconds": 2.969643333926797,
+          "reference_seconds": 1.9180216250242665,
+          "audit_seconds": 0.005563291953876615,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 2.151144449649803,
+            "obstacle_nodes_old_nonnegative": 63,
+            "residual": 0.185642701788725
+          },
+          "physical_clearance_m": 0.34312154836850844,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 5,
+          "time_s": 0.4,
+          "action": "scan",
+          "state_physical": [
+            0.30973757034325267,
+            0.45482275739279704,
+            -2.344280600559548
+          ],
+          "map_version": 5,
+          "ell_version": 4,
+          "map_sha256": "51cb232265434880ac0bb0baae212d55d6f7f9177ec555dcd66e79dbe51d8267",
+          "ell_sha256": "83303620dda81c7eacf7df4536cd26de8581d87655b8c7f69af9f919d849c3e4",
+          "problem_sha256": "381a9c0e16d76f15bd5a0009a5f0c4728004370ec7cab037918328f87966b5f5",
+          "faces_sha256": "96a7cebc4f835cb1a671cd2f03d1765c5904372c736cc932eb746966c4cd79f4",
+          "raw_initializer_sha256": "bcbaad28836e982dbb9e2bd6f21c14d76b92eaec6cfb4c98b990695cf5b41887",
+          "faces_changed": false,
+          "occupied_added": 1,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 5,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 237630,
+            "max_abs": 3.9607872537317235e-11,
+            "mean_abs": 2.309789352360538e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 3.9607872537317235e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99882,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.1300797649025501e-05,
+              0.002747472276205217,
+              0.016783487711956136,
+              0.1679634241890686,
+              0.8726064891365511,
+              4.466307093723143
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 2.0533882069554314,
+            "reference": 2.053388206955292,
+            "lower": 2.0533882069552796,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 7.534861623526012e-12,
+          "residual_F": 7.295941628626679e-12,
+          "observation_and_query_seconds": 0.018873749999329448,
+          "raw_query_seconds": 0.002062333980575204,
+          "max_seconds": 2.1983593750046566,
+          "min_seconds": 0.7470600829692557,
+          "method_seconds": 2.9693522499874234,
+          "reference_seconds": 1.929237375035882,
+          "audit_seconds": 0.004493916989304125,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 2.05338820960959,
+            "obstacle_nodes_old_nonnegative": 62,
+            "residual": 0.18564270178872744
+          },
+          "physical_clearance_m": 0.3358528638633118,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 6,
+          "time_s": 0.4,
+          "action": "same_snapshot",
+          "state_physical": [
+            0.30973757034325267,
+            0.45482275739279704,
+            -2.344280600559548
+          ],
+          "map_version": 5,
+          "ell_version": 4,
+          "map_sha256": "51cb232265434880ac0bb0baae212d55d6f7f9177ec555dcd66e79dbe51d8267",
+          "ell_sha256": "83303620dda81c7eacf7df4536cd26de8581d87655b8c7f69af9f919d849c3e4",
+          "problem_sha256": "381a9c0e16d76f15bd5a0009a5f0c4728004370ec7cab037918328f87966b5f5",
+          "faces_sha256": "96a7cebc4f835cb1a671cd2f03d1765c5904372c736cc932eb746966c4cd79f4",
+          "raw_initializer_sha256": "bcbaad28836e982dbb9e2bd6f21c14d76b92eaec6cfb4c98b990695cf5b41887",
+          "faces_changed": false,
+          "occupied_added": 0,
+          "occupied_removed": 0,
+          "reused": true,
+          "source_event": 5,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 237630,
+            "max_abs": 3.9607872537317235e-11,
+            "mean_abs": 2.309789352360538e-14,
+            "min_difference": -1.7763568394002505e-15,
+            "max_difference": 3.9607872537317235e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99882,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.1300797649025501e-05,
+              0.002747472276205217,
+              0.016783487711956136,
+              0.1679634241890686,
+              0.8726064891365511,
+              4.466307093723143
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 2.0533882069554314,
+            "reference": 2.053388206955292,
+            "lower": 2.0533882069552796,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 7.534861623526012e-12,
+          "residual_F": 7.295941628626679e-12,
+          "observation_and_query_seconds": 0.017733916058205068,
+          "raw_query_seconds": 0.0021701250225305557,
+          "max_seconds": 0.0,
+          "min_seconds": 0.0,
+          "method_seconds": 0.021442958153784275,
+          "reference_seconds": 0.0,
+          "audit_seconds": 0.003709042095579207,
+          "meets_0p1s_scan_period": true,
+          "stale_field": {
+            "query_value": 2.0533882069554314,
+            "obstacle_nodes_old_nonnegative": 0,
+            "residual": 7.295941628626679e-12
+          },
+          "physical_clearance_m": 0.3358528638633118,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        }
+      ],
+      "complete": true,
+      "all_passed": true
+    },
+    {
+      "protocol_signature": "5d642e7426cccbc91bb6e22946c14f0bfc478af86fe2fb37e031681d7586421b",
+      "case": {
+        "id": "burger_A15",
+        "robot": "burger",
+        "world": "corridor",
+        "room_half": 1.35,
+        "boxes": [
+          {
+            "center": [
+              -0.04831302693587922,
+              0.18737155981709983
+            ],
+            "half": [
+              0.40036132606571956,
+              0.022500000000000003
+            ],
+            "yaw": -2.88924316213536
+          },
+          {
+            "center": [
+              0.04831302693587922,
+              -0.18737155981709983
+            ],
+            "half": [
+              0.40036132606571956,
+              0.022500000000000003
+            ],
+            "yaw": -2.88924316213536
+          }
+        ],
+        "faces": [
+          [
+            [
+              0.37594632500976766,
+              0.1454735444015562
+            ],
+            [
+              -0.39941621923184856,
+              -0.054450667797900434
+            ],
+            [
+              0.24967972576681757,
+              -0.9683284745069758
+            ]
+          ],
+          [
+            [
+              0.39941621923184856,
+              0.054450667797900434
+            ],
+            [
+              -0.37594632500976766,
+              -0.1454735444015562
+            ],
+            [
+              -0.24967972576681757,
+              0.9683284745069758
+            ]
+          ]
+        ],
+        "focus": [
+          0.0,
+          0.0
+        ],
+        "angle_deg": null,
+        "arm_m": 0.40036132606571956,
+        "rotation": -2.88924316213536,
+        "approach": "direct",
+        "offset_deg": -0.02387474534590872,
+        "start": [
+          -0.8570439341401898,
+          -0.22829574543115716,
+          0.2599141033710568
+        ],
+        "goal": [
+          0.6725023084585128,
+          0.18986085339443565
+        ],
+        "scenario_seed": 294695704,
+        "mppi_seed": 3738313408,
+        "lidar_seed": 1679496626,
+        "attempt": 1,
+        "reference": [
+          2,
+          2,
+          2,
+          3,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          0
+        ],
+        "chord_clearance_m": 0.03537526506909258,
+        "reference_m": 1.498429800300587
+      },
+      "grid": {
+        "case": "burger_A15",
+        "robot": "burger",
+        "pad_cells_each_side": 35,
+        "original_shape": [
+          107,
+          107,
+          1,
+          30
+        ],
+        "fixed_contract": {
+          "shape": [
+            177,
+            177,
+            1,
+            30
+          ],
+          "grid_shape": [
+            177,
+            177,
+            30
+          ],
+          "lo": [
+            -8.8,
+            -8.8,
+            -3.141592653589793
+          ],
+          "dx": [
+            0.10000000000000002,
+            0.10000000000000002,
+            0.20943951023931953
+          ],
+          "theta": [
+            -3.141592653589793,
+            -2.9321531433504737,
+            -2.722713633111154,
+            -2.5132741228718345,
+            -2.303834612632515,
+            -2.0943951023931957,
+            -1.8849555921538759,
+            -1.6755160819145565,
+            -1.4660765716752369,
+            -1.2566370614359172,
+            -1.0471975511965979,
+            -0.8377580409572785,
+            -0.6283185307179586,
+            -0.41887902047863923,
+            -0.20943951023931984,
+            0.0,
+            0.2094395102393194,
+            0.4188790204786388,
+            0.6283185307179586,
+            0.837758040957278,
+            1.0471975511965974,
+            1.2566370614359172,
+            1.4660765716752362,
+            1.675516081914556,
+            1.8849555921538759,
+            2.094395102393195,
+            2.3038346126325147,
+            2.5132741228718345,
+            2.7227136331111534,
+            2.9321531433504733
+          ],
+          "speeds": [
+            1
+          ],
+          "dt": 0.03229107394569508,
+          "cfl": 0.8,
+          "w_max": 1,
+          "a_max": 0.0,
+          "length_unit": 0.1,
+          "boundary": "XY=ell; periodic theta; constrained speed",
+          "operator": "MonotoneReference; complete full_g method, full_f evaluator"
+        },
+        "original_queries_inside": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "events": [
+          {
+            "time_s": 0.0,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.0,
+            "action": "same_snapshot"
+          },
+          {
+            "time_s": 0.1,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.2,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.3,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.4,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.4,
+            "action": "same_snapshot"
+          }
+        ],
+        "states": [
+          [
+            -0.8570439341401898,
+            -0.22829574543115716,
+            0.2599141033710568
+          ],
+          [
+            -0.8570439341401898,
+            -0.22829574543115716,
+            0.2599141033710568
+          ],
+          [
+            -0.8473798135709684,
+            -0.22572577001813224,
+            0.2599141033710568
+          ],
+          [
+            -0.837715693001747,
+            -0.22315579460510734,
+            0.2599141033710568
+          ],
+          [
+            -0.8280515724325257,
+            -0.22058581919208242,
+            0.2599141033710568
+          ],
+          [
+            -0.8183874518633043,
+            -0.21801584377905753,
+            0.2599141033710568
+          ],
+          [
+            -0.8183874518633043,
+            -0.21801584377905753,
+            0.2599141033710568
+          ]
+        ],
+        "control": [
+          0.0
+        ]
+      },
+      "events": [
+        {
+          "event": 0,
+          "time_s": 0.0,
+          "action": "scan",
+          "state_physical": [
+            -0.8570439341401898,
+            -0.22829574543115716,
+            0.2599141033710568
+          ],
+          "map_version": 1,
+          "ell_version": 1,
+          "map_sha256": "c4e800d2099067d4b14e0177fe3849ef0f28baa3a7131510627149de47ed3b5c",
+          "ell_sha256": "9627fb0e2537ef2b9eec00e922dd3a6e18c82204723a0f7ac7d567d99c33f42e",
+          "problem_sha256": "91f8aae87fab6967b0346711bf52d5119189113295e0fad6b2e8efccea049f71",
+          "faces_sha256": "1354b76dbf447e832c5af917acc074c071f2b6fb747be772b25e7304e4f752c7",
+          "raw_initializer_sha256": "623aad3cc22ab8a66c78374d2d660c60b853602934fc53b766aa3ac8b0e6393c",
+          "faces_changed": true,
+          "occupied_added": 81,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 0,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 918750,
+            "max_abs": 5.517408752098163e-11,
+            "mean_abs": 4.578911162483501e-14,
+            "min_difference": -6.972200594645983e-14,
+            "max_difference": 5.517408752098163e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 92897,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              4.591227388698119e-06,
+              0.005053397536380589,
+              0.05135819267047921,
+              0.5573716647243098,
+              3.5322175779543494,
+              11.712991932368375
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 2.5194188493165366,
+            "reference": 2.519418849292121,
+            "lower": 2.5194188492909837,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 1.2682743744107938e-11,
+          "residual_F": 8.113953953170494e-12,
+          "observation_and_query_seconds": 0.3952336669899523,
+          "raw_query_seconds": 0.3152497500414029,
+          "max_seconds": 11.913346749963239,
+          "min_seconds": 3.2303208749508485,
+          "method_seconds": 15.558633749955334,
+          "reference_seconds": 11.447744999895804,
+          "audit_seconds": 0.018030042061582208,
+          "meets_0p1s_scan_period": false,
+          "stale_field": null,
+          "physical_clearance_m": 0.3689560658598104,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 1,
+          "time_s": 0.0,
+          "action": "same_snapshot",
+          "state_physical": [
+            -0.8570439341401898,
+            -0.22829574543115716,
+            0.2599141033710568
+          ],
+          "map_version": 1,
+          "ell_version": 1,
+          "map_sha256": "c4e800d2099067d4b14e0177fe3849ef0f28baa3a7131510627149de47ed3b5c",
+          "ell_sha256": "9627fb0e2537ef2b9eec00e922dd3a6e18c82204723a0f7ac7d567d99c33f42e",
+          "problem_sha256": "91f8aae87fab6967b0346711bf52d5119189113295e0fad6b2e8efccea049f71",
+          "faces_sha256": "1354b76dbf447e832c5af917acc074c071f2b6fb747be772b25e7304e4f752c7",
+          "raw_initializer_sha256": "623aad3cc22ab8a66c78374d2d660c60b853602934fc53b766aa3ac8b0e6393c",
+          "faces_changed": false,
+          "occupied_added": 0,
+          "occupied_removed": 0,
+          "reused": true,
+          "source_event": 0,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 918750,
+            "max_abs": 5.517408752098163e-11,
+            "mean_abs": 4.578911162483501e-14,
+            "min_difference": -6.972200594645983e-14,
+            "max_difference": 5.517408752098163e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 92897,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              4.591227388698119e-06,
+              0.005053397536380589,
+              0.05135819267047921,
+              0.5573716647243098,
+              3.5322175779543494,
+              11.712991932368375
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 2.5194188493165366,
+            "reference": 2.519418849292121,
+            "lower": 2.5194188492909837,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 1.2682743744107938e-11,
+          "residual_F": 8.113953953170494e-12,
+          "observation_and_query_seconds": 0.07583716604858637,
+          "raw_query_seconds": 0.007752291043289006,
+          "max_seconds": 0.0,
+          "min_seconds": 0.0,
+          "method_seconds": 0.09343104099389166,
+          "reference_seconds": 0.0,
+          "audit_seconds": 0.017593874945305288,
+          "meets_0p1s_scan_period": true,
+          "stale_field": {
+            "query_value": 2.5194188493165366,
+            "obstacle_nodes_old_nonnegative": 0,
+            "residual": 8.113953953170494e-12
+          },
+          "physical_clearance_m": 0.3689560658598104,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 2,
+          "time_s": 0.1,
+          "action": "scan",
+          "state_physical": [
+            -0.8473798135709684,
+            -0.22572577001813224,
+            0.2599141033710568
+          ],
+          "map_version": 2,
+          "ell_version": 2,
+          "map_sha256": "9d2c89d653305086c910162df2a92067758d052caa9885221d7e41245ccc8410",
+          "ell_sha256": "017016a07727f88192b1d9efb8b55117213a894e3057574708314492600d9dc9",
+          "problem_sha256": "c1455a230cebe4593c510b3f49125aac2bc6f671ef3249d7ee1070aa73fce075",
+          "faces_sha256": "0eb2c3089c9bac3041333af2eb7e38e53c287181e488159cd28a4ce6bb6f1c03",
+          "raw_initializer_sha256": "d333f05a2ef20e8d11497817de563eaf476c980d474dbdd10d645a3077266978",
+          "faces_changed": true,
+          "occupied_added": 8,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 2,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 918750,
+            "max_abs": 5.4089621670527777e-11,
+            "mean_abs": 3.7614181291823455e-14,
+            "min_difference": -1.7696955012524995e-12,
+            "max_difference": 5.4089621670527777e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 94655,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              6.701466140592721e-06,
+              0.004856517561419086,
+              0.050243187709042826,
+              0.5498569239537818,
+              3.5186464630606986,
+              11.712991932368375
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 2.4067898957723366,
+            "reference": 2.406789895751369,
+            "lower": 2.406789895750554,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 8.731237954862081e-12,
+          "residual_F": 8.356426661748628e-12,
+          "observation_and_query_seconds": 0.08772879105526954,
+          "raw_query_seconds": 0.008515457971952856,
+          "max_seconds": 16.695397790987045,
+          "min_seconds": 3.2242018340621144,
+          "method_seconds": 20.02900795696769,
+          "reference_seconds": 11.392601749976166,
+          "audit_seconds": 0.019289332907646894,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 2.4239070361115966,
+            "obstacle_nodes_old_nonnegative": 939,
+            "residual": 0.2000000000000004
+          },
+          "physical_clearance_m": 0.3786201864290317,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 3,
+          "time_s": 0.2,
+          "action": "scan",
+          "state_physical": [
+            -0.837715693001747,
+            -0.22315579460510734,
+            0.2599141033710568
+          ],
+          "map_version": 3,
+          "ell_version": 3,
+          "map_sha256": "2b1a15e68e4fab47e561b564ad8b2ef14d271c0db32f0fd7cb9920a98786f87f",
+          "ell_sha256": "05be0e5ae0b443d93b6fdf7101a6540c8ea86d733a3f116a2eec6522717440b9",
+          "problem_sha256": "7e64a997ceed483d942f844ba71ef9921c481d4008fa46188547eb178457fa1f",
+          "faces_sha256": "75c612b8d6fa03b9a9f0b2d754a34dee37721c012bacc0b6e612b843868af920",
+          "raw_initializer_sha256": "0316c160f3f260c19fc2df888e28ea616a82d8750bcb0e711616f6b39f5b2c1a",
+          "faces_changed": true,
+          "occupied_added": 7,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 3,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 918750,
+            "max_abs": 5.370459632558777e-11,
+            "mean_abs": 5.362018611056448e-14,
+            "min_difference": -2.2448709557920665e-12,
+            "max_difference": 5.370459632558777e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 98610,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              4.013848106209153e-06,
+              0.004810693583134991,
+              0.04836508836835786,
+              0.5399999999999969,
+              3.4604100326337797,
+              11.548275880665075
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 2.3103030438196597,
+            "reference": 2.310303043800308,
+            "lower": 2.3103030437995122,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 9.255263222485155e-12,
+          "residual_F": 8.22497625563301e-12,
+          "observation_and_query_seconds": 0.09792866697534919,
+          "raw_query_seconds": 0.008878667023964226,
+          "max_seconds": 16.682644083048217,
+          "min_seconds": 3.2528715420048684,
+          "method_seconds": 20.05256304203067,
+          "reference_seconds": 11.463664958951995,
+          "audit_seconds": 0.017356166965328157,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 2.3103032063297837,
+            "obstacle_nodes_old_nonnegative": 2225,
+            "residual": 0.20000000000000062
+          },
+          "physical_clearance_m": 0.3705497596467977,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 4,
+          "time_s": 0.3,
+          "action": "scan",
+          "state_physical": [
+            -0.8280515724325257,
+            -0.22058581919208242,
+            0.2599141033710568
+          ],
+          "map_version": 4,
+          "ell_version": 4,
+          "map_sha256": "2c6187e2c505bc70d4a2df0198ee6a2553ab650083a31f97811f5e1ca7e5c7bf",
+          "ell_sha256": "4dfe2f01c8901fb96d48f7d9f77904f0c1bbe8b2d62f0683e0caacc28f8081df",
+          "problem_sha256": "88ac0f063068b75dfa9e7a78a1059374bbf93a8b9f5d4192ca64df9ddeb6f19a",
+          "faces_sha256": "4ab6430b14b4a02a4ac14e4c330a9f3c943c00535546ce34533530c6c7410ffa",
+          "raw_initializer_sha256": "086e155a6cd2dff1ed8d54f345d00159c06776705aeaa27a41fb1f49a81d94df",
+          "faces_changed": true,
+          "occupied_added": 2,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 4,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 918750,
+            "max_abs": 5.3296922430945415e-11,
+            "mean_abs": 5.783700304965512e-14,
+            "min_difference": -1.1368683772161603e-12,
+            "max_difference": 5.3296922430945415e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 99014,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              3.572973723087701e-06,
+              0.004750367158282305,
+              0.046890607379174436,
+              0.5400000000000014,
+              3.460410032633175,
+              11.548275880665075
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 2.211700152737779,
+            "reference": 2.2117001527248648,
+            "lower": 2.211700152724281,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 8.774314608217537e-12,
+          "residual_F": 7.641887123099877e-12,
+          "observation_and_query_seconds": 0.09257333306595683,
+          "raw_query_seconds": 0.008674749988131225,
+          "max_seconds": 17.584806542028673,
+          "min_seconds": 3.1808148339623585,
+          "method_seconds": 20.882127458113246,
+          "reference_seconds": 11.411961624980904,
+          "audit_seconds": 0.022074125008657575,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 2.2117140574234555,
+            "obstacle_nodes_old_nonnegative": 136,
+            "residual": 0.2000000000000004
+          },
+          "physical_clearance_m": 0.36115332853062043,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 5,
+          "time_s": 0.4,
+          "action": "scan",
+          "state_physical": [
+            -0.8183874518633043,
+            -0.21801584377905753,
+            0.2599141033710568
+          ],
+          "map_version": 5,
+          "ell_version": 5,
+          "map_sha256": "51cf37c11d60b18f5d3c7ee23e973fa10623acbe0268fcaf4d40529594693773",
+          "ell_sha256": "672968f659d122bc48db27b0fa8fc7a20b9a5e55fcf002de9eb7b397ef5d7935",
+          "problem_sha256": "ebd64ab747ab2794bd94d5fceae35c3cdd04325255b2391cc2c3b64ed95a9b05",
+          "faces_sha256": "a3f6f35d0df5968b6d61007802c627d7ff2b3903111706ea9b2e7c4bd6814fbc",
+          "raw_initializer_sha256": "7ee111c0d1441db0c564dd6e62dce14043da69e65608a2691666cbeba1cbfc8e",
+          "faces_changed": true,
+          "occupied_added": 4,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 5,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 918750,
+            "max_abs": 5.829825511227682e-11,
+            "mean_abs": 5.555257963273627e-14,
+            "min_difference": -2.283506717049022e-12,
+            "max_difference": 5.829825511227682e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 102874,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.7850681531280874e-05,
+              0.004512471694491379,
+              0.04495007710208866,
+              0.5321697879159598,
+              3.4083779206137272,
+              11.384579200908052
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 2.1152898499706754,
+            "reference": 2.1152898499656736,
+            "lower": 2.1152898499652273,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 8.94173624033101e-12,
+          "residual_F": 8.207656776448857e-12,
+          "observation_and_query_seconds": 0.0964288329705596,
+          "raw_query_seconds": 0.009528832975775003,
+          "max_seconds": 17.52724920900073,
+          "min_seconds": 3.218389582936652,
+          "method_seconds": 20.857729166047648,
+          "reference_seconds": 11.444768082932569,
+          "audit_seconds": 0.013888458022847772,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 2.115294653083836,
+            "obstacle_nodes_old_nonnegative": 2088,
+            "residual": 0.2000000000000005
+          },
+          "physical_clearance_m": 0.3517815040561948,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 6,
+          "time_s": 0.4,
+          "action": "same_snapshot",
+          "state_physical": [
+            -0.8183874518633043,
+            -0.21801584377905753,
+            0.2599141033710568
+          ],
+          "map_version": 5,
+          "ell_version": 5,
+          "map_sha256": "51cf37c11d60b18f5d3c7ee23e973fa10623acbe0268fcaf4d40529594693773",
+          "ell_sha256": "672968f659d122bc48db27b0fa8fc7a20b9a5e55fcf002de9eb7b397ef5d7935",
+          "problem_sha256": "ebd64ab747ab2794bd94d5fceae35c3cdd04325255b2391cc2c3b64ed95a9b05",
+          "faces_sha256": "a3f6f35d0df5968b6d61007802c627d7ff2b3903111706ea9b2e7c4bd6814fbc",
+          "raw_initializer_sha256": "7ee111c0d1441db0c564dd6e62dce14043da69e65608a2691666cbeba1cbfc8e",
+          "faces_changed": false,
+          "occupied_added": 0,
+          "occupied_removed": 0,
+          "reused": true,
+          "source_event": 5,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 918750,
+            "max_abs": 5.829825511227682e-11,
+            "mean_abs": 5.555257963273627e-14,
+            "min_difference": -2.283506717049022e-12,
+            "max_difference": 5.829825511227682e-11,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 102874,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.7850681531280874e-05,
+              0.004512471694491379,
+              0.04495007710208866,
+              0.5321697879159598,
+              3.4083779206137272,
+              11.384579200908052
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 2.1152898499706754,
+            "reference": 2.1152898499656736,
+            "lower": 2.1152898499652273,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 8.94173624033101e-12,
+          "residual_F": 8.207656776448857e-12,
+          "observation_and_query_seconds": 0.09512637509033084,
+          "raw_query_seconds": 0.009967999998480082,
+          "max_seconds": 0.0,
+          "min_seconds": 0.0,
+          "method_seconds": 0.11284166714176536,
+          "reference_seconds": 0.0,
+          "audit_seconds": 0.017715292051434517,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 2.1152898499706754,
+            "obstacle_nodes_old_nonnegative": 0,
+            "residual": 8.207656776448857e-12
+          },
+          "physical_clearance_m": 0.3517815040561948,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        }
+      ],
+      "complete": true,
+      "all_passed": true
+    },
+    {
+      "protocol_signature": "5d642e7426cccbc91bb6e22946c14f0bfc478af86fe2fb37e031681d7586421b",
+      "case": {
+        "id": "qbot_forward_A04",
+        "robot": "qbot_forward",
+        "world": "L",
+        "room_half": 3.0,
+        "boxes": [
+          {
+            "center": [
+              0.09761844317792691,
+              0.4836217628407884
+            ],
+            "half": [
+              0.4908353796760314,
+              0.05
+            ],
+            "yaw": 1.4731407360909836
+          },
+          {
+            "center": [
+              -0.48284995324014857,
+              0.1013671179313107
+            ],
+            "half": [
+              0.4908353796760314,
+              0.05
+            ],
+            "yaw": 2.8331457194281677
+          }
+        ],
+        "faces": [
+          [
+            [
+              -0.249279785968207,
+              0.37854095312477515
+            ],
+            [
+              -0.1879287738509533,
+              1.0047811979360148
+            ],
+            [
+              -0.995235481056642,
+              0.0975004474141247
+            ]
+          ],
+          [
+            [
+              -0.249279785968207,
+              0.37854095312477515
+            ],
+            [
+              -0.8488219020058382,
+              0.5695646218314889
+            ],
+            [
+              0.3035792324011922,
+              0.9528061973217339
+            ]
+          ]
+        ],
+        "focus": [
+          -0.249279785968207,
+          0.37854095312477515
+        ],
+        "angle_deg": 77.9225456619805,
+        "arm_m": 0.9816707593520628,
+        "rotation": 2.1531432277595757,
+        "approach": "oblique",
+        "offset_deg": 34.16736714733498,
+        "start": [
+          -0.931502647204758,
+          1.4232698971671498,
+          -0.3949446375025576,
+          0.6690225951244753
+        ],
+        "goal": [
+          0.9601069455638882,
+          -1.7669664653357746
+        ],
+        "scenario_seed": 263073608,
+        "mppi_seed": 1840553398,
+        "lidar_seed": 622576614,
+        "attempt": 1,
+        "reference": [
+          14,
+          4,
+          10,
+          5,
+          0,
+          10,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          3
+        ],
+        "chord_clearance_m": -0.33243874758231584,
+        "reference_m": 4.8599565958048885
+      },
+      "grid": {
+        "case": "qbot_forward_A04",
+        "robot": "qbot_forward",
+        "pad_cells_each_side": 0,
+        "original_shape": [
+          99,
+          99,
+          11,
+          30
+        ],
+        "fixed_contract": {
+          "shape": [
+            99,
+            99,
+            11,
+            30
+          ],
+          "grid_shape": [
+            99,
+            99,
+            11,
+            30
+          ],
+          "lo": [
+            -2.6057998662301296,
+            -2.2134119042970157,
+            0.125,
+            -3.141592653589793
+          ],
+          "dx": [
+            0.05,
+            0.05,
+            0.0875,
+            0.20943951023931953
+          ],
+          "theta": [
+            -3.141592653589793,
+            -2.9321531433504737,
+            -2.722713633111154,
+            -2.5132741228718345,
+            -2.303834612632515,
+            -2.0943951023931957,
+            -1.8849555921538759,
+            -1.6755160819145565,
+            -1.4660765716752369,
+            -1.2566370614359172,
+            -1.0471975511965979,
+            -0.8377580409572785,
+            -0.6283185307179586,
+            -0.41887902047863923,
+            -0.20943951023931984,
+            0.0,
+            0.2094395102393194,
+            0.4188790204786388,
+            0.6283185307179586,
+            0.837758040957278,
+            1.0471975511965974,
+            1.2566370614359172,
+            1.4660765716752362,
+            1.675516081914556,
+            1.8849555921538759,
+            2.094395102393195,
+            2.3038346126325147,
+            2.5132741228718345,
+            2.7227136331111534,
+            2.9321531433504733
+          ],
+          "speeds": [
+            0.125,
+            0.2125,
+            0.3,
+            0.38749999999999996,
+            0.475,
+            0.5625,
+            0.6499999999999999,
+            0.7374999999999999,
+            0.825,
+            0.9125,
+            1.0
+          ],
+          "dt": 0.013545463743759988,
+          "cfl": 0.8,
+          "w_max": 1,
+          "a_max": 1.25,
+          "length_unit": 1.6,
+          "boundary": "XY=ell; periodic theta; constrained speed",
+          "operator": "MonotoneReference; complete full_g method, full_f evaluator"
+        },
+        "original_queries_inside": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "events": [
+          {
+            "time_s": 0.0,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.0,
+            "action": "same_snapshot"
+          },
+          {
+            "time_s": 0.1,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.2,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.2,
+            "action": "same_snapshot"
+          }
+        ],
+        "states": [
+          [
+            -0.931502647204758,
+            1.4232698971671498,
+            -0.3949446375025576,
+            0.6690225951244753
+          ],
+          [
+            -0.931502647204758,
+            1.4232698971671498,
+            -0.3949446375025576,
+            0.6690225951244753
+          ],
+          [
+            -0.8697506663393919,
+            1.3975287785614183,
+            -0.3949446375025576,
+            0.6690225951244753
+          ],
+          [
+            -0.8079986854740258,
+            1.3717876599556869,
+            -0.3949446375025576,
+            0.6690225951244753
+          ],
+          [
+            -0.8079986854740258,
+            1.3717876599556869,
+            -0.3949446375025576,
+            0.6690225951244753
+          ]
+        ],
+        "control": [
+          0.0,
+          0.0
+        ]
+      },
+      "events": [
+        {
+          "event": 0,
+          "time_s": 0.0,
+          "action": "scan",
+          "state_physical": [
+            -0.931502647204758,
+            1.4232698971671498,
+            -0.3949446375025576,
+            0.6690225951244753
+          ],
+          "map_version": 1,
+          "ell_version": 1,
+          "map_sha256": "87a2c1d8470118fb753ce8f3e117eb1b238635c6b11ef4803115d5e731d391e8",
+          "ell_sha256": "64a24a9bff4a0b13c3736140f367d80e6aeee461c9c68736dddfbd82486e8e97",
+          "problem_sha256": "c4a7eaacc3a80583018b6560a8c108c0566077a3f8983a08583ba41dda814fe9",
+          "faces_sha256": "bbbe18374872bc064547ce55b71a60b2f7558a3acc4d0834e6202ab85ae8f1f9",
+          "raw_initializer_sha256": "6264dacf35e6f6bf65d68c1b0aa7e999d3ac1910355be231b638854125e8d2e2",
+          "faces_changed": true,
+          "occupied_added": 111,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 0,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 3104970,
+            "max_abs": 3.751090549286573e-10,
+            "mean_abs": 3.4807867850529554e-13,
+            "min_difference": -1.3322676295501878e-15,
+            "max_difference": 3.751090549286573e-10,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 218340,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.7534383189814337e-06,
+              0.0018071003469857414,
+              0.014182925349282526,
+              0.13705179111641297,
+              0.9522620410959095,
+              2.921551674265154
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 0.20640325843373453,
+            "reference": 0.20640325843373447,
+            "lower": 0.2064032584337318,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 8.246658911303939e-11,
+          "residual_F": 9.553025037689622e-12,
+          "observation_and_query_seconds": 0.39120479207485914,
+          "raw_query_seconds": 0.3301149170147255,
+          "max_seconds": 92.2707540000556,
+          "min_seconds": 48.359821291058324,
+          "method_seconds": 141.1078441251302,
+          "reference_seconds": 108.91767449991312,
+          "audit_seconds": 0.08066633297130466,
+          "meets_0p1s_scan_period": false,
+          "stale_field": null,
+          "physical_clearance_m": 0.8349710891743767,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 1,
+          "time_s": 0.0,
+          "action": "same_snapshot",
+          "state_physical": [
+            -0.931502647204758,
+            1.4232698971671498,
+            -0.3949446375025576,
+            0.6690225951244753
+          ],
+          "map_version": 1,
+          "ell_version": 1,
+          "map_sha256": "87a2c1d8470118fb753ce8f3e117eb1b238635c6b11ef4803115d5e731d391e8",
+          "ell_sha256": "64a24a9bff4a0b13c3736140f367d80e6aeee461c9c68736dddfbd82486e8e97",
+          "problem_sha256": "c4a7eaacc3a80583018b6560a8c108c0566077a3f8983a08583ba41dda814fe9",
+          "faces_sha256": "bbbe18374872bc064547ce55b71a60b2f7558a3acc4d0834e6202ab85ae8f1f9",
+          "raw_initializer_sha256": "6264dacf35e6f6bf65d68c1b0aa7e999d3ac1910355be231b638854125e8d2e2",
+          "faces_changed": false,
+          "occupied_added": 0,
+          "occupied_removed": 0,
+          "reused": true,
+          "source_event": 0,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 3104970,
+            "max_abs": 3.751090549286573e-10,
+            "mean_abs": 3.4807867850529554e-13,
+            "min_difference": -1.3322676295501878e-15,
+            "max_difference": 3.751090549286573e-10,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 218340,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.7534383189814337e-06,
+              0.0018071003469857414,
+              0.014182925349282526,
+              0.13705179111641297,
+              0.9522620410959095,
+              2.921551674265154
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 0.20640325843373453,
+            "reference": 0.20640325843373447,
+            "lower": 0.2064032584337318,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 8.246658911303939e-11,
+          "residual_F": 9.553025037689622e-12,
+          "observation_and_query_seconds": 0.2082924999995157,
+          "raw_query_seconds": 0.13347516697831452,
+          "max_seconds": 0.0,
+          "min_seconds": 0.0,
+          "method_seconds": 0.2731821669731289,
+          "reference_seconds": 0.0,
+          "audit_seconds": 0.0648896669736132,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 0.20640325843373453,
+            "obstacle_nodes_old_nonnegative": 0,
+            "residual": 9.553025037689622e-12
+          },
+          "physical_clearance_m": 0.8349710891743767,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 2,
+          "time_s": 0.1,
+          "action": "scan",
+          "state_physical": [
+            -0.8697506663393919,
+            1.3975287785614183,
+            -0.3949446375025576,
+            0.6690225951244753
+          ],
+          "map_version": 2,
+          "ell_version": 2,
+          "map_sha256": "406266e7de2b52017714564788f4b795a9dac0d9614a175f2645824b22175005",
+          "ell_sha256": "46c04db9743de575e8d80597eb70a104ac447b64743381f32375fdc4b79b255d",
+          "problem_sha256": "028166d9dafbeddf77002f90b71361b807d09c11ed8aac2de07424956854731a",
+          "faces_sha256": "ee962e2ccf573672ffdacd42558a55dc86ea0a7d5d9453d9dbeb466e2886e977",
+          "raw_initializer_sha256": "7292cf949f6382f865f33b6e9f81c61e2f5da2cb250af51ac58a53d9483b83bf",
+          "faces_changed": true,
+          "occupied_added": 2,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 2,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 3104970,
+            "max_abs": 3.7515135442589553e-10,
+            "mean_abs": 3.4811195483571885e-13,
+            "min_difference": -1.3322676295501878e-15,
+            "max_difference": 3.7515135442589553e-10,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 218651,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.7534383190641583e-06,
+              0.0019507053279702446,
+              0.014191648109122823,
+              0.1370202679584116,
+              0.9522620410959095,
+              2.921551674265154
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 0.17036585271107813,
+            "reference": 0.17036585271107813,
+            "lower": 0.170365852711076,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 8.244283034031241e-11,
+          "residual_F": 9.553913216109322e-12,
+          "observation_and_query_seconds": 0.1712358749937266,
+          "raw_query_seconds": 0.10785595804918557,
+          "max_seconds": 86.85333529207855,
+          "min_seconds": 48.67461858293973,
+          "method_seconds": 135.7678352909861,
+          "reference_seconds": 109.3039114580024,
+          "audit_seconds": 0.05926258291583508,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 0.17038276933142224,
+            "obstacle_nodes_old_nonnegative": 248,
+            "residual": 0.019464196400498762
+          },
+          "physical_clearance_m": 0.7680767329317382,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 3,
+          "time_s": 0.2,
+          "action": "scan",
+          "state_physical": [
+            -0.8079986854740258,
+            1.3717876599556869,
+            -0.3949446375025576,
+            0.6690225951244753
+          ],
+          "map_version": 3,
+          "ell_version": 3,
+          "map_sha256": "24301d60c5f7df28891ec10f59e01cfb229a1eec4d5ec29d5535389ad840a4c3",
+          "ell_sha256": "e5a6885c464a7d7cee0bd0a2e47cbf39e50e7ee9d127293e395cf79900685bf1",
+          "problem_sha256": "e287f78ab2eba4105c3e8bef079ffd656c59473fc6787764974d12cb55dd67e7",
+          "faces_sha256": "a3bf2e5e5222950c0bad33bd5a5de6298aa54191f3876c412fb394ad67227021",
+          "raw_initializer_sha256": "399d72b18bfe46e5b56cae4eeb74567e372c5332feeb0c4182219435b35cb8ba",
+          "faces_changed": true,
+          "occupied_added": 3,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 3,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 3104970,
+            "max_abs": 3.7642045036534455e-10,
+            "mean_abs": 3.4928209504575384e-13,
+            "min_difference": -1.3322676295501878e-15,
+            "max_difference": 3.7642045036534455e-10,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 220698,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.762951955798682e-06,
+              0.0019162247681331996,
+              0.014191648109122823,
+              0.13600002652840096,
+              0.9472695576418441,
+              2.921551674265154
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 0.13428278204433453,
+            "reference": 0.13428278204433453,
+            "lower": 0.13428278204433294,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 8.302603049514801e-11,
+          "residual_F": 9.588330129872702e-12,
+          "observation_and_query_seconds": 0.18636787496507168,
+          "raw_query_seconds": 0.12170974991749972,
+          "max_seconds": 86.37126287491992,
+          "min_seconds": 48.569958584033884,
+          "method_seconds": 135.19194399996195,
+          "reference_seconds": 109.68353966693394,
+          "audit_seconds": 0.05787645804230124,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 0.1342832756281303,
+            "obstacle_nodes_old_nonnegative": 1248,
+            "residual": 0.024999908722109998
+          },
+          "physical_clearance_m": 0.7011834489351707,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 4,
+          "time_s": 0.2,
+          "action": "same_snapshot",
+          "state_physical": [
+            -0.8079986854740258,
+            1.3717876599556869,
+            -0.3949446375025576,
+            0.6690225951244753
+          ],
+          "map_version": 3,
+          "ell_version": 3,
+          "map_sha256": "24301d60c5f7df28891ec10f59e01cfb229a1eec4d5ec29d5535389ad840a4c3",
+          "ell_sha256": "e5a6885c464a7d7cee0bd0a2e47cbf39e50e7ee9d127293e395cf79900685bf1",
+          "problem_sha256": "e287f78ab2eba4105c3e8bef079ffd656c59473fc6787764974d12cb55dd67e7",
+          "faces_sha256": "a3bf2e5e5222950c0bad33bd5a5de6298aa54191f3876c412fb394ad67227021",
+          "raw_initializer_sha256": "399d72b18bfe46e5b56cae4eeb74567e372c5332feeb0c4182219435b35cb8ba",
+          "faces_changed": false,
+          "occupied_added": 0,
+          "occupied_removed": 0,
+          "reused": true,
+          "source_event": 3,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 3104970,
+            "max_abs": 3.7642045036534455e-10,
+            "mean_abs": 3.4928209504575384e-13,
+            "min_difference": -1.3322676295501878e-15,
+            "max_difference": 3.7642045036534455e-10,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 220698,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.762951955798682e-06,
+              0.0019162247681331996,
+              0.014191648109122823,
+              0.13600002652840096,
+              0.9472695576418441,
+              2.921551674265154
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 0.13428278204433453,
+            "reference": 0.13428278204433453,
+            "lower": 0.13428278204433294,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 8.302603049514801e-11,
+          "residual_F": 9.588330129872702e-12,
+          "observation_and_query_seconds": 0.18231520801782608,
+          "raw_query_seconds": 0.11774262494873255,
+          "max_seconds": 0.0,
+          "min_seconds": 0.0,
+          "method_seconds": 0.2409571660682559,
+          "reference_seconds": 0.0,
+          "audit_seconds": 0.05864195805042982,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 0.13428278204433453,
+            "obstacle_nodes_old_nonnegative": 0,
+            "residual": 9.588330129872702e-12
+          },
+          "physical_clearance_m": 0.7011834489351707,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        }
+      ],
+      "complete": true,
+      "all_passed": true
+    },
+    {
+      "protocol_signature": "5d642e7426cccbc91bb6e22946c14f0bfc478af86fe2fb37e031681d7586421b",
+      "case": {
+        "id": "qbot_forward_A15",
+        "robot": "qbot_forward",
+        "world": "corridor",
+        "room_half": 3.0,
+        "boxes": [
+          {
+            "center": [
+              -0.10662104121265473,
+              -0.41657166678823626
+            ],
+            "half": [
+              0.8808838027569529,
+              0.05
+            ],
+            "yaw": -0.25056970135639434
+          },
+          {
+            "center": [
+              0.10662104121265473,
+              0.41657166678823626
+            ],
+            "half": [
+              0.8808838027569529,
+              0.05
+            ],
+            "yaw": -0.25056970135639434
+          }
+        ],
+        "faces": [
+          [
+            [
+              -0.8769307741312233,
+              0.1263870695172713
+            ],
+            [
+              0.8298191512698179,
+              -0.310453619958585
+            ],
+            [
+              0.24795590979687154,
+              0.9687713181121774
+            ]
+          ],
+          [
+            [
+              -0.8298191512698179,
+              0.310453619958585
+            ],
+            [
+              0.8769307741312233,
+              -0.1263870695172713
+            ],
+            [
+              -0.24795590979687154,
+              -0.9687713181121774
+            ]
+          ]
+        ],
+        "focus": [
+          0.0,
+          0.0
+        ],
+        "angle_deg": null,
+        "arm_m": 0.8808838027569529,
+        "rotation": -0.25056970135639434,
+        "approach": "direct",
+        "offset_deg": -6.724608378930492,
+        "start": [
+          1.9827781236069606,
+          -0.6010128983387173,
+          2.7299125242716453,
+          0.5456147612382154
+        ],
+        "goal": [
+          -1.5818739208771535,
+          0.48792195120409326
+        ],
+        "scenario_seed": 3826114662,
+        "mppi_seed": 985364961,
+        "lidar_seed": 2713724868,
+        "attempt": 1,
+        "reference": [
+          13,
+          12,
+          7,
+          7,
+          8,
+          5,
+          8,
+          7,
+          6
+        ],
+        "chord_clearance_m": 0.04968966893907667,
+        "reference_m": 3.5332504710839827
+      },
+      "grid": {
+        "case": "qbot_forward_A15",
+        "robot": "qbot_forward",
+        "pad_cells_each_side": 0,
+        "original_shape": [
+          99,
+          99,
+          11,
+          30
+        ],
+        "fixed_contract": {
+          "shape": [
+            99,
+            99,
+            11,
+            30
+          ],
+          "grid_shape": [
+            99,
+            99,
+            11,
+            30
+          ],
+          "lo": [
+            -2.45,
+            -2.45,
+            0.125,
+            -3.141592653589793
+          ],
+          "dx": [
+            0.05,
+            0.05,
+            0.0875,
+            0.20943951023931953
+          ],
+          "theta": [
+            -3.141592653589793,
+            -2.9321531433504737,
+            -2.722713633111154,
+            -2.5132741228718345,
+            -2.303834612632515,
+            -2.0943951023931957,
+            -1.8849555921538759,
+            -1.6755160819145565,
+            -1.4660765716752369,
+            -1.2566370614359172,
+            -1.0471975511965979,
+            -0.8377580409572785,
+            -0.6283185307179586,
+            -0.41887902047863923,
+            -0.20943951023931984,
+            0.0,
+            0.2094395102393194,
+            0.4188790204786388,
+            0.6283185307179586,
+            0.837758040957278,
+            1.0471975511965974,
+            1.2566370614359172,
+            1.4660765716752362,
+            1.675516081914556,
+            1.8849555921538759,
+            2.094395102393195,
+            2.3038346126325147,
+            2.5132741228718345,
+            2.7227136331111534,
+            2.9321531433504733
+          ],
+          "speeds": [
+            0.125,
+            0.2125,
+            0.3,
+            0.38749999999999996,
+            0.475,
+            0.5625,
+            0.6499999999999999,
+            0.7374999999999999,
+            0.825,
+            0.9125,
+            1.0
+          ],
+          "dt": 0.013545463743759988,
+          "cfl": 0.8,
+          "w_max": 1,
+          "a_max": 1.25,
+          "length_unit": 1.6,
+          "boundary": "XY=ell; periodic theta; constrained speed",
+          "operator": "MonotoneReference; complete full_g method, full_f evaluator"
+        },
+        "original_queries_inside": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "events": [
+          {
+            "time_s": 0.0,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.0,
+            "action": "same_snapshot"
+          },
+          {
+            "time_s": 0.1,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.2,
+            "action": "scan"
+          },
+          {
+            "time_s": 0.2,
+            "action": "same_snapshot"
+          }
+        ],
+        "states": [
+          [
+            1.9827781236069606,
+            -0.6010128983387173,
+            2.7299125242716453,
+            0.5456147612382154
+          ],
+          [
+            1.9827781236069606,
+            -0.6010128983387173,
+            2.7299125242716453,
+            0.5456147612382154
+          ],
+          [
+            1.9327752689904512,
+            -0.5791801429695348,
+            2.7299125242716453,
+            0.5456147612382154
+          ],
+          [
+            1.8827724143739417,
+            -0.5573473876003523,
+            2.7299125242716453,
+            0.5456147612382154
+          ],
+          [
+            1.8827724143739417,
+            -0.5573473876003523,
+            2.7299125242716453,
+            0.5456147612382154
+          ]
+        ],
+        "control": [
+          0.0,
+          0.0
+        ]
+      },
+      "events": [
+        {
+          "event": 0,
+          "time_s": 0.0,
+          "action": "scan",
+          "state_physical": [
+            1.9827781236069606,
+            -0.6010128983387173,
+            2.7299125242716453,
+            0.5456147612382154
+          ],
+          "map_version": 1,
+          "ell_version": 1,
+          "map_sha256": "54f180c2f573650bc4efcf9f1fddb0d4ede0ab54c98190bfdcbe85fe7539cc1f",
+          "ell_sha256": "e4c4ec46ed06d5df797e1cf67a0f21bab1daed05d62d6dfadb4707e2c6f454ff",
+          "problem_sha256": "887a1d5b943424250267b01848056fed77bc60d6dc3df748e02a933a504cfd39",
+          "faces_sha256": "9d5b25625ec8f85a1e2d35440ce06d41acfffb25c168602eae11292fe8a88329",
+          "raw_initializer_sha256": "ea491faaae2b3944f6d996b9707e09964cd9dc652f6f24ba7c2481bfd17b079f",
+          "faces_changed": true,
+          "occupied_added": 101,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 0,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 3104970,
+            "max_abs": 3.7259673124623305e-10,
+            "mean_abs": 3.655118801969266e-13,
+            "min_difference": -1.3322676295501878e-15,
+            "max_difference": 3.7259673124623305e-10,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 272826,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.4435886644788764e-07,
+              0.0015276682430264458,
+              0.011652830633612395,
+              0.11573694412871265,
+              0.9445462007529183,
+              3.0985563432190815
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 0.30361269024576787,
+            "reference": 0.3036126902457678,
+            "lower": 0.3036126902457621,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 8.288936204081665e-11,
+          "residual_F": 9.618528196142506e-12,
+          "observation_and_query_seconds": 0.4971582079306245,
+          "raw_query_seconds": 0.4253723749425262,
+          "max_seconds": 97.4113831249997,
+          "min_seconds": 55.613910750020295,
+          "method_seconds": 153.59010495780967,
+          "reference_seconds": 122.490711041959,
+          "audit_seconds": 0.05842699995264411,
+          "meets_0p1s_scan_period": false,
+          "stale_field": null,
+          "physical_clearance_m": 0.7322218763930393,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 1,
+          "time_s": 0.0,
+          "action": "same_snapshot",
+          "state_physical": [
+            1.9827781236069606,
+            -0.6010128983387173,
+            2.7299125242716453,
+            0.5456147612382154
+          ],
+          "map_version": 1,
+          "ell_version": 1,
+          "map_sha256": "54f180c2f573650bc4efcf9f1fddb0d4ede0ab54c98190bfdcbe85fe7539cc1f",
+          "ell_sha256": "e4c4ec46ed06d5df797e1cf67a0f21bab1daed05d62d6dfadb4707e2c6f454ff",
+          "problem_sha256": "887a1d5b943424250267b01848056fed77bc60d6dc3df748e02a933a504cfd39",
+          "faces_sha256": "9d5b25625ec8f85a1e2d35440ce06d41acfffb25c168602eae11292fe8a88329",
+          "raw_initializer_sha256": "ea491faaae2b3944f6d996b9707e09964cd9dc652f6f24ba7c2481bfd17b079f",
+          "faces_changed": false,
+          "occupied_added": 0,
+          "occupied_removed": 0,
+          "reused": true,
+          "source_event": 0,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 3104970,
+            "max_abs": 3.7259673124623305e-10,
+            "mean_abs": 3.655118801969266e-13,
+            "min_difference": -1.3322676295501878e-15,
+            "max_difference": 3.7259673124623305e-10,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 272826,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.4435886644788764e-07,
+              0.0015276682430264458,
+              0.011652830633612395,
+              0.11573694412871265,
+              0.9445462007529183,
+              3.0985563432190815
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 0.30361269024576787,
+            "reference": 0.3036126902457678,
+            "lower": 0.3036126902457621,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 8.288936204081665e-11,
+          "residual_F": 9.618528196142506e-12,
+          "observation_and_query_seconds": 0.2426226669922471,
+          "raw_query_seconds": 0.18537783401552588,
+          "max_seconds": 0.0,
+          "min_seconds": 0.0,
+          "method_seconds": 0.30129325098823756,
+          "reference_seconds": 0.0,
+          "audit_seconds": 0.058670583995990455,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 0.30361269024576787,
+            "obstacle_nodes_old_nonnegative": 0,
+            "residual": 9.618528196142506e-12
+          },
+          "physical_clearance_m": 0.7322218763930393,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 2,
+          "time_s": 0.1,
+          "action": "scan",
+          "state_physical": [
+            1.9327752689904512,
+            -0.5791801429695348,
+            2.7299125242716453,
+            0.5456147612382154
+          ],
+          "map_version": 2,
+          "ell_version": 2,
+          "map_sha256": "b6988589b80b22c01c74ac3e7252bf0c24072afc8d9ab300c6b2adc99e0c5523",
+          "ell_sha256": "49b32849eb74cc882b7029675c38758bff22ee39612819ae49638bccdf33e732",
+          "problem_sha256": "8f71da2212c904c9b8969a7db26cf89d8905ef57bc6baf3356752011d9e441d5",
+          "faces_sha256": "e311efbb346163f3876b8534b575a67567664e3b28faa0ba7494703dcd4d8468",
+          "raw_initializer_sha256": "986ca67d234eadb81e2df1d188a217cadfa5cf0994fc77c78e21cb9c67e8c9b7",
+          "faces_changed": true,
+          "occupied_added": 16,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 2,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 3104970,
+            "max_abs": 3.7388980800301397e-10,
+            "mean_abs": 3.870742602544594e-13,
+            "min_difference": -1.3322676295501878e-15,
+            "max_difference": 3.7388980800301397e-10,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 280204,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.423965251480026e-06,
+              0.0016681987434825447,
+              0.012058371805169325,
+              0.11404364886503239,
+              0.9289248581055383,
+              3.06326985792768
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 0.2776871662965195,
+            "reference": 0.2776871662965193,
+            "lower": 0.2776871662965138,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 8.155465192061229e-11,
+          "residual_F": 9.675149570398389e-12,
+          "observation_and_query_seconds": 0.1756599579239264,
+          "raw_query_seconds": 0.11512129206676036,
+          "max_seconds": 92.15408533299342,
+          "min_seconds": 56.19212145800702,
+          "method_seconds": 148.58740920794662,
+          "reference_seconds": 123.75344058300834,
+          "audit_seconds": 0.05979291698895395,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 0.2780791375471484,
+            "obstacle_nodes_old_nonnegative": 3228,
+            "residual": 0.05590102543175468
+          },
+          "physical_clearance_m": 0.7822247310095487,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 3,
+          "time_s": 0.2,
+          "action": "scan",
+          "state_physical": [
+            1.8827724143739417,
+            -0.5573473876003523,
+            2.7299125242716453,
+            0.5456147612382154
+          ],
+          "map_version": 3,
+          "ell_version": 3,
+          "map_sha256": "f5ff37ac6670b4b2f7e85c3a5ee55acd37003bf8fc1dc718920c314f3f91c20d",
+          "ell_sha256": "76bc9fb22e699595325e6be2fb12b844cc8dd20d69e114021a2aeaf722be8973",
+          "problem_sha256": "4a511a4bc56b00e28cace2f97b7c90766631da7076701823111ea52ae6715bb3",
+          "faces_sha256": "a1b92e3d9b0e828a5d5fb0ed5567916dbb5b933c09edc556a69beeb00cab82ea",
+          "raw_initializer_sha256": "233b264554043768e8a756ccaa496226545b9c7becb0c89f6de9d178d8fe9ad0",
+          "faces_changed": true,
+          "occupied_added": 9,
+          "occupied_removed": 0,
+          "reused": false,
+          "source_event": 3,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 3104970,
+            "max_abs": 3.738896969807115e-10,
+            "mean_abs": 3.8707461889599337e-13,
+            "min_difference": -1.3322676295501878e-15,
+            "max_difference": 3.738896969807115e-10,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 287334,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.1186746980805387e-06,
+              0.001567760708599028,
+              0.011599362422024032,
+              0.11140587054751193,
+              0.9137550140146746,
+              2.9720858064381983
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 0.24975028499161211,
+            "reference": 0.249750284991612,
+            "lower": 0.24975028499160729,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 8.155454089830982e-11,
+          "residual_F": 9.675038548095927e-12,
+          "observation_and_query_seconds": 0.194618875044398,
+          "raw_query_seconds": 0.1291835829615593,
+          "max_seconds": 92.62235337495804,
+          "min_seconds": 55.20074120804202,
+          "method_seconds": 148.08702770911623,
+          "reference_seconds": 121.69024541601539,
+          "audit_seconds": 0.06234033405780792,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 0.2497630276909983,
+            "obstacle_nodes_old_nonnegative": 4081,
+            "residual": 0.10307760340608385
+          },
+          "physical_clearance_m": 0.8322275856260581,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        },
+        {
+          "event": 4,
+          "time_s": 0.2,
+          "action": "same_snapshot",
+          "state_physical": [
+            1.8827724143739417,
+            -0.5573473876003523,
+            2.7299125242716453,
+            0.5456147612382154
+          ],
+          "map_version": 3,
+          "ell_version": 3,
+          "map_sha256": "f5ff37ac6670b4b2f7e85c3a5ee55acd37003bf8fc1dc718920c314f3f91c20d",
+          "ell_sha256": "76bc9fb22e699595325e6be2fb12b844cc8dd20d69e114021a2aeaf722be8973",
+          "problem_sha256": "4a511a4bc56b00e28cace2f97b7c90766631da7076701823111ea52ae6715bb3",
+          "faces_sha256": "a1b92e3d9b0e828a5d5fb0ed5567916dbb5b933c09edc556a69beeb00cab82ea",
+          "raw_initializer_sha256": "233b264554043768e8a756ccaa496226545b9c7becb0c89f6de9d178d8fe9ad0",
+          "faces_changed": false,
+          "occupied_added": 0,
+          "occupied_removed": 0,
+          "reused": true,
+          "source_event": 3,
+          "resumed_checkpoint": false,
+          "passed": true,
+          "comparison": {
+            "samples": 3104970,
+            "max_abs": 3.738896969807115e-10,
+            "mean_abs": 3.8707461889599337e-13,
+            "min_difference": -1.3322676295501878e-15,
+            "max_difference": 3.738896969807115e-10,
+            "miss": 0,
+            "extra": 0,
+            "reference_negative": 287334,
+            "sign_disagreement_reference_abs_max": 0.0,
+            "reference_abs_quantiles": [
+              1.1186746980805387e-06,
+              0.001567760708599028,
+              0.011599362422024032,
+              0.11140587054751193,
+              0.9137550140146746,
+              2.9720858064381983
+            ]
+          },
+          "current_state_query": {
+            "inside_fixed_grid": true,
+            "value": 0.24975028499161211,
+            "reference": 0.249750284991612,
+            "lower": 0.24975028499160729,
+            "passed": true
+          },
+          "strict_certificate": {
+            "certified": true,
+            "positive_residual": 0.0,
+            "violating_nodes": 0
+          },
+          "reference_bracket": 8.155454089830982e-11,
+          "residual_F": 9.675038548095927e-12,
+          "observation_and_query_seconds": 0.19535670801997185,
+          "raw_query_seconds": 0.13445866701658815,
+          "max_seconds": 0.0,
+          "min_seconds": 0.0,
+          "method_seconds": 0.2545176240382716,
+          "reference_seconds": 0.0,
+          "audit_seconds": 0.05916091601829976,
+          "meets_0p1s_scan_period": false,
+          "stale_field": {
+            "query_value": 0.24975028499161211,
+            "obstacle_nodes_old_nonnegative": 0,
+            "residual": 9.675038548095927e-12
+          },
+          "physical_clearance_m": 0.8322275856260581,
+          "publication": "blocking; completed field matches the current problem; no controller consumes it"
+        }
+      ],
+      "complete": true,
+      "all_passed": true
+    }
+  ],
+  "all_passed": true
+}

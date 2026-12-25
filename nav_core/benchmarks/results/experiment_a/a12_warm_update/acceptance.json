@@ -1,0 +1,856 @@
+{
+  "all_passed": true,
+  "cases": [
+    {
+      "case": "burger_A09",
+      "stage": "full",
+      "events": [
+        {
+          "tag": "e00",
+          "action": "bootstrap_actual_v0",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 4.146816223737915e-11,
+          "residual": 7.641443033890027e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 4.951594689828198e-13,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e01",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 4.146816223737915e-11,
+          "residual": 7.641443033890027e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 4.951594689828198e-13,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e02",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 4.146816223737915e-11,
+          "residual": 7.641443033890027e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 3.743672039036028e-13,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e03",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 4.887845683754222e-11,
+          "residual": 7.576161920042068e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 1.3766765505351941e-14,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 5.329070518200751e-15,
+            "violating_nodes": 114101
+          }
+        },
+        {
+          "tag": "e04",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 4.2729375593353325e-11,
+          "residual": 7.503775378836508e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 8.43769498715119e-15,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 5.329070518200751e-15,
+            "violating_nodes": 112762
+          }
+        },
+        {
+          "tag": "e05",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.266920233282235e-11,
+          "residual": 7.944978008822545e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.398081733190338e-14,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 5.329070518200751e-15,
+            "violating_nodes": 115709
+          }
+        },
+        {
+          "tag": "e06",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.266920233282235e-11,
+          "residual": 7.944978008822545e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.398081733190338e-14,
+          "initial_certificate": null
+        },
+        {
+          "tag": "deletion",
+          "action": "warm_update",
+          "synthetic_deletion": true,
+          "passed": true,
+          "max_abs": 4.4360071171922755e-12,
+          "residual": 4.440892098500626e-15,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 6.572520305780927e-14,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 0.061334917816003864,
+            "violating_nodes": 123198
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "burger_A09",
+      "stage": "sparse",
+      "events": [
+        {
+          "tag": "e00",
+          "action": "bootstrap_actual_v0",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 4.146816223737915e-11,
+          "residual": 7.641443033890027e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 4.951594689828198e-13,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e01",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 4.146816223737915e-11,
+          "residual": 7.641443033890027e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 4.951594689828198e-13,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e02",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 4.146816223737915e-11,
+          "residual": 7.641443033890027e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 3.743672039036028e-13,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e03",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 4.887845683754222e-11,
+          "residual": 7.576161920042068e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 1.3766765505351941e-14,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 5.329070518200751e-15,
+            "violating_nodes": 114101
+          }
+        },
+        {
+          "tag": "e04",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 4.2729375593353325e-11,
+          "residual": 7.503775378836508e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 8.43769498715119e-15,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 5.329070518200751e-15,
+            "violating_nodes": 112762
+          }
+        },
+        {
+          "tag": "e05",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.266920233282235e-11,
+          "residual": 7.944978008822545e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.398081733190338e-14,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 5.329070518200751e-15,
+            "violating_nodes": 115709
+          }
+        },
+        {
+          "tag": "e06",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.266920233282235e-11,
+          "residual": 7.944978008822545e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.398081733190338e-14,
+          "initial_certificate": null
+        },
+        {
+          "tag": "deletion",
+          "action": "warm_update",
+          "synthetic_deletion": true,
+          "passed": true,
+          "max_abs": 4.4360071171922755e-12,
+          "residual": 4.440892098500626e-15,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 6.572520305780927e-14,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 0.061334917816003864,
+            "violating_nodes": 123198
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "burger_A15",
+      "stage": "full",
+      "events": [
+        {
+          "tag": "e00",
+          "action": "bootstrap_actual_v0",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.517408752098163e-11,
+          "residual": 8.113953953170494e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.4415580668346593e-11,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e01",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.517408752098163e-11,
+          "residual": 8.113953953170494e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.4415580668346593e-11,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e02",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.5349502758872404e-11,
+          "residual": 8.280043317654417e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.382316566240661e-11,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 1.0658141036401503e-14,
+            "violating_nodes": 420350
+          }
+        },
+        {
+          "tag": "e03",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.7763127614407495e-11,
+          "residual": 7.987388528363226e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.906963558757525e-11,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 1.0658141036401503e-14,
+            "violating_nodes": 336347
+          }
+        },
+        {
+          "tag": "e04",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 4.85864681820658e-11,
+          "residual": 7.567724225054917e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 1.3998135983683824e-11,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 1.0658141036401503e-14,
+            "violating_nodes": 463545
+          }
+        },
+        {
+          "tag": "e05",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.4494631029911034e-11,
+          "residual": 7.672973367789382e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 9.520384480765642e-12,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 1.0658141036401503e-14,
+            "violating_nodes": 343264
+          }
+        },
+        {
+          "tag": "e06",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.4494631029911034e-11,
+          "residual": 7.672973367789382e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 9.520384480765642e-12,
+          "initial_certificate": null
+        },
+        {
+          "tag": "deletion",
+          "action": "warm_update",
+          "synthetic_deletion": true,
+          "passed": true,
+          "max_abs": 3.0091484859440243e-12,
+          "residual": 1.0658141036401503e-14,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 6.483702463810914e-14,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 0.18286134005123067,
+            "violating_nodes": 793814
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "burger_A15",
+      "stage": "sparse",
+      "events": [
+        {
+          "tag": "e00",
+          "action": "bootstrap_actual_v0",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.517408752098163e-11,
+          "residual": 8.113953953170494e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.4415580668346593e-11,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e01",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.517408752098163e-11,
+          "residual": 8.113953953170494e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.4415580668346593e-11,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e02",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.5349502758872404e-11,
+          "residual": 8.280043317654417e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.382316566240661e-11,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 1.0658141036401503e-14,
+            "violating_nodes": 420350
+          }
+        },
+        {
+          "tag": "e03",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.7763127614407495e-11,
+          "residual": 7.987388528363226e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.906963558757525e-11,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 1.0658141036401503e-14,
+            "violating_nodes": 336347
+          }
+        },
+        {
+          "tag": "e04",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 4.85864681820658e-11,
+          "residual": 7.567724225054917e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 1.3998135983683824e-11,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 1.0658141036401503e-14,
+            "violating_nodes": 463545
+          }
+        },
+        {
+          "tag": "e05",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.4494631029911034e-11,
+          "residual": 7.672973367789382e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 9.520384480765642e-12,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 1.0658141036401503e-14,
+            "violating_nodes": 343264
+          }
+        },
+        {
+          "tag": "e06",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.4494631029911034e-11,
+          "residual": 7.672973367789382e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 9.520384480765642e-12,
+          "initial_certificate": null
+        },
+        {
+          "tag": "deletion",
+          "action": "warm_update",
+          "synthetic_deletion": true,
+          "passed": true,
+          "max_abs": 3.0091484859440243e-12,
+          "residual": 1.0658141036401503e-14,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 6.483702463810914e-14,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 0.18286134005123067,
+            "violating_nodes": 793814
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "qbot_forward_A04",
+      "stage": "full",
+      "events": [
+        {
+          "tag": "e00",
+          "action": "bootstrap_actual_v0",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 3.751090549286573e-10,
+          "residual": 9.553025037689622e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 5.551115123125783e-17,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e01",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 3.751090549286573e-10,
+          "residual": 9.553025037689622e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 5.551115123125783e-17,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e02",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.654974266633417e-10,
+          "residual": 9.73121583314196e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 4.08006961549745e-15,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 3.1086244689504383e-15,
+            "violating_nodes": 1512061
+          }
+        },
+        {
+          "tag": "e03",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.052338547528734e-10,
+          "residual": 9.665268585479225e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 1.7763568394002505e-15,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 3.1086244689504383e-15,
+            "violating_nodes": 1434488
+          }
+        },
+        {
+          "tag": "e04",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.052338547528734e-10,
+          "residual": 9.665268585479225e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 1.7763568394002505e-15,
+          "initial_certificate": null
+        },
+        {
+          "tag": "deletion",
+          "action": "warm_update",
+          "synthetic_deletion": true,
+          "passed": true,
+          "max_abs": 4.065392467111906e-11,
+          "residual": 2.6645352591003757e-15,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 6.716849298982197e-15,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 0.02200513080195532,
+            "violating_nodes": 1746550
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "qbot_forward_A04",
+      "stage": "sparse",
+      "events": [
+        {
+          "tag": "e00",
+          "action": "bootstrap_actual_v0",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 3.751090549286573e-10,
+          "residual": 9.553025037689622e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 5.551115123125783e-17,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e01",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 3.751090549286573e-10,
+          "residual": 9.553025037689622e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 5.551115123125783e-17,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e02",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.654974266633417e-10,
+          "residual": 9.73121583314196e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 4.08006961549745e-15,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 3.1086244689504383e-15,
+            "violating_nodes": 1512061
+          }
+        },
+        {
+          "tag": "e03",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.052338547528734e-10,
+          "residual": 9.665268585479225e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 1.7763568394002505e-15,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 3.1086244689504383e-15,
+            "violating_nodes": 1434488
+          }
+        },
+        {
+          "tag": "e04",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 5.052338547528734e-10,
+          "residual": 9.665268585479225e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 1.7763568394002505e-15,
+          "initial_certificate": null
+        },
+        {
+          "tag": "deletion",
+          "action": "warm_update",
+          "synthetic_deletion": true,
+          "passed": true,
+          "max_abs": 4.065392467111906e-11,
+          "residual": 2.6645352591003757e-15,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 6.716849298982197e-15,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 0.02200513080195532,
+            "violating_nodes": 1746550
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "qbot_forward_A15",
+      "stage": "full",
+      "events": [
+        {
+          "tag": "e00",
+          "action": "bootstrap_actual_v0",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 3.7259673124623305e-10,
+          "residual": 9.618528196142506e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 5.551115123125783e-17,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e01",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 3.7259673124623305e-10,
+          "residual": 9.618528196142506e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 5.551115123125783e-17,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e02",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 3.4670688195403976e-10,
+          "residual": 9.52667632281301e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 1.5179690837641147e-11,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 3.1086244689504383e-15,
+            "violating_nodes": 1181229
+          }
+        },
+        {
+          "tag": "e03",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 3.7795739107893134e-10,
+          "residual": 9.620776397767372e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.0588614146888062e-11,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 3.1086244689504383e-15,
+            "violating_nodes": 1274032
+          }
+        },
+        {
+          "tag": "e04",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 3.7795739107893134e-10,
+          "residual": 9.620776397767372e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.0588614146888062e-11,
+          "initial_certificate": null
+        },
+        {
+          "tag": "deletion",
+          "action": "warm_update",
+          "synthetic_deletion": true,
+          "passed": true,
+          "max_abs": 3.954592209254315e-11,
+          "residual": 2.6645352591003757e-15,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 1.9595436384634013e-14,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 0.06191697226345827,
+            "violating_nodes": 2438950
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "case": "qbot_forward_A15",
+      "stage": "sparse",
+      "events": [
+        {
+          "tag": "e00",
+          "action": "bootstrap_actual_v0",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 3.7259673124623305e-10,
+          "residual": 9.618528196142506e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 5.551115123125783e-17,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e01",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 3.7259673124623305e-10,
+          "residual": 9.618528196142506e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 5.551115123125783e-17,
+          "initial_certificate": null
+        },
+        {
+          "tag": "e02",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 3.4670688195403976e-10,
+          "residual": 9.52667632281301e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 1.5179690837641147e-11,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 3.1086244689504383e-15,
+            "violating_nodes": 1181229
+          }
+        },
+        {
+          "tag": "e03",
+          "action": "warm_update",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 3.7795739107893134e-10,
+          "residual": 9.620776397767372e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.0588614146888062e-11,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 3.1086244689504383e-15,
+            "violating_nodes": 1274032
+          }
+        },
+        {
+          "tag": "e04",
+          "action": "exact_field_reuse",
+          "synthetic_deletion": false,
+          "passed": true,
+          "max_abs": 3.7795739107893134e-10,
+          "residual": 9.620776397767372e-12,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 2.0588614146888062e-11,
+          "initial_certificate": null
+        },
+        {
+          "tag": "deletion",
+          "action": "warm_update",
+          "synthetic_deletion": true,
+          "passed": true,
+          "max_abs": 3.954592209254315e-11,
+          "residual": 2.6645352591003757e-15,
+          "miss": 0,
+          "extra": 0,
+          "query_error": 1.9595436384634013e-14,
+          "initial_certificate": {
+            "certified": false,
+            "positive_residual": 0.06191697226345827,
+            "violating_nodes": 2438950
+          }
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "protocol_signature": "ffd1436a8a53b215a3760ad6cff9ac612d110cc8979832f64409ea46912b0ca2",
+  "audit_sha256": "6705317113266b21f9377f91c684c27b71a95ef102b1ac1f029d6617ae0c843a",
+  "scope": "Blocking replay only. Cold/reference not fed to warm arms. Sparse equals full B/W bitwise."
+}

@@ -1,6 +1,6 @@
 # 07 Reproduction and ROS 2 deployment
 
-**Conclusion: A1/A1.1 each complete 32/32 strict validation. Current reproducible A1.2 evidence is the Burger accumulated-scan pilot and rectangle sparse comparison; full online integration remains incomplete.** Check environment/assets first, then run this chapter in order. Historical navigation defaults do not substitute for the certified pipeline.
+**Conclusion: A1/A1.1 each pass 32/32 strict checks; A1.2 successive scans + fixed grid + complete updates pass four cases / 24 events.** Commands, results and figures are in [08 §2](08_roadmap.md#a12-step1). Check the environment/assets below first; sparse/warm starts, async and complete online integration still require validation.
 
 Updated: 2026-12-24.
 
@@ -28,7 +28,7 @@ If activation fails, inspect `conda info --envs` and the absolute path. A fresh 
 |---|---|
 | Primitive metadata, length/pose reuse | [Primitive](01_primitive.md) |
 | LiDAR detection demos | [Detection](02_online_detection.md) |
-| Ideal-geometry A1: cached V₀, max certificate, complete min update | [A1 protocol and reproduction](04_experiment_a1.md) |
+| Ideal-geometry A1: cached V₀, max certificate, complete min update | [A1 protocol and reproduction](04.0_experiment_a1.0.md) |
 | A2 smoke/full study and B paired runs | [Navigation experiments](06_navigation_experiments.md) |
 | Batch options, older individual studies | [Simulation command reference](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/19_simulation_runs.md) |
 
@@ -96,9 +96,13 @@ $PY -m benchmarks.a_observed_collision \
   --out benchmarks/results/experiment_a/a11_observed_cells_full
 ```
 
-Independent rectangle sparse commands are in [03 §10](03_local_update.md#sparse-validation). The planned QBot scan sequence, moving-window and asynchronous integration have no accepted runner yet; no placeholder command substitutes the old configuration.
+**4. A1.2 successive scans:** a fixed-grid, complete max/min runner now covers Burger A09/A15 and forward-only QBot A04/A15. Settings, commands, per-event checks and figures are in [08 §2](08_roadmap.md#a12-step1). Robot queries must remain inside the grid; repeated snapshots do not reintegrate scans. Moving windows and asynchronous publication are not yet integrated.
+
+Independent rectangle sparse commands are in [03 §10](03_local_update.md#sparse-validation); those rectangle-`ell` results do not validate sparse execution for the current occupied-cell configuration.
 
 <a id="forward-v0"></a>
+Commands for A1.2 exact geometry reuse, full warm/cold and sparse comparisons are in [08 §2.5](08_roadmap.md#a12-step2). All these steps remain **blocking replay, not online real-time**; 0.1 s is simulated scan spacing.
+
 ### 1.2 Forward-only QBot: mars-14 computation and local installation
 
 Use `--verify` for the already installed asset; recomputation is not required. To generate a new table, run the following steps locally, remotely, then locally again. They assume the SSH alias `mars-14` and a remote `odp` environment with optimized_dp/HeteroCL. Use a fresh remote job directory to avoid overwriting existing results.

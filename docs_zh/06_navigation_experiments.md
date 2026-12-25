@@ -127,7 +127,7 @@ $PY -m benchmarks.run --robot qbot_forward --common-study \
 
 这些命令运行 **当前实现下的既有 protocol**；solver 改过后，不保证与旧结果 bit-identical。检查 source/configuration hashes，使用 fresh folders。历史 studies 显式 `unknown=occupied`，另一条 single-run CLI 的 free default 不会改变其 manifest。新 A2 发布前应冻结并记录新的 online solver/policy configuration，不覆盖历史 YAML / JSON。
 
-A1 用 [04](04_experiment_a1.md#reproduction)，detection demos 用 [02](02_online_detection.md)，单次 simulation / ROS2 用 [deployment](07_reproduction_and_deployment.md)。Primary records 位于 [experiment_a](../nav_core/benchmarks/results/experiment_a)。只 resume compatible checkpoints，failures 与 pending 分开。
+A1 用 [04](04.0_experiment_a1.0.md#reproduction)，detection demos 用 [02](02_online_detection.md)，单次 simulation / ROS2 用 [deployment](07_reproduction_and_deployment.md)。Primary records 位于 [experiment_a](../nav_core/benchmarks/results/experiment_a)。只 resume compatible checkpoints，failures 与 pending 分开。
 
 ## 7. 剩余 deployment 顺序
 

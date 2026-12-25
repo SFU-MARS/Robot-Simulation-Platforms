@@ -1,0 +1,93 @@
+{
+  "tag": "e02",
+  "problem_sha256": "028166d9dafbeddf77002f90b71361b807d09c11ed8aac2de07424956854731a",
+  "time_s": 0.1,
+  "synthetic_deletion": false,
+  "ell_sha256": "46c04db9743de575e8d80597eb70a104ac447b64743381f32375fdc4b79b255d",
+  "lower_anchor": -1.0,
+  "action": "inherit_additions",
+  "identity": {
+    "protocol": "a8e860ce0a5b0461595a98d380387759d4dcc145f7a52a68d230b8bc6f174690",
+    "seed": "8333d8eb615b841e2ff60fdbde22d8125b139be65dc6bffa9b2d0ad6df84403e",
+    "ell": "46c04db9743de575e8d80597eb70a104ac447b64743381f32375fdc4b79b255d",
+    "action": "inherit_additions"
+  },
+  "stats": {
+    "max": {
+      "certified": true,
+      "positive_residual": 0.0,
+      "violating_nodes": 0,
+      "negative_residual": 0.0022916677103982375,
+      "max_sweeps": 0,
+      "seconds": 0.28622687503229827,
+      "sweeps": 0,
+      "evaluations": 0
+    },
+    "min": {
+      "certified": true,
+      "positive_residual": 0.0,
+      "violating_nodes": 0,
+      "negative_residual": 9.731326855444422e-12,
+      "converged": true,
+      "phase": "min",
+      "sweeps": 884,
+      "evaluations": 153354198,
+      "residual_F": 9.733547301493672e-12,
+      "seconds": 14.925713959033601,
+      "queue_seconds": 5.455447253771126,
+      "mean_evaluated_fraction": 0.05587094224662761
+    },
+    "seconds": 15.21334979205858,
+    "max_sweeps": 0
+  },
+  "passed": true,
+  "checks": {
+    "certificate": true,
+    "residual": true,
+    "value": true,
+    "signs": true,
+    "bracket": true,
+    "upper_bound": true,
+    "terminal_bound": true,
+    "query": true
+  },
+  "comparison": {
+    "samples": 3104970,
+    "max_abs": 5.66004465518688e-10,
+    "mean_abs": 5.583359529731001e-13,
+    "min_difference": -1.1954881529163686e-12,
+    "max_difference": 5.66004465518688e-10,
+    "miss": 0,
+    "extra": 0,
+    "reference_negative": 218651,
+    "sign_disagreement_reference_abs_max": 0.0,
+    "reference_abs_quantiles": [
+      1.7534383190641583e-06,
+      0.0019507053279702446,
+      0.014191648109122823,
+      0.1370202679584116,
+      0.9522620410959095,
+      2.921551674265154
+    ]
+  },
+  "certificate": {
+    "certified": true,
+    "positive_residual": 0.0,
+    "violating_nodes": 0,
+    "negative_residual": 9.731326855444422e-12
+  },
+  "residual_F": 9.733547301493672e-12,
+  "reference_bracket": 8.244283034031241e-11,
+  "query": {
+    "value": 0.17036585271121357,
+    "reference": 0.17036585271107813,
+    "error": 1.354472090042691e-13
+  },
+  "legacy_outward_check": {
+    "certified": true,
+    "positive_residual": 0.0,
+    "violating_nodes": 0
+  },
+  "W_sha256": "ee5e02dd1fb8fd41d4cc53aad17cce7bbb4393257f0ef63facab4aec278e12ad",
+  "arrays_sha256": "49d3b5dc4a6e13793cb217ea5dfb618efd481cfcc3fb8ed9dcd3d9adfb608143"
+}

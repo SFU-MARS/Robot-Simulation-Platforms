@@ -1,69 +1,141 @@
-# 03 Local HJ update：理论与实现条件
+# 03 Local update：从 primitive union 到联合障碍物的 BRT
 
-更新：2026-12-24。
+更新：2026-12-25。
 
-**当前结论：保留实际 cached primitive $V_0$。** 对下文明确的 positive-speed finite-grid operator，reference-free upward certificate 可以建立完整 descending update 所需的 initializer bound。这条 complete-grid correctness baseline 已实现并完成 A1 验证；它尚未替换 navigation window solver。
+**我们想保留 offline primitive `V₀`，再通过 HJ PDE update 处理多个障碍面共同作用时的 leaking corner。** 计算顺序是：先查询并组合 primitives；用 max iteration 得到符合条件的初值；再用 min iteration 更新，收敛到所定义离散问题的 $J_h$。
 
-实验 setting/counts 集中在 [A1](04_experiment_a1.md)，online 逐例 walkthrough 见 [candidate corners/windows](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/46_candidate_windows.md)，早期 timing 和决策见[历史快照](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/13_online_local_update.md)。本文集中维护定义、证明和实现条件。
+![Method flow](../docs/figures/local_update_flow.png)
 
-**A1.2 结论与边界：** 新 occupied-cell `ell` 的完整 A1.1 为 32/32 strict PASS。本文后面的 sparse 32/32 是 rectangle `ell` 下的 execution equivalence，不是新配置的 online 验收。先连续 scan 的逐帧 correctness，再 sparse/warm start 与 asynchronous；计划见 [08](08_roadmap.md#a12-online-order)。
+<details>
+<summary>流程图源码（Mermaid）</summary>
 
-## 复现 commands
+```mermaid
+flowchart TD
+  A["Actual cached V0：length reuse + placement"] --> U["Primitive union: U_raw = min_i V_i"]
+  E["固定 ell、update grid、operator 和 boundary"] --> C
+  U --> C["先取 min(U_raw, ell)，并设置共同 boundary → U_c"]
+  C --> B["Max iteration：只提高需要提高的值，且始终不超过 ell"]
+  B --> Q{"全域初值检查通过？F_up(B) ≤ B"}
+  Q -->|否| B
+  Q -->|是| I["得到 J_h ≤ B ≤ ell；设 W = B"]
+  I --> M["Min iteration：HJ PDE step，再取 min(W, ell, PDE step)"]
+  M --> R{"完整 residual / convergence 检查"}
+  R -->|继续| M
+  R -->|通过| O["输出当前离散问题的更新结果"]
+```
 
-以下验证 kernel 和 observed-cell geometry；不重跑耗时的完整 batch：
+重画上面的 PNG（不需要 Mermaid 插件，也不运行 PDE）：
 
-`--noconftest` 让这些 self-contained tests 不加载旧的 ODP-dependent fixtures。
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms
+MPLCONFIGDIR=/private/tmp/rsp-mpl-cache \
+  /opt/miniconda3/envs/hj_nav/bin/python nav_core/scripts/plot_primitive_geometry.py
+```
+
+</details>
+
+图中是完整求解的正确性流程；max 检查并不保证在有限时间内通过。Online 少更新哪些 nodes、窗口多大、何时发布，是后面的实现问题，不能省略初值与 boundary 条件。实验设置和通过数量见 [A1.0](04.0_experiment_a1.0.md) / [A1.1](04.1_experiment_a1.1.md)。
+
+<a id="objects"></a>
+## 1. 从 union 开始：我们究竟需要什么初值？
+
+### 1.1 Union 为什么还不是联合 BRT？
+
+对每个 face 查询实际 cached primitive，得到 $V_i$，再取：
+
+$$
+U_{\rm raw}(z)=\min_i V_i(z).
+$$
+
+每个 $V_i$ 只描述单独面对这个 face 时的可避让性。面对两个 faces 时，“避开左边需要向右转”和“避开右边需要向左转”可能冲突；分别安全，不等于存在同一个 control 同时安全。这是 leaking corner 的来源，联合 PDE update 要处理这种共同 control 的约束。
+
+还有另一类问题：cached table 的有限精度、grid transfer、rotation/interpolation 和 boundary 差异，可能使某些 $U_{\rm raw}$ 低于目标 $J_h$。此时只做下降的 min update 无法抬高它，所以先要检查初值，而不是假设任何 cached union 都天然满足理论条件。
+
+### 1.2 ell 和 J_h 是什么？
+
+`ell` 描述本次求解的障碍物区域：`ell<=0` 为 obstacle region，外部为正。它可以由 represented rectangles 定义，也可以由 occupied cells + footprint 定义，不必是精确 Euclidean signed distance。
+
+$J_h$ 是 **固定 `ell`、grid、PDE operator 和 boundary 后**，从 `ell` 开始完整迭代得到的 stationary discrete value。改变这些输入，就改变了问题；它不是任意 physical scene 的解析真值。
+
+### 1.3 夹逼需要 J_h ≤ B ≤ ell
+
+后面 min iteration 的收敛论证需要：
+
+$$
+J_h\leq B\leq\ell.
+$$
+
+右边比较容易：先对每个 interior node 取
+
+$$
+U_c=\min(U_{\rm raw},\ell),
+$$
+
+再把 XY boundary 设置为共同规定的值 $b=\ell|_{\partial\Omega}$。这一步过去写作 **cap**，含义只是“限制初值不高于 `ell`”。**它是 min 操作，不是 max iteration，也还没有保证 $J_h\leq U_c$。**
+
+左边不能直接拿未知的 $J_h$ 来检查，否则 online 方法就依赖 reference。下一节用 max iteration 和一个可计算的不等式来建立它。
+
+<a id="certificate"></a>
+## 2. Max iteration：怎样得到符合条件的初值？
+
+### 2.1 先定义一小步更新 F
+
+令 $S_h(W)$ 表示对整张 value array 做一次离散 HJ propagation；具体 stencil 在第 3 节。考虑障碍物区域后，一步 BRT 更新写成：
+
+$$
+F_\ell(W)=\min\{\ell,S_h(W)\}.
+$$
+
+实际初值检查使用它的向上舍入版本 $F_\uparrow$，保证对同一个 stored-coefficient operator 有 $F_\ell(W)\leq F_\uparrow(W)$。这是为了避免 floating-point roundoff 让本来不成立的不等式被误判为成立。
+
+### 2.2 哪些地方要提高？
+
+从 $B^0=U_c$ 开始，对完整 interior 做：
+
+$$
+B^{k+1}=\min\{\ell,\max(B^k,F_\uparrow(B^k))\}.
+$$
+
+如果某个节点的 `F_up(B)` 比当前 `B` 大，max 就把它提高；否则保持不变。最外面的 `min(...,ell)` 保证不会超过 `ell`。因此不需要提前知道哪里有 $U<J_h$，也不需要读 reference。
+
+**重要的是最后的检查，而不是“做过 max 就算正确”。** 只有当所有 interior nodes 都满足：
+
+$$
+F_\uparrow(B)\leq B
+$$
+
+才接受这个 $B$。代码记录为 `positive_residual=0` 且 `violating_nodes=0`。没有通过就还不是合格初值；一个很小的正数也不会被当作零。这里不声称一定能在某个 online budget 内完成。
+
+### 2.3 为什么这个检查足够？
+
+对第 3 节的有限 grid、nonnegative stencil weights、共同固定 boundary，并且 **每个 speed node 严格大于零**，可证明：
+
+$$
+B\leq\ell,\quad B|_{\partial\Omega}=b,\quad F_\ell(B)\leq B
+\quad\Longrightarrow\quad J_h\leq B\leq\ell.
+$$
+
+由于 $F_\ell(B)\leq F_\uparrow(B)\leq B$，上面的可计算检查满足这个定理的前提。这就是 **initializer certificate：初值条件的验证**。它不保证检测覆盖全部真实障碍物，也不表示 $B$ 已经是最终 BRT。特别是 $B\geq J_h$ 时，仍可能有 unsafe state 的 $B$ 为正，还需要下面的 min update。
+
+当前证明不包括含 zero-speed node 的 normal-QBot；实现会拒绝给它颁发这条 certificate。完整论证见第 4 节。
+
+**只验证 max certificate 的 numerical kernel：**
 
 ```bash
 cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
-export PYTHONPATH=.:../fast-brt
-export OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1
-export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
-PY=/opt/miniconda3/envs/hj_nav/bin/python
-$PY -m pytest --noconftest -q ../fast-brt/tests/test_initializer_certificate.py \
-  ../fast-brt/tests/test_upper_envelope.py ../fast-brt/tests/test_sparse_update.py \
-  tests/test_observed_collision.py tests/test_a1_gap_certificates.py
+PYTHONPATH=.:../fast-brt NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  /opt/miniconda3/envs/hj_nav/bin/python -m pytest --noconftest -q \
+  ../fast-brt/tests/test_initializer_certificate.py ../fast-brt/tests/test_upper_envelope.py
 ```
 
-完整 solver/replay commands 在 [07](07_reproduction_and_deployment.md#a12-reproduction)；rectangle sparse 对照的命令见 [本文第 10 节](#sparse-validation)。
-
-## 内容顺序
-
-- [对象与两类误差](#objects)
-- [Discrete operator](#operator)
-- [Max certificate](#certificate)
-- [Complete min convergence](#convergence)
-- [Local execution 与现有部署](#local-execution)
-- [与 time-indexed 方法的区别](#time-indexed)
-- [CFL、时间与加速](#cfl)
-- [代码与验证](#implementation)
-
-<a id="objects"></a>
-## 1. 对象与两类误差
-
-| Symbol | 定义 |
-|---|---|
-| $V_0$ | 实际 offline canonical primitive；有限 horizon 的 cached table |
-| $V_i$ | 从该 table 查询的 placement / length-adapted instance |
-| $U_{\rm raw}=\min_iV_i$ | Raw cached union |
-| $\ell$ | 表示冻结障碍物区域的 level-set function；主 A1 为 rectangle encodings 的 minimum |
-| $U_c$ | Terminal-capped union，并设置共同 XY boundary |
-| $B$ | 通过完整 supersolution certificate 的 initializer |
-| $W^k$ | 从 $B$ 开始的 joint descending iterate |
-| $J_h$ | 同一离散问题从 $\ell$ 开始的 stationary limit |
-
-$J_h$ 总是对应明确的 grid、operator、terminal 和 boundary，不是 physical obstacle 的解析 BRT。主 A1 固定 ideal-face placed rectangles；独立 detection follow-up 才使用一次 frozen scan 得到的 rectangles。geometry 或 boundary 改变后，就是另一个问题和另一个 $J_h$。 A1.1 的 occupied-cell 对照将 `ell` 改为当前 occupied 方格加 footprint 的 level set，同时保留实际 cached `V₀` initializer；见 [两条计算路径](experiment_a1_1_detection.md#observed-collision-target)。`ell` 不必是精确 Euclidean signed distance，且使用新的 `ell` 后仍须重新通过 initializer certificate。
-
-两类误差可以同时存在。不同 face 单独避让所需的 controls 可能不相容，因此 minimum 在 leaking corner 处过于乐观。另一方面，discretization / transfer / boundary mismatch 也可能让 cached value 低于 $J_h$；只做 downward updates 无法把它抬高。$U_{\rm raw}$ 为正本身不是错误，需要的是 $J_h\leq U_c\leq\ell$，而不是 $U_c\leq0$。
-
-Length shift、pose change 对相容的连续 values 是精确关系；在另一 grid 上查询离散 table 并不自动保留 discrete ordering。仅 spacing 相同不够，origin、orientation、theta/speed nodes、operator、horizon 和 boundary 都有关。下面的方法保留实际 cache，不依赖 $J_h$ 来建立校正后的 bound。
+这些测试不需要旧 ODP fixtures，所以显式使用 `--noconftest`。
 
 <a id="operator"></a>
-## 2. Discrete propagation operator
+## 3. HJ PDE 怎么更新，然后如何做 min iteration？
 
-数组顺序为 $(x,y,v,\theta)$，Burger 用 singleton speed axis。有限矩形 XY grid 上固定 $b=\ell|_{\partial\Omega}$；heading periodic；speed endpoint 缺少的 neighbor 用当前节点代替，表示受约束的控制选择，不使用 sign-dependent ghost extrapolation。
+### 3.1 S_h(W) 实际做什么？
 
-经过验证的 first-order stencil 为：
+它不是移动 obstacle 或重新 placement，而是根据当前 value array、robot dynamics 和相邻节点的值，更新每个节点。数组顺序为 `(x,y,v,theta)`；Burger 使用 singleton speed axis。当前 first-order stencil 是：
 
 $$
 \begin{aligned}
@@ -78,29 +150,41 @@ q_0={}&1-q_x-q_y-q_\theta-q_v\geq0.
 \end{aligned}
 $$
 
-Spatial neighbor 按 $v\cos\theta$、$v\sin\theta$ 的符号选择；Burger 的 $q_v=0$。合法 CFL weights 使其成为 continuous、order-preserving 的 convex combinations 的 max。Boundary nodes 保持不变。定义：
+Spatial neighbors 按 `v*cos(theta)`、`v*sin(theta)` 的符号选取；heading/speed 的 max 对应允许的避障 control 选择。Burger 的 $q_v=0$。Heading periodic；speed 到上下限时，缺少的 neighbor 使用当前节点，表示不能继续越过 speed limit。这里不使用 sign-dependent speed ghost。
+
+XY boundary 始终固定为 $b=\ell|_{\partial\Omega}$。非负 weights 使这个 operator continuous、order preserving：如果整张 array $A\leq B$，则 $S_h(A)\leq S_h(B)$。这不是对任意 numerical scheme 都成立的结论。
+
+### 3.2 从合格的 B 开始下降
+
+令 $W^0=B$，之后完整更新：
 
 $$
-F_\ell(W)=\min\{\ell,S_h(W)\},\qquad
-G_\ell(W)=\min\{W,F_\ell(W)\}.
+W^{k+1}=\min\{W^k,F_\ell(W^k)\}
+       =\min\{W^k,\ell,S_h(W^k)\}.
 $$
 
-$F_\ell$ 是 terminal-capped BRT step；$G_\ell$ 额外禁止 increases。$G_\ell$ 的 fixed point 只说明 $W\leq F_\ell(W)$，不一定是 $F_\ell$ 的 fixed point。
+这一步把 joint interaction 传播到相关 states。由于 $B$ 已满足条件，更新过程中保持 $J_h\leq W^{k+1}\leq W^k$，最终收敛到同一离散问题的 $J_h$。所以 **max 用来建立初值条件，min 用来完成联合 BRT 更新**，二者作用不同。
 
-Terminal-start $Z^0=\ell$、$Z^{k+1}=F_\ell(Z^k)$ 单调下降。在这个 convex stencil 和共同 terminal boundary 下，例如 terminal 的全局最小值就是下界。由 continuity 得到极限 $J_h$，满足 $F_\ell(J_h)=J_h$。
+### 3.3 什么时候停止？
 
-<a id="certificate"></a>
-## 3. Reference-free max initializer certificate
+理论讨论迭代极限；实现只能在有限时间停止。要分别记录完整 $F_\ell$ residual、reference bracket、value discrepancy 与 sign differences。小 residual 不自动等于小 value error；只检查“没有还能下降的节点”也不等于完整 fixed point。
 
-### 3.1 Comparison result 与假设
-
-假设使用上述 finite domain、stencil、nonnegative weights 和共同 fixed boundary，且 **所有节点的 speed 严格为正**。若
+定义 $[x]_+=\max(x,0)$：
 
 $$
-B\leq\ell,\qquad B|_{\partial\Omega}=b,\qquad F_\ell(B)\leq B,
+r_-(W)=\max_j[W_j-F_\ell(W)_j]_+,\qquad
+r_+(W)=\max_j[F_\ell(W)_j-W_j]_+.
 $$
 
-则 $J_h\leq B\leq\ell$。
+只做 min 的 stopping 容易仅检查 $r_-$；完整 $F$ residual 还必须看到 $r_+$。具体容差和重算 commands 放在 [A1.0 验收](04.0_experiment_a1.0.md#acceptance)，不在这里混入某一轮实验结果。
+
+<a id="convergence"></a>
+<a id="134-the-stationary-local-update"></a>
+## 4. 数学论证：先建立初值，再用夹逼得到收敛
+
+### 4.1 初值检查为什么推出 J_h ≤ B？
+
+下面保留上述 positive-speed finite-domain stencil 的证明。
 
 **证明。** 假设 $d=\max_j(J_{h,j}-B_j)>0$，maximizer 必在 interior。该点 $B_j<J_{h,j}\leq\ell_j$，所以 $F_\ell(B)_j\leq B_j$ 必须意味着 $S_h(B)_j\leq B_j$；同时 $J_{h,j}\leq S_h(J_h)_j$。利用 convex weights 和 max inequality：
 
@@ -112,37 +196,11 @@ $$
 
 这是指定 stencil 的 discrete maximum principle，不是假设所有 continuous controlled trajectories 都会离开 domain。含 zero-speed node 的 normal-QBot 不在证明范围内，certificate implementation 会拒绝它。其他 stencil / boundary rules 需要另外证明 comparison。
 
-### 3.2 如何构造并验收 bound
+### 4.2 合格初值为什么收敛到同一 J_h？
 
-Interior 初始化 $U_c=\min(U_{\rm raw},\ell)$，boundary 设置为共同值，然后：
+令 $Z^0=\ell$、$Z^{k+1}=F_\ell(Z^k)$。在共同固定 boundary 下，这列值单调下降，且有下界（例如 terminal 的全局最小值）。由 continuity，它收敛到 $J_h$，满足 $F_\ell(J_h)=J_h$。
 
-$$
-B^0=U_c,\qquad
-B^{k+1}=\min\{\ell,\max(B^k,F_\uparrow(B^k))\}.
-$$
-
-$F_\uparrow$ 是 stored-coefficient $F_\ell$ 的 outward-rounded upper enclosure。实现对每次 stencil subtraction、nonnegative multiplication 和 addition 向上舍入，禁用 fast-math，要求严格的 monotone CFL margin；min/max 保留 bound。迭代保持 $U_c\leq B^k\leq\ell$。
-
-**中间 iterates 尚未 certified。** 只有完整 interior scan 确认
-
-$$
-\max_j[F_\uparrow(B)_j-B_j]_+=0
-\quad\text{且}\quad \mathrm{violating\_nodes}=0
-$$
-
-才接受。这给出 $F_\ell(B)\leq B$，于是无需 reference field 就可以应用 comparison proof。即使 positive residual 只有 $10^{-10}$，也不通过这个严格 inequality check。没有有限步终止或 online time budget 的保证。
-
-Arithmetic enclosure 针对 stored floating-point coefficients / sampled terminals 定义的实数算术 operator；不认证 trigonometric sampling、cache accuracy、detection coverage 或 continuous physical BRT。另外 $B\geq J_h$ 仍可能让 unsafe nodes 为正，所以 initializer certificate 不是最终 safety certificate。
-
-<a id="convergence"></a>
-## 4. Certificate 之后的 complete min convergence
-
-更一般地，假设共同 finite grid/boundary 上的 $F_\ell$ continuous、order preserving，terminal-start iterates 有下界。只要 $J_h\leq B\leq\ell$，则
-
-$$
-W^0=B,\qquad W^{k+1}=G_\ell(W^k)
-\quad\Longrightarrow\quad W^k\to J_h.
-$$
+更一般地，只要共同 finite-grid operator continuous、order preserving、这列 terminal-start iterates 有下界，并且 $J_h\leq B\leq\ell$，就有 $W^k\to J_h$：
 
 **证明。** 归纳得到
 
@@ -160,27 +218,79 @@ $$
 
 一个有用的 diagnostic construction 是同一 propagation、共同 boundary 下的 $V_i=F_i^{N_i}(\ell_i)$，其中 $F_i(W)=\min(\ell_i,S_h(W))$。归纳可得 $J_h\leq V_i\leq\ell_i$，进而 $J_h\leq\min_iV_i\leq\ell$。这解释了早期直接求解 single-face controls 的作用；**当前方法的 initializer 仍是 cached $V_0$**，任意 resampling 并不自动继承这个构造的证明。
 
+### 4.3 Floating-point 检查覆盖什么？
+
+`F_up` 对每次 stencil subtraction、非负 multiplication 和 addition 向上舍入，关闭 fast-math，并要求严格 CFL margin；min/max 保持这个上界。这个 enclosure 针对 **stored coefficients 和 sampled ell 所定义的 operator**，不同时认证 trig sampling、primitive accuracy 或 physical geometry。更换 stencil 或 boundary 需要重新建立 comparison 论证。
+
+<a id="certificate-reuse"></a>
+### 4.4 只新增障碍物时，能否省去下一帧的 max iteration？
+
+**可以，但前提是上一帧的最终 field 仍然通过 certificate。** 不能只因为它“已经很接近 reference”，就直接复用这个结论。这里讨论固定 grid、同一个 $S_h$、同样的 boundary 规则；只有 occupied cells 增加，使整个 array 满足 $\ell_{\rm new}\leq\ell_{\rm old}$。程序检查这个逐点关系，不靠“障碍物应该只增长”的假设。
+
+设上一帧结果为 $C$，满足 $C\leq\ell_{\rm old}$ 和 $F_{\rm old}(C)\leq C$。下一帧先取
+
+$$
+U=\min(C,\ell_{\rm new}).
+$$
+
+这也把 XY boundary 改成新的 $\ell$。因为 $U\leq C$、$S_h$ order preserving，
+
+$$
+F_{\rm new}(U)\leq F_{\rm new}(C)
+\leq F_{\rm old}(C)\leq C,
+\qquad F_{\rm new}(U)\leq\ell_{\rm new}.
+$$
+
+所以 $F_{\rm new}(U)\leq\min(C,\ell_{\rm new})=U$：**新的 initializer 直接继承 certificate，不必重新做 max iteration，但仍要做 min iteration，把新增障碍物的影响传播出去。** 删除 occupied cells 时，这个不等式方向不成立，必须重新认证。
+
+我们还需要在下降过程中保留 certificate。精确算术下，若 $F(W)\leq W$，令 $W^+=F(W)$，则由 monotonicity 得到 $F(W^+)\leq F(W)=W^+$。因此每个中间结果都保留条件，不要求上一帧先收敛到数学上的极限。
+
+**实现的困难是 floating-point arithmetic。** 之前的 max stage 使用向上舍入检查，而 min stage 使用普通舍入；下降后的 field 可能只出现很小的正 residual，却已经不能通过严格检查。我们没有把这个 residual 忽略，而是增加了 opt-in `CertificateOperator`，让下降更新也保留严格条件。原有 A1 和 production navigation 的 kernel 没有替换。
+
+具体做法是固定一个 lower bound $L$，要求本次复用期间所有 $W$ 和 $\ell$ 都不低于它。由于 weights 之和为 1，可以把 §3.1 的同一个 stencil 写成
+
+$$
+S_h(W)_j=L+q_0(W_j-L)+q_x(W_{j_x}-L)+q_y(W_{j_y}-L)
++q_\theta(\max W_\theta-L)+q_v(\max W_v-L).
+$$
+
+所有括号都非负。对 $q_0=1-q_x-q_y-q_\theta-q_v$ 计算向上舍入上界，并逐次向上舍入 subtraction、product 和 addition，得到 $\widehat S_L$。它既上界同一个 stored-coefficient $S_h$，又在实际 floating-point 运算中保持 monotonicity。定义 $T_{\ell,L}(W)=\min(\ell,\widehat S_L(W))$，用同一个 $T$ 做 certificate 检查和下降更新：
+
+$$
+T_{\ell,L}(W)\leq W,\qquad
+W^+=\min(W,T_{\ell,L}(W)).
+$$
+
+上述继承证明和下降证明也适用于这个 $T$，因此无需忽略任何正 residual。这里的 $L$ 只是数值计算用的固定 lower bound，不是 obstacle padding，也不是改变 $\ell$ 的安全余量。更换 $L$、grid、operator 或 boundary 规则时，旧 certificate 不自动有效。原型复制 operator 并检查 coefficient contract；复用前后仍执行完整 certificate audit，计入耗时。
+
+这条路径得到的是向上包围原 stencil 的 floating-point 结果，**不声称与原来普通舍入的 iterates 逐值相同，也不把 rounded fixed point 当成精确 $J_h$**。仍需独立检查原 $F$ 的 residual、同问题 reference 的 value error 和符号差异。只有新的 full/sparse 两种执行路径才要求逐值一致。实验设置、一次性转换成本和耗时见 [08 §2.6](08_roadmap.md#a12-certificate-reuse)。
+
+```bash
+cd fast-brt
+PYTHONPATH=. /opt/miniconda3/envs/hj_nav/bin/python -m pytest --noconftest -q tests/test_certificate_reuse.py
+```
+
 <a id="local-execution"></a>
-## 5. Local execution 与现有部署
+## 5. 从完整更新到 local / online 更新，还要满足什么？
 
-### 5.1 用 sparse execution 替代完整 sweep 的条件
+### 5.1 少更新 nodes，不等于改变数学问题
 
-Active-set 必须覆盖所有初始待更新节点，并在每次 committed change 后重新检查受影响的 stencil dependencies。收敛需要公平的重复访问和正确的极限 residual；如果要求逐步等同同步迭代，还要保持 Jacobi read/commit semantics。Positive activation tolerance 或 hard iteration cap 会改变有限步结果。
+完整 sweep 更新所有 interior nodes。Sparse/active-set 执行可以跳过不需要改变的 nodes，但必须找到所有最初待更新的节点，并在一个节点改变后重新检查所有依赖它的节点。若要逐步等同 Jacobi，还要保持“读旧 array，统一提交新 array”的语义。正的 activation tolerance 或 hard iteration cap 都会改变有限步结果。
 
-Spatial truncation 是另一个近似。有限 window 必须覆盖相关 dependencies，并使用与目标问题相容的 boundary。增大 padding 可能改善一致性，但本身不是 full-domain equivalence 的证明。Geometry 改变后，需要重新建立 bound/certificate，或证明旧 bound 的 transfer 有效。
+Spatial window 则进一步截断了 domain。窗口必须覆盖所需 dependencies，并提供与目标问题相容的 boundary。多加 padding 可能改善结果，但本身不是 full-domain equivalence 的证明。Geometry 改变后也必须重新建立初值条件。
 
-### 5.2 Navigation code 当前到底做了什么
+### 5.2 现有 navigation 代码与上面的完整流程有什么区别？
 
-| Component | 当前行为 | 尚不能推出 |
+| 部分 | 当前 navigation 行为 | 仍需接回的条件 |
 |---|---|---|
-| Initializer | Fresh cached union，先 terminal cap，再构造 frozen masks/bounds | 相对目标 $J_h$ 的 lower ordering |
-| Candidates/windows | Face pairs、grouping、padding、usable inset | 穷尽所有 joint interactions |
-| Seeds | Geometric interaction band；旧 activity 仅作 priority | 完整的 initial dependency coverage |
-| Frozen nodes | Obstacle interiors 和外侧 XY layers | 等价于完整 interior updates |
-| Stopping | Full unfrozen-grid downward residual + reactivation | Full fixed point 或 max certificate |
-| Publication | `sync`、modeled `delayed`、实际 `thread` | Geometry/latency 改变时 field 仍有效 |
+| 初值 | Fresh cached union，先 `min(U,ell)` | 还没有 certified max stage |
+| Windows | Face pairing、grouping、padding、usable inset | 不保证覆盖所有 joint interactions |
+| Seeds | Geometric interaction bands；旧 activity 用于 priority | 不等于完整 initial residual coverage |
+| Frozen nodes | Obstacle interiors、外侧 XY layers | 不等于完整 interior 更新 |
+| Stopping | 全 unfrozen-grid downward residual + reactivation | 不是完整 fixed-point / max 检查 |
+| Publication | `sync`、模拟 `delayed`、实际 `thread` | 需验证 geometry version 与 field age |
 
-Certified max stage 目前是独立 offline baseline，**没有在 `SceneFilter` 中启用**。Production 4D 默认仍为 `corner_speed_boundary="legacy"`；opt-in `"constrained"` 修改 speed stencil，但不同时替换 XY boundary、initializer certification 或 window selection。
+Certified max/min 目前是独立完整求解 baseline，**没有在 `SceneFilter` 中启用**。Production 4D 默认仍为 `corner_speed_boundary="legacy"`；选择 `"constrained"` 只改变 speed stencil，不自动替换初值、XY boundary 或 windows。
 
 ```python
 from nav_core.safety import make_filter
@@ -189,25 +299,29 @@ gate = make_filter(profile, "hj_cbf", v0, corners=True,
                    corner_speed_boundary="constrained")
 ```
 
-Constrained option 要求 maximizing controls，speed-grid endpoints 必须与 dynamics limits 相同。Unknown 默认 free；历史 study configurations 另外保留。
+`constrained` 要求 maximizing controls 和与 dynamics limits 匹配的 speed endpoints。Queue 为空后，现有 solver 会扫描完整 unfrozen window，找到仍超出 downward tolerance 的 nodes 并重新激活；`converged=True` 只描述这个检查，不表示上面的所有理论条件已经成立。
 
-### 5.3 Residuals 与 stopping
+<a id="sparse-execution"></a>
+### 5.3 一次调度多个 PDE steps 可以吗？
 
-在 unfrozen nodes 上区分：
+可以，但不能让每个孤立 node 自己多更新几次而不传播依赖。当前 sparse 方法先从 pending nodes 扩展 reverse-dependency layers；一个 batch 包含 $K$ 个 microsteps 时，额外扩展 $K-1$ 层，batch 内每一步仍按 Jacobi 读写。这样是在减少调度成本，保持原来的数值传播顺序。
 
-$$
-r_-(W)=\max_j[W_j-F_\ell(W)_j]_+,\qquad
-r_+(W)=\max_j[F_\ell(W)_j-W_j]_+.
-$$
+**验证 sparse/batched kernel：**
 
-现有 online closure 用本次 solve 固定的 operator/bounds 检查 downward residual $r_-$。Queue 耗尽触发 full scan，在同一个 total sweep budget 内重新激活 violations。保留 historical first pass；默认 closure 只提交超过 threshold 的变化，使每次 closure write 都触发依赖检查。`converged=True` 指 unfrozen nodes 上这个 downward tolerance，不是 $r_+=0$，也不是 max certificate。
+```bash
+cd /Users/hanyang/projects/Robot-Simulation-Platforms/nav_core
+PYTHONPATH=.:../fast-brt NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  /opt/miniconda3/envs/hj_nav/bin/python -m pytest --noconftest -q \
+  ../fast-brt/tests/test_sparse_update.py
+```
 
-没有额外 comparison/rate bound 时，小 residual 不等于小 value error。A1 分别记录 full $F$ residual、upper/lower reference bracket、value difference 与 sign counts。Detection follow-up 的 practical $10^{-3}$ criterion 不会放松严格 max certificate。
+<a id="sparse-validation"></a>
+具体 sparse 对照的配置、计时、图和 commands 已放到 [A1.1 的 execution 对照](04.1_experiment_a1.1.md#sparse-validation)。它检验执行是否等价，不自动证明新 occupied-cell 配置或 online navigation 已通过。
 
 <a id="time-indexed"></a>
-## 6. 为何与 Chong 的 time-indexed 方法不同
+## 6. 与 Chong 最初的 time-indexed 方法有什么区别？
 
-原 time-indexed 方法需要逐个 look-back time 的 reconstructed $U^n$。在我们的 BRT adaptation 中，active region 读取上一 corrected slice，区域外取对应时间的 reconstructed slice：
+Time-indexed 做法需要每个 look-back time 的 reconstructed union $U^n$。在我们的 avoidance-BRT 写法中，active region 读取上一张 corrected slice，区域外使用对应时刻的 reconstructed slice：
 
 $$
 Y_j^{n+1}=\begin{cases}
@@ -216,116 +330,32 @@ U_j^{n+1},&j\notin\mathcal R_n.
 \end{cases}
 $$
 
-Terminal cap 是我们的 avoidance-BRT adaptation。恢复指定 finite horizon 需要 time history 和相容的 active-region rules，详见 [12](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/12_local_update_brt.md)。
+这里 $F_\ell=\min(\ell,S_h)$ 是 avoidance-BRT 处理。要恢复某个指定 finite horizon，需要对应 time history 和正确的 active-region / boundary 规则。
 
-我们的 cache 只保存一个 exported slice，因此通过 numerical sweeps 求 stationary discrete solution，并在 correctness baseline 中先认证 initializer。Sweep index 不是原 offline time index。Stationary unsafe set 比 primitive export-horizon set 大，并不违反 length identity。过去“所有 placed tables 已是精确 single-face fixed point”的无条件假设，现在由明确的 operator/boundary/ordering 条件替代。
+我们的实际 cache 只导出了一个 time slice，所以当前完整更新求的是 **stationary discrete solution**。Sweep index 不是原 offline time index；最终 unsafe set 比 primitive export horizon 的集合大，并不违背 length-shift identity。我们用明确的初值检查替代“所有 placed tables 都已经是精确 single-face fixed point”的假设。
 
 <a id="cfl"></a>
-## 7. CFL、model time 与加速
+## 7. CFL、model time、wall time 不要混淆
 
-CFL 全称是 **Courant–Friedrichs–Lewy condition**。当前 global step 为：
+CFL 是 **Courant–Friedrichs–Lewy condition**，这里用来保证 stencil weights 非负。当前 global step 为：
 
 $$
-\Delta\tau=\frac{0.8}{v_{\max}/h_x+v_{\max}/h_y+
-\omega_{\max}/h_\theta+a_{\max}/h_v}.
+\Delta\tau=\frac{0.8}{v_{\max}/h_x+v_{\max}/h_y+\omega_{\max}/h_\theta+a_{\max}/h_v}.
 $$
 
-3D 去掉 acceleration 项。这是 PDE pseudo-time，不是 solver wall time 或 control period。Physical time 除以 profile 的 time unit 是 model time；`sync` / `thread` 决定执行/发布方式，不决定 CFL。
+3D 不含 acceleration 项。`Delta tau` 是 PDE pseudo-time step；model time 是 physical time 除以 profile time unit；wall time 是电脑实际算了多久。`sync` 表示等求解结束再用结果，`thread` 表示后台计算，它们不是不同的 CFL。
 
-Local CFL 将 global XY motion bound 换成 state-dependent rate。它保留为 opt-in 研究方法：相同的 stationary algebraic inequalities 不代表有限 tolerance 的 fields、active sets 或 interpolated control decisions 相同。要声称 lossless acceleration，需要共同 operator/boundary，以及 full field、zero set、residual 和配对 controls 检查。保留 global CFL 为 baseline；已有 [Local CFL evidence](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/25_solver_decision.md) 不丢弃，默认切换之前先讨论可证明的 sparse implementation。
+Local CFL 根据不同 states 的 motion rates 选择 step，仍作为研究选项保留。即便 stationary algebraic inequalities 相同，也不能跳过有限精度 field、residual 和 control decision 的对照。当前 baseline 仍用 global CFL。
 
 <a id="implementation"></a>
-## 8. 代码、证据与下一步
+## 8. 代码位置
 
-| Responsibility | Code / evidence |
+| 功能 | 当前代码 |
 |---|---|
-| 共同 discrete operator | [theory_reference.py](../fast-brt/fast_brt/theory_reference.py) |
-| Upward certificate | [initializer_certificate.py](../fast-brt/fast_brt/initializer_certificate.py)、[upper_envelope.py](../fast-brt/fast_brt/upper_envelope.py) |
-| Frozen detection runner | [a_detection_certificate.py](../nav_core/benchmarks/a_detection_certificate.py) |
-| Online window solver | [corner.py](../fast-brt/fast_brt/corner.py)、[corner_numba.py](../fast-brt/fast_brt/corner_numba.py) |
+| 本章的完整离散 operator | [theory_reference.py](../fast-brt/fast_brt/theory_reference.py) |
+| Max iteration / arithmetic enclosure | [initializer_certificate.py](../fast-brt/fast_brt/initializer_certificate.py)、[upper_envelope.py](../fast-brt/fast_brt/upper_envelope.py) |
+| Sparse 调度 | [sparse_update.py](../fast-brt/fast_brt/sparse_update.py) |
+| 现有 online window solver | [corner.py](../fast-brt/fast_brt/corner.py)、[corner_numba.py](../fast-brt/fast_brt/corner_numba.py) |
 | Online orchestration | [scene.py](../nav_core/nav_core/safety/scene.py) |
-| Candidate / seed 例子 | [46](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/46_candidate_windows.md) |
-| Terminal-cap / stopping fixes | [47](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/47_deployment_correctness.md)、[48](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/48_stopping_reactivation.md) |
 
-从 repo root 运行 focused kernel checks：
-
-```bash
-PYTHONPATH=fast-brt NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-  /opt/miniconda3/envs/hj_nav/bin/python -m pytest --noconftest -q \
-  fast-brt/tests/test_theory_reference.py \
-  fast-brt/tests/test_initializer_certificate.py \
-  fast-brt/tests/test_upper_envelope.py \
-  fast-brt/tests/test_reactivation.py fast-brt/tests/test_speed_boundary.py
-```
-
-当前 occupied-cell A1.1 已完成 32/32；下一步按 [08](08_roadmap.md#a12-online-order) 先验证连续 scan/map revisions，再逐项恢复 sparse execution、asynchronous publication 和 moving windows。保留 `epsilon=adaptive` 的想法，但不能用它代替这些条件。Primitive/grid controls 和 cold-envelope alternative 仍保留在 [A1 调查归档](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/49_theory_first_a1.md)。
-
-<a id="sparse-execution"></a>
-## 9. A1.2：恢复 online computation，sparse 与 batched execution
-
-新增 opt-in [sparse backend](../fast-brt/fast_brt/sparse_update.py) 执行同一 frozen-domain A1 operator。它尚未接入 `SceneFilter`，不引入 spatial window、geometry revision、publication deadline 或 controller 改动。Actual cached $V_0$、terminal cap、共同 XY boundary、constrained speed stencil、global CFL 均不变。
-
-对照分别检查 full max + sparse min、sparse max + sparse min。若两种 max 得到完全相同的 certified $B$，一次 sparse descending run 即可验证两种组合。Full sweeps 保留为 baseline。`batch_sweeps` 表示一次调度批次中的普通 Jacobi microsteps；total budget 仍按 microsteps 计数，不按 batches 计数。
-
-- Compact index list 替代每轮扫描整个 grid 寻找 active nodes。
-- 每次 committed change 都激活 reverse stencil dependencies，包括小于 stopping tolerance 的变化；没有正的 activation threshold。XY 使用 reverse advection，theta periodic wrap，speed endpoints 保持 constrained neighbors。
-- Generation-stamped membership array 去重，避免每轮清空整个 mask。
-- Active region 大时使用 dense fallback，避免维护庞大列表。当前探索性 max/min thresholds 是 interior states 的 0.5/0.1；降低 min threshold 是因为 Burger pilot 显示 queue 开销会超过节省的 stencil work。这是 scheduling 参数，不是新 PDE coefficients 或 navigation defaults。
-- 每个 microstep 先读取上一轮 field，再统一 commit。Max 保持 outward rounding 和严格 full-domain certificate；min 停止前检查 full-domain residual，audit 未通过时在原 total budget 内重新激活。
-
-### 同一个 batch 多更新几步
-
-一个 batch 做 $K$ 个 microsteps 时，先将 next-step active set 沿 reverse dependencies 再扩展 $K-1$ 层，然后在这个固定的 enlarged set 上逐轮 Jacobi 更新。Batch 结束前，外部节点不会收到新的 dependency change；最后一轮的 changed nodes 形成下一 batch 的 seeds。这保留原 numerical sequence；与冻结邻居后单独反复更新节点不同。
-
-Halo 包括 heading 和 speed，不仅是 XY。Batching 减少 queue 重建，但会增加 PDE evaluations，也可能触发 dense fallback；$K$ 越大并不一定越快。它不增加 CFL timestep，也不会凭空增加 control period 内可用的 wall time。Kernel tests 对照 $K=1,2,4,8$ 的迭代前缀、periodic/state boundaries、budget failure 和完整 max/min 结果。
-
-最初优化版 Burger A09/A15 pilot 与 full max/min 逐元素相等。两个 stage 都用 0.5 dense threshold 时，整体约快 1.26–1.37×，但 sparse min 单独反而更慢；单独把 min threshold 改为 0.1 后，其耗时接近 full sweep。以上是机器同时有其他计算时的探索性测量，不是 real-time latency guarantee。完整 32-case run 使用 max/min thresholds 0.5/0.1、`batch_sweeps=1`；未完成 cases 不算通过。
-
-当前结果、命令及 scheduling equivalence 与 fixed-point convergence 的区别见 [A1 execution validation](03_local_update.md#sparse-validation)。
-
-Pilot 原始记录：[Burger A09](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A09.json) · [Burger A15](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/burger_A15.json) · [min-stage density control](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/pilot/density_pilot.json)。
-
-<a id="sparse-validation"></a>
-## 10. A1.2 对照：Rectangle ell 的 sparse-execution validation
-
-这一轮重新生成 detection 与 actual cached V₀，并要求 raw/terminal-capped union、terminal、observed map 的 hashes 与原记录相同。在**全部 interior states** 上比较 full/sparse max/min fields，不重新求解 physical/reference PDE。原 detection baseline artifacts 和 strict/practical acceptance flags 不改。
-
-Scheduling 验收要求 max/min fields 逐元素相等（`max_abs=0`、零符号差异）、严格 max certificate、相同 descending sweep count，以及同一 budget 下相同 convergence flags。A11 可以与 30,000-sweep baseline 完全一致，但两者仍未收敛：这通过的是 execution 对照，不是新增的 fixed-point 理论验收。
-
-Runner 分别记录 setup、kernel、queue、final audit 的 wall time，以及 stencil evaluations、dense sweeps、batching。计时前预热 Numba，保存 source/asset/input signatures 和 baseline arrays，只有匹配时才 resume。Full-budget cases 保留原 1e-11 descending tolerance 与 30,000-sweep cap；timings 是记录的 worker concurrency 下的探索性成对测量。
-
-<!-- SPARSE_EXECUTION_STATUS_START -->
-**Sparse scheduling：32/32 完成，32/32 通过 execution-equivalence 对照。** Pending 不计入通过数；这一项不改变detection baseline 的 fixed-point convergence flags。
-
-| Dynamics | Completed / 16 | Median max speedup | Median min speedup | Median total speedup | Median max / min work ratio |
-|---|---:|---:|---:|---:|---:|
-| Burger | 16 | 1.72× | 0.98× | 1.47× | 0.335 / 0.924 |
-| forward-only QBot | 16 | 1.71× | 1.03× | 1.29× | 0.202 / 0.716 |
-
-Speedup > 1 表示更快；work ratio < 1 表示更少 stencil evaluations。计时排除 JIT，包含 setup/queue/final audit；是记录的 concurrency 下的探索性结果，不是 isolated-core latency guarantee。
-
-[Execution summary](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/summary.json)
-
-![Sparse execution comparison](../nav_core/benchmarks/results/experiment_a/a1_sparse_update/scheduling.png)
-<!-- SPARSE_EXECUTION_STATUS_END -->
-
-```bash
-cd nav_core
-export PYTHONPATH=.:../fast-brt
-export NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-export MPLCONFIGDIR=/private/tmp/rsp-mpl-cache
-PY=/opt/miniconda3/envs/hj_nav/bin/python
-
-# All 32 frozen cases; a separate output directory, no original A1 overwrite.
-$PY -m benchmarks.a_sparse_update --workers 4 --batches 1 \
-  --dense-fraction 0.5 --min-dense-fraction 0.1 \
-  --out outputs/a1_sparse_full32
-$PY -m benchmarks.plot_a_sparse_update --source outputs/a1_sparse_full32
-# In a separate terminal while the run is active: publish completed cases and update EN/ZH status.
-$PY -m benchmarks.plot_a_sparse_update --source outputs/a1_sparse_full32 --watch
-
-# Separate batching comparison; settings/source signatures prevent mixed resumes.
-$PY -m benchmarks.a_sparse_update --cases burger_A09 burger_A15 qbot_forward_A04 \
-  --workers 1 --batches 1 2 4 --dense-fraction 0.5 --min-dense-fraction 0.5 \
-  --out outputs/a1_sparse_batching
-```
+下一步如何逐项恢复 online 条件，见 [08](08_roadmap.md#a12-online-order)。本章的 theorem 与现有 navigation 实现分开描述；不能把一个实验的 pass 直接写成任意部署的 safety guarantee。

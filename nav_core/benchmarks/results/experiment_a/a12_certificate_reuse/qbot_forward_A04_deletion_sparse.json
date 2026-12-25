@@ -1,0 +1,97 @@
+{
+  "tag": "deletion",
+  "problem_sha256": "c4a7eaacc3a80583018b6560a8c108c0566077a3f8983a08583ba41dda814fe9",
+  "time_s": null,
+  "synthetic_deletion": true,
+  "ell_sha256": "64a24a9bff4a0b13c3736140f367d80e6aeee461c9c68736dddfbd82486e8e97",
+  "lower_anchor": -1.0,
+  "action": "recertify",
+  "identity": {
+    "protocol": "a8e860ce0a5b0461595a98d380387759d4dcc145f7a52a68d230b8bc6f174690",
+    "seed": "98aa4f7729afac3875b6dcf0b4013e7ca0b4bce0e01947e62602b81db9691152",
+    "ell": "64a24a9bff4a0b13c3736140f367d80e6aeee461c9c68736dddfbd82486e8e97",
+    "action": "recertify"
+  },
+  "stats": {
+    "max": {
+      "certified": true,
+      "positive_residual": 0.0,
+      "violating_nodes": 0,
+      "negative_residual": 4.440892098500626e-16,
+      "converged": true,
+      "phase": "max",
+      "sweeps": 1576,
+      "evaluations": 537246807,
+      "residual_F": 6.217248937900877e-15,
+      "seconds": 53.728355500032194,
+      "queue_seconds": 20.12928598478902,
+      "mean_evaluated_fraction": 0.10978935192144626
+    },
+    "min": {
+      "certified": true,
+      "positive_residual": 0.0,
+      "violating_nodes": 0,
+      "negative_residual": 0.0,
+      "converged": true,
+      "phase": "min",
+      "sweeps": 1,
+      "evaluations": 3104970,
+      "residual_F": 6.217248937900877e-15,
+      "seconds": 0.6051417080452666,
+      "queue_seconds": 0.0,
+      "mean_evaluated_fraction": 1.0
+    },
+    "seconds": 54.34169683291111,
+    "max_sweeps": 1576
+  },
+  "passed": true,
+  "checks": {
+    "certificate": true,
+    "residual": true,
+    "value": true,
+    "signs": true,
+    "bracket": true,
+    "upper_bound": true,
+    "terminal_bound": true,
+    "query": true
+  },
+  "comparison": {
+    "samples": 3104970,
+    "max_abs": 4.032429945510785e-11,
+    "mean_abs": 9.583683469878098e-14,
+    "min_difference": -4.032429945510785e-11,
+    "max_difference": 5.080380560684716e-13,
+    "miss": 0,
+    "extra": 0,
+    "reference_negative": 218340,
+    "sign_disagreement_reference_abs_max": 0.0,
+    "reference_abs_quantiles": [
+      1.7534383189814337e-06,
+      0.0018071003469857414,
+      0.014182925349282526,
+      0.13705179111641297,
+      0.9522620410959095,
+      2.921551674265154
+    ]
+  },
+  "certificate": {
+    "certified": true,
+    "positive_residual": 0.0,
+    "violating_nodes": 0,
+    "negative_residual": 0.0
+  },
+  "residual_F": 6.217248937900877e-15,
+  "reference_bracket": 8.246658911303939e-11,
+  "query": {
+    "value": 0.13430858786721248,
+    "reference": 0.13430858786709804,
+    "error": 1.14436238263238e-13
+  },
+  "legacy_outward_check": {
+    "certified": true,
+    "positive_residual": 0.0,
+    "violating_nodes": 0
+  },
+  "W_sha256": "ce65302888d4329df80436a16d525a54f13c90f4227be157c402b2dbf9adf301",
+  "arrays_sha256": "4939e29f9c606a77334c072f95a11b0da95fe969d4f9bf41617ca9e57a6bc2d3"
+}

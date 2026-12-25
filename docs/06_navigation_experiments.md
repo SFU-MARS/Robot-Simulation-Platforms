@@ -127,7 +127,7 @@ $PY -m benchmarks.run --robot qbot_forward --common-study \
 
 These commands run the **current implementation of existing protocols**, not a bit-identical regeneration of old results after solver changes. Check source/configuration hashes and use fresh folders. The archived studies retain `unknown=occupied` explicitly; passing a free default in an unrelated single-run CLI does not change those manifests. Before a new A2 release, freeze and document the new online solver/policy configuration rather than overwriting historical YAML or JSON.
 
-For A1 use [04](04_experiment_a1.md#reproduction), for detection demos use [02](02_online_detection.md), and for individual simulations / ROS2 use [deployment](07_reproduction_and_deployment.md). Primary records live in [experiment_a](../nav_core/benchmarks/results/experiment_a). Resume only compatible checkpoints; keep failures and pending cases distinct.
+For A1 use [04](04.0_experiment_a1.0.md#reproduction), for detection demos use [02](02_online_detection.md), and for individual simulations / ROS2 use [deployment](07_reproduction_and_deployment.md). Primary records live in [experiment_a](../nav_core/benchmarks/results/experiment_a). Resume only compatible checkpoints; keep failures and pending cases distinct.
 
 ## 7. Remaining deployment sequence
 

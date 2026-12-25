@@ -1,0 +1,79 @@
+{
+  "identity": {
+    "protocol": "ffd1436a8a53b215a3760ad6cff9ac612d110cc8979832f64409ea46912b0ca2",
+    "initial": "672968f659d122bc48db27b0fa8fc7a20b9a5e55fcf002de9eb7b397ef5d7935",
+    "ell": "672968f659d122bc48db27b0fa8fc7a20b9a5e55fcf002de9eb7b397ef5d7935",
+    "method": "cold"
+  },
+  "passed": true,
+  "checks": {
+    "certificate": true,
+    "full_residual": true,
+    "matched_value": true,
+    "signs": true,
+    "bracket": true,
+    "initializer_order": true,
+    "terminal_bound": true,
+    "query": true,
+    "min_converged": true
+  },
+  "comparison": {
+    "samples": 918750,
+    "max_abs": 3.284972294181898e-11,
+    "mean_abs": 4.21121116082465e-15,
+    "min_difference": -5.329070518200751e-15,
+    "max_difference": 3.284972294181898e-11,
+    "miss": 0,
+    "extra": 0,
+    "reference_negative": 102874,
+    "sign_disagreement_reference_abs_max": 0.0,
+    "reference_abs_quantiles": [
+      1.7850681531280874e-05,
+      0.004512471694491379,
+      0.04495007710208866,
+      0.5321697879159598,
+      3.4083779206137272,
+      11.384579200908052
+    ]
+  },
+  "residual": 7.30615568045323e-12,
+  "reference_bracket": 8.94173624033101e-12,
+  "query": {
+    "value": 2.115289849965674,
+    "reference": 2.1152898499656736,
+    "error": 4.440892098500626e-16
+  },
+  "certificate": {
+    "certified": true,
+    "positive_residual": 0.0,
+    "violating_nodes": 0
+  },
+  "stats": {
+    "max": {
+      "certified": true,
+      "positive_residual": 0.0,
+      "violating_nodes": 0,
+      "seconds": 0.03273462504148483,
+      "sweeps": 0,
+      "evaluations": 0
+    },
+    "min": {
+      "sweeps": 371,
+      "evaluations": 340856250,
+      "seconds": 4.243841290939599,
+      "residual_down": 7.30615568045323e-12,
+      "residual_F": 7.30615568045323e-12,
+      "residual_per_dt": 2.2625929669419552e-10,
+      "converged": true,
+      "max_proposed_increase": 3.552713678800501e-15,
+      "minimum": -1.339999999999998,
+      "maximum": 11.52401190848709
+    },
+    "seconds": 4.277964832959697,
+    "wrapper_seconds": 4.278169459081255,
+    "audit_seconds": 0.08053316699806601
+  },
+  "B_sha256": "672968f659d122bc48db27b0fa8fc7a20b9a5e55fcf002de9eb7b397ef5d7935",
+  "W_sha256": "d4f4a2b632d9cfe47c1fdfab2b8339559c5977fe7f2cca5c7bf82fb1bfec5c0b",
+  "arrays_sha256": "20b6c87f7a3c07e3103b18a8c594680a5912125772b8390b3d0237667f2d90e4"
+}
