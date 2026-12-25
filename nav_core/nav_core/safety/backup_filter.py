@@ -25,7 +25,11 @@ import numpy as np
 from .scene import SceneFilter
 from .witness import arc_step, find_witness, find_witness_4d, witness_slack, witness_slack_4d
 
-__all__ = ["BackupFilter"]
+__all__ = ["BackupFilter", "NoInitialWitness"]
+
+
+class NoInitialWitness(RuntimeError):
+    """No plan was committed. A stationary simulator may wait for more evidence."""
 
 
 class BackupFilter(SceneFilter):
@@ -35,6 +39,8 @@ class BackupFilter(SceneFilter):
         if self.clearance < slack:
             raise ValueError(f"clearance {self.clearance:g} (model units) < witness sampling slack {slack:.4g}")
         self.use_hj = use_hj
+        self.recheck_braking = False
+        self.braking_checks = 0
         self.K = int(round(self.horizon / self.sub_dt))
         self.plan = None                               # committed witness, padded to K steps with its loiter turn
         self.loiter = 0.0                              # (Dubins 4D: padded with "stay stopped", a = w = 0)
@@ -82,7 +88,7 @@ class BackupFilter(SceneFilter):
         if not self.started:
             found = self._find(xm, model)
             if found is None:
-                raise RuntimeError("no witness at the start")
+                raise NoInitialWitness("no witness at the start")
             self._commit(found)
             self.started = True
 
@@ -99,9 +105,30 @@ class BackupFilter(SceneFilter):
                 arc_step(z, np.array([w]), self.sub_dt)
             seg_margin = min(seg_margin, model.margin(z[:, :2])[0])
         found = self._find(z[0], model) if seg_margin > model.clearance else None
+        if self.four and self.recheck_braking and found is not None:
+            # Require a second feasible stop after a full period of actuator
+            # delay at the outgoing speed and turn rate, as well as the
+            # original immediate braking witness that will be committed.
+            delayed = z.copy()
+            coast = np.array([[0., ws[-1, 1]]])
+            for _ in range(self.n_sub):
+                delayed = self.plant_model.step_batch(delayed, coast, self.sub_dt)
+                if model.margin(delayed[:, :2])[0] <= model.clearance:
+                    found = None
+                    break
+            if found is not None and self._find(delayed[0], model) is None:
+                found = None
         if found is not None:
             self._commit(found)
             return np.asarray(ws, float), True
+        if self.four and self.recheck_braking:
+            # Tracking errors and new hits invalidate the old predicted start.
+            # Re-certify a complete stop on today's map from measured velocity.
+            self.braking_checks += 1
+            brake = self._find(xm, model)
+            if brake is None:
+                raise RuntimeError("no valid braking witness at measured state")
+            self._commit(brake)
         plan = self.plan[:self.n_sub]                  # execute the committed plan, keep loitering (stopped) after it
         pad = np.zeros((self.n_sub, 2)) if self.four else np.full(self.n_sub, self.loiter)
         self.plan = np.concatenate([self.plan[self.n_sub:], pad])

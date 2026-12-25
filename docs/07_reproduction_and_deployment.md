@@ -284,6 +284,35 @@ These are interface pilots with an explicit local-update toggle, not the paper's
 
 The current launch supports `robot:=burger` and `robot:=qbot` (normal-QBot, simplified Classic model). It does **not** provide a forward-only QBot Gazebo profile: the ready ROS-free `qbot_forward` profile and cached asset do not establish a matching Gazebo plant/adapter. That integration remains separate work; do not substitute `robot:=qbot` and report it as forward-only QBot.
 
+### Classic model and startup checks
+
+The Classic Burger launch uses the installed `turtlebot3_gazebo` Burger URDF for the base and wheel inertia tensors in the temporary SDF. It keeps wheel-encoder odometry, sets explicit inertias for empty frame links and approximates the passive caster as a frictionless fixed spherical support. Do not compare old and new trajectories without identifying the model revision. Check the achieved pose independently of the encoder goal message.
+
+The simplified QBot collision deck spans 0.030 to 0.1875 m above the model origin. The scan plane at 0.207 m clears the deck. The separate housing fits inside the ray sensor's minimum range. The planar radius stays 0.285 m. This approximation changes contact with elevated, overhanging objects. It represents the static ground-connected box worlds used here.
+
+The QBot passive casters sit 2 mm above the drive wheel contact plane. This helps maintain traction under braking. Both Classic launches request a 200 Hz simulation clock. Rebuild the packages and source the new overlay after changing launch files, models or parameters.
+
+The Classic `hj_backup` launch enables `classic_feedback`. The standalone node defaults to off. These settings apply to the static simulation worlds.
+
+- Both robots register scans against recent LiDAR keyframes to correct wheel odometry in the controller. The raw `/odom` topic can still drift. Neither controller reads Gazebo poses. The internal stop threshold reserves up to 2.5 cm inside the configured goal radius.
+- The node holds zero on cold startup overruns and requires fresh evidence. A late decision while driving stops the run. Check `control_s`, `scan_age`, `backup_interventions` and `braking_checks` in the CSV. Timing measures the work through command dispatch and logging, excluding visualization.
+- On QBot, MPPI includes the occupied-cell disk and witness clearance in its obstacle cost. A proposed control needs a braking witness immediately after the period and another with one extra period of coasting. Rejection triggers a fresh stop check from the measured state on the new map. A missing stop witness triggers zero command and an error. During deceleration the velocity servo receives the end speed early. These are discrete delay checks, with no guarantee for arbitrary tracking errors or slipping wheels.
+- Burger holds still for seven scans. Consistent returns on a beam are averaged. Dropouts or inconsistent ranges retain the nearest valid hit. Only a missing initial witness permits up to seven retries with fresh scans and the accumulated map. Set `initial_witness_retries:=0` for one attempt after fusion. A missing free region or a filter failure in motion still stops the run.
+- The witness margin also includes a disk around every occupied cell with radius `footprint + resolution / sqrt(2) + 0.01 m`. The last term is an observation allowance. Gaussian noise has unbounded tails.
+
+Run from the repository root with the personal overlay and V₀ assets loaded. Pick unused local ROS domains. Headless runs use Xvfb and the Gazebo ROS state plugin.
+
+```bash
+python nav_core/scripts/audit_classic_start.py --seeds 100 --attempts 8
+python nav_core/scripts/audit_classic_start.py --seeds 100 --attempts 8 --legacy --frames 1
+xvfb-run -a python ros2/fastbrt_nav/scripts/check_classic.py burger --domain 88
+xvfb-run -a python ros2/fastbrt_nav/scripts/check_classic.py qbot --domain 89
+```
+
+The startup audit compares the first attempt and bounded retries on paired noisy sequences, with and without a 3 mm post. Check physical surface, 1 cm penetration and tangency misses alongside witness acceptance. The disk guard also checks closed radial segments and short spans between adjacent returns or tangent probes. At witness clearance, the audit erodes each exclusion disk by the footprint radius and tests the visible hits and short hit spans for full footprint coverage. Unresolved intervals count as failures. Occlusions, gaps between beams, arbitrary noise and moving scenes remain outside this check.
+
+The closed-loop check adds a passive 50 Hz observer to a temporary world and saves telemetry under `~/geobrt_logs`. Allow 65 seconds of wall time plus 1.2 seconds of observation after termination. It requires a reported arrival, zero final command, settled position within the default goal radius and at most 3 mm spread per axis in the last 20 pose samples. The lower bound on footprint clearance applies to straight chords between samples. It does not bound all possible motion between observations.
+
 ## 4. Validate interfaces before navigation claims
 
 In another sourced terminal, inspect topics and record evidence:

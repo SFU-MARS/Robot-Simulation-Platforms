@@ -37,6 +37,27 @@ __all__ = ["OccupancyGrid", "UNKNOWN", "FREE", "OCCUPIED"]
 UNKNOWN, FREE, OCCUPIED = 0, 1, 2
 
 
+def stationary_ranges(scans, sigma=.01):
+    """Fuse repeated rays at a fixed pose in a static scene, never across angles.
+
+    For complete, consistent beams, the sample mean reduces independent range
+    noise. Keep the nearest valid return on discontinuities or dropouts. With
+    no hit, preserve invalid evidence instead of carving free space through it.
+    Inputs follow scan_arrays (NaN invalid, +inf beyond the software cutoff).
+    """
+    r = np.asarray(scans, float)
+    if r.ndim != 2 or not len(r):
+        raise ValueError("expected one or more matching scans")
+    observed = np.isfinite(r)
+    nearest = np.where(observed, r, np.inf).min(axis=0)
+    nearest[~observed.any(axis=0) & (~np.isposinf(r)).any(axis=0)] = np.nan
+    complete = observed.all(axis=0)
+    block = r[:, complete]
+    nearest[complete] = np.where(np.abs(block - np.median(block, axis=0)).max(axis=0) <= 5 * sigma,
+                                 block.mean(axis=0), nearest[complete])
+    return nearest
+
+
 class OccupancyGrid:
     """Cell (i, j) = (row along y, column along x); cell centres at
     origin + (j + 0.5, i + 0.5) * resolution."""

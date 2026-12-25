@@ -58,7 +58,12 @@ def floats(text):
 
 def nav_node(context):
     a = lambda name: LaunchConfiguration(name).perform(context)
+    retries = a("initial_witness_retries")
+    if retries == "auto":
+        # Only the Classic Burger starts in a static, noisy scene with these retries.
+        retries = 7 if (a("gazebo").lower(), a("robot"), a("filter")) == ("classic", "burger", "hj_backup") else 0
     params = {
+        "classic_feedback": a("gazebo").lower() == "classic" and a("filter") == "hj_backup",
         "robot": a("robot"),
         "goal": floats(setting(context, "goal")),
         "goal_radius": float(setting(context, "goal_radius")),
@@ -80,6 +85,7 @@ def nav_node(context):
         "map_size": floats(a("map_size")),
         "log_path": a("log_path"),
         "sensor_timeout": float(a("sensor_timeout")),
+        "initial_witness_retries": int(retries),
         "use_sim_time": a("use_sim_time").lower() == "true",
     }
     return [Node(package="fastbrt_nav", executable="nav_node", name="fastbrt_nav", output="screen",
@@ -114,6 +120,7 @@ def generate_launch_description():
         ("corners", "auto"), ("corner_mode", "thread"), ("corner_queue", "fifo"),
         ("corner_grouping", "cover"), ("cbf_monitor", "false"), ("margin", "-1.0"),
         ("map_origin", "[0.0, 0.0]"), ("map_size", "[0.0, 0.0]"),       # [0, 0]: the profile's map
+        ("initial_witness_retries", "auto"),  # 0 restores a single startup attempt
         ("log_path", ""), ("sensor_timeout", "0.5"), ("use_sim_time", "true"),
     ]
     return LaunchDescription([DeclareLaunchArgument(k, default_value=v) for k, v in args]

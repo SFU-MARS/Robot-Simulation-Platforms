@@ -284,6 +284,35 @@ ros2 launch fastbrt_nav fastbrt_nav.launch.py gazebo:=classic robot:=burger \
 
 当前 launch 支持 `robot:=burger` 和 `robot:=qbot`（normal-QBot，简化的 Classic model），**没有 forward-only QBot Gazebo profile**。ROS-free `qbot_forward` 与 asset 已 ready，不代表 Gazebo plant/adapter 已匹配；这一项仍需单独集成，不能用 `robot:=qbot` 的结果代称 forward-only QBot。
 
+### Classic 模型与启动检查
+
+Classic Burger 启动时使用已安装的 `turtlebot3_gazebo` Burger URDF 中的底盘和车轮惯量张量，写入临时 SDF。模型保留轮编码器里程计，显式设置空坐标系 link 的惯量，并把被动脚轮近似成无切向摩擦的固定球形支撑。比较新旧轨迹时需注明模型版本。应独立核对实际位姿与编码器报告的到达结果。
+
+简化 QBot 底盘碰撞体相对模型原点的高度范围为 0.030 至 0.1875 m，低于 0.207 m 的扫描平面。独立雷达外壳位于射线最小量程内。平面半径保持 0.285 m。该近似会改变与悬空障碍物的接触，适用范围为这里使用的落地静态箱形障碍物场景。
+
+QBot 的被动脚轮比驱动轮接触平面高 2 mm，以便制动时保持抓地力。两个 Classic 启动文件都请求 200 Hz 仿真时钟。修改启动文件、模型或参数后，请重新构建并加载个人工作区的环境。
+
+Classic 的 `hj_backup` 启动配置会开启 `classic_feedback`，独立节点默认关闭。以下设置适用于静态仿真场景。
+
+- 两种机器人都将扫描与近期 LiDAR 关键帧配准，在控制器中修正轮编码器里程计。原始 `/odom` 仍可能漂移。控制器不读取 Gazebo 真值。内部停车阈值在配置的目标半径内最多预留 2.5 cm。
+- 启动时计算超时会保持零速并等待新观测。行驶时决策超时会停车。可检查 CSV 的 `control_s`、`scan_age`、`backup_interventions` 和 `braking_checks`。计时覆盖指令发送及日志记录，不含可视化。
+- QBot 的 MPPI 在障碍代价中计入占用栅格外接圆和 witness 净距。候选控制需在周期结束时和额外滑行一个周期后均能找到制动 witness。若候选被拒绝，会根据实测状态及新地图重新验证停车方案。找不到时发零速并报错。减速时提前发送周期末目标速度。这些离散延迟检查无法保证任意跟踪误差或车轮打滑下的安全。
+- Burger 静止采集七帧，逐束平均一致的测距，有丢帧或不一致时保留最近有效回波。仅首次缺少 witness 时允许最多七次重试，每次使用新扫描和已累积的栅格。设置 `initial_witness_retries:=0` 可在融合后只尝试一次。找不到自由区域或行驶中滤波失败仍会停车。
+- witness 还检查每个占用单元中心半径为 `footprint + resolution / sqrt(2) + 0.01 m` 的圆盘。最后一项为观测余量。高斯噪声没有有限的绝对上界。
+
+在个人工作区加载 ROS 环境和 V₀ 资产后，从仓库根目录运行。选择空闲的本机 ROS domain。无界面运行需要 Xvfb 和 Gazebo ROS state 插件。
+
+```bash
+python nav_core/scripts/audit_classic_start.py --seeds 100 --attempts 8
+python nav_core/scripts/audit_classic_start.py --seeds 100 --attempts 8 --legacy --frames 1
+xvfb-run -a python ros2/fastbrt_nav/scripts/check_classic.py burger --domain 88
+xvfb-run -a python ros2/fastbrt_nav/scripts/check_classic.py qbot --domain 89
+```
+
+启动审计用成对的含噪序列比较首次尝试与有限次重试，分别测试原场景及增加 3 mm 立柱的场景。同时检查 witness 通过数和物理表面、向内 1 cm、相切位置的漏判数。启用栅格圆盘检查时，还验证径向闭线段和相邻回波或相切探针之间的短线段。计入 witness 净距后，将每个排除圆盘按 footprint 半径向内收缩，检查可见回波及其相邻短线段的完整 footprint 覆盖。无法确定的区间按失败统计。遮挡、光束间隙、任意噪声和动态场景超出这一检查范围。
+
+闭环验收在临时世界中加入 50 Hz 被动观察器，将数据保存到 `~/geobrt_logs`。运行时限为 65 秒墙钟时间，结束后额外观察 1.2 秒。要求节点报告到达、最后一条指令为零、停车后真值在默认目标半径内，且末尾 20 帧各轴极差不超过 3 mm。净距下界适用于相邻采样点连接成的直线段，无法约束两次观测之间所有可能的运动。
+
 ## 4. 先验证接口，再讨论 navigation 结果
 
 在另一个 source 好的 terminal 检查 topics，并记录证据：

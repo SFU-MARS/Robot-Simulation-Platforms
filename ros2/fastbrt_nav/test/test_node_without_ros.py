@@ -336,3 +336,100 @@ def test_qbot_fit_audit(node_class, tmp_path):
     assert all(row["raw_mm"] == row["h_mm"] for row in rows)
     assert all(row["prior_raw_mm"] and row["prior_raw_mm"] == row["prior_full_mm"] for row in rows[1:])
     assert sum(int(r["cbf_infeasible"]) for r in rows) == node.safety.infeasible
+
+
+
+def test_initial_witness_waits_for_fresh_evidence(node_class, monkeypatch):
+    from nav_core.safety.backup_filter import NoInitialWitness
+    from nav_core.sim import World
+    from nav_core.robots import ROBOTS_DIR
+
+    monkeypatch.setattr(StubNode, "preset", dict(initial_witness_retries=7))
+    node = node_class()
+    node.pose = np.array([-.8000000056027116, -.8000000011357259, .20000001309756854])  # recorded odometry
+    sensor = node.profile.sensor
+    world = World.from_sdf(ROBOTS_DIR.parent / node.profile.world, sensor.height)
+    pos = node.profile.sensor_pose(node.pose)
+    angles = np.arange(360) * 0.01749303564429283
+    clean = world.raycast(pos[:2], angles + pos[2], sensor.range)
+
+    def step(i, short):
+        node.sim_t = node.scan_rx = node.odom_rx = i * .2
+        ranges = clean.copy()
+        if short:
+            ranges[178] = .1324663  # recorded short return in the Classic start corner
+        node.scans.append((node.sim_t, angles, ranges))
+        node.on_control()
+
+    step(0, True)
+    assert node.state == "waiting" and not node.queue and not node.log
+    assert node.initial_retries == 6
+    remaining = node.initial_retries
+    hits = node.grid.hits.copy()
+    step(0, True)
+    assert node.initial_retries == remaining
+    np.testing.assert_array_equal(node.grid.hits, hits)
+    for i in range(1, 8):
+        step(i, False)
+        if node.state == "driving":
+            break
+    assert node.state == "driving" and node.safety.started
+    assert np.all(node.grid.hits >= hits)
+
+    # No return to the startup policy once a command was issued.
+    def reject(*args):
+        raise NoInitialWitness("no witness at the start")
+
+    monkeypatch.setattr(node.safety, "_start", reject)
+    step(i + 1, False)
+    assert node.state == "stopped" and not node.queue
+
+
+@pytest.mark.parametrize("retries", [0, 2])
+def test_persistent_close_obstacle_exhausts_startup_budget(node_class, monkeypatch, retries):
+    monkeypatch.setattr(StubNode, "preset", dict(initial_witness_retries=retries))
+    node = node_class()
+    node.pose = node.spawn.copy()
+    # A single close return in every scan must survive the waiting period.
+    for i in range(retries + 1):
+        node.sim_t = node.scan_rx = node.odom_rx = i * .2
+        node.scans.append((node.sim_t, np.array([np.pi - .2]), np.array([.128])))
+        node.on_control()
+        assert not node.queue and not node.log
+        assert node.state == ("stopped" if i == retries else "waiting")
+    assert node.grid.hits.max() == retries + 1
+
+
+def test_classic_alignment_reduces_encoder_error():
+    from fastbrt_nav.alignment import ScanAlignment
+    from nav_core.robots import load_profile
+
+    sensor = load_profile("burger").sensor
+    angles = np.linspace(-np.pi, np.pi, 360, endpoint=False)
+    # Static square room with straight, orthogonal surfaces.
+    ranges = .47 / np.maximum(abs(np.cos(angles)), abs(np.sin(angles)))
+    align = ScanAlignment()
+    pose = np.array([.3, -.1, .2])
+    align.update(pose, sensor, angles, ranges)
+    biased = pose + [.02, -.01, .02]
+    corrected = align.update(biased, sensor, angles, ranges)
+    assert np.linalg.norm(corrected - pose) < .005
+    np.testing.assert_allclose(align.inverse_xy(corrected[:2]), biased[:2])
+    np.testing.assert_allclose(align.update(biased, sensor, angles, ranges * np.inf), corrected)
+
+
+def test_classic_qbot_braking_and_stale_state(node_class, monkeypatch):
+    monkeypatch.setattr(StubNode, "preset", dict(robot="qbot", filter="hj_backup", classic_feedback=True))
+    node = node_class()
+    assert node.safety.recheck_braking
+    expected = (node.profile.footprint_radius + node.grid.res / np.sqrt(2) + .01
+                + node.safety.clearance * node.profile.units.length)
+    assert node.nominal.r == pytest.approx(expected)
+    node.pose = node.spawn.copy()
+    node.queue = node.commands(np.array([[-.5, .1], [-.5, -.1]]), np.array([0., 0., 0., .4]))
+    np.testing.assert_allclose(node.queue, [[.35, .1, .35], [.35, -.1, .35]])
+    node.state = "driving"
+    node.sim_t = node.odom_rx = node.scan_rx = node.scan_time = .3
+    node.odom_stamp = 0.
+    node.on_control()
+    assert node.state == "stopped" and not node.queue
