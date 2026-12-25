@@ -52,7 +52,7 @@ from pathlib import Path
 import numpy as np
 
 from .scheduling import latest_start
-from ..mapping import ObstacleTracker, boundary_edges, extract_obstacles, free_region, safe_free_mask
+from ..mapping import OCCUPIED, ObstacleTracker, boundary_edges, extract_obstacles, free_region, safe_free_mask
 
 __all__ = ["REPO_ROOT", "V0_ENV", "Scene", "SceneFilter", "check_v0", "import_query", "load_v0", "place_faces"]
 
@@ -220,6 +220,7 @@ class Scene:
 
     def __init__(self, v0, faces, rings, clearance: float, horizon: float, corners=(), rect_margin: bool = True):
         self.v0, self.faces = v0, faces
+        self.cell_tree = None
         self.rect_margin = rect_margin                # the primitive rectangles are part of the modelled obstacle
         self.four = v0.dims == 4                      # Dubins 4D: states (x, y, theta, v), V0 (x, y, v, theta)
         self.corners = list(corners)                  # fast_brt.corner.CornerWindow: corrected values at corners
@@ -242,6 +243,22 @@ class Scene:
         t = np.clip(np.sum(ap * ab[None], -1) / np.maximum(np.sum(ab * ab, -1), 1e-12)[None], 0, 1)
         return np.linalg.norm(ap - t[..., None] * ab[None], axis=-1).min(axis=1)
 
+    def protect_cells(self, grid, units, footprint, padding):
+        """Add a continuous outer bound for every occupied cell in the map.
+
+        A disk of radius res/sqrt(2) contains a complete square. Its Minkowski
+        sum with a robot disk and an observation allowance is still a disk.
+        The signed nearest-disk margin is 1-Lipschitz. The allowance is a
+        modelling choice, not a bound on Gaussian noise or unseen surfaces.
+        """
+        from scipy.spatial import cKDTree
+        if not np.isfinite(padding) or padding < 0:
+            raise ValueError("observation padding must be nonnegative and finite")
+        i, j = np.where(grid.state() == OCCUPIED)
+        centers = grid.origin + (np.column_stack((j, i)) + .5) * grid.res
+        self.cell_tree = cKDTree(units.pos_to_model(centers))
+        self.cell_radius = (footprint + grid.res / np.sqrt(2) + padding) / units.length
+
     def margin(self, xy: np.ndarray) -> np.ndarray:
         xy = np.atleast_2d(xy)[:, :2]
         m = np.full(len(xy), np.inf)
@@ -257,6 +274,8 @@ class Scene:
             yl = -self._sin[:, None] * d[..., 0] + self._cos[:, None] * d[..., 1]
             rect = np.maximum(np.abs(xl) - self._HL[:, None], np.abs(yl) - self._HW[:, None]).min(axis=0)
             m = np.minimum(m, rect)
+        if self.cell_tree is not None:
+            m = np.minimum(m, self.cell_tree.query(xy)[0] - self.cell_radius)
         return m
 
     def _v0_states(self, states: np.ndarray) -> np.ndarray:
@@ -515,6 +534,7 @@ class SceneFilter:
         else:
             self.plant_model = None
         self.alpha = self.v0.alpha
+        self.cell_padding = None  # enabled only in the Classic feedback adapter
         self.profile, self.units, self.unknown, self.primitives = profile, profile.units, unknown, primitives
         self.placement = placement
         self.obstacles = None                          # ObstacleMap of the last period ("faces"), stable ids
@@ -647,8 +667,11 @@ class SceneFilter:
                 segments += [(to_m(e.a), to_m(e.b), _free_normal(grid, safe, e.a, e.b))
                              for e in boundary_edges(grid, footprint_radius=r) if e.kind == "frontier"]
         faces = place_faces(self.v0, segments, self.placement, self.max_side_len)
-        return Scene(self.v0, faces, rings, self.clearance, self.horizon,
-                     self.corner_windows(faces, self.units.pos_to_model(x[:2])), rect_margin=self.rect_margin)
+        model = Scene(self.v0, faces, rings, self.clearance, self.horizon,
+                      self.corner_windows(faces, self.units.pos_to_model(x[:2])), rect_margin=self.rect_margin)
+        if self.cell_padding is not None:
+            model.protect_cells(grid, self.units, r, self.cell_padding)
+        return model
 
     def corner_windows(self, faces, xy=None) -> list:
         """Corrected corner windows of the faces (``corners=True``) that can matter at ``xy`` (model units, the

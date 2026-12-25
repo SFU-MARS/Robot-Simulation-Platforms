@@ -63,9 +63,12 @@ from std_msgs.msg import String
 from visualization_msgs.msg import Marker, MarkerArray
 
 from nav_core.mapping import FREE, OCCUPIED, UNKNOWN, ObstacleTracker, OccupancyGrid, extract_obstacles, free_region
+from nav_core.mapping.occupancy import stationary_ranges
 from nav_core.nominal import make_nominal
 from nav_core.robots import load_profile
+from nav_core.safety.backup_filter import NoInitialWitness
 
+from .alignment import ScanAlignment
 from .conversions import (PoseHistory, odom_to_world, occupancy_data, scan_arrays, segments_points, stamp_seconds,
                           yaw_from_quaternion)
 
@@ -95,6 +98,8 @@ class FastBrtNav(Node):
         P("map_size", [0.0, 0.0])
         P("world_frame", "odom")                  # frame of the published map / markers (the odom frame)
         P("log_path", "")
+        P("classic_feedback", False)
+        P("initial_witness_retries", 0)           # opt-in for stationary simulation startup only
         P("sensor_timeout", 0.5)                  # s without a scan or odometry before the robot stops
         g = lambda name: self.get_parameter(name).value
 
@@ -103,7 +108,14 @@ class FastBrtNav(Node):
             raise ValueError(f"fastbrt_nav drives Dubins 3D and 4D robots; {self.profile.name} is "
                              f"{self.profile.dynamics}")
         self.four = self.profile.dynamics == "dubins4d"
+        self.feedback = bool(g("classic_feedback"))
+        self.startup_scans = []
+        self.collect_start = self.feedback and not self.four
+        self.alignment = ScanAlignment() if self.feedback else None
         self.sensor_timeout = float(g("sensor_timeout"))
+        self.initial_retries = int(g("initial_witness_retries"))
+        if self.initial_retries < 0:
+            raise ValueError("initial_witness_retries must be nonnegative")
         self.goal = np.array(g("goal"), float)
         self.goal_radius = float(g("goal_radius"))
         self.spawn = np.array(g("spawn"), float)
@@ -136,6 +148,17 @@ class FastBrtNav(Node):
                 kw["margin"] = float(g("margin"))
             self.safety = make_filter(self.profile, g("filter"), g("v0") or None, **kw)
 
+        if self.feedback:
+            if g("filter") != "hj_backup":
+                raise ValueError("classic_feedback requires hj_backup")
+            self.safety.cell_padding = .01  # 1 cm range noise allowance in the Classic models
+            self.safety.recheck_braking = self.four
+            if self.four and g("nominal") == "mppi":
+                # Price the same disk and clearance in the nominal cost map.
+                # A path hugging the smaller encoder footprint can repeatedly
+                # trigger opposite HJ controls near zero speed.
+                self.nominal.r += (self.grid.res / np.sqrt(2) + self.safety.cell_padding
+                                   + self.safety.clearance * self.profile.units.length)
         self.pose = None                          # world frame (x, y, theta), newest
         self.speed = 0.0                          # forward speed from the odometry's twist (Dubins 4D state)
         self.history = PoseHistory()              # recent poses with their time stamps
@@ -152,7 +175,7 @@ class FastBrtNav(Node):
         self.tracker = ObstacleTracker()          # physical obstacle layer (no footprint offset)
         self.obstacles = None                     # its ObstacleMap of the last period (stable ids)
 
-        self.create_subscription(Odometry, "odom", self.on_odom, 10)
+        self.create_subscription(Odometry, "odom", self.on_odom, 1 if self.feedback else 10)
         self.create_subscription(LaserScan, "scan", self.on_scan, qos_profile_sensor_data)
         self.cmd_pub = self.create_publisher(Twist, "cmd_vel", 10)
         self.map_pub = self.create_publisher(OccupancyGridMsg, "map", 1)
@@ -162,7 +185,7 @@ class FastBrtNav(Node):
         n_sub = self.safety.n_sub if self.safety is not None else 1
         self.sub_dt = dt / n_sub
         self.create_timer(dt, self.on_control)
-        self.create_timer(self.sub_dt, self.on_sub_step)
+        self.create_timer(.01 if self.feedback else self.sub_dt, self.on_sub_step)
         ph = self.profile.phys
         speed = (f"v [{ph['v_min']}, {ph['v_max']}] m/s, a_max {ph['a_max']} m/s^2" if self.four else f"v {ph['v']} m/s")
         self.get_logger().info(
@@ -179,6 +202,7 @@ class FastBrtNav(Node):
         if self.four:                             # the twist is in the robot frame: forward speed
             self.speed = float(msg.twist.twist.linear.x)
         self.odom_rx = self.now()
+        self.odom_stamp = stamp_seconds(msg.header.stamp.sec, msg.header.stamp.nanosec)
         self.history.add(stamp_seconds(msg.header.stamp.sec, msg.header.stamp.nanosec), self.pose)
 
     def on_scan(self, msg: LaserScan):
@@ -194,6 +218,7 @@ class FastBrtNav(Node):
             return
         if self.pose is None or (self.scan_time is None and not self.scans):
             return
+        started = time.perf_counter()
         now = self.now()
         silent = [name for name, t in (("scan", self.scan_rx), ("odometry", self.odom_rx))
                   if t is not None and now - t > self.sensor_timeout]
@@ -204,11 +229,47 @@ class FastBrtNav(Node):
                 self.get_logger().error(f"no {' or '.join(silent)} for more than {self.sensor_timeout} s: stopped "
                                         "until it comes again")
             return
+        if self.feedback and self.state == "waiting":
+            self.scans = [row for row in self.scans if now - row[0] <= self.profile.ctrl_dt]
+            if not self.scans:
+                return
+        if self.state == "waiting" and self.scan_time is not None:
+            # A rejected first witness must never be retried on stale or duplicate data.
+            self.scans = [scan for scan in self.scans if scan[0] > self.scan_time]
+            if not self.scans:
+                return
         if self.state == "silent":
             self.get_logger().info("scan and odometry again: driving on")
             if hasattr(self.safety, "restart"):   # the robot left the backup plan: a new witness from here
                 self.safety.restart()
             self.state = "driving"
+        if self.feedback and (now - self.odom_stamp > self.profile.ctrl_dt or
+                              now - self.scan_rx > 2 * self.profile.ctrl_dt):
+            self.queue = []
+            self.cmd_pub.publish(Twist())
+            if self.state == "driving":
+                self.finish("stopped", "stale state during motion")
+            return
+        if self.collect_start:
+            self.cmd_pub.publish(Twist())
+            for row in self.scans:
+                if self.startup_scans and row[0] <= self.startup_scans[-1][0]:
+                    continue
+                if self.startup_scans and (not np.array_equal(row[1], self.startup_scans[0][1])
+                                           or row[0] - self.startup_scans[-1][0] > self.sensor_timeout):
+                    self.startup_scans.clear()
+                self.startup_scans.append(row)
+            self.scans = []
+            if len(self.startup_scans) < 7:
+                return
+            stamp, angles, _ = self.startup_scans[-1]
+            poses = np.array([self.history.at(t) for t, _, _ in self.startup_scans])
+            if np.ptp(poses[:, :2], axis=0).max() > .002 or np.ptp(np.unwrap(poses[:, 2])) > .005:
+                self.finish("stopped", "motion during stationary scan collection")
+                return
+            self.scans = [(stamp, angles, stationary_ranges([row[2] for row in self.startup_scans]))]
+            self.startup_scans.clear()
+            self.collect_start = False
         x = self.pose.copy()
         if self.four:                             # the model's speed: odometry follows the commanded mean speed
             ph = self.profile.phys
@@ -216,14 +277,20 @@ class FastBrtNav(Node):
         s = self.profile.sensor
         for stamp, angles, ranges in self.scans:  # each scan at the LiDAR pose at its own time
             pose = self.history.at(stamp) if len(self.history) else x
+            if self.alignment is not None:
+                pose = self.alignment.update(pose, s, angles, ranges)
             self.grid.integrate_scan(self.profile.sensor_pose(pose), angles, ranges, s.range, s.range_min)
             self.scan_time = stamp
         self.scans = []
+        if self.alignment is not None:
+            x[:3] = self.alignment.apply(x[:3])
         self.obstacles, events = self.tracker.update(extract_obstacles(self.grid), self.elapsed(), self.grid.res)
         for e in events:
             self.event_pub.publish(String(data=json.dumps(e.to_dict())))
             self.get_logger().info(e.summary())
-        if np.linalg.norm(x[:2] - self.goal) <= self.goal_radius:
+        distance = np.linalg.norm(x[:2] - self.goal)
+        goal_buffer = .025 if self.feedback else 0.
+        if distance <= self.goal_radius - min(self.goal_radius / 3, goal_buffer):
             self.finish("reached", f"goal reached at {x[:2].round(3).tolist()}")
             return
         t = time.perf_counter()
@@ -232,7 +299,24 @@ class FastBrtNav(Node):
         try:
             us = u_nom if self.safety is None else self.safety(x, u_nom, self.grid)
         except RuntimeError as e:                 # no certificate at the start, unsupported case, filter failure
+            if isinstance(e, NoInitialWitness) and self.state == "waiting" and self.initial_retries:
+                # Keep the accumulated grid. Only a fresh scan and a successful
+                # normal witness check can release the stationary robot.
+                self.initial_retries -= 1
+                self.cmd_pub.publish(Twist())
+                self.get_logger().info(f"{e}, holding for a new scan ({self.initial_retries} retries left after it)")
+                return
             self.finish("stopped", f"filter stopped the robot: {e}")
+            return
+        if self.feedback and time.perf_counter() - started > self.profile.ctrl_dt:
+            # Never drive on the first (cold) JIT result, or replay a late decision.
+            self.queue = []
+            self.cmd_pub.publish(Twist())
+            if self.state == "waiting":
+                self.safety.restart()
+                self.get_logger().info("startup overrun, holding for a fresh scan")
+            else:
+                self.finish("stopped", "control deadline exceeded")
             return
         self.queue = self.commands(np.asarray(us, float), x)
         self.period_start = self.get_clock().now().nanoseconds * 1e-9
@@ -261,6 +345,10 @@ class FastBrtNav(Node):
                              audit["faces"], audit["raw_mm"], audit["prior_raw_mm"], audit["prior_full_mm"],
                              f.infeasible - self._last_failures)
             self._last_failures = f.infeasible
+        if self.feedback:
+            self.log[-1] += (time.perf_counter() - started,
+                             getattr(f, "backup_interventions", 0),
+                             getattr(f, "braking_checks", 0))
         self.publish_viz()
 
     def commands(self, us: np.ndarray, x: np.ndarray) -> list:
@@ -285,6 +373,10 @@ class FastBrtNav(Node):
             v1 = v + a * t1 if a != 0 else v
             out.append(((0.5 * (v + v1) * t1 + v1 * (h - t1)) / h, float(w), v1))
             v = v1
+        if self.feedback and abs(v) < abs(x[3]) and v * x[3] >= 0:
+            # A velocity servo needs the braking target early. Waiting for the
+            # second timer tick can halve deceleration when the servo lags.
+            out = [(v, turn, v) for _, turn, _ in out]
         return out
 
     def now(self) -> float:
@@ -332,7 +424,8 @@ class FastBrtNav(Node):
                           "corner_seconds"]
                        + (["h_mm", "best_slack_mm", "eta_s", "warning", "stale_warning", "forced_drop",
                            "corner_stale_here", "obstacle_faces", "raw_mm", "prior_raw_mm", "prior_full_mm",
-                           "cbf_infeasible"] if self.cbf_monitor else []))
+                           "cbf_infeasible"] if self.cbf_monitor else [])
+                       + (["control_s", "backup_interventions", "braking_checks"] if self.feedback else []))
             w.writerows(self.log)
         self.get_logger().info(f"wrote {self.log_path}")
 
@@ -346,14 +439,15 @@ class FastBrtNav(Node):
         m.info.width, m.info.height = g.nx, g.ny
         o = self.world_to_frame(g.origin)
         m.info.origin.position.x, m.info.origin.position.y = float(o[0]), float(o[1])
-        yaw = -self.spawn[2]
+        yaw = -self.spawn[2] - (self.alignment.angle if self.alignment is not None else 0.)
         m.info.origin.orientation.z, m.info.origin.orientation.w = float(np.sin(yaw / 2)), float(np.cos(yaw / 2))
         m.data = occupancy_data(g.state(), UNKNOWN, FREE, OCCUPIED)
         self.map_pub.publish(m)
 
         r = self.profile.footprint_radius
         om = self.obstacles                       # physical obstacle layer, stable ids
-        outer, holes = free_region(g, self.pose[:2], footprint_radius=r)
+        current = self.alignment.apply(self.pose) if self.alignment is not None else self.pose
+        outer, holes = free_region(g, current[:2], footprint_radius=r)
         rings = [] if outer is None else [outer] + holes
         arr = MarkerArray()
         arr.markers.append(self.lines(0, "faces", [(f.a, f.b) for f in om.faces], (0.1, 0.4, 0.9), stamp))
@@ -377,7 +471,10 @@ class FastBrtNav(Node):
     def world_to_frame(self, xy):
         """World point -> odom frame (inverse of odom_to_world)."""
         c, s = np.cos(self.spawn[2]), np.sin(self.spawn[2])
-        d = np.asarray(xy, float) - self.spawn[:2]
+        point = np.asarray(xy, float)
+        if self.alignment is not None:
+            point = self.alignment.inverse_xy(point)
+        d = point - self.spawn[:2]
         return np.array([c * d[0] + s * d[1], -s * d[0] + c * d[1]])
 
     def _marker(self, mid, ns, mtype, color, stamp, scale):
@@ -412,7 +509,8 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
-        node.cmd_pub.publish(Twist())
+        if rclpy.ok():  # Humble may invalidate the publisher before spin returns on SIGINT
+            node.cmd_pub.publish(Twist())
         node.write_log()
         if node.safety is not None:
             node.safety.close()

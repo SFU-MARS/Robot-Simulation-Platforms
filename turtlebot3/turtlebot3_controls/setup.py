@@ -20,6 +20,7 @@ setup(
             ['models/qbot/model.config', 'models/qbot/model.sdf']),
         ('share/' + package_name + '/params',
             [
+                'params/classic_clock.yaml',
                 'params/turtlebot3_burger_bridge.yaml',
                 'params/turtlebot3_waffle_bridge.yaml',
             ]),

@@ -33,10 +33,9 @@ def classic_world(path: str) -> str:
     """A copy of the world without the plugins of the new Gazebo, in the temporary folder."""
     with open(path) as f:
         text = GZ_SIM_PLUGIN.sub("\n", f.read())
-    out = os.path.join(tempfile.gettempdir(), "classic_" + os.path.basename(path))
-    with open(out, "w") as f:
+    with tempfile.NamedTemporaryFile(mode="w", prefix="classic_", suffix=".world", delete=False) as f:
         f.write(text)
-    return out
+        return f.name
 
 
 def launch_setup(context):
@@ -44,10 +43,11 @@ def launch_setup(context):
     gazebo_ros = get_package_share_directory("gazebo_ros")
     controls_share = get_package_share_directory("turtlebot3_controls")
     use_sim_time = a("use_sim_time").lower() == "true"
+    clock = os.path.join(get_package_share_directory("turtlebot3_controls"), "params", "classic_clock.yaml")
     actions = [
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(gazebo_ros, "launch", "gzserver.launch.py")),
-            launch_arguments={"world": classic_world(a("world"))}.items()),
+            launch_arguments={"world": classic_world(a("world")), "params_file": clock}.items()),
         Node(package="tf2_ros", executable="static_transform_publisher", output="screen",
              arguments=["--x", LIDAR[0], "--y", LIDAR[1], "--z", LIDAR[2],
                         "--frame-id", "base_footprint", "--child-frame-id", "base_scan"],
