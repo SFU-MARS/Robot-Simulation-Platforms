@@ -262,7 +262,7 @@ cd turtlebot3
 colcon build --base-paths . ../ros2 --packages-select turtlebot3_controls fastbrt_nav
 source install/setup.bash
 export TURTLEBOT3_MODEL=burger
-mkdir -p "$HOME/geobrt_logs"
+mkdir -p "$HOME/legobrt_logs"
 ```
 
 Only build `turtlebot3_controls` and `fastbrt_nav` in this recipe; do not accidentally rebuild an unrelated distribution's bundled TurtleBot3 packages. Launch arguments come from [fastbrt_nav.launch.py](../ros2/fastbrt_nav/launch/fastbrt_nav.launch.py).
@@ -271,13 +271,13 @@ Only build `turtlebot3_controls` and `fastbrt_nav` in this recipe; do not accide
 # Run separately; stop the preceding launch before starting the next.
 ros2 launch fastbrt_nav fastbrt_nav.launch.py gazebo:=classic robot:=burger \
   nominal:=mppi filter:=none unknown:=free corners:=false \
-  log_path:="$HOME/geobrt_logs/burger_nominal.csv"
+  log_path:="$HOME/legobrt_logs/burger_nominal.csv"
 ros2 launch fastbrt_nav fastbrt_nav.launch.py gazebo:=classic robot:=burger \
   nominal:=mppi filter:=hj_cbf unknown:=free corners:=false \
-  log_path:="$HOME/geobrt_logs/burger_primitive.csv"
+  log_path:="$HOME/legobrt_logs/burger_primitive.csv"
 ros2 launch fastbrt_nav fastbrt_nav.launch.py gazebo:=classic robot:=burger \
   nominal:=mppi filter:=hj_cbf unknown:=free corners:=true corner_mode:=thread \
-  log_path:="$HOME/geobrt_logs/burger_window.csv"
+  log_path:="$HOME/legobrt_logs/burger_window.csv"
 ```
 
 These are interface pilots with an explicit local-update toggle, not the paper's frozen study configuration. The launch file does not expose every experimental extension/certificate option. No pilot above implements the new complete max/min pipeline. Keep sensing, fitting, controller and initial/goal settings fixed before comparing outcomes.
@@ -311,7 +311,7 @@ xvfb-run -a python ros2/fastbrt_nav/scripts/check_classic.py qbot --domain 89
 
 The startup audit compares the first attempt and bounded retries on paired noisy sequences, with and without a 3 mm post. Check physical surface, 1 cm penetration and tangency misses alongside witness acceptance. The disk guard also checks closed radial segments and short spans between adjacent returns or tangent probes. At witness clearance, the audit erodes each exclusion disk by the footprint radius and tests the visible hits and short hit spans for full footprint coverage. Unresolved intervals count as failures. Occlusions, gaps between beams, arbitrary noise and moving scenes remain outside this check.
 
-The closed-loop check adds a passive 50 Hz observer to a temporary world and saves telemetry under `~/geobrt_logs`. Allow 65 seconds of wall time plus 1.2 seconds of observation after termination. It requires a reported arrival, zero final command, settled position within the default goal radius and at most 3 mm spread per axis in the last 20 pose samples. The lower bound on footprint clearance applies to straight chords between samples. It does not bound all possible motion between observations.
+The closed-loop check adds a passive 50 Hz observer to a temporary world and saves telemetry under `~/legobrt_logs`. Allow 65 seconds of wall time plus 1.2 seconds of observation after termination. It requires a reported arrival, zero final command, settled position within the default goal radius and at most 3 mm spread per axis in the last 20 pose samples. The lower bound on footprint clearance applies to straight chords between samples. It does not bound all possible motion between observations.
 
 ## 4. Validate interfaces before navigation claims
 
@@ -322,7 +322,7 @@ ros2 topic hz /scan
 ros2 topic hz /odom
 ros2 topic echo /odom --once
 ros2 topic info /cmd_vel -v
-ros2 bag record -o "$HOME/geobrt_logs/burger_topics" /scan /odom /cmd_vel /tf /tf_static
+ros2 bag record -o "$HOME/legobrt_logs/burger_topics" /scan /odom /cmd_vel /tf /tf_static
 ```
 
 1. Verify scan timestamps, sensor offset and TF; compare detected C-space geometry with the simulated physical scene.

@@ -123,7 +123,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("robot", choices=["burger", "qbot"])
     parser.add_argument("--domain", required=True, type=int)
-    parser.add_argument("--output", type=Path, default=Path.home() / "geobrt_logs")
+    parser.add_argument("--output", type=Path, default=Path.home() / "legobrt_logs")
     options = parser.parse_args()
     options.output.mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix=options.robot + "_check_", dir=options.output.resolve()))
