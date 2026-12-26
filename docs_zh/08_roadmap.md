@@ -1,8 +1,10 @@
 # 08 Roadmap：A1.2 的结论、复现与实施顺序
 
-更新：2026-12-25。
+更新：2026-12-26。
 
-> **执行模式：当前 A1.2 是 blocking replay，尚未实现 online real-time。** `0.1 s` 只是 scan 的模拟时间间隔；程序会等待求解结束才处理下一帧。两个 workers 并行跑不同 cases，不是 controller 与 PDE 的 asynchronous execution。
+> A1.2 暂停推进。[阶段归档](#a12-pause) 区分数值验收与闭环可用性，下一步回到单个 primitive 的复用。
+
+> **mars-13 上的 A1.2。** [§2.7](#a12-mars13) 记录 native CPU 求解、CUDA 验收与 bounded asynchronous replay。§2.1–2.6 保留原 blocking replay。[§2.10](#a12-motion) 给出首帧与后续更新的消融，以及 ROS-free 闭环仿真遇到的版本不匹配和控制不可行问题。实时性尚未通过验收。
 
 **结论：A1/A1.1 均为 32/32 strict PASS；A1.2 第一步的连续 scan + 固定 grid + 完整更新已通过 4 cases / 24 events。** Exact geometry reuse、previous-field warm start 和 sparse 对照也已通过，见 [§2.5](#a12-step2)；仍未达到实时预算。当前 production navigation 尚未接入 certified max/min，实时性尚未验收。
 
@@ -318,6 +320,126 @@ $PY -m benchmarks.a_observed_sequence --out outputs/a12_scan_replay
 需要本机 `/opt` 环境和实际 `V₀` assets，见 [07 环境与复现](07_reproduction_and_deployment.md#a12-reproduction)。本轮不用重算 mars-14 primitive。结果写入独立 `outputs/`，不覆盖冻结记录。`observation_time_s` 是 replay 时间，不能当作 wall-clock 实时运行时间。
 
 
+<a id="a12-mars13"></a>
+## 2.7 mars-13 native baseline、GPU 调度与异步回放
+
+**P0。** 保留 Mac 历史原件和验收状态。Linux 重建 Burger A09 第二条 ideal face 的 length 差 1 ULP，影响 half-width 和 center。Native runner 用存档 rectangles 验证原 ideal `ell` 哈希，另记本机 placement，原 runner 的 assertion 全部保留。24 帧 map 和 occupied-cell `ell` 哈希都一致，24 帧 placed faces 和 raw initializer 哈希均不同。用 Linux coefficients 复查 28 个 Mac certificate fields 时均有正 residual，最大 `3.553e-15`。缺少 Mac 原 coefficient arrays，根因未完全确定。上述检查独立于 native 验收。
+
+新 runner 保存实际 binary64 coefficients 和哈希，包括 `cx`、`cy`、`bt`、`bv`、`center_upper` 和 `L`。Native CPU 从实际 cached V₀ 起步，15 次独立完整求解及其上下 reference、9 次复用全部通过。新的 problem key 包含实际 coefficient 哈希。观测时间、occupied-cell target、dynamics、固定 domain、boundary、global CFL 和 strict tolerances 均沿用 §2。GPU 各路径均从相应的 native method field 起步。
+
+**P1 与 P2。** 可选 CUDA 实现保留 binary64 运算顺序，禁止 FMA contraction，沿用原 `nextafter` 运算。每个 Jacobi step 从固定输入 buffer 读取。首次 dense sweep 覆盖完整初始 residual。若实际改变节点少于 10%，下一次 sweep 会逐节点检查其 stencil inputs 的上一轮 change flags，以此得到 reverse frontier，覆盖自身、periodic heading 和 constrained speed。该实现仍访问全网格读取 flags，evaluations 只统计真正计算的 stencil proposals。下降前后均保留 CPU 的全域检查。
+
+配对实验通过 24 个 replay events 和 4 个人工 deletion controls。11 次新增均继承 certificate。按下表顺序，删除 max sweeps 分别为 289、402、1577、1510。同一 arithmetic 路径下各次求解的 dense 与 frontier 的 B 和 W 逐位一致。独立 CPU audit 得到 certificate positive residual 为零、符号差异为零，最大 value discrepancy 为 `5.660e-10`，原 operator 最大 residual 为 `9.734e-12`。
+
+Ryzen 9 5950X 与 RTX 3080 的单轮 replay。时间为新增帧 solver 中位数，单位秒，含传输与内部检查，排除初始化、sensing、独立 evaluator 和存储。最后两列分别为 frontier evaluations 和实际改变节点数除以相同 min sweeps 全部 interior nodes 总数。
+
+| Case | Cold GPU | Warm GPU frontier | Inherit GPU dense | Inherit GPU frontier | Evaluated | Changed |
+|---|---:|---:|---:|---:|---:|---:|
+| Burger A09 | 0.044 | 0.083 | 0.082 | 0.075 | 57.2% | 10.4% |
+| Burger A15 | 0.174 | 0.314 | 0.317 | 0.299 | 58.7% | 15.2% |
+| Forward-only QBot A04 | 1.004 | 1.387 | 2.284 | 1.623 | 30.4% | 8.1% |
+| Forward-only QBot A15 | 1.096 | 1.521 | 2.464 | 2.031 | 57.4% | 17.3% |
+
+从 `ell` 开始普通下降的 cold 路径在此最快，其最终 field 没有自动可继承的 certificate。保留 §2.6 bit 操作的否定结果。CPU probe 同时采用预计算 `up(W-L)` 和嵌套 speed/heading 索引，利用单调性先变换再取邻居 max。每例首次新增各交替计时 10 次，单次 dense sweep 包含 shifted array 构造，结果和 changed indices 逐位一致，中位耗时下降约 27–36%。该 probe 未接入 production。
+
+**配对 min 计时。** 每例的首次新增从同一个已认证 B 开始，CPU sparse 与 CUDA frontier 收敛结果逐位一致。单 CPU core 对照带 CPU 检查的 GPU 路径，包含传输和 solver 内部检查，排除之前的 inheritance。预热后轮换方法顺序。前三例为三轮中位数，QBot A15 是单次配对。数据限于 mars-13 本机和指定事件。
+
+| Case | Event | CPU sparse (s) | CUDA dense (s) | CUDA frontier (s) | CPU / frontier |
+|---|---|---:|---:|---:|---:|
+| Burger A09 | e03 | 1.758 | 0.056 | 0.051 | 34.7× |
+| Burger A15 | e02 | 10.034 | 0.221 | 0.204 | 49.3× |
+| Forward-only QBot A04 | e02 | 12.816 | 1.743 | 0.929 | 13.8× |
+| Forward-only QBot A15 | e02 | 168.653 | 2.139 | 1.676 | 100.6× |
+
+**P3。** 单 worker 消费 immutable observations，最多一个运行中任务和一个可替换的待处理任务。每次求解对照实际前驱。查询要求当前 problem key 匹配且最近验证的 observation age 不超过 100 ms。相同 geometry 复用时另记 field 最初的来源时间。首轮暴露 A09 一次发布耗时 6.02 s，QBot 查询 jitter 超过 100 ms。保留这一轮，后续显式预热只读签名，并在同一完整 certificate scan 期间释放 GIL。
+
+预热后的单轮实验使用 100 ms 冻结 scan、50 ms query period、最后追加 200 ms 查询，初始化在计时前完成，计时后等待队列排空。初始帧之后有 10 次发布，其中 8 次超时，2 个待处理任务被替换。最大实测 query jitter 仅 0.161 ms，但只有 9/44 次查询可用。其余 31 次 problem 不匹配，4 次过期，均未返回旧值。9 次可用查询全部发生在相应 case 首次离散问题改变之前。回放使用最近采样的 state，不包括 live sensing、控制决策和启动耗时。**尚未通过实时性验收。**
+
+复现见 [07 §1.1a](07_reproduction_and_deployment.md#a12-native)。个人目录 `nav_core/outputs/a12-mars13-mHxQmlVe/` 保留本轮记录，`async/` 与 `async_warm/` 分开。下一步分析重复的 CPU 全域检查，用原 CPU audit 对照 GPU 等价检查，并在接入 controller 前测量含 sensing pipeline 的更长序列。
+
+<a id="a12-resident"></a>
+## 2.8 GPU 常驻 local update、reverse dependencies 与 certificate 修复
+
+**实验范围。** [复现命令](07_reproduction_and_deployment.md#a12-resident) 沿用 §2.7 的数值约定与 native method seed。四条实验路径分别通过 24 个 replay events 和 4 个 synthetic deletion controls。所有最终 field 均通过原 CPU 全域及 query 检查，certificate positive residual 和全状态符号差异均为零。相对 full reference 的最大绝对差异小于 `5.661e-10`，原 operator residual 小于 `9.734e-12`。对 clipped seed、B 和最终 W，GPU residual 最大值和违规节点计数均与 CPU 一致。三条全程保持 certificate 的路径逐位复现上一轮 B 和 W。Split 使用自身已认证的前驱，允许出现逐位差异。
+
+**设备状态。** 每个 CUDA session 独占 W、临时数组、coefficients、flags 和当前 terminal field。每次新观测只上传一个 XY plane。新增时上一次成功的全域审计已确立前驱 certificate。准备阶段检查逐点偏序，裁剪并审计新 field。任何位置的 `ell` 增大都会禁用继承。常驻 gather 对照沿用原 GPU sweep kernel 和 10% 切换阈值。最终 GPU reduction 检查有限性、anchor、terminal cap、XY 边界、shifted 正负 residual 和原 operator residual。计时只下载验收后的 W，独立验证时额外下载 B。更新失败即关闭 session。
+
+**调度。** 每个 (x, y, v) tile 用一个 mask 表示 30 个 heading。首轮 dense，compact 轮次按系数符号选择 XY 邻居，再合并两个周期 heading 邻居、有效的相邻速度及自身的变化标记。仅将 reverse frontier 非空的 tile 加入队列。每个 active lane 读取旧 Jacobi buffer。未入选的节点在上一轮没有变化，两个 buffer 该处已一致。它的 stencil 输入也未变，重复同一更新仍会保持原值。这一归纳依赖每个阶段内固定的 operator 和 terminal。在 10% 阈值下，compact 与 gather 每轮的 evaluation 和 changed 数目一致。把切换条件改成上一轮改变节点少于 50%，11 次新增的 shifted min evaluations 总和相对 10% 减少 63.4%。阈值仅用于选择调度方式，构建 mask 仍需访问全部 tile。
+
+**分离下降和修复。** 继承得到的 B 满足 `T_L(B) ≤ B`。普通 capped min 生成未发布的 X，满足 `X ≤ B`。要求 X 有限、在 anchor 区间内且边界固定。由单调性有 `max(X, T_L(X)) ≤ B`。重复该投影产生以 B 为上界的单调不减序列。在固定单调 operator、有效中间量和有限 binary64 状态下，序列最终稳定在 supersolution。该推导不保证 30,000 轮内结束，超预算即中止。最终 shifted min 开始前和完成后均须通过全域严格检查。11 个普通下降候选全部未通过初检，positive residual 最大值向上取至 `1.954e-14`。修复需 107–681 轮 max，之后均为 1 轮 shifted min。继承阶段零轮 max，后续修复成本单独计入。人工删除仍走原严格投影。
+
+**配对计时，单位 ms。** 同机重跑带 CPU 检查的上一轮 GPU 路径及各变体。轮换顺序，每次新增测三轮取中位数，再按 case 取中位数。计入传输和内部检查，排除初始化、sensing、独立 CPU 验收和磁盘 I/O。Split 包含全部修复。每个 QBot case 仅两次新增。
+
+| Case | Previous | Gather 10% | Compact 10% | Compact 50% | Split 50% |
+|---|---:|---:|---:|---:|---:|
+| Burger A09 | 71.9 | 19.4 | 19.2 | **16.2** | 19.2 |
+| Burger A15 | 293.6 | 91.9 | 96.1 | 79.3 | **67.3** |
+| Forward-only QBot A04 | 1623.1 | 687.5 | 616.1 | 541.1 | **452.0** |
+| Forward-only QBot A15 | 2002.1 | 1106.8 | 1079.3 | 954.7 | **557.7** |
+
+保持 10% 时，单独使用 compact 并非每例都更快。Burger 上大部分收益来自常驻和 GPU 检查。Split 在三个 case 的中位数上更快，在 A09 上更慢。50% 属探索性设置，有限样本无法确立通用阈值或实时保证。
+
+**异步计时。** Compact 50% 和 Split 50% 各三轮，沿用 §2.7 的 bounded worker、100 ms scan、与 scan 对齐的 50 ms query 及 100 ms 时效上限。初始化在计时前完成，末帧后继续查询 200 ms，再排空队列。两种方法各有 36/132 次查询可用。其中 9 次在对应 case 首次变更之后，全部来自 Burger A09。版本不符和过期时均未返回旧值。Burger A15 每种方法的 12 次变更发布均满足 100 ms，却都错过了 50 ms 查询。100 ms 时优先处理下一帧，末帧则已过期。从日志回看，80 ms 内发布的次数分别为 compact 6/12、split 12/12。该统计未改动实际查询时刻。QBot 更新全部超过 100 ms。
+
+每个 QBot case 的六次新增计时中，普通下降和修复阶段各自的中位耗时在 A04 为 221 和 230 ms，在 A15 为 316 和 234 ms。本轮记录位于 `nav_core/outputs/a12-resident-GC7qx4nj/`。下一步在更长序列中分别测量 QBot 的修复和普通下降阶段，并在保持有效性检查的条件下研究 scan/query 相位影响。实验排除实时 sensing、控制与启动耗时。Production 默认路径未改动。
+
+<a id="a12-open"></a>
+## 2.9 Split 诊断与在线 open-loop simulation
+
+**论文候选。** 以普通下降加严格修复为主实验方法，直接 strict descent 为对照，[单侧误差界](03_local_update.md#a12-candidate) 仅作诊断。原始 primitive union 是放置后的 cached value tables 的逐点最小值。四个 case 首帧均有 raw 超过 terminal cap 的节点。即使裁剪并固定 XY 边界，四例仍未通过原 outward 检查。Forward-only QBot A15 的裁剪最小值 −1.158 还低于 shifted anchor −1。原 legacy max 使用未平移 stencil。先执行 legacy max 和普通 min，再对 method field 做 shifted max 和严格下降，才得到第一张可继承的前驱场。启动时重新生成的 raw union 和 legacy method field 均与 native 数据逐位一致。后续新增可继承 B 并免去 initializer max，保留显式 GPU 检查 B 作为实现校验。
+
+**普通下降候选。** 11 次新增与同问题 numerical reference 相比，全网格符号差异为零，最大差异小于 `5.655e-10`，但 11 次均未通过 shifted certificate。由下降历史给出的低估界最大小于 `1.253e-11`，由修复结果事后得到的界最大小于 `7.479e-13`。单靠 residual 的最坏情形系数按表中顺序取常用对数约为 57、111、157、157。所有候选在修复前已满足下降容差，修复后最终 strict min 均一轮退出且通过全域审计。算法仍保留收敛循环。
+
+**在线输入。** 从指定初态施加恒定零控制，在预定时刻计算精确 dynamics、模拟 ray casting、增量 occupancy 与 occupied-cell level，发布 immutable snapshots。使用一个串行 mapping worker 和一个有界 GPU worker，查询用当时的机器人位姿。每例一次确定性序列，query 相位 0 和 30 ms 各三轮 wall-clock 序列。每 100 ms 一帧，每 50 ms 一次查询。每个 Burger case 五帧，QBot 三帧，每帧两次查询，无额外尾段。scan 与 query 同时触发时先提交 scan。地图尚未完成、版本不符或观测超过 100 ms 时拒绝查询。所有运行的 scan 位姿、地图哈希、版本和 terminal plane 均匹配 native。全部 field 均发布，与确定性结果逐位一致，并通过事后验收，包括最后一次查询后才发布的结果。
+
+前两列数值分别为首帧裁剪后原检查的违规节点数和 shifted conversion 的 max 轮数。后三列仅统计发生变化的 scan，排除初始化和完全复用，分别为从预定 scan 时刻到发布的延迟中位数（含排队）、查询可用比例及发布超过 100 ms 的比例。每对数据分别对应 0 和 30 ms 相位。
+
+| Case | Legacy violations | Conversion max | Published ms (0 / 30) | Available (0 / 30) | Late (0 / 30) |
+|---|---:|---:|---:|---:|---:|
+| Burger A09 | 25,077 | 107 | 31.1 / 30.5 | 9/18 · 14/18 | 0/9 · 0/9 |
+| Burger A15 | 314,550 | 150 | 89.7 / 89.1 | 0/24 · 3/24 | 0/12 · 2/12 |
+| Forward-only QBot A04 | 589,267 | 387 | 648.6 / 645.1 | 0/12 · 0/12 | 6/6 · 6/6 |
+| Forward-only QBot A15 | 719,151 | 500 | 884.4 / 892.3 | 0/12 · 0/12 | 6/6 · 6/6 |
+
+Burger A15 有两次发布超时，此前 §2.8 的冻结 Split 试验每次都在 80 ms 内发布。首帧从生成观测到初始化完成单独计时，期间模拟时钟暂停。预热试验的启动时间中位数按表中顺序约为 0.12、0.56、2.49 和 2.80 s，不含环境准备和资产加载。短时无噪声预设轨迹无法证明持续吞吐、闭环可行性或安全性。未施加 controller 或 fallback。[复现命令](07_reproduction_and_deployment.md#a12-open) 使用新目录。本轮位于 `nav_core/outputs/a12-open-vClirxWQ/`。
+
+<a id="a12-motion"></a>
+## 2.10 分辨 primitive、历史场和 kernel 各自的贡献
+
+**面向 IROS 的实验设计。** 将放置后的 primitive union、严格认证的 local update 与闭环可用决策分开评价。首帧前两列采用相同的 legacy outward max、普通下降和 shifted conversion，仅初值分别取 union 或 ell。原 max 从固定边界的裁剪初值开始，只有全域 outward 检查违规为零才接受。Direct ell 利用 terminal field 本身是 supersolution 直接严格下降。三条路径都使用原 GPU 库，从准备好的数组开始计入初始化。排除 sensing 和 placement，相当于免费提供 union。
+
+后续两列在新 GPU 变体上比较 11 次新增，双方预先准备 device buffers。Restart 从 ell 严格下降，Split 使用实际前驱并计入修复、检查和下载。预热后轮换顺序测三次，先按事件取中位数，再按 case 取中位数。时间单位为 ms。末两列为 20 帧试验中使用当前有效场得到可行决策的次数 / 尝试查询次数。
+
+| Case | Union | Matched ell | Direct ell | Restart | Split | CPU original → JIT | Shadow | Feedback |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Burger A09 | 102.3 | 78.9 | 30.2 | 24.6 | 18.2 | 3.17 → 0.62 | 40/40 | 40/40 |
+| Burger A15 | 405.9 | 311.8 | 116.3 | 97.6 | 63.0 | 7.91 → 1.05 | 20/40 | 2/3 |
+| Forward-only QBot A04 | 2196.7 | 1512.5 | 1199.2 | 1016.7 | 434.6 | 4.38 → 0.87 | 2/40 | 2/3 |
+| Forward-only QBot A15 | 2336.4 | 1622.7 | 1414.3 | 1215.7 | 558.6 | 7.35 → 1.03 | 2/40 | 2/3 |
+
+相比同流程的 ell，union 分别节省 1、91、8、0 轮普通 min，却额外需要 273、366、919、966 轮原 max，四例首帧均更慢。后续 11 次新增中，使用历史场的 Split 均快于严格重启，各 case 中位数之比为 1.35–2.34 倍。这项比较同时改变前驱复用和下降算法，无法将提速归因于 primitive。声称有延迟优势之前还需确定 primitive placement 何时值得。
+
+**Kernel 与数值检查。** 在渐进下溢的 binary64 下，相邻数间距不小于最小正次正规数，因此对有限浮点数加上该最小数并向正无穷舍入可得到后继。对负最小次正规数单独保留负零，对负无穷单独处理。[CUDA intrinsic](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__INTRINSIC__DOUBLE.html) 作用于原先已经舍入的值。实验库在 1,012,076 个非 NaN 输入上与 nextafter 逐位一致。转换、新增与人工删除的 B、W 和逐轮工作量记录均与原库相同。修复耗时中位数下降 11.5–15.1%，整体 Split 下降 5.6–6.7%。此前 bit 操作的负结果保留。新 scan 使用单独的 dense CUDA full-F evaluator，从 ell 与下界场分别求解，首帧两路结果与 CPU reference 逐位一致。该 evaluator 共享 stencil 代码。每次发布均在 CPU 上对照上下 reference，并复核 residual。被替换的任务没有求解结果。
+
+**运动试验。** 可选 Numba CPU 路径保留 NumPy 三角函数，编译 ray intersection、counts 积分和 occupied-cell level。预热一次，交替执行三轮，排除首帧。CPU 列为完整输入准备时间，含状态、哈希与快照。逐帧 hit/pass 数组和 terminal 哈希均一致。每例一次 20 帧 shadow，转向为零，Forward-only QBot 先以 −0.5 m/s² 减速 0.8 s 再匀速。首轮持续制动时 A04 速度为 0.09999999999999998 m/s，触发速度越界检查。保留失败记录及原检查，验收试验改用单独的轨迹。
+
+每 100 ms 扫描，40 和 90 ms 时查询，有效期 100 ms。启动阶段暂停仿真时钟。这些是研究用时序。离散 HJ-CBF 预测一步 50 ms，gamma 0.2，margin 零，9 个转向值，4D 加上 5 个加速度值，同时包含 nominal。Shadow 不影响运动。反馈试验在模拟 tick 上施加可行控制，采用理想采样保持。缺少有效场、过期或不可行时停止仿真。未实现 fallback，未模拟执行延迟，未连接硬件。四例 20 帧 shadow 都发生过删除。QBot 分别替换了 15 和 16 个待处理任务。短时反馈中 A09 没有主动干预，另三例均在 140 ms 因版本不匹配停止。尚未通过实时性验收。
+
+**A09 延长接近试验。** 另一次 40 帧 shadow 中 51 次可行、29 次不可行。反馈中 2.39–2.54 s 连续四次将控制改为 −0.25、−0.5、−0.5、−0.75 rad/s。2.59 s 在第 52 次决策停止。相同状态的 reference 每次均给出一致的控制或失败判定。此时模型单位下 h 为 0.095349。均匀采样 4,097 个转向值，最佳下一步 0.073738，要求至少 0.076279。下一步仍为正，未达到离散下降率要求。该样本无法证明碰撞或连续控制集无解。下一步在相同状态、预测时长和 reference 下区分下降率可行性与 field 过期问题。
+
+[复现命令](07_reproduction_and_deployment.md#a12-motion) 使用独立目录。本轮个人结果位于 `nav_core/outputs/a12-motion-Qu4rla4g/`，失败试验在 `motion/`，源码快照为 `brake_snapshot.py`，验收试验在 `coast/` 和 `approach/`。
+
+<a id="a12-pause"></a>
+## 2.11 A1.2 阶段归档与下一个研究问题
+
+**2026-12-26 的决定。** 暂停求解器优化和导航集成，保留固定网格 max/min solver 和独立全域检查作为后续对照。24 个 replay events 和 4 个删除对照通过数值验收。原先用 bit operations 替换 nextafter 没有加速。复用历史场的 Split 在 11 次新增中均快于严格重启，但四例首帧从已放置的 primitive union 开始均慢于从 $\ell$ 开始。两组实验测量的收益不同。
+
+实时性仍未通过验收。三例短反馈试验因 geometry version 不匹配停止。延长的 A09 试验使用了当前版本的场，但采样控制均不满足离散 CBF 约束。恢复研究时需分别处理两种失败。这些仿真没有建立在线安全保证。A2、moving windows、Gazebo 和实机实验留待后续。
+
+**结果归档。** [Native CPU 与 CUDA](../nav_core/benchmarks/results/experiment_a/a12_mars13/mars/summary.json) · [常驻 GPU](../nav_core/benchmarks/results/experiment_a/a12_mars13/resident/summary.json) · [Open loop](../nav_core/benchmarks/results/experiment_a/a12_mars13/open/summary.json) · [消融与反馈](../nav_core/benchmarks/results/experiment_a/a12_mars13/motion/summary.json) · [消融图](../nav_core/benchmarks/results/experiment_a/a12_mars13/motion/ablation.png)。这些精简报告来自 §2.7–2.10 的四个个人实验目录。用原始输出重新生成后，四份 JSON 和三张图均与存档逐字节一致。原始数组、动态库和失败试验留在本机原目录。重新运行请使用父仓库固定的 fast-brt 版本，见 [07 §1.1a–d](07_reproduction_and_deployment.md#a12-native)。
+
+**从一个直线 face 重新开始。** [SceneFilter](../nav_core/nav_core/safety/scene.py) 在少于两个 faces 时跳过 corner windows。[A13 验证程序](../nav_core/benchmarks/a_initializer_certificate.py) 则专门把放置后的场放到另一张 world grid 上做 stationary 验证。查询有限时域 primitive 和认证目标网格上的 supersolution 是两个问题。先复核[分轴细化](../nav_core/benchmarks/results/experiment_a/primitive_axis_refinement/summary.json)与[网格兼容性](../nav_core/benchmarks/results/experiment_a/grid_compatibility/)对照，再分析多面 interaction。固定目标网格，单独改变源表分辨率。分别报告零附近的 value 和符号误差，以及单侧 ordering deficit。比较 transfer accuracy 时保持相同 dynamics、horizon 和 boundary。
+
 ## 3. A1.2 的验收分层
 
 - **集合判断：** 相对于可信的同问题 reference，统计 full-state `miss/extra` 和 robot query 处的符号。零符号差异可作为 practical set-agreement 指标；采样节点之外、不同 geometry 或未知区域没有自动保证。
@@ -334,6 +456,6 @@ $PY -m benchmarks.a_observed_sequence --out outputs/a12_scan_replay
 | Dynamics | Burger / forward-only QBot；normal-QBot 的 zero-speed nodes 不属于当前 certificate 证明范围 |
 | Navigation comparison | 相同 shifted MPPI/settings 下的 M0/M4/M5；外置 HJ-CBF |
 | Production defaults | `run_sim.py` 仍默认 `hj_backup`，speed boundary 仍为 `legacy`；研究比较需显式配置 |
-| 下一阶段 | A1.2 走通后再做 A2：每 dynamics 120 feasible pairs、3 maps；之后 ROS2/Gazebo |
+| 下一个研究问题 | 单个 primitive 的迁移和网格兼容性。进入 A2 前需恢复并完成 A1.2。 |
 
 Physical conservatism 与 primitive 加速收益仍需独立评估；保留 `epsilon=adaptive`、Local CFL、deadline-aware scheduling 的想法，不替代正确性条件。Triangle/joint、reference accuracy 和此前 navigation 成绩都保留在 [A1.1 调查记录](04.1_experiment_a1.1.md) 与 [06 navigation](06_navigation_experiments.md)，不与当前配置混算。

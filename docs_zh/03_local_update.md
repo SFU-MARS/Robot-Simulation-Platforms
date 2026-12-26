@@ -1,6 +1,6 @@
 # 03 Local update：从 primitive union 到联合障碍物的 BRT
 
-更新：2026-12-25。
+更新：2026-12-26。
 
 **我们想保留 offline primitive `V₀`，再通过 HJ PDE update 处理多个障碍面共同作用时的 leaking corner。** 计算顺序是：先查询并组合 primitives；用 max iteration 得到符合条件的初值；再用 min iteration 更新，收敛到所定义离散问题的 $J_h$。
 
@@ -105,6 +105,8 @@ F_\uparrow(B)\leq B
 $$
 
 才接受这个 $B$。代码记录为 `positive_residual=0` 且 `violating_nodes=0`。没有通过就还不是合格初值；一个很小的正数也不会被当作零。这里不声称一定能在某个 online budget 内完成。
+
+若初始检查已通过，原 max 可以执行零轮。否则每轮都从同一份旧场计算新场，整轮无节点上升即可停止迭代。达到计算预算时仍以全域检查为准，未通过的场不可作为已认证初值。这里的 max 从裁剪后的 primitive union 开始。§4 中的 Split repair 则从普通下降的结果开始，使用 shifted operator。
 
 ### 2.3 为什么这个检查足够？
 
@@ -269,6 +271,31 @@ $$
 cd fast-brt
 PYTHONPATH=. /opt/miniconda3/envs/hj_nav/bin/python -m pytest --noconftest -q tests/test_certificate_reuse.py
 ```
+
+<a id="a12-candidate"></a>
+### 4.5 修复的作用与普通下降候选的单侧误差界
+
+新增时，修复阶段固定 $T=T_{\ell,L}$。从普通候选 $X$ 出发，令 $Y\gets\max(Y,T(Y))$ 直至稳定得到 $R$。若 $R_i>X_i$，最后一次升高时有 $R_i=T_i(Y)$ 且 $Y\le R$。由单调性和最终认证必有 $R_i=T_i(R)$。未升高的节点满足 $R_i=X_i$ 且 $T_i(R)\ge T_i(X)$。因此
+
+$$
+r_-^T(R)=\max_i[R_i-T_i(R)]_+\le r_-^T(X).
+$$
+
+从 $R$ 开始的首轮 strict min 最大下降量正是 $r_-^T(R)$。若已满足步长容差，就能在一轮后退出迭代，仍需通过最终全域审计。仅有 certificate 不能推出这一点。回归测试用单个低值 cell 的已认证 terminal field，第二轮仍有节点下降。另由已认证的 $R$ 可得事后界 $J_h-X\le R-X$。取得这个上界仍需完成修复。
+
+**由普通下降历史推导的界。** 从已认证的 $B$ 出发。假设有限 binary64、round-to-nearest、渐进下溢、无 FMA contraction 或重排、固定有效边界。实数 operator 中各权重非负且和为一，中心权重由存储系数的补数确定。取二的整数次幂 $M\ge\max(1,|L|,\|\ell\|_\infty)$，且 $M\le 2^{1020}$。由于 $\ell\ge L$，可用 $\max(|L|,\max\ell)$ 代替 terminal 范数。检查最终候选 $X\ge L$。普通 min 只减不增，因此所有中间迭代的绝对值均不超过 $M$。
+
+令 $u=2^{-53}$。固定一轮输入，普通 stencil 的邻居差值和加权差值的绝对值至多为 $2M$，舍入后仍然如此。以中心值为起点，每加入一个加权差值后的精确部分和都是凸组合，绝对值不超过 $M$。至多四次减法、四次乘法、四次加法，每次舍入绝对误差不超过 $2uM$。归纳时，先前误差对部分和的贡献至多 $24uM<M$，因此加法舍入前的绝对值仍小于 $2M$。后续乘数至多为一。max 选取和 min 裁剪不引入算术误差。因此每轮相对精确下降映射 $D(W)=\min(W,F_\ell(W))$ 的局部偏差至多 $24uM$。
+
+$D$ 单调、在无穷范数下非扩张且保持 $J_h$ 不变，从 $B\ge J_h$ 归纳得 $n$ 轮普通 Jacobi 下降后
+
+$$
+J_h-X\le 24nuM\,\mathbf 1.
+$$
+
+跳过的节点保留此前的误差界。若起点已有单侧亏量 $\varepsilon_0$，右侧需加上该项。在同一 grid 和 operator 下，纯新增与裁剪保持输入的单侧界，因为 $J_{\rm new}\le J_{\rm old}$。该估计仅限制低估幅度，无法控制高估或保证所有符号，尤其不能据此把正值候选判为安全。roadmap §2.9 仅作诊断，保留严格修复与原发布条件。
+
+**单靠 residual 的局限。** 对同一正速度 stencil 取 $m=\max(n_x,n_y)-2$，$\alpha=\min_{v,\theta}\max(q_x,q_y)>0$。设 $e=(J_h-X)_+$，边界为零，$\delta=\|(F_\ell(X)-X)_+\|_\infty$。由 cap 单调性和 max 不等式得 interior 上 $e\le\delta\mathbf 1+Pe$。其中 $P$ 对每个 control max 选择误差最大的邻居，保留非负 stencil 权重，丢弃进入边界的质量。从任一 interior 节点出发，保持速度和 heading，反复沿较大的 spatial weight 走，至多 $m$ 步至少有 $\alpha^m$ 的质量到达边界。因此 $\|P^m\|_\infty\le1-\alpha^m$，推出 $\|e\|_\infty\le m\delta/\alpha^m$。在实测 grid 上该系数极大，这个最坏情形界缺少替代严格修复的实用价值。
 
 <a id="local-execution"></a>
 ## 5. 从完整更新到 local / online 更新，还要满足什么？

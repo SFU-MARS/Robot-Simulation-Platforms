@@ -1,8 +1,8 @@
 # 07 Reproduction 与 ROS 2 deployment
 
-**结论：A1/A1.1 均已完成 32/32 strict validation；A1.2 连续 scan + 固定 grid + 完整更新通过 4 cases / 24 events。** 具体命令、结果和图见 [08 §2](08_roadmap.md#a12-step1)。先检查下面的环境与 assets；sparse/warm start、async 和完整 online integration 仍需逐步验证。
+A1.0 和 A1.1 各 32/32 strict PASS。A1.2 的历史 blocking replay 见 [08 §2](08_roadmap.md#a12-step1)，mars-13 的 native、CUDA 和 asynchronous replay 见[下方命令](#a12-native)。Production 实时闭环仍未验收。
 
-更新：2026-12-24。
+更新：2026-12-26。
 
 本章串起当前本地环境、static A1、navigation benchmark 和 desktop adapter；这轮没有新增 Gazebo 实测。[旧 desktop guide](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/14_ros2_desktop_test.md) 保留原 T1–T7/Q1–Q5 checklist、安装说明和 emulation 结果；其中数值是历史预期，不是当前 desktop measurement。
 
@@ -96,9 +96,106 @@ $PY -m benchmarks.a_observed_collision \
   --out benchmarks/results/experiment_a/a11_observed_cells_full
 ```
 
-**④ A1.2 连续 scan：** Burger A09/A15 与 forward-only QBot A04/A15 的固定 grid、完整 max/min runner 已实现；设置、复现命令、逐帧检查和图统一放在 [08 §2](08_roadmap.md#a12-step1)。它包括 robot query coverage 检查，同一 snapshot 不重新积分 scan。移动窗口和 asynchronous publication 尚未接入。
+**④ A1.2 连续 scan：** Burger A09/A15 与 forward-only QBot A04/A15 的固定 grid、完整 max/min runner 已实现；设置、复现命令、逐帧检查和图统一放在 [08 §2](08_roadmap.md#a12-step1)。它包括 robot query coverage 检查，同一 snapshot 不重新积分 scan。这条路径采用 blocking replay。独立的[异步实验](#a12-native)继续使用固定网格。
 
 Rectangle sparse 对照的独立 commands 在 [03 §10](03_local_update.md#sparse-validation)；这是先前 rectangle `ell` 的结果，不代替当前 occupied-cell 配置的 sparse 验收。
+
+<a id="a12-native"></a>
+### 1.1a mars-13 个人 workspace 的 A1.2 实验
+
+下面是 [08 §2.7](08_roadmap.md#a12-mars13) 的 Linux native 路径。运行目录从个人 clone 开始。需要本地实际 V₀、Git 跟踪的历史 JSON、已检出的 fast-brt 实验源码、RTX 3080 和 CUDA 12.6。仅加载自己从对应源码构建的共享库。每次选择全新目录，保留其中的 coefficients、native fields、timings 和验收记录。CPU 6 用于单进程计时，6、7 用于异步实验，显式关闭 FMA contraction 与 FTZ。CPU baseline 的八个进程仅用于批量生成数值对照。
+
+```bash
+source /srv/legobrt/setup.bash personal
+cd "$LEGOBRT_ROOT/nav_core"
+export PYTHONPATH=.:../fast-brt OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1 OMP_NUM_THREADS=1
+export MPLBACKEND=Agg PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1
+mkdir -p outputs
+A=$(mktemp -d "$PWD/outputs/a12-mars13-XXXXXXXX") || exit 1
+export NUMBA_CACHE_DIR="$A/jit" MPLCONFIGDIR="$A/mpl" A12_CUDA_LIB="$A/a12.so"
+python -m benchmarks.a12_native --workers 8 --out "$A/native" \
+  --cases burger_A09 qbot_forward_A04 qbot_forward_A15 burger_A15
+/usr/local/cuda/bin/nvcc -O3 --fmad=false --ftz=false -arch=sm_86 -Xcompiler=-fPIC \
+  -shared ../fast-brt/fast_brt/a12_cuda.cu -o "$A12_CUDA_LIB"
+(cd ../fast-brt && PYTHONPATH=. python -m pytest --noconftest -p no:nose -p no:cacheprovider \
+  -q tests/test_a12_cuda.py tests/test_a12_shifted.py tests/test_certificate_reuse.py \
+  tests/test_initializer_certificate.py tests/test_rounding.py tests/test_sparse_update.py tests/test_upper_envelope.py)
+python -m pytest -p no:cacheprovider -q tests/test_a12_async.py tests/test_a12_observation.py tests/test_a12_warm_update.py
+common=(--native "$A/native" --library "$A12_CUDA_LIB")
+taskset -c 6 python -m benchmarks.a12_acceleration "${common[@]}" --out "$A/paired"
+taskset -c 6,7 python -m benchmarks.a12_async "${common[@]}" --out "$A/async_warm"
+taskset -c 6 python -m benchmarks.a12_timing "${common[@]}" --paired "$A/paired" \
+  --out "$A/timing_full" --cases burger_A09 burger_A15 qbot_forward_A04
+taskset -c 6 python -m benchmarks.a12_timing "${common[@]}" --paired "$A/paired" \
+  --out "$A/timing_a15" --cases qbot_forward_A15 --repeats 1
+python -m benchmarks.a12_mars_report --run "$A" --out "$A/report"
+```
+
+实验与报告均从 nav_core 运行，保持 Python assertions 开启。旧 Mac 记录使用交接中的源码快照和只读路径映射单独校验。不要用 native 输出恢复 Mac checkpoint。GPU 调度参数 `--fraction` 是切换 dense sweep 的上一轮 changed fraction 阈值，不是 residual 激活阈值。使用 `--cold-thread` 可对照未显式预热只读签名的原检查路径，首次编译开销随本机 Numba cache 而变。必须给每次运行独立的 `--out`。异步测试只消费冻结的 scan snapshots，不连接机器人。
+
+<a id="a12-resident"></a>
+### 1.1b GPU 常驻的 local update
+
+在 §1.1a 的同一 shell 中继续，沿用已验收的 native、paired 输出和原 GPU 动态库。计时实验在空闲 GPU 上顺序运行。可选实现限定 30 个 heading、固定正速度 operator、仅依赖 XY 并沿速度和 heading 广播的 `ell`，每个 session 由一个线程独占。新的 CUDA 源文件已经包含原 kernel，单独编译即可。
+
+```bash
+R=$(mktemp -d "$PWD/outputs/a12-resident-XXXXXXXX") || exit 1
+export NUMBA_CACHE_DIR="$R/jit" MPLCONFIGDIR="$R/mpl" A12_RESIDENT_LIB="$R/res.so"
+/usr/local/cuda/bin/nvcc -O3 --fmad=false --ftz=false -arch=sm_86 -Xcompiler=-fPIC \
+  -shared ../fast-brt/fast_brt/a12_resident.cu -o "$A12_RESIDENT_LIB"
+(cd ../fast-brt && PYTHONPATH=. python -m pytest --noconftest -p no:nose -p no:cacheprovider \
+  -q tests/test_a12_resident.py)
+resident=(--native "$A/native" --library "$A12_RESIDENT_LIB")
+taskset -c 6 python -m benchmarks.a12_resident "${resident[@]}" --paired "$A/paired" \
+  --baseline "$A12_CUDA_LIB" --out "$R/paired" --repeats 3
+taskset -c 6,7 python -m benchmarks.a12_resident_async "${resident[@]}" --out "$R/async" --repeats 3
+python -m benchmarks.a12_resident_report --run "$R" --out "$R/report"
+```
+
+对照结果见 [08 §2.8](08_roadmap.md#a12-resident)。三个输出目录必须各自独立。报告会核验本机输入和结果的哈希，需保留对应的源文件和动态库。GPU audit 失败后 session 失效，调用者必须丢弃未完成的更新。该实现未接入 production。
+
+<a id="a12-open"></a>
+### 1.1c 候选诊断和预设运动的 open-loop simulation
+
+在 §1.1b 的同一 shell 内继续，沿用已验收的 native 和 resident 结果、匹配源码编译的 resident 动态库与本机 cached primitives。无需新增 ROS 或模拟器依赖。沿用固定实验配置，native reference 用于事后检查。运行时重新生成位姿、scan、地图、terminal plane 和首帧 primitive union。
+
+```bash
+D=$(mktemp -d "$PWD/outputs/a12-open-XXXXXXXX") || exit 1
+export NUMBA_CACHE_DIR="$D/jit" MPLCONFIGDIR="$D/mpl"
+taskset -c 6 python -m benchmarks.a12_candidate --native "$A/native" \
+  --paired "$R/paired" --library "$A12_RESIDENT_LIB" --out "$D/candidate"
+taskset -c 6,7,8 python -m benchmarks.a12_open_loop --native "$A/native" \
+  --library "$A12_RESIDENT_LIB" --out "$D/open" --repeats 3
+python -m benchmarks.a12_open_report --run "$D" --native "$A/native" --out "$D/report"
+python -m pytest -p no:cacheprovider -q tests/test_a12_open_loop.py \
+  tests/test_a12_async.py tests/test_a12_observation.py tests/test_a12_warm_update.py
+```
+
+open-loop 命令使用 `--repeats 0` 时只跑确定性检查。计时模式追加两个 query 相位，交替运行顺序，启动阶段暂停模拟时钟。样本数及适用范围见 [08 §2.9](08_roadmap.md#a12-open)。
+
+<a id="a12-motion"></a>
+### 1.1d 首帧、后续 local update 与短时 ROS-free 反馈
+
+沿用 §1.1b 的 native 结果和原 resident 动态库。由对应的本机源文件在独立新目录内分别构建 successor 与 full-F 变体。所有计时阶段在同一 GPU 上串行运行，保持 assertions 开启。
+
+```bash
+M=$(mktemp -d "$PWD/outputs/a12-motion-XXXXXXXX") || exit 1
+export NUMBA_CACHE_DIR="$M/jit" MPLCONFIGDIR="$M/mpl"
+python ../fast-brt/benchmarks/a12_successor.py --out "$M/ru"
+python ../fast-brt/benchmarks/a12_full.py --out "$M/full"
+taskset -c 6 python -m benchmarks.a12_ablate --native "$A/native" \
+  --library "$A12_RESIDENT_LIB" --variant "$M/ru/variant.so" --out "$M/ablate"
+motion=(--native "$A/native" --library "$M/ru/variant.so" --reference "$M/full/full.so")
+taskset -c 6,7,8 python -m benchmarks.a12_motion "${motion[@]}" --out "$M/coast"
+taskset -c 6 python -m benchmarks.a12_restart --native "$A/native" \
+  --library "$M/ru/variant.so" --out "$M/restart"
+taskset -c 6,7,8 python -m benchmarks.a12_approach "${motion[@]}" --out "$M/approach"
+python -m benchmarks.a12_motion_report --run "$M" --out "$M/report"
+python -m pytest -q -p no:cacheprovider tests/test_a12_motion.py tests/test_a12_open_loop.py \
+  tests/test_a12_async.py tests/test_a12_observation.py tests/test_a12_warm_update.py
+```
+
+计时范围与停止原因见 [08 §2.10](08_roadmap.md#a12-motion)。报告检查源码和结果哈希。若 A09 反馈出现不可行决策，报告对首次失败的时刻做密集控制采样复核。计时与停止时刻可能变化。数值验收文件只表示完成相应审计，控制可用性另行统计。
 
 <a id="forward-v0"></a>
 A1.2 的 exact geometry reuse、full warm/cold 与 sparse 对照命令见 [08 §2.5](08_roadmap.md#a12-step2)。当前所有这些步骤仍是 **blocking replay，尚未实现 online real-time**；0.1 s 为模拟 scan 间隔。

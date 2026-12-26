@@ -1,0 +1,396 @@
+{
+  "cases": {
+    "burger_A09": {
+      "boot": {
+        "raw_above_cap": 210085,
+        "clipped_min": -1.9992029480231226,
+        "anchor": -2.8799999999999994,
+        "clipped_legacy": {
+          "certified": false,
+          "positive_residual": 0.21246459327117148,
+          "violating_nodes": 25077
+        },
+        "clipped_shifted": {
+          "certified": false,
+          "positive_residual": 0.21246459327117442,
+          "violating_nodes": 25077,
+          "negative_residual": 0.1440045100433393
+        },
+        "native_seed_shifted": {
+          "certified": false,
+          "positive_residual": 9.769962616701378e-15,
+          "violating_nodes": 116615,
+          "negative_residual": 7.636113963371827e-12
+        },
+        "conversion": 107
+      },
+      "additions": 3,
+      "residual_log10_factor": 57.11551069784054,
+      "max_sweep_allowance": 5.051958851254312e-12,
+      "max_witness_allowance": 3.5527136788005014e-13,
+      "candidate_signs": 0,
+      "candidate_max_abs": 5.266920233282235e-11,
+      "phases": {
+        "0": {
+          "queries": {
+            "available": 18,
+            "mapping_pending": 12
+          },
+          "changed_ticks": 18,
+          "changed_available": 9,
+          "all_published": true,
+          "publications": 9,
+          "late": 0,
+          "jitter_max_s": 0.000494360996526666,
+          "latency_s": [
+            0.032013577001634985,
+            0.033547610000823624,
+            0.03059581501292996,
+            0.030044029001146555,
+            0.031516943985479884,
+            0.029569132006145082,
+            0.02972892099933233,
+            0.031447245986782946,
+            0.03108089200395625
+          ],
+          "median_s": 0.03108089200395625,
+          "max_s": 0.033547610000823624,
+          "median_frontend_s": {
+            "ready_s": 0.008866963005857542,
+            "dynamics_s": 0.0001990189921343699,
+            "raycast_s": 0.0009884140017675236,
+            "mapping_s": 0.005982392001897097,
+            "geometry_s": 0.0014229210064513609
+          },
+          "startup_median_s": 0.12455409900576342
+        },
+        "30": {
+          "queries": {
+            "available": 26,
+            "different_problem": 4
+          },
+          "changed_ticks": 18,
+          "changed_available": 14,
+          "all_published": true,
+          "publications": 9,
+          "late": 0,
+          "jitter_max_s": 0.0012971620017196983,
+          "latency_s": [
+            0.03125216200714931,
+            0.03377565000846516,
+            0.03010850901773665,
+            0.029888999997638166,
+            0.03139273599663284,
+            0.029019414010690525,
+            0.03048169400426559,
+            0.03208098998584319,
+            0.02942024200456217
+          ],
+          "median_s": 0.03048169400426559,
+          "max_s": 0.03377565000846516,
+          "median_frontend_s": {
+            "ready_s": 0.008713504998013377,
+            "dynamics_s": 0.00019844899361487478,
+            "raycast_s": 0.000983494013780728,
+            "mapping_s": 0.0059984320105286315,
+            "geometry_s": 0.001435910991858691
+          },
+          "startup_median_s": 0.12198326500947587
+        }
+      }
+    },
+    "burger_A15": {
+      "boot": {
+        "raw_above_cap": 348248,
+        "clipped_min": -1.9990747211484061,
+        "anchor": -2.8799999999999994,
+        "clipped_legacy": {
+          "certified": false,
+          "positive_residual": 1.52801438068712,
+          "violating_nodes": 314550
+        },
+        "clipped_shifted": {
+          "certified": false,
+          "positive_residual": 1.5280143806871231,
+          "violating_nodes": 314550,
+          "negative_residual": 1.515928654151525
+        },
+        "native_seed_shifted": {
+          "certified": false,
+          "positive_residual": 1.9539925233402755e-14,
+          "violating_nodes": 456785,
+          "negative_residual": 8.106848525812893e-12
+        },
+        "conversion": 150
+      },
+      "additions": 4,
+      "residual_log10_factor": 110.71574727294737,
+      "max_sweep_allowance": 1.1809220268332865e-11,
+      "max_witness_allowance": 7.478462293875055e-13,
+      "candidate_signs": 0,
+      "candidate_max_abs": 5.7763127614407495e-11,
+      "phases": {
+        "0": {
+          "queries": {
+            "available": 6,
+            "mapping_pending": 12,
+            "different_problem": 12
+          },
+          "changed_ticks": 24,
+          "changed_available": 0,
+          "all_published": true,
+          "publications": 12,
+          "late": 0,
+          "jitter_max_s": 0.00044161199184600264,
+          "latency_s": [
+            0.09703164898382965,
+            0.08878576700226404,
+            0.07333988898608368,
+            0.09034725700621493,
+            0.0928324970009271,
+            0.08949110300454777,
+            0.0704218589962693,
+            0.08694933900551405,
+            0.09253103799710516,
+            0.08998473901010584,
+            0.07048885800759308,
+            0.09050548600498587
+          ],
+          "median_s": 0.0897379210073268,
+          "max_s": 0.09703164898382965,
+          "median_frontend_s": {
+            "ready_s": 0.016965683003945742,
+            "dynamics_s": 0.00013573899923358113,
+            "raycast_s": 0.0007637059970875271,
+            "mapping_s": 0.004648119997000322,
+            "geometry_s": 0.010772701505629811
+          },
+          "startup_median_s": 0.5574484209937509
+        },
+        "30": {
+          "queries": {
+            "available": 9,
+            "mapping_pending": 4,
+            "different_problem": 17
+          },
+          "changed_ticks": 24,
+          "changed_available": 3,
+          "all_published": true,
+          "publications": 12,
+          "late": 2,
+          "jitter_max_s": 6.906699854880571e-05,
+          "latency_s": [
+            0.09931917299400084,
+            0.09078914301062468,
+            0.0726825129968347,
+            0.08929171301133465,
+            0.10113277198979631,
+            0.10304013499990106,
+            0.07407573499949649,
+            0.08814538900332991,
+            0.09976161198574118,
+            0.08880777699232567,
+            0.0722828369907802,
+            0.08725309700821526
+          ],
+          "median_s": 0.08904974500183016,
+          "max_s": 0.10304013499990106,
+          "median_frontend_s": {
+            "ready_s": 0.01610273250116734,
+            "dynamics_s": 0.00014036899665370584,
+            "raycast_s": 0.0007279755009221844,
+            "mapping_s": 0.004606701499142218,
+            "geometry_s": 0.010651471995515749
+          },
+          "startup_median_s": 0.5554529439978069
+        }
+      }
+    },
+    "qbot_forward_A04": {
+      "boot": {
+        "raw_above_cap": 2305886,
+        "clipped_min": -0.8760941430119712,
+        "anchor": -1.0,
+        "clipped_legacy": {
+          "certified": false,
+          "positive_residual": 0.5762278048530463,
+          "violating_nodes": 589267
+        },
+        "clipped_shifted": {
+          "certified": false,
+          "positive_residual": 0.5762278048530485,
+          "violating_nodes": 589314,
+          "negative_residual": 0.47953587122575314
+        },
+        "native_seed_shifted": {
+          "certified": false,
+          "positive_residual": 5.773159728050814e-15,
+          "violating_nodes": 1523774,
+          "negative_residual": 9.550804591640372e-12
+        },
+        "conversion": 387
+      },
+      "additions": 2,
+      "residual_log10_factor": 157.10845927065623,
+      "max_sweep_allowance": 1.1286971357549191e-11,
+      "max_witness_allowance": 5.080380560684717e-13,
+      "candidate_signs": 0,
+      "candidate_max_abs": 5.654974266633417e-10,
+      "phases": {
+        "0": {
+          "queries": {
+            "available": 6,
+            "mapping_pending": 6,
+            "different_problem": 6
+          },
+          "changed_ticks": 12,
+          "changed_available": 0,
+          "all_published": true,
+          "publications": 6,
+          "late": 6,
+          "jitter_max_s": 0.002679962999536656,
+          "latency_s": [
+            0.4523031439894112,
+            0.9001827350002714,
+            0.43066408099548426,
+            0.8523968380031874,
+            0.4310036660026526,
+            0.8447958560136613
+          ],
+          "median_s": 0.6485495000015362,
+          "max_s": 0.9001827350002714,
+          "median_frontend_s": {
+            "ready_s": 0.008053570993070025,
+            "dynamics_s": 0.00019699900440173224,
+            "raycast_s": 0.0007757694984320551,
+            "mapping_s": 0.004771154999616556,
+            "geometry_s": 0.0020969459947082214
+          },
+          "startup_median_s": 2.495086998998886
+        },
+        "30": {
+          "queries": {
+            "available": 6,
+            "different_problem": 12
+          },
+          "changed_ticks": 12,
+          "changed_available": 0,
+          "all_published": true,
+          "publications": 6,
+          "late": 6,
+          "jitter_max_s": 8.701601473148912e-05,
+          "latency_s": [
+            0.43260273899068125,
+            0.8521457700117026,
+            0.432546498006559,
+            0.8554891980020329,
+            0.4379785739874933,
+            0.8618884180032182
+          ],
+          "median_s": 0.6450621719995979,
+          "max_s": 0.8618884180032182,
+          "median_frontend_s": {
+            "ready_s": 0.008986734996142332,
+            "dynamics_s": 0.00021356900106184185,
+            "raycast_s": 0.0006619054984184913,
+            "mapping_s": 0.0055726200007484294,
+            "geometry_s": 0.0023613399971509352
+          },
+          "startup_median_s": 2.48692206000851
+        }
+      }
+    },
+    "qbot_forward_A15": {
+      "boot": {
+        "raw_above_cap": 2104998,
+        "clipped_min": -1.1581372389519762,
+        "anchor": -1.0,
+        "clipped_legacy": {
+          "certified": false,
+          "positive_residual": 0.7523868515849963,
+          "violating_nodes": 719151
+        },
+        "clipped_shifted": null,
+        "native_seed_shifted": {
+          "certified": false,
+          "positive_residual": 7.105427357601002e-15,
+          "violating_nodes": 1537158,
+          "negative_residual": 9.616196727790793e-12
+        },
+        "conversion": 500
+      },
+      "additions": 2,
+      "residual_log10_factor": 157.10845927065623,
+      "max_sweep_allowance": 1.2523315717771766e-11,
+      "max_witness_allowance": 6.954992137764294e-13,
+      "candidate_signs": 0,
+      "candidate_max_abs": 3.7795739107893134e-10,
+      "phases": {
+        "0": {
+          "queries": {
+            "available": 6,
+            "mapping_pending": 6,
+            "different_problem": 6
+          },
+          "changed_ticks": 12,
+          "changed_available": 0,
+          "all_published": true,
+          "publications": 6,
+          "late": 6,
+          "jitter_max_s": 0.0005177199927857146,
+          "latency_s": [
+            0.6665815029991791,
+            1.1291655819950392,
+            0.661195846987539,
+            1.1084807019942673,
+            0.6618057339946972,
+            1.1022080030088546
+          ],
+          "median_s": 0.8843947530040168,
+          "max_s": 1.1291655819950392,
+          "median_frontend_s": {
+            "ready_s": 0.01943335749092512,
+            "dynamics_s": 0.00024905299505917355,
+            "raycast_s": 0.0009677739944891073,
+            "mapping_s": 0.005799838509119581,
+            "geometry_s": 0.011206108501937706
+          },
+          "startup_median_s": 2.7972528690006584
+        },
+        "30": {
+          "queries": {
+            "available": 6,
+            "different_problem": 12
+          },
+          "changed_ticks": 12,
+          "changed_available": 0,
+          "all_published": true,
+          "publications": 6,
+          "late": 6,
+          "jitter_max_s": 7.080199429765344e-05,
+          "latency_s": [
+            0.6686507790000178,
+            1.1155610570131103,
+            0.6690174369869055,
+            1.1219512969983043,
+            0.6625200379930902,
+            1.1163250629906543
+          ],
+          "median_s": 0.8922892470000079,
+          "max_s": 1.1219512969983043,
+          "median_frontend_s": {
+            "ready_s": 0.017335537500912324,
+            "dynamics_s": 0.00026650849758880213,
+            "raycast_s": 0.0009722735048853792,
+            "mapping_s": 0.007264503990882076,
+            "geometry_s": 0.009610514505766332
+          },
+          "startup_median_s": 2.7965537650015904
+        }
+      }
+    }
+  },
+  "candidate": "76bd98eafc5c0f0be29e76e0fa46339c8deda4403a2349e1d2f2109f197c1e0d",
+  "open_loop": "ead8e1b6ddd76a59a0f279bd038c23ab34ecf355bea6ac009e04c1f8c3f5b0c5",
+  "source": "08935a9d86935bd0557e07fb2dc5de691c9a976c6c8b4e285a22256628dd3c21"
+}

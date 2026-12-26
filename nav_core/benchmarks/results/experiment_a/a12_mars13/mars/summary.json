@@ -1,0 +1,230 @@
+{
+  "cases": [
+    {
+      "case": "burger_A09",
+      "actions": {
+        "conversion": 1,
+        "reuse": 3,
+        "inherit": 3,
+        "max": 1
+      },
+      "max_abs": 5.295719418541012e-11,
+      "max_residual": 7.950529123945671e-12,
+      "max_bracket": 7.774669796845046e-12,
+      "max_query_error": 4.640732242933154e-13,
+      "signs": 0,
+      "min_changed_fraction": 0.1044487379953332,
+      "min_evaluated_fraction": 0.5724498638080745,
+      "median_add_s": {
+        "cold": 0.043561590999161126,
+        "warm_dense": 0.08844689299985475,
+        "warm_frontier": 0.08297244900131773,
+        "dense": 0.0820520060005947,
+        "frontier": 0.07519002400113095
+      },
+      "median_gpu_min_including_transfers_s": 0.020082842000192613,
+      "matched_min_s": {
+        "cpu_sparse": 1.7584969950003142,
+        "gpu_dense": 0.055635888000324485,
+        "gpu_frontier": 0.05072355099946435
+      },
+      "tag": "e03",
+      "repeats": 3,
+      "speedup": 34.66825489049227,
+      "cpu_dense_probe_s": [
+        0.012082051500328816,
+        0.008694269999978133
+      ],
+      "published": 4,
+      "late": 2,
+      "superseded": 0,
+      "max_backlog": 2,
+      "max_jitter_s": 0.0001607490012247581,
+      "max_field_age_s": 0.30008387500129174,
+      "publication_latency_s": [
+        0.001722270999380271,
+        0.12605181000071752,
+        0.10877955300202302,
+        0.08590714000092703
+      ],
+      "queries": {
+        "available": 3,
+        "expired": 4,
+        "different_problem": 6
+      }
+    },
+    {
+      "case": "burger_A15",
+      "actions": {
+        "conversion": 1,
+        "reuse": 2,
+        "inherit": 4,
+        "max": 1
+      },
+      "max_abs": 5.815481429749525e-11,
+      "max_residual": 8.286704655802168e-12,
+      "max_bracket": 1.2682743744107938e-11,
+      "max_query_error": 2.94151369928386e-11,
+      "signs": 0,
+      "min_changed_fraction": 0.151858624009095,
+      "min_evaluated_fraction": 0.5872435463122578,
+      "median_add_s": {
+        "cold": 0.1740596794998055,
+        "warm_dense": 0.33725734199924773,
+        "warm_frontier": 0.3136606940006459,
+        "dense": 0.31698440150012175,
+        "frontier": 0.2991288244993484
+      },
+      "median_gpu_min_including_transfers_s": 0.09345182349989045,
+      "matched_min_s": {
+        "cpu_sparse": 10.033616056000028,
+        "gpu_dense": 0.2209358809996047,
+        "gpu_frontier": 0.2035838909996528
+      },
+      "tag": "e02",
+      "repeats": 3,
+      "speedup": 49.28492134977978,
+      "cpu_dense_probe_s": [
+        0.04573841599994921,
+        0.03360930449980515
+      ],
+      "published": 2,
+      "late": 2,
+      "superseded": 2,
+      "max_backlog": 2,
+      "max_jitter_s": 0.00015539900050498545,
+      "max_field_age_s": 0.5000770129990997,
+      "publication_latency_s": [
+        0.35629167899969616,
+        0.37236184399989725
+      ],
+      "queries": {
+        "available": 2,
+        "different_problem": 11
+      }
+    },
+    {
+      "case": "qbot_forward_A04",
+      "actions": {
+        "conversion": 1,
+        "reuse": 2,
+        "inherit": 2,
+        "max": 1
+      },
+      "max_abs": 5.66004465518688e-10,
+      "max_residual": 9.73343627919121e-12,
+      "max_bracket": 8.302603049514801e-11,
+      "max_query_error": 1.354472090042691e-13,
+      "signs": 0,
+      "min_changed_fraction": 0.08117246990820857,
+      "min_evaluated_fraction": 0.30411948969545977,
+      "median_add_s": {
+        "cold": 1.003939726500903,
+        "warm_dense": 1.7297406669995326,
+        "warm_frontier": 1.3867911605011614,
+        "dense": 2.2842353269998057,
+        "frontier": 1.622553603999222
+      },
+      "median_gpu_min_including_transfers_s": 0.6909965860004377,
+      "matched_min_s": {
+        "cpu_sparse": 12.815694978000465,
+        "gpu_dense": 1.7430912110012287,
+        "gpu_frontier": 0.9289730159998726
+      },
+      "tag": "e02",
+      "repeats": 3,
+      "speedup": 13.795551385533702,
+      "cpu_dense_probe_s": [
+        0.19933554450017255,
+        0.13328699900011998
+      ],
+      "published": 2,
+      "late": 2,
+      "superseded": 0,
+      "max_backlog": 2,
+      "max_jitter_s": 0.00015434899978572503,
+      "max_field_age_s": 0.4000937070013606,
+      "publication_latency_s": [
+        1.4062567020009737,
+        3.251715372000035
+      ],
+      "queries": {
+        "available": 2,
+        "different_problem": 7
+      }
+    },
+    {
+      "case": "qbot_forward_A15",
+      "actions": {
+        "conversion": 1,
+        "reuse": 2,
+        "inherit": 2,
+        "max": 1
+      },
+      "max_abs": 3.782487552339564e-10,
+      "max_residual": 9.621938662496277e-12,
+      "max_bracket": 8.288936204081665e-11,
+      "max_query_error": 2.082731209718247e-11,
+      "signs": 0,
+      "min_changed_fraction": 0.17268424035430738,
+      "min_evaluated_fraction": 0.5740834294081404,
+      "median_add_s": {
+        "cold": 1.096389680998982,
+        "warm_dense": 1.9865809480006646,
+        "warm_frontier": 1.5205750649993206,
+        "dense": 2.46380988349938,
+        "frontier": 2.0313101949996053
+      },
+      "median_gpu_min_including_transfers_s": 1.1111103389994241,
+      "matched_min_s": {
+        "cpu_sparse": 168.65340008199928,
+        "gpu_dense": 2.139153843998429,
+        "gpu_frontier": 1.6763571459996456
+      },
+      "tag": "e02",
+      "repeats": 1,
+      "speedup": 100.60708154253601,
+      "cpu_dense_probe_s": [
+        0.2142312674995992,
+        0.13785842299967044
+      ],
+      "published": 2,
+      "late": 2,
+      "superseded": 0,
+      "max_backlog": 2,
+      "max_jitter_s": 0.00015264899957401212,
+      "max_field_age_s": 0.40009231800104317,
+      "publication_latency_s": [
+        2.1616189329997724,
+        4.039663194998866
+      ],
+      "queries": {
+        "available": 2,
+        "different_problem": 7
+      }
+    }
+  ],
+  "files": {
+    "paired/qbot_forward_A04.json": "fed2b0f796916968ce320ae528495dde7a03166ea30c57a28fef2f65703abe5c",
+    "paired/burger_A15.json": "be716ebe6dc13a37f811b84468c86a5bebbba967613ca49779ec8bcfa075a2ca",
+    "paired/protocol.json": "7127941062e068597ba1f371634419c480bdd1d16c6032175dfc70d845d1ad98",
+    "paired/burger_A09.json": "94336a5b8b64625a4246fc73e5c834548e5331593ee753f9bd8b725cccc5110c",
+    "paired/acceptance.json": "dd9e2d55d2f481a162a86614d8dc849719452586aebc9603b4cd7b3e23f45d4c",
+    "paired/qbot_forward_A15.json": "44cb64f6ea5a997dfc3333e00f6e1061885f49d83efa9fa3904bd98b4e2049f0",
+    "timing_full/qbot_forward_A04.json": "fdafb1ea1f6f84c6bc8532c44f4076561e7c7684345f8cd3434ca4bd01124fda",
+    "timing_full/burger_A15.json": "ed5e5b9517873a0947f222dc2641ce0f4a6fb8f34e71e8f2663f25946c8cdc4e",
+    "timing_full/protocol.json": "c19f04ba44fa8fb6cf542ce2c18497ff615596cce39b987a82e76e9158065190",
+    "timing_full/burger_A09.json": "b48203e2b4e666d64ce9529f06f7fedc9af4cc4f161fd9a4fb31922dcb824799",
+    "timing_a15/protocol.json": "769054cd3482c117ac33fd88142dd6af5c687e0512e70c57cc38b53d19b24210",
+    "timing_a15/qbot_forward_A15.json": "90e7dffc888e253d3d932a751d952eb5abebb0d5bdf1cdc286b9ab5b1a971555",
+    "async_warm/qbot_forward_A04.json": "33b6727395e97a263554cf16094b47c12ffc0109eb6cf8aedec337721ae71f61",
+    "async_warm/burger_A15.json": "96d2dbfad485fc334d70e40a53c988d247670e7e6648940886664381ae7b2d82",
+    "async_warm/protocol.json": "b93809c3b0e48f4afc16d41af0b19c870301063d5f187af10d1d5783104a4ac9",
+    "async_warm/burger_A09.json": "4fc7e2965f1d6af41d29c1ecbd21ca90fd825d7fbb91acb49d850c1abfbd3788",
+    "async_warm/qbot_forward_A15.json": "f69df62a30e056cb74575334b58004dccf506243411f7499fb3a955f28789e52",
+    "native/protocol.json": "a724a5c752ca36411dc9efe6d290b1a036c45db91d0c0e4aa01e1048790c2b5c",
+    "native/acceptance.json": "3e41281af37529c6feaa2ab8a5bbd86a1e542fb41f202b6b53bedaf52ca4ef49"
+  },
+  "report_sha256": "8d16eacf59d9541957fc43c15249d9473998f3d75f1caf0882cf48fd09211767",
+  "scope": "Frozen fixed-grid numerical validation and timed replay. No controller."
+}

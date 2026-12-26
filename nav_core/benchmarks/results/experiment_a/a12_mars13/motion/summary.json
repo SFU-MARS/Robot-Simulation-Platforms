@@ -1,0 +1,568 @@
+{
+  "cases": [
+    {
+      "case": "burger_A09",
+      "startup_s": {
+        "union": 0.10234593400673475,
+        "ell_matched": 0.07890834200952668,
+        "ell_direct": 0.03019444999517873
+      },
+      "startup_sweeps": {
+        "ell_matched": {
+          "legacy_max": 0,
+          "legacy_min": 254,
+          "strict_max": 107,
+          "strict_min": 1
+        },
+        "ell_direct": {
+          "legacy_max": 0,
+          "legacy_min": 0,
+          "strict_max": 0,
+          "strict_min": 254
+        },
+        "union": {
+          "legacy_max": 273,
+          "legacy_min": 253,
+          "strict_max": 107,
+          "strict_min": 1
+        }
+      },
+      "gpu_s": {
+        "seconds": {
+          "original": 0.019132118992274627,
+          "successor": 0.018053626001346856
+        },
+        "repair": {
+          "original": 0.008545385993784294,
+          "successor": 0.007562242011772469
+        },
+        "nearest": {
+          "original": 0.009650139007135294,
+          "successor": 0.009625368998968042
+        }
+      },
+      "additions_s": {
+        "restart": 0.02459045499563217,
+        "split": 0.01817894499981776
+      },
+      "event_s": {
+        "e03": {
+          "restart": 0.024636374990222976,
+          "split": 0.018165756002417766
+        },
+        "e04": {
+          "restart": 0.02459045499563217,
+          "split": 0.019651016002171673
+        },
+        "e05": {
+          "restart": 0.024539075006032363,
+          "split": 0.01817894499981776
+        }
+      },
+      "frontend_s": {
+        "original": {
+          "raycast_s": 0.0004266370087862015,
+          "mapping_s": 0.002552033998654224,
+          "geometry_s": 0.00011728900426533073,
+          "ready_s": 0.003171449003275484
+        },
+        "jit": {
+          "raycast_s": 0.00012769900786224753,
+          "mapping_s": 0.0002258890017401427,
+          "geometry_s": 0.00019289800547994673,
+          "ready_s": 0.0006233860040083528
+        }
+      },
+      "shadow": {
+        "scans": 20,
+        "changes": 5,
+        "removals": 1,
+        "published": 20,
+        "superseded": 0,
+        "usable": 40,
+        "modified": 0,
+        "queries": 40,
+        "stopped": null,
+        "cbf": {
+          "compared": 40,
+          "matched": 40
+        },
+        "status": {
+          "available": 40
+        },
+        "changed_median_s": 0.02571057199384086,
+        "last_tick_ms": 1990,
+        "changed_publication_s": [
+          0.024474185003782623,
+          0.02604941200115718,
+          0.022695221996400505,
+          0.02571057199384086,
+          0.026359565003076568
+        ],
+        "worst_response_s": 0.001816100993892178
+      },
+      "feedback": {
+        "scans": 20,
+        "changes": 5,
+        "removals": 1,
+        "published": 20,
+        "superseded": 0,
+        "usable": 40,
+        "modified": 0,
+        "queries": 40,
+        "stopped": null,
+        "cbf": {
+          "compared": 40,
+          "matched": 40
+        },
+        "status": {
+          "available": 40
+        },
+        "changed_median_s": 0.025683791987830773,
+        "last_tick_ms": 1990,
+        "changed_publication_s": [
+          0.02320178199443035,
+          0.02605139098886866,
+          0.022609063002164476,
+          0.025683791987830773,
+          0.026110167003935203
+        ],
+        "worst_response_s": 0.0016792059905128554
+      }
+    },
+    {
+      "case": "burger_A15",
+      "startup_s": {
+        "union": 0.40592069800186437,
+        "ell_matched": 0.3117950320011005,
+        "ell_direct": 0.11634952499298379
+      },
+      "startup_sweeps": {
+        "ell_matched": {
+          "legacy_max": 0,
+          "legacy_min": 373,
+          "strict_max": 154,
+          "strict_min": 1
+        },
+        "ell_direct": {
+          "legacy_max": 0,
+          "legacy_min": 0,
+          "strict_max": 0,
+          "strict_min": 373
+        },
+        "union": {
+          "legacy_max": 366,
+          "legacy_min": 282,
+          "strict_max": 150,
+          "strict_min": 1
+        }
+      },
+      "gpu_s": {
+        "seconds": {
+          "original": 0.06722370500210673,
+          "successor": 0.06287606849946314
+        },
+        "repair": {
+          "original": 0.0295304440005566,
+          "successor": 0.025404904503375292
+        },
+        "nearest": {
+          "original": 0.03418581900768913,
+          "successor": 0.0341862389977905
+        }
+      },
+      "additions_s": {
+        "restart": 0.09762024850351736,
+        "split": 0.06302956699801143
+      },
+      "event_s": {
+        "e02": {
+          "restart": 0.09729640500154346,
+          "split": 0.06035433900251519
+        },
+        "e03": {
+          "restart": 0.09815559099661186,
+          "split": 0.06570479499350768
+        },
+        "e04": {
+          "restart": 0.09734946500975639,
+          "split": 0.05892597799538635
+        },
+        "e05": {
+          "restart": 0.09789103199727833,
+          "split": 0.0657876750046853
+        }
+      },
+      "frontend_s": {
+        "original": {
+          "raycast_s": 0.0004372169933049008,
+          "mapping_s": 0.002715073002036661,
+          "geometry_s": 0.004665360989747569,
+          "ready_s": 0.007911038992460817
+        },
+        "jit": {
+          "raycast_s": 0.00013381899043451995,
+          "mapping_s": 0.00024003800353966653,
+          "geometry_s": 0.0006034459947841242,
+          "ready_s": 0.0010450029949424788
+        }
+      },
+      "shadow": {
+        "scans": 20,
+        "changes": 16,
+        "removals": 5,
+        "published": 20,
+        "superseded": 0,
+        "usable": 20,
+        "modified": 0,
+        "queries": 40,
+        "stopped": null,
+        "cbf": {
+          "compared": 20,
+          "matched": 20
+        },
+        "status": {
+          "available": 20,
+          "different_problem": 20
+        },
+        "changed_median_s": 0.07413715400616638,
+        "last_tick_ms": 1990,
+        "changed_publication_s": [
+          0.07426639999903273,
+          0.07561208000697661,
+          0.06370034400606528,
+          0.07400790801330004,
+          0.12414162000641227,
+          0.09174605300358962,
+          0.09891199700359721,
+          0.06785252099507488,
+          0.1383477240015054,
+          0.0732370030018501,
+          0.06739200900483411,
+          0.07041546801337972,
+          0.07314698900154326,
+          0.12956798200320918,
+          0.07430136800394394,
+          0.06509694601118099
+        ],
+        "worst_response_s": 0.0024320090014953166
+      },
+      "feedback": {
+        "scans": 2,
+        "changes": 1,
+        "removals": 0,
+        "published": 2,
+        "superseded": 0,
+        "usable": 2,
+        "modified": 0,
+        "queries": 3,
+        "stopped": "different_problem",
+        "cbf": {
+          "compared": 2,
+          "matched": 2
+        },
+        "status": {
+          "available": 2,
+          "different_problem": 1
+        },
+        "changed_median_s": 0.07019998598843813,
+        "last_tick_ms": 140,
+        "changed_publication_s": [
+          0.07019998598843813
+        ],
+        "worst_response_s": 0.0008499620016664267
+      }
+    },
+    {
+      "case": "qbot_forward_A04",
+      "startup_s": {
+        "union": 2.1967182340013096,
+        "ell_matched": 1.5124896630004514,
+        "ell_direct": 1.1992010599933565
+      },
+      "startup_sweeps": {
+        "ell_matched": {
+          "legacy_max": 0,
+          "legacy_min": 1339,
+          "strict_max": 382,
+          "strict_min": 1
+        },
+        "ell_direct": {
+          "legacy_max": 0,
+          "legacy_min": 0,
+          "strict_max": 0,
+          "strict_min": 1339
+        },
+        "union": {
+          "legacy_max": 919,
+          "legacy_min": 1331,
+          "strict_max": 387,
+          "strict_min": 1
+        }
+      },
+      "gpu_s": {
+        "seconds": {
+          "original": 0.4738693439940107,
+          "successor": 0.4421487595027429
+        },
+        "repair": {
+          "original": 0.23016330700193066,
+          "successor": 0.1954869159962982
+        },
+        "nearest": {
+          "original": 0.23155884849984432,
+          "successor": 0.23589343600178836
+        }
+      },
+      "additions_s": {
+        "restart": 1.0167372115029139,
+        "split": 0.4345768919956754
+      },
+      "event_s": {
+        "e02": {
+          "restart": 1.0249116600025445,
+          "split": 0.37121225699956995
+        },
+        "e03": {
+          "restart": 1.0085627630032832,
+          "split": 0.49794152699178085
+        }
+      },
+      "frontend_s": {
+        "original": {
+          "raycast_s": 0.00044321699533611536,
+          "mapping_s": 0.003159321000566706,
+          "geometry_s": 0.00014825900143478066,
+          "ready_s": 0.004380242986371741
+        },
+        "jit": {
+          "raycast_s": 0.00013261899584904313,
+          "mapping_s": 0.00027799799863714725,
+          "geometry_s": 0.0002427279978292063,
+          "ready_s": 0.0008652050019009039
+        }
+      },
+      "shadow": {
+        "scans": 20,
+        "changes": 6,
+        "removals": 1,
+        "published": 5,
+        "superseded": 15,
+        "usable": 2,
+        "modified": 0,
+        "queries": 40,
+        "stopped": null,
+        "cbf": {
+          "compared": 2,
+          "matched": 2
+        },
+        "status": {
+          "available": 2,
+          "different_problem": 38
+        },
+        "changed_median_s": 0.5515230940072797,
+        "last_tick_ms": 1990,
+        "changed_publication_s": [
+          0.3700476429949049,
+          0.5696606190031162,
+          1.1790856060106307,
+          0.5333855690114433
+        ],
+        "worst_response_s": 0.001736336009344086
+      },
+      "feedback": {
+        "scans": 2,
+        "changes": 1,
+        "removals": 0,
+        "published": 2,
+        "superseded": 0,
+        "usable": 2,
+        "modified": 0,
+        "queries": 3,
+        "stopped": "different_problem",
+        "cbf": {
+          "compared": 2,
+          "matched": 2
+        },
+        "status": {
+          "available": 2,
+          "different_problem": 1
+        },
+        "changed_median_s": 0.374944522001897,
+        "last_tick_ms": 140,
+        "changed_publication_s": [
+          0.374944522001897
+        ],
+        "worst_response_s": 0.00228580400289502
+      }
+    },
+    {
+      "case": "qbot_forward_A15",
+      "startup_s": {
+        "union": 2.3363863620033953,
+        "ell_matched": 1.622736977005843,
+        "ell_direct": 1.4142850219941465
+      },
+      "startup_sweeps": {
+        "ell_matched": {
+          "legacy_max": 0,
+          "legacy_min": 1524,
+          "strict_max": 498,
+          "strict_min": 1
+        },
+        "ell_direct": {
+          "legacy_max": 0,
+          "legacy_min": 0,
+          "strict_max": 0,
+          "strict_min": 1524
+        },
+        "union": {
+          "legacy_max": 966,
+          "legacy_min": 1524,
+          "strict_max": 500,
+          "strict_min": 1
+        }
+      },
+      "gpu_s": {
+        "seconds": {
+          "original": 0.6010800404910697,
+          "successor": 0.5674683329998516
+        },
+        "repair": {
+          "original": 0.2467700330016669,
+          "successor": 0.21419346300535835
+        },
+        "nearest": {
+          "original": 0.3435049865001929,
+          "successor": 0.3425219080017996
+        }
+      },
+      "additions_s": {
+        "restart": 1.215706251001393,
+        "split": 0.5585847245019977
+      },
+      "event_s": {
+        "e02": {
+          "restart": 1.210557159007294,
+          "split": 0.5820171970117372
+        },
+        "e03": {
+          "restart": 1.2208553429954918,
+          "split": 0.5351522519922582
+        }
+      },
+      "frontend_s": {
+        "original": {
+          "raycast_s": 0.00046839700371492654,
+          "mapping_s": 0.003561297999112867,
+          "geometry_s": 0.0032078700023703277,
+          "ready_s": 0.007350113999564201
+        },
+        "jit": {
+          "raycast_s": 0.00014282899792306125,
+          "mapping_s": 0.00031363799644168466,
+          "geometry_s": 0.0003855179966194555,
+          "ready_s": 0.0010272530053043738
+        }
+      },
+      "shadow": {
+        "scans": 20,
+        "changes": 17,
+        "removals": 7,
+        "published": 4,
+        "superseded": 16,
+        "usable": 2,
+        "modified": 0,
+        "queries": 40,
+        "stopped": null,
+        "cbf": {
+          "compared": 2,
+          "matched": 2
+        },
+        "status": {
+          "available": 2,
+          "different_problem": 38
+        },
+        "changed_median_s": 0.6072215859894641,
+        "last_tick_ms": 1990,
+        "changed_publication_s": [
+          0.6072215859894641,
+          1.3351408849848667,
+          0.5670316879986785
+        ],
+        "worst_response_s": 0.001604388002306223
+      },
+      "feedback": {
+        "scans": 2,
+        "changes": 1,
+        "removals": 0,
+        "published": 2,
+        "superseded": 0,
+        "usable": 2,
+        "modified": 0,
+        "queries": 3,
+        "stopped": "different_problem",
+        "cbf": {
+          "compared": 2,
+          "matched": 2
+        },
+        "status": {
+          "available": 2,
+          "different_problem": 1
+        },
+        "changed_median_s": 0.6231227049865993,
+        "last_tick_ms": 140,
+        "changed_publication_s": [
+          0.6231227049865993
+        ],
+        "worst_response_s": 0.001957058993866667
+      }
+    }
+  ],
+  "approach": {
+    "scans": 26,
+    "changes": 5,
+    "removals": 1,
+    "published": 26,
+    "superseded": 0,
+    "usable": 51,
+    "modified": 4,
+    "queries": 52,
+    "stopped": "infeasible",
+    "cbf": {
+      "compared": 52,
+      "matched": 52
+    },
+    "status": {
+      "available": 51,
+      "infeasible": 1
+    },
+    "changed_median_s": 0.027519830007804558,
+    "last_tick_ms": 2590,
+    "changed_publication_s": [
+      0.024380843009566888,
+      0.02779706999717746,
+      0.024013942005694844,
+      0.027519830007804558,
+      0.02791564400831703
+    ],
+    "worst_response_s": 0.0019686970044858754,
+    "dense": {
+      "ms": 2590,
+      "h": 0.09534861132010188,
+      "required": 0.0762788890560815,
+      "peak": 0.07373826955932543,
+      "feasible": 0,
+      "total": 4097,
+      "peak_slack": -0.0025406194967560747,
+      "argmax": -1.0
+    }
+  },
+  "report": "26e237ab4e574002acf7c6a63ee8ff049fbbe1d302e9d7529967adac53e0e49a",
+  "hashes": {
+    "ablate": "4e01b48c9b45563d53f35e39736a4715ba1a836caf935713e98e46e62990a993",
+    "restart": "aef1fa75aa6e3ead7741d365657a237a3e6fc62821471c298f7f3f7382fed1a2",
+    "coast": "ba4ea1283a0334c251980b46f81b08a5eb3725170b09b9bf276e8751278b48d8",
+    "approach": "97e2242f14399dd8d240019a0d63e25e3f3e63ce3cf199968b01033d97770878"
+  }
+}

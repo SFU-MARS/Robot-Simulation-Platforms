@@ -1,6 +1,6 @@
 # 03 Local update: from a primitive union to the joint-obstacle BRT
 
-Updated: 2026-12-25.
+Updated: 2026-12-26.
 
 **We retain offline `V₀` and use HJ PDE updates to resolve shared-control interactions at leaking corners.** First form the cached union, use max iteration to obtain a valid initializer, then descend with min iteration toward the specified discrete $J_h$.
 
@@ -99,6 +99,8 @@ F_\uparrow(B)\leq B,
 $$
 
 recorded as `positive_residual=0` and `violating_nodes=0`. Even a small positive violation fails this strict check. Finite completion within an online budget is not guaranteed.
+
+An initial check can certify the field with zero max sweeps. Otherwise each sweep reads a common old field and can stop when no node rises. At the sweep limit the full check still decides acceptance. This original max starts from the capped primitive union. The Split repair in §4 starts from the ordinary descent result and uses the shifted operator.
 
 ### 2.3 Why is the check sufficient?
 
@@ -261,6 +263,31 @@ This path encloses the original stencil in floating-point arithmetic. **It does 
 cd fast-brt
 PYTHONPATH=. /opt/miniconda3/envs/hj_nav/bin/python -m pytest --noconftest -q tests/test_certificate_reuse.py
 ```
+
+<a id="a12-candidate"></a>
+### 4.5 What repair guarantees and what an ordinary candidate can establish
+
+For an addition, keep the same shifted operator $T=T_{\ell,L}$ throughout repair. Let $X$ be the ordinary candidate and $R$ the stable result of $Y\gets\max(Y,T(Y))$ from $X$. If $R_i>X_i$, the last increase set $R_i=T_i(Y)$ at some $Y\le R$. Monotonicity and certification force $R_i=T_i(R)$. On untouched nodes $R_i=X_i$ and $T_i(R)\ge T_i(X)$. Hence
+
+$$
+r_-^T(R)=\max_i[R_i-T_i(R)]_+\le r_-^T(X).
+$$
+
+The first strict min step from $R$ has maximum decrement $r_-^T(R)$. If this meets the step tolerance, the loop can stop after one sweep subject to the final full audit. Certification alone gives no such bound. The regression test starts from a certified terminal field with a single low cell and shows a change on sweep two. When $R$ is already certified, a separate a posteriori bound is $J_h-X\le R-X$. Obtaining this witness still requires repair.
+
+**A bound using the ordinary iteration history.** Start at certified $B$. Assume finite binary64 round-to-nearest, gradual underflow, no contraction or reassociation, valid fixed boundary and nonnegative stored-coefficient stencil weights summing to one in the real operator (center by complement). Choose a power of two $M\ge\max(1,|L|,\|\ell\|_\infty)$ with $M\le 2^{1020}$. The terminal norm can be replaced by $\max(|L|,\max\ell)$ since $\ell\ge L$. Require the checked candidate $X\ge L$. Each ordinary min sweep only decreases values, so all iterates are bounded by $M$ in magnitude.
+
+Write $u=2^{-53}$. For a fixed sweep input, each neighbor difference and each weighted difference in the ordinary stencil has magnitude at most $2M$, including after rounding. Exact partial sums of the center and weighted differences are convex combinations bounded by $M$. Each of at most four subtractions, four products and four additions incurs absolute rounding error at most $2uM$. Indeed, inductively the previous errors contribute at most $24uM<M$ to a partial sum, so even its perturbed pre-rounding magnitude stays below $2M$. Subsequent weights are at most one. Max selection and min caps introduce no arithmetic error. Thus the local discrepancy from the exact descending map $D(W)=\min(W,F_\ell(W))$ is at most $24uM$ per sweep.
+
+Since $D$ is monotone, sup-norm nonexpansive and fixes $J_h$, induction from $B\ge J_h$ yields
+
+$$
+J_h-X\le 24nuM\,\mathbf 1
+$$
+
+after $n$ ordinary Jacobi sweeps. A skipped node keeps its preceding bound. With an initial one-sided deficit $\varepsilon_0$, add it to the right side. Pure additions and clipping preserve that input bound under the same grid and operator since $J_{\rm new}\le J_{\rm old}$. The estimate controls undershoot only. It gives no upper error or general sign guarantee. In particular it cannot justify declaring a positive candidate safe. In §2.9 of the roadmap it is a diagnostic only. The code retains strict repair and the original publication gate.
+
+**Why a residual alone is difficult.** For the same positive-speed stencil set $m=\max(n_x,n_y)-2$ and $\alpha=\min_{v,\theta}\max(q_x,q_y)>0$. For $e=(J_h-X)_+$ with zero boundary and $\delta=\|(F_\ell(X)-X)_+\|_\infty$, monotonicity of the cap and the max inequality give $e\le\delta\mathbf 1+Pe$ in the interior. Here $P$ is the nonnegative stencil choosing a neighbor of largest error for each control max, with boundary mass discarded. From any interior node at least $\alpha^m$ of the mass reaches the boundary in at most $m$ steps by repeatedly following the larger spatial weight at fixed speed and heading. Therefore $\|P^m\|_\infty\le1-\alpha^m$ and $\|e\|_\infty\le m\delta/\alpha^m$. The factor is enormous on the actual grids. This valid worst-case estimate gives no useful replacement for strict repair here.
 
 <a id="local-execution"></a>
 ## 5. Requirements for local and online execution

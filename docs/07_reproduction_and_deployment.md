@@ -1,8 +1,8 @@
 # 07 Reproduction and ROS 2 deployment
 
-**Conclusion: A1/A1.1 each pass 32/32 strict checks; A1.2 successive scans + fixed grid + complete updates pass four cases / 24 events.** Commands, results and figures are in [08 §2](08_roadmap.md#a12-step1). Check the environment/assets below first; sparse/warm starts, async and complete online integration still require validation.
+A1.0 and A1.1 each passed 32/32 strict checks. See [08 §2](08_roadmap.md#a12-step1) for historical A1.2 blocking replay and [the commands below](#a12-native) for mars-13 native, CUDA and asynchronous replay. Real-time closed-loop acceptance remains open.
 
-Updated: 2026-12-24.
+Updated: 2026-12-26.
 
 This chapter connects the current local environment, static A1, navigation benchmarks and the desktop adapter. It does not report a new Gazebo run. The [archived desktop guide](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/14_ros2_desktop_test.md) retains the earlier T1–T7/Q1–Q5 checklists, installation notes and emulation outcomes; those numbers are historical expectations, not current desktop measurements.
 
@@ -96,9 +96,106 @@ $PY -m benchmarks.a_observed_collision \
   --out benchmarks/results/experiment_a/a11_observed_cells_full
 ```
 
-**4. A1.2 successive scans:** a fixed-grid, complete max/min runner now covers Burger A09/A15 and forward-only QBot A04/A15. Settings, commands, per-event checks and figures are in [08 §2](08_roadmap.md#a12-step1). Robot queries must remain inside the grid; repeated snapshots do not reintegrate scans. Moving windows and asynchronous publication are not yet integrated.
+**4. A1.2 successive scans:** a fixed-grid, complete max/min runner now covers Burger A09/A15 and forward-only QBot A04/A15. Settings, commands, per-event checks and figures are in [08 §2](08_roadmap.md#a12-step1). Robot queries must remain inside the grid; repeated snapshots do not reintegrate scans. This runner uses blocking replay. The separate [asynchronous experiments](#a12-native) keep a fixed grid.
 
 Independent rectangle sparse commands are in [03 §10](03_local_update.md#sparse-validation); those rectangle-`ell` results do not validate sparse execution for the current occupied-cell configuration.
+
+<a id="a12-native"></a>
+### 1.1a A1.2 in a personal mars-13 workspace
+
+Use this Linux native path for [08 §2.7](08_roadmap.md#a12-mars13). Start in the personal clone with the actual cached V₀ assets, Git-tracked historical JSON, experimental fast-brt sources, RTX 3080 and CUDA 12.6. Load only a library built locally from the corresponding source. Keep each fresh output directory, including coefficients, native fields, timings and acceptance records. Use CPU 6 for single-process timing and CPUs 6 and 7 for asynchronous replay. Disable FMA contraction and FTZ. The eight CPU processes only generate numerical controls.
+
+```bash
+source /srv/legobrt/setup.bash personal
+cd "$LEGOBRT_ROOT/nav_core"
+export PYTHONPATH=.:../fast-brt OPENBLAS_NUM_THREADS=1 NUMBA_NUM_THREADS=1 OMP_NUM_THREADS=1
+export MPLBACKEND=Agg PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1
+mkdir -p outputs
+A=$(mktemp -d "$PWD/outputs/a12-mars13-XXXXXXXX") || exit 1
+export NUMBA_CACHE_DIR="$A/jit" MPLCONFIGDIR="$A/mpl" A12_CUDA_LIB="$A/a12.so"
+python -m benchmarks.a12_native --workers 8 --out "$A/native" \
+  --cases burger_A09 qbot_forward_A04 qbot_forward_A15 burger_A15
+/usr/local/cuda/bin/nvcc -O3 --fmad=false --ftz=false -arch=sm_86 -Xcompiler=-fPIC \
+  -shared ../fast-brt/fast_brt/a12_cuda.cu -o "$A12_CUDA_LIB"
+(cd ../fast-brt && PYTHONPATH=. python -m pytest --noconftest -p no:nose -p no:cacheprovider \
+  -q tests/test_a12_cuda.py tests/test_a12_shifted.py tests/test_certificate_reuse.py \
+  tests/test_initializer_certificate.py tests/test_rounding.py tests/test_sparse_update.py tests/test_upper_envelope.py)
+python -m pytest -p no:cacheprovider -q tests/test_a12_async.py tests/test_a12_observation.py tests/test_a12_warm_update.py
+common=(--native "$A/native" --library "$A12_CUDA_LIB")
+taskset -c 6 python -m benchmarks.a12_acceleration "${common[@]}" --out "$A/paired"
+taskset -c 6,7 python -m benchmarks.a12_async "${common[@]}" --out "$A/async_warm"
+taskset -c 6 python -m benchmarks.a12_timing "${common[@]}" --paired "$A/paired" \
+  --out "$A/timing_full" --cases burger_A09 burger_A15 qbot_forward_A04
+taskset -c 6 python -m benchmarks.a12_timing "${common[@]}" --paired "$A/paired" \
+  --out "$A/timing_a15" --cases qbot_forward_A15 --repeats 1
+python -m benchmarks.a12_mars_report --run "$A" --out "$A/report"
+```
+
+Run the experiments and report from nav_core with Python assertions enabled. Verify the Mac records separately against the handoff source export with read-only path mapping. Keep native outputs separate from Mac checkpoints. GPU scheduling uses `--fraction` to select dense sweeps based on the previous changed fraction. Every changed value activates its dependents. The optional `--cold-thread` control uses the original check without explicit warmup of the read-only signature. First-call overhead depends on the Numba cache. Give every run a distinct `--out`. Asynchronous replay consumes frozen scan snapshots without a robot connection.
+
+<a id="a12-resident"></a>
+### 1.1b GPU-resident local update
+
+Continue in the same shell from §1.1a with the accepted native and paired outputs and the original GPU library. Run the timing studies sequentially on an idle GPU. This optional implementation requires 30 headings, a fixed positive-speed operator, an XY-only terminal field broadcast along speed and heading, and one owner per session. The new CUDA translation unit includes the original kernels. Compile it alone.
+
+```bash
+R=$(mktemp -d "$PWD/outputs/a12-resident-XXXXXXXX") || exit 1
+export NUMBA_CACHE_DIR="$R/jit" MPLCONFIGDIR="$R/mpl" A12_RESIDENT_LIB="$R/res.so"
+/usr/local/cuda/bin/nvcc -O3 --fmad=false --ftz=false -arch=sm_86 -Xcompiler=-fPIC \
+  -shared ../fast-brt/fast_brt/a12_resident.cu -o "$A12_RESIDENT_LIB"
+(cd ../fast-brt && PYTHONPATH=. python -m pytest --noconftest -p no:nose -p no:cacheprovider \
+  -q tests/test_a12_resident.py)
+resident=(--native "$A/native" --library "$A12_RESIDENT_LIB")
+taskset -c 6 python -m benchmarks.a12_resident "${resident[@]}" --paired "$A/paired" \
+  --baseline "$A12_CUDA_LIB" --out "$R/paired" --repeats 3
+taskset -c 6,7 python -m benchmarks.a12_resident_async "${resident[@]}" --out "$R/async" --repeats 3
+python -m benchmarks.a12_resident_report --run "$R" --out "$R/report"
+```
+
+See [08 §2.8](08_roadmap.md#a12-resident) for the comparison. Keep all three output folders distinct. The report verifies local input and artifact hashes, so retain the exact source files and libraries. A failed device audit invalidates the session. The caller must discard the partial update. No session is shared with production.
+
+<a id="a12-open"></a>
+### 1.1c Candidate diagnostics and prescribed-motion open loop
+
+Continue after §1.1b in the same shell with accepted native and resident results. Use the original resident library built from the matching sources and local cached primitives. No new ROS or simulator dependency. The native directory provides the fixed historical experiment configuration and post-run references. The simulation generates fresh poses, scans, maps, terminal planes and startup unions.
+
+```bash
+D=$(mktemp -d "$PWD/outputs/a12-open-XXXXXXXX") || exit 1
+export NUMBA_CACHE_DIR="$D/jit" MPLCONFIGDIR="$D/mpl"
+taskset -c 6 python -m benchmarks.a12_candidate --native "$A/native" \
+  --paired "$R/paired" --library "$A12_RESIDENT_LIB" --out "$D/candidate"
+taskset -c 6,7,8 python -m benchmarks.a12_open_loop --native "$A/native" \
+  --library "$A12_RESIDENT_LIB" --out "$D/open" --repeats 3
+python -m benchmarks.a12_open_report --run "$D" --native "$A/native" --out "$D/report"
+python -m pytest -p no:cacheprovider -q tests/test_a12_open_loop.py \
+  tests/test_a12_async.py tests/test_a12_observation.py tests/test_a12_warm_update.py
+```
+
+Run with `--repeats 0` on the open-loop command for deterministic checks only. The timed mode adds both query phases, alternating their order. It runs with a paused simulation clock during startup. See [08 §2.9](08_roadmap.md#a12-open) for sample counts and scope.
+
+<a id="a12-motion"></a>
+### 1.1d Startup, subsequent local updates and short ROS-free feedback
+
+Continue after §1.1b using the matching native outputs and original resident library. Build the successor and full-F variants from the local sources in separate fresh directories. All timed stages run sequentially on one GPU. Keep assertions enabled.
+
+```bash
+M=$(mktemp -d "$PWD/outputs/a12-motion-XXXXXXXX") || exit 1
+export NUMBA_CACHE_DIR="$M/jit" MPLCONFIGDIR="$M/mpl"
+python ../fast-brt/benchmarks/a12_successor.py --out "$M/ru"
+python ../fast-brt/benchmarks/a12_full.py --out "$M/full"
+taskset -c 6 python -m benchmarks.a12_ablate --native "$A/native" \
+  --library "$A12_RESIDENT_LIB" --variant "$M/ru/variant.so" --out "$M/ablate"
+motion=(--native "$A/native" --library "$M/ru/variant.so" --reference "$M/full/full.so")
+taskset -c 6,7,8 python -m benchmarks.a12_motion "${motion[@]}" --out "$M/coast"
+taskset -c 6 python -m benchmarks.a12_restart --native "$A/native" \
+  --library "$M/ru/variant.so" --out "$M/restart"
+taskset -c 6,7,8 python -m benchmarks.a12_approach "${motion[@]}" --out "$M/approach"
+python -m benchmarks.a12_motion_report --run "$M" --out "$M/report"
+python -m pytest -q -p no:cacheprovider tests/test_a12_motion.py tests/test_a12_open_loop.py \
+  tests/test_a12_async.py tests/test_a12_observation.py tests/test_a12_warm_update.py
+```
+
+[08 §2.10](08_roadmap.md#a12-motion) gives timing scopes and stop reasons. The report checks source and result digests. It repeats the first infeasible A09 feedback decision on a dense control grid if encountered. Timings and the point of termination may vary. A numerical acceptance file records completion of the audits, without certifying control availability.
 
 <a id="forward-v0"></a>
 Commands for A1.2 exact geometry reuse, full warm/cold and sparse comparisons are in [08 §2.5](08_roadmap.md#a12-step2). All these steps remain **blocking replay, not online real-time**; 0.1 s is simulated scan spacing.

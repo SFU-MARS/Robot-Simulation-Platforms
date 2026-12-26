@@ -1,8 +1,10 @@
 # 08 Roadmap: A1.2 conclusions, commands and implementation order
 
-Updated: 2026-12-25.
+Updated: 2026-12-26.
 
-> **Execution mode: current A1.2 is blocking replay, not online real-time.** The `0.1 s` interval is simulated scan time; each frame waits for its solve. Two workers run different cases in parallel, not an asynchronous controller/PDE pipeline.
+> A1.2 is paused. [The checkpoint](#a12-pause) separates numerical acceptance from feedback availability. The next study concerns single-primitive reuse.
+
+> **A1.2 on mars-13.** [§2.7](#a12-mars13) covers native CPU solves, CUDA validation and bounded asynchronous replay. The earlier experiments in §§2.1–2.6 use blocking replay. [§2.10](#a12-motion) separates startup and update costs and reports version mismatches and infeasible controls in ROS-free feedback simulations. Real-time feasibility remains open.
 
 **Conclusion: A1/A1.1 each pass 32/32 strict checks; A1.2 step 1 passes four cases / 24 events with successive scans, fixed grids and complete updates.** Exact geometry reuse, previous-field warm starts and sparse comparisons also pass; see [§2.5](#a12-step2). Real-time budgets remain unmet. Production navigation has not integrated certified max/min; real-time acceptance remains open.
 
@@ -316,6 +318,126 @@ $PY -m benchmarks.a_observed_sequence --out outputs/a12_scan_replay
 Use the local `/opt` environment and actual `V₀` assets; see [07 environment/reproduction](07_reproduction_and_deployment.md#a12-reproduction). No new mars-14 primitive solve is required. Independent `outputs/` preserve frozen records. `observation_time_s` is replay time, not wall-clock real-time execution.
 
 
+<a id="a12-mars13"></a>
+## 2.7 mars-13 native baseline, GPU scheduling and asynchronous replay
+
+**P0.** The historical Mac artifacts retain their original status. On Linux the second Burger A09 ideal face has a one-ULP length difference, affecting its half-width and center. The native runner checks the stored rectangles against the original ideal `ell` hash and separately records native placement. It retains the old assertions in the historical runner. The 24 map and occupied-cell `ell` hashes match. All 24 placed-face and raw-initializer hashes differ. Rechecking the 28 saved Mac certificate fields with Linux coefficients gives positive residuals up to `3.553e-15`. The Mac coefficient arrays are unavailable, leaving the cause unresolved. Keep these checks separate from native acceptance.
+
+The new runner saves the actual binary64 coefficient arrays and hashes, including `cx`, `cy`, `bt`, `bv`, `center_upper` and `L`. The native CPU run starts with actual cached V₀ and passes 15 unique full solves with independent upper/lower references and 9 reuses. The new problem key includes the stored coefficient hashes. The observation times, occupied-cell target, dynamics, fixed domains, boundary, global CFL and strict tolerances match §2. Each GPU arm starts from the corresponding native method field.
+
+**P1 and P2.** The optional CUDA implementation keeps the order of binary64 operations, disables FMA contraction and uses the same `nextafter` operations. Each Jacobi step reads a fixed input buffer. A dense first sweep covers all initial residuals. If fewer than 10% of nodes changed, the next sweep checks each node's stencil inputs against the previous change flags. This computes the reverse frontier by gathering flags, including self, periodic heading and constrained speed. It still visits the entire grid to check flags. The evaluation count covers stencil proposals. CPU checks cover the entire field before and after descent.
+
+The paired run passes 24 replay events and four forced deletion controls. All 11 additions inherit the certificate. Deletion max sweeps are 289, 402, 1577 and 1510 in table order. Dense and frontier executions agree bitwise on B and W for the updated problems in each arithmetic path. The independent CPU audit gives zero positive certificate residual, zero sign discrepancies, maximum value discrepancy `5.660e-10` and maximum original residual `9.734e-12`.
+
+Single replay on Ryzen 9 5950X and RTX 3080. Times are solver medians in seconds over changed scans with transfers and internal checks. Exclude initialization, sensing, independent evaluation and storage. The last two columns divide frontier evaluations and actual changes by full interior nodes summed over the same min sweeps.
+
+| Case | Cold GPU | Warm GPU frontier | Inherit GPU dense | Inherit GPU frontier | Evaluated | Changed |
+|---|---:|---:|---:|---:|---:|---:|
+| Burger A09 | 0.044 | 0.083 | 0.082 | 0.075 | 57.2% | 10.4% |
+| Burger A15 | 0.174 | 0.314 | 0.317 | 0.299 | 58.7% | 15.2% |
+| Forward-only QBot A04 | 1.004 | 1.387 | 2.284 | 1.623 | 30.4% | 8.1% |
+| Forward-only QBot A15 | 1.096 | 1.521 | 2.464 | 2.031 | 57.4% | 17.3% |
+
+Cold starts directly at `ell` with ordinary descending arithmetic and is fastest here. Its final field has no automatically inherited certificate. Preserve the negative bit-operation result in §2.6. The CPU probe combines precomputing `up(W-L)` with nested speed/heading indexing. Monotonicity allows max of transformed neighbors. The ten alternating single sweeps per first addition include building the shifted array, keep results and changed indices identical, and reduce median time by about 27–36%. This probe has no production effect.
+
+**Paired min benchmark.** Starting at the same certified B on the first addition in each case, the converged CPU sparse and CUDA frontier results are bitwise equal. This measures one CPU core against a GPU path with CPU checks, including transfers and solver checks, excluding the preceding inheritance. Methods rotate order after warmup. The first three cases use medians of three runs. QBot A15 is a single pair. These are case-specific comparisons on mars-13.
+
+| Case | Event | CPU sparse (s) | CUDA dense (s) | CUDA frontier (s) | CPU / frontier |
+|---|---|---:|---:|---:|---:|
+| Burger A09 | e03 | 1.758 | 0.056 | 0.051 | 34.7× |
+| Burger A15 | e02 | 10.034 | 0.221 | 0.204 | 49.3× |
+| Forward-only QBot A04 | e02 | 12.816 | 1.743 | 0.929 | 13.8× |
+| Forward-only QBot A15 | e02 | 168.653 | 2.139 | 1.676 | 100.6× |
+
+**P3.** One worker processes immutable observations with at most one running and one replaceable pending job. Every solve compares with its actual predecessor. Queries require the current problem key and a verified observation age of at most 100 ms. Track field origin separately when unchanged geometry permits reuse. The first run exposed a 6.02 s A09 publication and control jitter above 100 ms on QBot. We retained that run, explicitly warmed the read-only signature and released the GIL during the same complete certificate scan.
+
+The warm trial uses 100 ms frozen scans, a 50 ms query period, 200 ms of additional queries, precomputed initialization and a final drain. It includes 10 publications after initialization, eight late, and two superseded pending jobs. Maximum observed query jitter was 0.161 ms, yet only 9/44 queries could use a field. Of the other queries, 31 had a different problem and four were expired. None returned a stale value. The nine available queries all precede the first change in their respective problems. Replay uses the most recent sampled state. It excludes live sensing, control decisions and startup costs. **Real-time feasibility remains open.**
+
+Reproduce with [07 §1.1a](07_reproduction_and_deployment.md#a12-native). The original personal run is under `nav_core/outputs/a12-mars13-mHxQmlVe/`. Keep `async/` and `async_warm/` separate. Next, profile the repeated full CPU checks, compare equivalent GPU checks against the CPU audit, and measure longer streams including the sensing pipeline before considering controller integration.
+
+<a id="a12-resident"></a>
+## 2.8 GPU-resident local update, reverse dependencies and certificate repair
+
+**Protocol.** The [reproduction commands](07_reproduction_and_deployment.md#a12-resident) use the §2.7 numerical contract and native method seeds. Four variants each passed 24 replay events and four synthetic deletions. Every final field passed the original CPU full-grid and query checks with zero certificate positive residual and zero full-state sign discrepancies. Maximum absolute discrepancy against the full reference was below `5.661e-10`, and the original operator residual was below `9.734e-12`. GPU maxima and violation counts matched CPU checks for the clipped seed, B and final W. All three direct certificate-preserving variants reproduced the previous B and W bit for bit. Split follows its own certified predecessor and may produce different bits.
+
+**Device state.** A private CUDA session retains W, scratch, coefficients, flags and the current terminal field. A new observation transfers one XY plane. For additions, the last successful full audit establishes the old certificate. Preparation checks pointwise terminal ordering, clamps and audits the new field. Any increase disables inheritance. The original GPU sweep kernel with 10% switching is the resident gather control. A final GPU reduction checks finite values, anchor, cap, XY boundary, both shifted residuals and the original operator residual. Only audited W is downloaded in timed runs. A separate validation run also downloads B. A failed update closes the session.
+
+**Scheduling.** Each (x, y, v) tile encodes its 30 headings in a mask. The first sweep is dense. On compact sweeps the mask gathers from the coefficient-selected XY neighbors, both periodic heading neighbors, valid adjacent speeds and itself. The queue stores tiles with a nonempty reverse frontier. Each active lane reads the old Jacobi buffer. An omitted node did not change in the previous sweep, so the second buffer already has its value. None of its stencil inputs changed, hence repeating the same update would leave it fixed. This induction relies on a fixed operator and terminal within each phase. At 10% the compact and gather evaluation and change counts agreed sweep by sweep. Switching below 50% changed nodes instead reduced total shifted min evaluations over 11 additions by 63.4% relative to 10%. The threshold only selects execution order and work. Mask construction still visits all tiles.
+
+**Split descent.** For an inherited B with `T_L(B) ≤ B`, ordinary capped min produces a private X with `X ≤ B`. Require finite values in the anchor interval and the fixed boundary. Monotonicity gives `max(X, T_L(X)) ≤ B`. Repeating this projection produces a nondecreasing sequence bounded by B. In finite binary64 arithmetic with the fixed monotone operator and valid intermediates, it stabilizes at a supersolution. This argument gives no bound of 30,000 sweeps. Exceeding the budget aborts. Require a full strict check before final shifted min and another at completion. All 11 ordinary candidates failed the initial check, with maximum positive residual `1.954e-14` rounded up. Repair took 107–681 max sweeps followed by one shifted min sweep. Count this work separately from the zero max sweeps for inheritance. Synthetic deletions use the usual strict projection.
+
+**Matched timing in ms.** Rerun the previous GPU path with CPU checks and each variant on the same machine. Rotate execution order and take the median of three runs per addition followed by the case median. Include transfers and internal checks, exclude setup, sensing, independent CPU evaluation and disk I/O. Split includes the full repair. QBot has only two additions per case.
+
+| Case | Previous | Gather 10% | Compact 10% | Compact 50% | Split 50% |
+|---|---:|---:|---:|---:|---:|
+| Burger A09 | 71.9 | 19.4 | 19.2 | **16.2** | 19.2 |
+| Burger A15 | 293.6 | 91.9 | 96.1 | 79.3 | **67.3** |
+| Forward-only QBot A04 | 1623.1 | 687.5 | 616.1 | 541.1 | **452.0** |
+| Forward-only QBot A15 | 2002.1 | 1106.8 | 1079.3 | 954.7 | **557.7** |
+
+At 10%, compaction alone had mixed effects. Device residency and GPU checks account for most of the gain on Burger. Split won three case medians and lost on A09. The 50% setting is exploratory. These observations establish neither a universal threshold nor a real-time guarantee.
+
+**Timed asynchronous replay.** Compact 50% and Split 50% each ran three times with the §2.7 bounded worker, 100 ms scans, 50 ms queries aligned with scans and a 100 ms freshness limit. Initialization preceded timing. The last scan was followed by 200 ms of queries and queue drain. Both methods served 36 of 132 ticks each. Nine of these 36 were after the first changed scan in their case, all on Burger A09. No mismatched or expired field was returned. All 12 changed Burger A15 publications per method met 100 ms, yet none reached the 50 ms query. A new scan takes priority at 100 ms, and the last field expires. The logs show 6/12 compact and 12/12 split A15 publications by 80 ms. This is a retrospective diagnostic, without changing query times. All QBot updates exceeded 100 ms.
+
+Over the six timed additions per QBot case, median nearest and repair time were 221 and 230 ms for A04, 316 and 234 ms for A15. The original run is in `nav_core/outputs/a12-resident-GC7qx4nj/`. Next measure the QBot repair and nearest phases separately over longer streams, and test scan/query phase sensitivity with unchanged validity checks. The experiments exclude live sensing, control and startup. Production defaults are unchanged.
+
+<a id="a12-open"></a>
+## 2.9 Split diagnostics and online open-loop simulation
+
+**Paper candidate.** Keep fast descent with strict repair as the primary experimental method, direct strict descent as its control and [one-sided error bounds](03_local_update.md#a12-candidate) as diagnostics. A raw primitive union is the minimum of placed cached value tables. On all four first frames, raw exceeded the terminal cap at some nodes. Even after clipping and imposing the XY boundary, every case failed the original outward check. Forward-only QBot A15 also had a clipped minimum of −1.158 below the shifted anchor −1. The legacy max uses the unshifted stencil. Run legacy max and ordinary min first, then convert that method field with shifted max and strict descent to obtain the first certified predecessor. Startup regenerated the raw union and legacy method field bit for bit against native data. Subsequent additions inherit B without initializer max. Retain the explicit GPU check of B as a diagnostic safeguard.
+
+**Ordinary candidates.** Across 11 additions, zero full-grid sign mismatches against the same-problem numerical reference, maximum discrepancy below `5.655e-10`, yet 11 failed shifted certification. The largest history-based undershoot allowance was below `1.253e-11`. The largest bound from the post-repair witness was below `7.479e-13`. The worst-case residual-only factor had base-10 logarithms of about 57, 111, 157 and 157 in table order. All candidates met the downward tolerance before repair. All 11 final strict descents took one sweep and passed full audit. The algorithm retains the convergence loop.
+
+**Online inputs.** Constant zero control from each prescribed initial state, exact dynamics evaluated at scheduled times, simulated ray casting, incremental occupancy, occupied-cell level update, immutable snapshots, one serial mapping worker, one bounded GPU worker, actual query-time pose. Per case run one deterministic sequence and three wall-clock sequences at each query offset, 0 and 30 ms. Scans every 100 ms, queries every 50 ms. There are five scans per Burger case and three per QBot case, with two query ticks per scan and no extra query tail. Simultaneous scan submission precedes query. Reject pending maps, mismatches and observations older than 100 ms. All runs matched native scan poses, map digests, versions and terminal planes. Every field was published, matched its deterministic counterpart bitwise and passed post-run checks, including fields published after the final query.
+
+The first two numeric columns count clipped first-frame violations and shifted conversion sweeps. Remaining columns exclude initialization and reuse. They show median scheduled scan to publication latency including queueing, query availability on changed scans, and publications over 100 ms. Pairs give the 0 and 30 ms offsets.
+
+| Case | Legacy violations | Conversion max | Published ms (0 / 30) | Available (0 / 30) | Late (0 / 30) |
+|---|---:|---:|---:|---:|---:|
+| Burger A09 | 25,077 | 107 | 31.1 / 30.5 | 9/18 · 14/18 | 0/9 · 0/9 |
+| Burger A15 | 314,550 | 150 | 89.7 / 89.1 | 0/24 · 3/24 | 0/12 · 2/12 |
+| Forward-only QBot A04 | 589,267 | 387 | 648.6 / 645.1 | 0/12 · 0/12 | 6/6 · 6/6 |
+| Forward-only QBot A15 | 719,151 | 500 | 884.4 / 892.3 | 0/12 · 0/12 | 6/6 · 6/6 |
+
+A15 Burger missed two deadlines even though the frozen split run in §2.8 was always under 80 ms. Startup from the first scan through initialization was timed separately with simulation paused. Warm trial medians were about 0.12, 0.56, 2.49 and 2.80 s respectively, excluding setup and asset loading. These short, noiseless prescribed trajectories do not establish sustained throughput, closed-loop feasibility or safety. No controller or fallback was applied. [Reproduction](07_reproduction_and_deployment.md#a12-open) uses a fresh root. This run is under `nav_core/outputs/a12-open-vClirxWQ/`.
+
+<a id="a12-motion"></a>
+## 2.10 What do primitives, previous fields and faster kernels contribute?
+
+**IROS study design.** Evaluate the roles of a placed primitive union, the certified local update, and usable closed-loop decisions separately. In the first two startup columns the same legacy outward max, ordinary descent and shifted conversion start from either the union or ell. Legacy max starts at the clipped initializer with fixed boundary and ends only when the full outward audit has zero violations. Direct ell starts strict descent at the terminal field, already a supersolution. All three use the original GPU library and include setup from prepared arrays. They exclude sensing and placement, so the union already gets its inputs for free.
+
+The next two columns compare 11 additions on the new GPU variant, with device buffers prepared for both paths. Restart performs strict descent from ell. Split uses its actual certified predecessor and includes repair, checks and download. Three measured repeats after warmup, rotating order, first taking medians per event then per case. All timings in ms. The final columns count feasible decisions with current fields over attempted ticks in the 20-scan trials.
+
+| Case | Union | Matched ell | Direct ell | Restart | Split | CPU original → JIT | Shadow | Feedback |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Burger A09 | 102.3 | 78.9 | 30.2 | 24.6 | 18.2 | 3.17 → 0.62 | 40/40 | 40/40 |
+| Burger A15 | 405.9 | 311.8 | 116.3 | 97.6 | 63.0 | 7.91 → 1.05 | 20/40 | 2/3 |
+| Forward-only QBot A04 | 2196.7 | 1512.5 | 1199.2 | 1016.7 | 434.6 | 4.38 → 0.87 | 2/40 | 2/3 |
+| Forward-only QBot A15 | 2336.4 | 1622.7 | 1414.3 | 1215.7 | 558.6 | 7.35 → 1.03 | 2/40 | 2/3 |
+
+The union saved 1, 91, 8 and 0 ordinary min sweeps against matched ell but cost 273, 366, 919 and 966 additional legacy max sweeps. It slowed all four first solves. Previous-field Split beat strict restart on all 11 additions, with case median ratios 1.35–2.34×. This comparison combines temporal reuse and a different descent algorithm. It cannot establish a primitive-specific speedup. Evaluate when primitive placement pays off before claiming a latency benefit.
+
+**Kernel and numerical checks.** With gradual underflow and binary64, round-up addition of the smallest positive subnormal to a finite double produces its successor since the gap is at least that subnormal. Preserve negative zero from minus that subnormal and handle negative infinity explicitly. The [CUDA intrinsic](https://docs.nvidia.com/cuda/cuda-math-api/cuda_math_api/group__CUDA__MATH__INTRINSIC__DOUBLE.html) operates on the already rounded value. The experimental library matched nextafter bitwise on 1,012,076 non-NaN inputs. B, W and per-sweep work histories matched the original library for conversions, additions and synthetic deletions. Median repair time fell 11.5–15.1% and full Split time 5.6–6.7%. Retain the previous negative bit-manipulation result. For new scans a separate dense CUDA full-F evaluator starts at ell and at the lower field, matching the CPU reference arrays bitwise on each first frame. It shares stencil code. CPU validation checks every publication against both references and audits residuals. Superseded jobs have no published solution.
+
+**Motion trials.** The optional Numba CPU implementation preserves NumPy trigonometry and compiles ray intersections, counts integration and occupied-cell levels. Compare one warmup and three alternating passes, excluding the first scan. The CPU column measures complete input preparation, including state, hashes and snapshots. All hit/pass arrays and terminal hashes matched. One 20-scan shadow run per case uses zero turn rate. Forward-only QBot brakes at −0.5 m/s² for 0.8 s then coasts. The initial continuous-braking experiment reached 0.09999999999999998 m/s on A04 and failed the speed-axis guard. Keep the failed run and original guard. The accepted experiment uses a separate trajectory.
+
+Scans arrive every 100 ms. Query at offsets 40 and 90 ms with 100 ms validity. Startup pauses the simulation clock. These are experimental periods. The discrete HJ-CBF uses one 50 ms prediction, gamma 0.2, zero margin, nine turn rates and five accelerations in 4D plus nominal. Shadow decisions never affect motion. In feedback, apply feasible controls at simulated tick times with ideal sample and hold. Stop on missing data, expiry or infeasibility. No fallback, actuator delay or hardware. All four 20-scan shadow trials saw deletions. QBot superseded 15 and 16 pending jobs. In the short feedback trials A09 had no intervention, and the other three stopped at 140 ms on a version mismatch. No real-time guarantee follows.
+
+**Longer A09 approach.** One additional 40-scan shadow trial had 51 feasible and 29 infeasible decisions. In feedback the filter changed four consecutive commands at 2.39–2.54 s to −0.25, −0.5, −0.5 and −0.75 rad/s. The trial stopped at 2.59 s on its 52nd decision. The matching reference gave the same control or failure at every tick. At that state, h was 0.095349 in model units. Even 4,097 evenly spaced rates gave a best successor of 0.073738 against a required 0.076279. The positive successor fails the discrete rate condition. This sample establishes neither collision nor continuous-control infeasibility. Next isolate rate feasibility from staleness by comparing the exact same poses, horizons and reference fields.
+
+[Reproduction](07_reproduction_and_deployment.md#a12-motion) uses a fresh directory. Original personal run under `nav_core/outputs/a12-motion-Qu4rla4g/`, with the failed experiment under `motion/`, source snapshot `brake_snapshot.py`, accepted trials under `coast/` and `approach/`.
+
+<a id="a12-pause"></a>
+## 2.11 A1.2 checkpoint and next research question
+
+**Decision on 2026-12-26.** Pause solver optimization and navigation integration. Retain the fixed-grid max/min solver and independent full-grid checks for future comparisons. The 24 replay events and four deletion controls passed numerical checks. The original bit-operation replacement for nextafter did not improve timing. Split with a previous field beat strict restart on all 11 additions, while starting from the placed primitive union cost more than starting from $\ell$ in all four cases. The two comparisons measure different effects.
+
+Real-time feasibility remains open. Three short feedback trials stopped on a geometry version mismatch. The longer A09 trial stopped with a current field and an infeasible sampled CBF constraint. Keep both failure modes when resuming. These simulations establish no online safety guarantee. A2, moving windows, Gazebo and hardware remain outside this checkpoint.
+
+**Archived reports.** [Native CPU and CUDA](../nav_core/benchmarks/results/experiment_a/a12_mars13/mars/summary.json) · [Resident GPU](../nav_core/benchmarks/results/experiment_a/a12_mars13/resident/summary.json) · [Open loop](../nav_core/benchmarks/results/experiment_a/a12_mars13/open/summary.json) · [Ablation and feedback](../nav_core/benchmarks/results/experiment_a/a12_mars13/motion/summary.json) · [Ablation figure](../nav_core/benchmarks/results/experiment_a/a12_mars13/motion/ablation.png). These are compact copies from the four personal runs in §§2.7–2.10. Rebuilding the reports from the saved runs reproduced all four JSON files and three figures byte for byte. Raw arrays, libraries and failed trials stay in their original local directories. For fresh runs use [07 §§1.1a–d](07_reproduction_and_deployment.md#a12-native) with the pinned fast-brt revision.
+
+**Resume with one straight face.** [SceneFilter](../nav_core/nav_core/safety/scene.py) skips corner windows with fewer than two faces. [A13](../nav_core/benchmarks/a_initializer_certificate.py) deliberately tests the placed field on a separate stationary world grid. Distinguish querying a finite-horizon primitive from certifying a supersolution on that grid. Use the [axis refinement](../nav_core/benchmarks/results/experiment_a/primitive_axis_refinement/summary.json) and [grid compatibility](../nav_core/benchmarks/results/experiment_a/grid_compatibility/) controls before evaluating multi-face interaction. Hold the target fixed while varying source resolution. Measure value and sign errors near zero separately from the one-sided ordering deficit. Keep the same dynamics, horizon and boundary for comparisons of transfer accuracy.
+
 ## 3. Separate A1.2 acceptance criteria
 
 - **Set decisions:** count full-state `miss/extra` and robot-query signs against a trusted reference for the same problem. Zero disagreements can be a practical set-agreement metric; unsampled states, different geometry and unknown space are not automatically covered.
@@ -332,6 +454,6 @@ Use the local `/opt` environment and actual `V₀` assets; see [07 environment/r
 | Dynamics | Burger / forward-only QBot; normal-QBot zero-speed nodes are outside the current certificate proof |
 | Navigation comparison | M0/M4/M5 with the same shifted MPPI/settings and an external HJ-CBF |
 | Production defaults | `run_sim.py` still defaults to `hj_backup`, speed boundary to `legacy`; select research settings explicitly |
-| Next stage | A2 after A1.2: 120 feasible pairs per dynamics across three maps, then ROS2/Gazebo |
+| Next study | Single-primitive transfer and grid compatibility. Resume A1.2 before A2. |
 
 Physical conservatism and primitive acceleration benefits require separate evaluation. Retain `epsilon=adaptive`, Local CFL and deadline-aware scheduling as research ideas, not replacements for correctness conditions. Triangle/joint investigations, reference accuracy and previous navigation outcomes remain in [A1.1](04.1_experiment_a1.1.md) and [06 navigation](06_navigation_experiments.md); do not mix configurations.
