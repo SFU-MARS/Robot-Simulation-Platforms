@@ -262,7 +262,7 @@ cd turtlebot3
 colcon build --base-paths . ../ros2 --packages-select turtlebot3_controls fastbrt_nav
 source install/setup.bash
 export TURTLEBOT3_MODEL=burger
-mkdir -p "$HOME/geobrt_logs"
+mkdir -p "$HOME/legobrt_logs"
 ```
 
 此 recipe 只 build `turtlebot3_controls` 和 `fastbrt_nav`，避免误编译其他 ROS distribution 的 bundled TurtleBot3 packages。参数以 [fastbrt_nav.launch.py](../ros2/fastbrt_nav/launch/fastbrt_nav.launch.py) 为准。
@@ -271,13 +271,13 @@ mkdir -p "$HOME/geobrt_logs"
 # Run separately; stop the preceding launch before starting the next.
 ros2 launch fastbrt_nav fastbrt_nav.launch.py gazebo:=classic robot:=burger \
   nominal:=mppi filter:=none unknown:=free corners:=false \
-  log_path:="$HOME/geobrt_logs/burger_nominal.csv"
+  log_path:="$HOME/legobrt_logs/burger_nominal.csv"
 ros2 launch fastbrt_nav fastbrt_nav.launch.py gazebo:=classic robot:=burger \
   nominal:=mppi filter:=hj_cbf unknown:=free corners:=false \
-  log_path:="$HOME/geobrt_logs/burger_primitive.csv"
+  log_path:="$HOME/legobrt_logs/burger_primitive.csv"
 ros2 launch fastbrt_nav fastbrt_nav.launch.py gazebo:=classic robot:=burger \
   nominal:=mppi filter:=hj_cbf unknown:=free corners:=true corner_mode:=thread \
-  log_path:="$HOME/geobrt_logs/burger_window.csv"
+  log_path:="$HOME/legobrt_logs/burger_window.csv"
 ```
 
 这是显式切换 local update 的 interface pilots，不是 paper 的 frozen study settings。Launch 没有暴露全部 experimental extension/certificate options，以上也没有接入新的 complete max/min pipeline。比较前需固定 sensing、fitting、controller 和 initial/goal settings。
@@ -311,7 +311,7 @@ xvfb-run -a python ros2/fastbrt_nav/scripts/check_classic.py qbot --domain 89
 
 启动审计用成对的含噪序列比较首次尝试与有限次重试，分别测试原场景及增加 3 mm 立柱的场景。同时检查 witness 通过数和物理表面、向内 1 cm、相切位置的漏判数。启用栅格圆盘检查时，还验证径向闭线段和相邻回波或相切探针之间的短线段。计入 witness 净距后，将每个排除圆盘按 footprint 半径向内收缩，检查可见回波及其相邻短线段的完整 footprint 覆盖。无法确定的区间按失败统计。遮挡、光束间隙、任意噪声和动态场景超出这一检查范围。
 
-闭环验收在临时世界中加入 50 Hz 被动观察器，将数据保存到 `~/geobrt_logs`。运行时限为 65 秒墙钟时间，结束后额外观察 1.2 秒。要求节点报告到达、最后一条指令为零、停车后真值在默认目标半径内，且末尾 20 帧各轴极差不超过 3 mm。净距下界适用于相邻采样点连接成的直线段，无法约束两次观测之间所有可能的运动。
+闭环验收在临时世界中加入 50 Hz 被动观察器，将数据保存到 `~/legobrt_logs`。运行时限为 65 秒墙钟时间，结束后额外观察 1.2 秒。要求节点报告到达、最后一条指令为零、停车后真值在默认目标半径内，且末尾 20 帧各轴极差不超过 3 mm。净距下界适用于相邻采样点连接成的直线段，无法约束两次观测之间所有可能的运动。
 
 ## 4. 先验证接口，再讨论 navigation 结果
 
@@ -322,7 +322,7 @@ ros2 topic hz /scan
 ros2 topic hz /odom
 ros2 topic echo /odom --once
 ros2 topic info /cmd_vel -v
-ros2 bag record -o "$HOME/geobrt_logs/burger_topics" /scan /odom /cmd_vel /tf /tf_static
+ros2 bag record -o "$HOME/legobrt_logs/burger_topics" /scan /odom /cmd_vel /tf /tf_static
 ```
 
 1. 检查 scan timestamp、sensor offset、TF；对照 detected C-space geometry 与 physical scene。

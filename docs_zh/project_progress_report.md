@@ -4,7 +4,7 @@
 
 > **当前 A1.2 仍是 blocking replay，尚未实现 online real-time。** `0.1 s` 是 scan 的模拟时间间隔，程序等待每帧求解完成再继续；two workers 只并行不同 cases。
 
-**结论：A1/A1.1 均为 32/32 strict PASS；A1.2 第一步已通过 4 cases / 24 events。** 这一步加入连续 scan 与 map revisions，保留固定 grid 和完整 max/min；所有 full-state 符号一致，最大 value discrepancy 为 `3.764e-10`。Exact geometry reuse、previous-field warm start 和 sparse 对照现已通过 24 events + 4 人工 deletion controls；仍未达到实时预算，async 尚未接入。GeoBRT 的核心仍是 offline cached `V₀` reuse 与 online local HJ update。
+**结论：A1/A1.1 均为 32/32 strict PASS；A1.2 第一步已通过 4 cases / 24 events。** 这一步加入连续 scan 与 map revisions，保留固定 grid 和完整 max/min；所有 full-state 符号一致，最大 value discrepancy 为 `3.764e-10`。Exact geometry reuse、previous-field warm start 和 sparse 对照现已通过 24 events + 4 人工 deletion controls；仍未达到实时预算，async 尚未接入。LEGO-BRT 的核心仍是 offline cached `V₀` reuse 与 online local HJ update。
 
 A1.1 使用 **occupied cells + robot footprint → `ell`**，以及 **detected boundaries → cached `V₀` → initializer**。Burger / forward-only QBot 各 16/16 strict PASS，最大 discrepancy 分别为 `8.45e-11` / `1.53e-09`，full-state 符号差异为零。Rectangle 配置的 A11 practical-only 结果作为历史对照保留，不能与当前结果混用。[完整结果与图](04.1_experiment_a1.1.md#observed-full32)。
 
