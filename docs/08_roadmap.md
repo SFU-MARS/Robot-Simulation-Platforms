@@ -1,8 +1,10 @@
 # 08 Roadmap: A1.2 conclusions, commands and implementation order
 
-Updated: 2026-12-26.
+Updated: 2026-12-27.
 
-> A1.2 is paused. [The checkpoint](#a12-pause) separates numerical acceptance from feedback availability. The next study concerns single-primitive reuse.
+> [Experiment 04.2](04.2_experimenta_1.2.md) defines A1.0–A1.2 and M0–M5, with [ordering counterexamples](04.2_experimenta_1.2.md#ordering), [M5 (Split) checks](04.2_experimenta_1.2.md#split) and [16 feedback simulations](04.2_experimenta_1.2.md#nav). All eight fixed-clock runs stopped early.
+
+> [§2.12](#m0m4) compares M0–M4 on fixed grids and one-step actions. The [previous checkpoint](#a12-pause) remains available. Real-time feedback is still open.
 
 > **A1.2 on mars-13.** [§2.7](#a12-mars13) covers native CPU solves, CUDA validation and bounded asynchronous replay. The earlier experiments in §§2.1–2.6 use blocking replay. [§2.10](#a12-motion) separates startup and update costs and reports version mismatches and infeasible controls in ROS-free feedback simulations. Real-time feasibility remains open.
 
@@ -437,6 +439,34 @@ Real-time feasibility remains open. Three short feedback trials stopped on a geo
 **Archived reports.** [Native CPU and CUDA](../nav_core/benchmarks/results/experiment_a/a12_mars13/mars/summary.json) · [Resident GPU](../nav_core/benchmarks/results/experiment_a/a12_mars13/resident/summary.json) · [Open loop](../nav_core/benchmarks/results/experiment_a/a12_mars13/open/summary.json) · [Ablation and feedback](../nav_core/benchmarks/results/experiment_a/a12_mars13/motion/summary.json) · [Ablation figure](../nav_core/benchmarks/results/experiment_a/a12_mars13/motion/ablation.png). These are compact copies from the four personal runs in §§2.7–2.10. Rebuilding the reports from the saved runs reproduced all four JSON files and three figures byte for byte. Raw arrays, libraries and failed trials stay in their original local directories. For fresh runs use [07 §§1.1a–d](07_reproduction_and_deployment.md#a12-native) with the pinned fast-brt revision.
 
 **Resume with one straight face.** [SceneFilter](../nav_core/nav_core/safety/scene.py) skips corner windows with fewer than two faces. [A13](../nav_core/benchmarks/a_initializer_certificate.py) deliberately tests the placed field on a separate stationary world grid. Distinguish querying a finite-horizon primitive from certifying a supersolution on that grid. Use the [axis refinement](../nav_core/benchmarks/results/experiment_a/primitive_axis_refinement/summary.json) and [grid compatibility](../nav_core/benchmarks/results/experiment_a/grid_compatibility/) controls before evaluating multi-face interaction. Hold the target fixed while varying source resolution. Measure value and sign errors near zero separately from the one-sided ordering deficit. Keep the same dynamics, horizon and boundary for comparisons of transfer accuracy.
+
+<a id="m0m4"></a>
+## 2.12 M0–M4 fixed-grid local update ablation on mars-13
+
+These labels apply only to this solver study. The navigation study uses different method IDs. Each arm starts afresh on each distinct geometry. A1.0 uses 32 ideal cases, A1.1 uses 32 frozen observed cases and A1.2 uses 15 solved fields across 24 events (16 scans). Compare within a case and stage. Some initial snapshots overlap across stages.
+
+**Protocol.** Keep the same binary64 grid, global CFL, dynamics, fixed XY boundary and terminal per snapshot. M0 runs dense $F$ from $\ell$ to a step change of $10^{-12}$, with a separate low-start solve. M1 samples the unclipped primitive union on the world grid, without propagation. M2–M4 start from the same $B^0=\min(U_{\rm raw},\ell)$ with boundary reset to $\ell$. M2 uses original outward max until no increase, then ordinary min. M3 uses min only. M4 applies $W^{k+1}=F(W^k)$, allowing increases and decreases. E runs the same full $F$ as M4 from $\ell$. M2 descent, M3, M4 and E use a $10^{-11}$ step tolerance and the same reverse dependency schedule (switch at 50% changed). M2's max also uses this schedule. No previous field or method output enters another solve.
+
+**Numerical results.** M2, M4 and E matched M0 on all 79 problems with maximum absolute error at most $1.54\times10^{-9}$, full residual below $10^{-11}$ and no interior sign disagreements. The largest upper/lower difference was $3.40\times10^{-10}$. M2's post-max initializer passed the strict CPU check in all 79 problems. M4 has no corresponding initializer certificate. All 15 A1.2 M0, lower and M2 arrays matched the native CPU archive bit for bit. The frozen studies use native inputs. All 32 A1.1 occupancy and terminal hashes matched history. A1.0 terminal hashes matched in 18/32. The largest difference in rectangle parameters across both studies was $1.78\times10^{-15}$. [History checks](../nav_core/benchmarks/results/experiment_a/a12_m0m4/history.json) include raw or clipped hashes where available.
+
+Across 131,846,730 interior state instances, using the closed unsafe set $V\le0$, M1 missed 2,638,201 M0 unsafe nodes and added 986,409. M3 missed none and added 1,426,599. The historical $V<0$ convention is also recorded (M3 adds 1,426,605). M3 matched the joint numerical criteria only twice. Its downward residual was below $10^{-11}$ but the full residual reached 4.2233. In exact arithmetic $G(W)=\min(W,F(W))$ implies $G^k(B^0)\le F^k(\ell)$ by induction. This only gives $W^\infty\le J_h$ at convergence. The discrete CBF compares two values, so a lower value at both states need not preserve the control inequality.
+
+**Timing.** Each entry is the median across distinct geometries of three-run medians in ms. GPU calls include allocations and transfers. The last column adds separately measured median single-thread CPU grid sampling and clipping per geometry. It is an estimate. Sensing, face detection, terminal generation, independent audits, publication and control are excluded. M1 has no PDE solve. A separate point query comparison avoids world-grid sampling for M1.
+
+| A1.2 | M0 | M2 | M3 | M4 | E | M4 + CPU |
+|---|---:|---:|---:|---:|---:|---:|
+| Burger A09 | 12.4 | 27.6 | 17.0 | 13.4 | 11.9 | 16.0 |
+| Burger A15 | 54.3 | 132.3 | 70.7 | 60.4 | 53.0 | 73.5 |
+| Forward-only QBot A04 | 586.3 | 877.9 | 543.1 | 490.0 | 547.3 | 722.4 |
+| Forward-only QBot A15 | 654.5 | 985.2 | 610.2 | 621.3 | 610.8 | 875.5 |
+
+M4 beat M2 in 76/79 solver comparisons with median paired speedup 2.12×. M4 evaluated 108.13 billion nodes versus 67.94 billion for M2. E isolates initialization at matching precision and scheduling. M4 beat E in 35/79 solver comparisons and 0/79 estimates including CPU preparation. These timings apply to the tested implementation.
+
+**One-step control.** Use the existing 50 ms discrete HJ-CBF ($\gamma=0.2$, zero margin, 9 turns, 5 accelerations for 4D, nominal included). Record failure without fallback. Use zero nominal commands at scan states and stress probes. Use the stored action on each frozen reference path. Exclude out-of-domain queries and candidate sets (20/64 frozen starts and 544/1,482 frozen path probes). All 24 A1.2 events were covered. Stress probes jitter each coordinate by up to 0.45 grid cells around up to 64 interior nodes per problem with $\ell>0$ and $|M0|\le0.1$ before jitter. Two problems contributed no stress probes.
+
+M2, M4 and E reproduced every M0 decision including failures. M3 differed on 4/24 A1.2 events (3/16 scans), 66/938 valid path queries and 1,139/4,928 stress probes. Of the latter, 733 lost feasibility, 13 gained feasibility and 393 changed feasible commands. In 13 of 2,098 stress probes with both current margins nonnegative and a feasible M3 action, the action failed the M0 rate test. The M0 next value remained nonnegative. These are paired queries on fixed states, without feedback, collision testing or a safety guarantee.
+
+[Summary](../nav_core/benchmarks/results/experiment_a/a12_m0m4/summary.json) · [Per-field metrics](../nav_core/benchmarks/results/experiment_a/a12_m0m4/metrics.csv) · [Timing plot](../nav_core/benchmarks/results/experiment_a/a12_m0m4/timing.png) · [Event decisions](../nav_core/benchmarks/results/experiment_a/a12_m0m4/events.json) · [Trial timings](../nav_core/benchmarks/results/experiment_a/a12_m0m4/details.json) · [Protocol](../nav_core/benchmarks/results/experiment_a/a12_m0m4/protocol.json) · [Reproduction](07_reproduction_and_deployment.md#m0m4-run)
 
 ## 3. Separate A1.2 acceptance criteria
 

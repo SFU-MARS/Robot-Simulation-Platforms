@@ -1,0 +1,289 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
+\usepackage{xeCJK,amsmath,amssymb,mathtools,xcolor,graphicx,booktabs,fancyhdr}
+\setCJKmainfont[BoldFont=Noto Sans CJK SC Bold]{Noto Serif CJK SC}
+\setCJKsansfont[BoldFont=Noto Sans CJK SC Bold]{Noto Sans CJK SC}
+\definecolor{ink}{HTML}{193650}
+\definecolor{teal}{HTML}{007871}
+\definecolor{rust}{HTML}{B54B2A}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{teal} LEGO-BRT \quad / \quad A1.2}
+\fancyhead[R]{\sffamily\color{ink} RESEARCH NOTE \quad 2026.12.26}
+\fancyfoot[L]{\sffamily\small\color{ink} Burger \quad / \quad Primitive reuse and discrete comparison}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\linespread{1.12}
+\newcommand{\titleline}[2]{{\sffamily\bfseries\LARGE\color{ink}#1}\par{\sffamily\bfseries\color{teal}#2}\par\medskip}
+\newcommand{\hd}[1]{\par\medskip{\sffamily\bfseries\large\color{teal}#1}\par}
+\newcommand{\take}[1]{\par\smallskip{\bfseries\color{rust}#1}\par}
+\newcommand{\R}{\mathbb R}
+\newcommand{\e}{\ell}
+\newcommand{\End}{\hfill$\square$}
+\begin{document}
+
+\titleline{从单个 primitive 到联合 BRT}{01 \quad 哪一个 $S_h$ 是 monotone operator？}
+考虑 avoid 问题，数值越大表示余量越大，$\{V\le0\}$ 是危险集。本文区分三个对象。$V_T$ 表示连续动力学的有限时域值，$J_h$ 表示指定离散问题的 terminal-start 极限，$\widetilde V$ 表示数值表或插值结果。下标 $h$ 提醒我们网格、步长、边界和 stencil 都已固定。
+
+\hd{一阶 local update 的定义}
+状态为 $j=(i_x,i_y,i_v,i_\theta)$。取沿 $v\cos\theta$、$v\sin\theta$ 符号的邻点 $j_x,j_y$。令 $M_r(W)_j=\max(W_{j_{r-}},W_{j_{r+}})$。内点公式为
+\[
+ S_h(W)_j=q_0W_j+q_xW_{j_x}+q_yW_{j_y}
+             +q_\theta M_\theta(W)_j+q_v M_v(W)_j,
+\]
+\[
+ q_x=\Delta\tau\,\frac{|v\cos\theta|}{h_x},\quad
+ q_y=\Delta\tau\,\frac{|v\sin\theta|}{h_y},\quad
+ q_\theta=\Delta\tau\,\frac{\omega_{\max}}{h_\theta},\quad
+ q_v=\Delta\tau\,\frac{a_{\max}}{h_v}.
+\]
+$q_0=1-q_x-q_y-q_\theta-q_v$。Burger 没有速度维更新，取 $q_v=0$。角度周期，速度端点缺失的邻居用当前值。XY 边界固定。对所有节点取相同时间步长，例如
+\[
+ \Delta\tau=\frac{\nu}{v_{\max}/h_x+v_{\max}/h_y+
+             \omega_{\max}/h_\theta+a_{\max}/h_v},\qquad 0<\nu\le1 .
+\]
+这里 $v_{\max}$ 为速率上界。这个 global CFL 选择让每个节点都有 $q_0\ge0$。
+
+\hd{保序性的逐项证明}
+若 $A\le B$，则对每个邻居都有 $A_{j'}\le B_{j'}$。取两项最大值保持该顺序，乘非负权重并相加仍保持顺序。同一固定边界的输出相等。因此
+\[
+ A\le B\ \Longrightarrow\ S_h(A)\le S_h(B)
+ \ \Longrightarrow\ F_\ell(A)\le F_\ell(B),\qquad
+ F_\ell(W)=\min\{\ell,S_h(W)\}.
+\]
+有限项的线性组合与最大、最小运算还给出连续性。权重之和为 1，因此常数场在内点保持不变，且 $S_h$ 在无穷范数下非扩张。
+
+\take{保序比较两份输入。下降比较一份输入与自己的输出。}
+$F_\ell(W)\le W$ 需要另证。例如某点值为 0，所有有正权重的非中心邻居为 1，且该点 $\ell=1$，则 $F_\ell(W)_j=1-q_0>0$。第 7 页给出 ODP medium 不保序的直接反例。
+
+\newpage
+\titleline{Proof 1 \quad 从 terminal 开始逐步比较}{02 \quad 不需要先假定离散解唯一，也不需要各面同时收敛}
+在同一个有限网格上，面 $i=1,\ldots,m$ 的 terminal 为 $\ell_i$，联合 terminal 为 $\ell=\min_i\ell_i$。边界值已写入 terminal，$b=\min_i b_i$。所有问题共享第 1 页的内点算子。在边界，$F_i$ 返回 $b_i$，$F$ 返回 $b$。在内点，
+\[
+ F_i(W)=\min\{\ell_i,S_h(W)\},\qquad F(W)=\min\{\ell,S_h(W)\}.
+\]
+令 $P_i^0=\ell_i$，$P_i^{n+1}=F_i(P_i^n)$，$Z^0=\ell$，$Z^{n+1}=F(Z^n)$。
+
+\hd{第一步 \quad 为什么极限存在}
+由于 terminal cap，$Z^1\le Z^0$。若 $Z^n\le Z^{n-1}$，保序性给出
+$Z^{n+1}=F(Z^n)\le F(Z^{n-1})=Z^n$。同理 $P_i^{n+1}\le P_i^n$。
+取所有 terminal 与边界的最小值为常数下界。凸权重传播和取最小值都不会穿过该下界。有限维逐点单调有界，故两个序列都收敛。由连续性，
+\[
+ J_h:=\lim_n Z^n=F(J_h),\qquad P_i^\infty:=\lim_n P_i^n=F_i(P_i^\infty).
+\]
+若 $Y$ 是 $F$ 的任意固定点，则 $Y\le\ell$，反复保序给出 $Y\le Z^n$。所以 $J_h$ 是最大固定点。这里没有假设所有固定点相同。
+
+\hd{第二步 \quad 同一迭代次数下比较联合问题与单面问题}
+对任意数组 $W$，由 $\ell\le\ell_i$ 及 $b\le b_i$ 得 $F(W)\le F_i(W)$。初始 $Z^0\le P_i^0$。假设 $Z^n\le P_i^n$，有
+\[
+ \underbrace{F(Z^n)}_{Z^{n+1}}
+ \ \le\ \underbrace{F(P_i^n)}_{\text{same input to both maps}}
+ \ \le\ \underbrace{F_i(P_i^n)}_{P_i^{n+1}} .
+\]
+第一处不等号用保序，第二处用 terminal 与边界的顺序。归纳完成。
+
+\hd{第三步 \quad 更强的有限步结论}
+每个面独立选择 $N_i\in\{0,1,\ldots,\infty\}$，定义 $V_i=P_i^{N_i}$。对每个 $i$，
+\[
+ J_h\le Z^{N_i}\le P_i^{N_i}=V_i\le\ell_i
+ \quad\Longrightarrow\quad \boxed{J_h\le U:=\min_i V_i\le\ell.}
+\]
+有限步直接用前两步，无穷步取极限。即使某面一步都没算也成立。\End
+
+\take{同一离散问题上，primitive 可以尚未收敛。关键是它如何生成。}
+一个面且 $N_1=\infty$ 时 $U=J_h$。若 $N_1<\infty$，只有上界，一般仍需下降。若所有 $N_i=0$，则 $U=\ell$，合法但没有节省迭代。
+
+\newpage
+\titleline{Proof 2 \quad 从 supersolution 直接比较}{03 \quad 更一般的单面条件、严格 certificate 与 original max}
+不再要求 $V_i$ 来自 terminal-start 迭代。只要求 $V_i\le\ell_i$，边界为 $b_i$，且 $F_i(V_i)\le V_i$。第 2 页的各个有限步由下降性满足该条件，极限由固定点等式满足它。
+
+\hd{第一步 \quad 取最小值保持 supersolution}
+因为 $U\le V_i$，对每个 $i$ 都有
+\[
+ F(U)\le F(V_i)\le F_i(V_i)\le V_i
+ \quad\Longrightarrow\quad \boxed{F(U)\le U}.
+\]
+三步依次使用保序性、目标排序和单面条件。并不需要 $S_h(\min_i V_i)=\min_iS_h(V_i)$。边界及上限由取最小值得出。这已经比单纯的 ordering 给出了更多信息。
+
+\hd{第二步 \quad 正速有限网格上的离散比较原理}
+设 $B$ 是任意满足相同边界、$B\le\ell$、$F(B)\le B$ 的数组。反设 $d=\max_j(J_{h,j}-B_j)>0$。最大点 $j$ 必为内点。这里 $B_j<J_{h,j}\le\ell_j$，故 cap 无法解释 $F(B)_j\le B_j$，只能有 $S_h(B)_j\le B_j$。又 $J_{h,j}\le S_h(J_h)_j$，所以
+\[
+ d\le S_h(J_h)_j-S_h(B)_j\le (q_0+q_x+q_y+q_\theta+q_v)d=d .
+\]
+右侧用 $\max a-\max b\le\max(a-b)$。每个正权重项都必须达到上界 $d$。严格正速保证至少一个空间权重为正。沿该空间邻居前进，速度和朝向保持不变，差仍为 $d$。反复前进必到固定 XY 边界，与边界差为 0 矛盾。故 $J_h\le B$。代入 $B=U$ 即得结论。\End
+
+零速节点没有上述空间路径。抽象保序性单独也不够，例如恒等映射有多个固定点。第 2 页的构造性证明仍适用于其列明的条件。
+
+\hd{第三步 \quad 跳过 max 后下降到哪里}
+设 $G(W)=\min\{W,F(W)\}$，$W^0=U$。若只有 ordering，$G(J_h)=J_h$ 且 $G$ 保序，故 $J_h\le W^{k+1}\le F(Z^k)=Z^{k+1}$，归纳起点为 $J_h\le U\le Z^0$。夹逼得 $W^k\to J_h$。若还有 $F(U)\le U$，则每步 $W^{k+1}=F(W^k)$，下一步仍满足 supersolution。
+
+\take{Ordering 足以支持精确下降，但它不反推 supersolution。}
+取两内点的 $F(w)=(w_2,0)$，对应一向传播至零边界且 cap 为 1 的场。$J=(0,0)$，$W=(0,\varepsilon)$，$0<\varepsilon<1$。有 $J\le W\le\ell$，却有 $F(W)_1=\varepsilon>0$。严格浮点检查还多一层，见第 8 页。
+
+\newpage
+\titleline{连续问题中的 union 与两种矩形}{04 \quad 为什么精确单面仍然可能漏掉 corner}
+以下先考虑无扰动的连续 avoid 问题。控制集合对每个面相同。记 $\xi_z^u(t)$ 为从 $z$ 出发的轨迹，$Q_i(z,u)=\inf_{0\le t\le T}\ell_i(\xi_z^u(t))$。有限个面与时间同时取下确界，顺序可交换。令 $V_i(z)=\sup_u Q_i(z,u)$。对每个固定的 $u$，
+\[
+ \min_i Q_i(z,u)\le Q_j(z,u)\le\sup_{u'} Q_j(z,u')\quad (\forall j).
+\]
+先在右侧取最小，再在左侧取上确界。因 $t=0$ 属于时间区间，有
+\[
+ \boxed{V_{\cup,T}(z)=\sup_u\min_i Q_i(z,u)\ \le\
+ U_T(z)=\min_i\sup_u Q_i(z,u)\ \le\ \min_i\ell_i(z).}
+\]
+因此 $\{U_T\le0\}\subseteq\{V_{\cup,T}\le0\}$。这是连续版本的 ordering，无法直接把左端换成另一离散网格的 $J_h$。
+
+\hd{为什么可能严格小于}
+设两种可行策略对两个面的最低余量分别为 $(1,-1)$、$(-1,1)$，且只有这两种策略。每个面分开最优化都可得 1，联合最优却为 $-1$。这个抽象例子说明了控制冲突。若要证明数值相等，一个充分条件是存在同一控制使所有 $Q_i\ge U_T$。当 $U_T>0$ 时，其余面的余量仅为正还不够。这也是阅读 AnyBRT 草稿 Proposition 2 时要区分的两种结论。
+
+\hd{AnyBRT 式 (4) 和当前 linear 表}
+令 $\rho(x,y)=\max(|x|,\sqrt{20}|y|)$。对长度 $L$，在同一局部坐标中，
+\[
+ \ell^{\rm lin}_L=\rho-L/2,\qquad
+ \ell^{\rm quad}_L=\rho^2-L^2/4=\max(x^2,20y^2)-L^2/4.
+\]
+草稿使用后者。两者描述同一个闭矩形。常数平移与 $\inf,\sup$ 可交换，平方在 $\rho\ge0$ 上连续递增。令 $M=\sup_u\inf_t\rho(p^u(t))$，则
+\[
+ V_L^{\rm lin}=M-L/2,\qquad V_L^{\rm quad}=M^2-L^2/4
+   = V_L^{\rm lin}(V_L^{\rm lin}+L).
+\]
+对单面，两者连续符号一致。各面长度不同须先各自换算，整幅联合场一般没有同一个变换。对离散加权传播，两个邻居值为 0 和 1、权重各半时，先平均再平方得 $1/4$，先平方再平均得 $1/2$。因此表示方式会改变离散误差。
+
+\take{几何集合相同不保证离散 value 相同，梯度的尺度也会改变。}
+
+\newpage
+\titleline{单个 Burger primitive 的解析构造}{05 \quad 用两条极限转弯弧确定全体控制的最优值}
+假设自由平面、静态目标、固定 $v>0$、$\dot p=v(\cos\theta,\sin\theta)$、$|\dot\theta|\le\Omega$，$\Omega>0$。无扰动、无额外状态约束，目标只依赖位置，$\rho$ 连续且下水平集凸。设 $e=(\cos\theta,\sin\theta)$，$n=(-\sin\theta,\cos\theta)$，$R=v/\Omega$，$\tau=\min(\Omega T,\pi/2)$。
+\[
+ p_\sigma(a)=p+R\{e\sin a+\sigma n(1-\cos a)\},\quad
+ \boxed{M=\max_{\sigma=\pm1}\min_{0\le a\le\tau}\rho(p_\sigma(a)).}
+\]
+\includegraphics[width=\linewidth]{arcs.pdf}
+{\small\color{teal} 图 A 中橙色线段截住每一条可行轨迹。图 B 假设两种延伸都更差，橙色线段也会截住两条原始圆弧，从而产生矛盾。图中长度已除以 $R$。}
+
+\hd{证明上界 \quad 整个轨迹族必须通过同一条线段}
+用 $s=\Omega t$ 和位移 $(X,Y)=((p(t)-p)\cdot e,(p(t)-p)\cdot n)/R$。转角偏差满足 $|\delta(s)|\le s$。在 $[0,\tau]$，$X'=\cos\delta\ge\cos s$ 且 $|Y'|\le\sin s$，故 $X\ge\sin s$，$|Y|\le1-\cos s$。在首次达到 $X=\sin\tau$ 前，轨迹可写成连续图像，且
+\[
+ -g(X)\le Y(X)\le g(X),\qquad g(X)=1-\sqrt{1-X^2}.
+\]
+这是因为 $X$ 严格递增到该点且 $g$ 递增。$\tau=0$ 时结论直接成立。两条极限弧正是 $\pm g$。
+
+设方框右侧为 $m$。闭凸集 $K_m=\{\rho\le m\}$ 在每条弧上至少含一点。连接这两点，整条线段在 $K_m$ 内。在上弧端点的横坐标，可行轨迹在该点下方或重合。在下弧端点处反之。由介值定理必相交。横坐标相同时直接穿过竖直线段。故每条轨迹的最低值都不超过 $m$，即 $M\le m$。
+
+\newpage
+\titleline{长时域延伸与有限候选点}{06 \quad 为什么只算四分之一圈，以及如何直接求值}
+\hd{证明下界 \quad 最大转向后保持直行}
+当 $\Omega T\le\pi/2$，取两条弧中最低值较大者即可达到 $m$。时域更长时，分别把两条弧延伸为直线 $X=1$，$Y=\pm(1+s-\pi/2)$。这是转满四分之一圈后令 $\omega=0$。
+
+假设两条延伸路径都出现 $\rho<m$ 的点。严格下水平集 $K_{<m}$ 仍是凸集，因而两点之间的线段都在其中。上路径的点满足 $Y_+\ge g(X_+)$，下路径的点满足 $Y_-\le-g(X_-)$，且 $X_\pm\in[0,1]$。把第 5 页的相交论证分别用于两条原始弧，两条弧都会达到严格小于 $m$ 的值。这与 $m$ 的定义矛盾。因此至少一条延伸路径全程保持 $\rho\ge m$，从而 $M\ge m$。\End
+
+注意该结论保证存在一条合适延伸。两条弧取得同一个值时，不能据此任意打破控制平局。若需要控制策略，应另外检查延伸。值在 $\pi/(2\Omega)$ 之后饱和的结论依赖此处全部假设。
+
+\hd{对 $\rho=\max(|x|,k|y|)$，无需对圆弧做时间采样}
+设 $k=\sqrt{20}$。对每一侧 $\sigma$，任一投影 $f(a)=d^\top p_\sigma(a)$ 可以写成
+\[
+ f(a)=A+B\sin a+C\cos a,\quad
+ (A,B,C)=\big(d^\top(p+\sigma Rn),R\,d^\top e,-\sigma R\,d^\top n\big).
+\]
+记 $r=\sqrt{B^2+C^2}>0$，$\phi=\operatorname{atan2}(B,C)$，则 $f=A+r\cos(a-\phi)$。每条弧只需计算下面几类候选点。
+\begin{enumerate}
+\item 两个端点 $0,\tau$。
+\item 光滑分支的驻点。取 $d=(1,0)$ 和 $(0,1)$，解 $f'=0$，即 $a=\phi\bmod\pi$。
+\item 分支切换点。取 $d=(1,k)$ 和 $(1,-k)$，解 $f=0$，即 $a=\phi\pm\arccos(-A/r)\bmod 2\pi$。仅保留实根及落在区间内的点。原点也在此类中。
+\end{enumerate}
+在每个候选点计算实际的 $\rho$，每侧取最小，再对两侧取最大。区间内部若只有一个活跃分支，其绝对值为正且可微，极小点必为驻点。因此该列表是完备的。每侧至多 8 次 level 计算。实现把无效根截成额外弧内候选点，它们不会把值降到真实最小值以下。
+
+\take{该公式可直接查询任意朝向的单个矩形。}
+先把位置、朝向变换到矩形局部坐标，再按第 4 页处理 $L$。不需要旋转 V0 网格。多个障碍的联合下水平集一般不凸。变速 QBot、扰动、有限计算边界与梯度控制不在此定理内。
+
+\newpage
+\titleline{ODP 实验 \quad 加密网格与 quadratic}{07 \quad 原生 ODP 对照、CUDA 复现与单步反例}
+$v=\Omega=1$，$T=2$，$L=1$，$\alpha=20$，$[-6,6]^2$，角度周期，ODP 的 XY ghost 规则、CFL $0.8$、float32、minVWithV0。比较 144,060 个共同原生节点，位置 $[-1.2,1.2]^2$ 间距 $0.05$，60 个朝向，无插值。初始在矩形外的 137,760 点中，解析参考为负 7,368 点，为正 130,392 点。上次充分界判定的点全部吻合，本次另外判定了 1,012 点。
+
+\includegraphics[width=\linewidth]{accuracy.pdf}
+
+下表只列 medium。$d^*$ 是正对矩形时的过零距离，按各自原始编码做相邻节点线性插值。MAE 为全样本平均绝对误差，quadratic 用 $\sqrt{\max(0,V_0^{\rm quad})}-0.5$。前两组 quadratic 各有 4 个负的原始样本，单独记录。FS 指解析负、数值正，FU 反之，符号统计在统一尺度上采用 $10^{-6}$ 保护带，本次外部样本无点被排除。
+\begin{center}\small
+\begin{tabular}{@{}llrrrrr@{}}\toprule
+网格 & 编码 & $V(0,0.9,-\pi/2)$ & $d^*$ & MAE & FS & FU\\\midrule
+连续 & linear & $-0.089037$ & 0.977829 & & &\\
+$241^2\!\times60$ & linear & $-0.047624$ & 0.936341 & 0.012051 & 628 & 80\\
+& quadratic & $-0.021330$ & 0.914135 & 0.012983 & 832 & 40\\
+$241^2\!\times120$ & linear & $-0.056235$ & 0.945498 & 0.007517 & 588 & 4\\
+& quadratic & $-0.039231$ & 0.928973 & 0.008698 & 716 & 4\\
+$481^2\!\times60$ & linear & $-0.063713$ & 0.950287 & 0.009515 & 442 & 120\\
+& quadratic & $-0.049665$ & 0.936476 & 0.009668 & 584 & 64\\
+$961^2\!\times120$ & linear & $-0.079591$ & 0.967166 & 0.003458 & 202 & 72\\
+& quadratic & $-0.076009$ & 0.962869 & 0.003653 & 238 & 16\\\bottomrule
+\end{tabular}
+\end{center}
+前三组用 ODP/HeteroCL。CUDA 复现按本机求和顺序实现 ENO2 与 TVD-RK2，六组对照的 float32 输出逐位一致。最后一组仅跑 CUDA，448 步，未做同尺寸原生验证。linear 在这些组的 FS 与 MAE 较低，quadratic 在最细网格的 FU 和总错号数较低。
+
+\hd{medium 保序性的直接反例}
+取 $21^2\times16$、$[-1,1]^2$、$\Delta t=0.01$。$A=2+\exp(-x)$，仅在 $x=0.2$ 平面令 $B=A+10^{-4}$，其余不变。ODP 原生一步后，原点朝向 0 的输出依次为 $2.9900813103$ 与 $2.9900791645$。此处 cap 同为 3 且未激活。虽然 $A\le B$，输出反序。low 在同处两次均为 $2.9904837608$。该对照不否定 medium 的精度价值。
+
+\newpage
+\titleline{连续解能否直接通过离散 certificate？}{08 \quad 用实际 local update kernel 检查同一个面}
+\hd{先把比较对象固定}
+使用项目 MonotoneReference，网格 $241^2\times60$，范围 $[-6,6]^2$，$h_x=h_y=0.05$，$\Delta\tau=0.8/(40+60/(2\pi))=0.016145537$。固定外层 XY 边界为 $\ell$。内点 $B=V^{\rm lin}_1$ 使用第 5--6 页的解析式直接算出。独立从 $\ell$ 做 full\_f 迭代，330 步后 $\|F(J_{\rm num})-J_{\rm num}\|_\infty=8.78\times10^{-13}$。这是残差，不能当作解的误差界。
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+$(x,y,\theta)$ & $B$ & $F(B)$ & $J_{\rm num}$ & $\ell$\\\midrule
+$(0,0.9,-\pi/2)$ & $-0.089037$ & $-0.086702$ & $+0.084486$ & 3.524922\\
+$(-0.55,-0.70,66^\circ)$ & $-0.019057$ & $+0.041890$ & $+0.246974$ & 2.630495\\\bottomrule
+\end{tabular}
+\end{center}
+第一个点正对矩形。取 $a$ 满足 $1-\cos a=\sqrt{20}(0.9-\sin a)$ 的首次交点，$B=1-\cos a-0.5$。临界距离由 $1-\cos a=0.5$ 给出 $d^*=\sqrt3/2+1/(2\sqrt{20})$。第二个点在共同样本内有最大的正更新之一。两点都远离计算边界，单步的所有邻居都是直接求得的连续值。
+
+在 144,060 个共同点中有 30,674 个 $F(B)-B>10^{-10}$。这只是规模统计。独立使用 UpwardInitializer.check 在全网格按原有严格条件检查，返回 false。以上数据说明单面就能产生明显差异，完全不需要旋转插值、union 或浮点末位误差来解释。
+
+\hd{original max 的角色}
+记 $\widehat S_h^\uparrow$ 为对同一组存储系数的传播值做逐项向上包围的计算。令 $F_\uparrow(W)=\min\{\ell,\widehat S_h^\uparrow(W)\}$。严格检查的逻辑方向是
+\[
+ F_\uparrow(B)\le B \ \Rightarrow\ F(B)\le B
+ \ \stackrel{\rm comparison}{\Longrightarrow}\ J_h\le B
+ \quad(B\le\ell,\ B|_{\partial}=b).
+\]
+反向一般不成立。若初始数组已经通过，直接下降。否则 original max 尝试 $B^{r+1}=\max\{B^r,F_\uparrow(B^r)\}$，通过检查才算成功。Fast descent 后的 repair 处理另一个候选数组。两者阶段不同。上述单面例子中 $F(B)>B$，连续定理无法自动提供所需的离散证书。
+
+\take{研究选择}
+单面连续查询可直接使用解析式作参考。若目标是复现指定的 $J_h$，用兼容单面迭代或经过验证的 supersolution。若目标改成连续联合安全，需要另外证明联合策略或误差包围。当前结果没有给出闭环在线安全保证。
+
+\newpage
+\titleline{一个不依赖浮点运算的反例}{09 \quad 即使使用精确连续值，仍存在 $F(B)>B$}
+只取第 8 页网格的一个内部点 $z=(0,0.9,-\pi/2)$。下面的比较在实数中成立。不使用数值固定点，也不假定 ENO2 的误差大小。记 $M=B+1/2$，即未平移的连续值。
+
+\hd{第一步 \quad 写出三个节点所需的圆弧}
+考虑起点 $(0,d)$、朝向 $-\pi/2+\beta$，以最大正角速度转到朝向 0 后直行。记 $u=\beta+t$，到达水平朝向之前有
+\[
+ x=\cos\beta-\cos u,\quad y=d+\sin\beta-\sin u,\qquad \beta\le u\le\pi/2 .
+\]
+记 $k=\sqrt{20}$。下列三个例子中 $x$ 从 0 递增，$ky$ 从 $kd$ 递减，至 $u=\pi/2$ 时 $ky<x$，故首次相交于 $x=ky=r>0$。在此之前 $ky\ge r$，之后 $x\ge r$，直行也保持该不等式。因此这条策略保证最低值为 $r$。消去 $u$ 得
+\[
+ D_{d,\beta}(r):=(\cos\beta-r)^2+(d+\sin\beta-r/k)^2-1=0 .
+\]
+在 $0\le r\le0.54$ 上这两个括号都正，$D$ 严格递减。对 $\beta=0$，由左右对称及第 5--6 页，两个极限弧给出相同值，因此 $M=r$。对偏转角只需 $M\ge r$。
+
+\hd{第二步 \quad 只需要粗的有理数界}
+\[
+\begin{array}{ccll}
+d&\beta&\text{test}&\text{consequence}\\ \hline
+0.90&0&D(0.411)<0 & M_0<0.411\\
+0.85&0&D(0.361)>0 & M_y>0.361\\
+0.90&\pi/30&D(0.530)>0 & M_{\theta+}>0.530
+\end{array}
+\]
+例如用 $4.4721<k<4.4722$，$\sin(\pi/30)>0.10452$，$\cos(\pi/30)>0.99452$ 即可代入核验。后两个界可由 $3.14159<\pi<3.14160$ 与正弦、余弦的交错 Taylor 展开得到。三行的 $D(0)>0$，$D(0.54)<0$。
+
+\hd{第三步 \quad 代回同一个一阶传播步}
+此处 $q_x=0$，空间邻点为 $d=0.85$，$h_\theta=\pi/30$。权重和为 1，平移的常数抵消，且角度最大值不小于所选的一侧。于是
+\[
+ \frac{S_h(B)_z-B_z}{\Delta\tau}
+ \ge 20(M_y-M_0)+\frac{30}{\pi}(M_{\theta+}-M_0)
+ >-1+\frac{30}{\pi}\,0.119>0.
+\]
+同时 $\ell(z)=0.9k-1/2>B_z$，故 $\boxed{F(B)_z>B_z}$。\End
+
+\take{这个反例只否定从连续精确性直接推导离散 supersolution 的说法。}
+它没有用单个正残差推出 $J_h>B$。后者是另一个命题，第 8 页给出了独立的数值比较。该反例也没有否定兼容离散 primitive 的两个证明。
+\end{document}

@@ -1,0 +1,906 @@
+[
+  {
+    "case": "burger_A09",
+    "law": "gradient",
+    "live": false,
+    "outcome": "infeasible",
+    "ms": 2540,
+    "gap": 0.1594967665158527,
+    "queries": 51,
+    "available": 50,
+    "scans": 26,
+    "solves": 7,
+    "goal_distance": 1.0574459024667155,
+    "max_abs": 5.26705346004519e-11,
+    "width": 7.770228904746546e-12,
+    "full": 7.944978008822545e-12,
+    "sign": 0,
+    "trace": "8a3c8cf0be11093c084bce99505d93818ba97593ccf88340bc0c04e18edf8977",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 12.149474991019815,
+    "last": {
+      "ms": 2540,
+      "state": [
+        0.18537687225328076,
+        0.2804873835093789,
+        -2.3021648648940176
+      ],
+      "source": "s25",
+      "scan": 25,
+      "nominal": [
+        0.254958712284747
+      ],
+      "decision": {
+        "h": 0.09365161026517793,
+        "step": {
+          "command": [
+            -0.75
+          ],
+          "hn": 0.08066194492728268,
+          "step_slack": 0.005740656715140333,
+          "gradient_slack": -0.012132098519199486
+        },
+        "gradient": null,
+        "step_best": 0.016746078354594338,
+        "gradient_best": -0.007183208070874737
+      },
+      "status": "infeasible"
+    },
+    "changed": 2,
+    "min_used_h": 0.11779428577615633,
+    "negative_queries": 0,
+    "step_violations": 1
+  },
+  {
+    "case": "burger_A09",
+    "law": "gradient",
+    "live": true,
+    "outcome": "infeasible",
+    "ms": 2540,
+    "gap": 0.1594967665158527,
+    "queries": 51,
+    "available": 50,
+    "scans": 26,
+    "solves": 7,
+    "goal_distance": 1.0574459024667155,
+    "max_abs": 5.26705346004519e-11,
+    "width": 7.770228904746546e-12,
+    "full": 7.944978008822545e-12,
+    "sign": 0,
+    "trace": "666f3e48557d3aa6eff2561ee07765c32f152b4bbaa872b7cb304ebda7c93866",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 12.813730019843206,
+    "last": {
+      "ms": 2540,
+      "state": [
+        0.18537687225328076,
+        0.2804873835093789,
+        -2.3021648648940176
+      ],
+      "source": "s25",
+      "scan": 25,
+      "nominal": [
+        0.254958712284747
+      ],
+      "decision": {
+        "h": 0.09365161026517793,
+        "step": {
+          "command": [
+            -0.75
+          ],
+          "hn": 0.08066194492728268,
+          "step_slack": 0.005740656715140333,
+          "gradient_slack": -0.012132098519199486
+        },
+        "gradient": null,
+        "step_best": 0.016746078354594338,
+        "gradient_best": -0.007183208070874737
+      },
+      "age": 0.04581050100387074,
+      "response": 0.005810500995721668,
+      "backlog": 0,
+      "status": "infeasible"
+    },
+    "changed": 2,
+    "first_publication_ms": 2.930889982962981,
+    "max_publication_ms": 23.064588982379064,
+    "max_backlog": 1,
+    "max_used_age_ms": 97.1125419891905,
+    "min_used_h": 0.11779428577615633,
+    "negative_queries": 0,
+    "step_violations": 1
+  },
+  {
+    "case": "burger_A09",
+    "law": "step",
+    "live": false,
+    "outcome": "infeasible",
+    "ms": 2490,
+    "gap": 0.1633528192886355,
+    "queries": 50,
+    "available": 49,
+    "scans": 25,
+    "solves": 7,
+    "goal_distance": 1.0624192754104875,
+    "max_abs": 5.26705346004519e-11,
+    "width": 7.770228904746546e-12,
+    "full": 7.944978008822545e-12,
+    "sign": 0,
+    "trace": "584d42cf3951c4b16c6c9c3954b08d9c97de797b7590e3b6596c1bd36da294a7",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 12.91351899271831,
+    "last": {
+      "ms": 2490,
+      "state": [
+        0.18862191178760754,
+        0.28429060721057386,
+        -2.252164864894018
+      ],
+      "source": "s24",
+      "scan": 24,
+      "nominal": [
+        0.15399591513532318
+      ],
+      "decision": {
+        "h": 0.11779428577615633,
+        "step": null,
+        "gradient": {
+          "command": [
+            -1.0
+          ],
+          "hn": 0.09365161026517793,
+          "step_slack": -0.0005838183557471399,
+          "gradient_slack": 0.0008895681559804303
+        },
+        "step_best": -0.0005838183557471399,
+        "gradient_best": 0.0008895681559804303
+      },
+      "status": "infeasible"
+    },
+    "changed": 1,
+    "min_used_h": 0.14423280521210433,
+    "negative_queries": 0,
+    "step_violations": 0
+  },
+  {
+    "case": "burger_A09",
+    "law": "step",
+    "live": true,
+    "outcome": "infeasible",
+    "ms": 2490,
+    "gap": 0.1633528192886355,
+    "queries": 50,
+    "available": 49,
+    "scans": 25,
+    "solves": 7,
+    "goal_distance": 1.0624192754104875,
+    "max_abs": 5.26705346004519e-11,
+    "width": 7.770228904746546e-12,
+    "full": 7.944978008822545e-12,
+    "sign": 0,
+    "trace": "59ec254153d5ec4dc90ad7718d9a9974131e1c7200021aafa53158ba83d0b26e",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 230.80373398261145,
+    "last": {
+      "ms": 2490,
+      "state": [
+        0.18862191178760754,
+        0.28429060721057386,
+        -2.252164864894018
+      ],
+      "source": "s24",
+      "scan": 24,
+      "nominal": [
+        0.15399591513532318
+      ],
+      "decision": {
+        "h": 0.11779428577615633,
+        "step": null,
+        "gradient": {
+          "command": [
+            -1.0
+          ],
+          "hn": 0.09365161026517793,
+          "step_slack": -0.0005838183557471399,
+          "gradient_slack": 0.0008895681559804303
+        },
+        "step_best": -0.0005838183557471399,
+        "gradient_best": 0.0008895681559804303
+      },
+      "age": 0.09690036601386964,
+      "response": 0.006900366017362103,
+      "backlog": 0,
+      "status": "infeasible"
+    },
+    "changed": 1,
+    "first_publication_ms": 4.668359004426748,
+    "max_publication_ms": 23.600644984981045,
+    "max_backlog": 1,
+    "max_used_age_ms": 97.24974297569133,
+    "min_used_h": 0.14423280521210433,
+    "negative_queries": 0,
+    "step_violations": 0
+  },
+  {
+    "case": "burger_A15",
+    "law": "gradient",
+    "live": false,
+    "outcome": "reach",
+    "ms": 14890,
+    "gap": 0.03493795828521207,
+    "queries": 297,
+    "available": 297,
+    "scans": 149,
+    "solves": 70,
+    "goal_distance": 0.096695162664954,
+    "max_abs": 4.154200733408331e-10,
+    "width": 1.2682743744107938e-11,
+    "full": 9.907605985626233e-12,
+    "sign": 0,
+    "trace": "96f52ce4f596871130d24e6596700dce53efedb30b47f5e018524fa7a7f0ae64",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 52.967319992603734,
+    "last": {
+      "ms": 14840,
+      "state": [
+        0.5743674150634921,
+        0.1631878556664078,
+        0.2653881401550029
+      ],
+      "source": "s148",
+      "scan": 148,
+      "nominal": [
+        -1.7419843345578556e-11
+      ],
+      "decision": {
+        "h": 1.1126215485822128,
+        "step": {
+          "command": [
+            -1.7419843345578556e-11
+          ],
+          "hn": 1.1513959110883654,
+          "step_slack": 0.26129867222259506,
+          "gradient_slack": 0.26119917750731203
+        },
+        "gradient": {
+          "command": [
+            -1.7419843345578556e-11
+          ],
+          "hn": 1.1513959110883654,
+          "step_slack": 0.26129867222259506,
+          "gradient_slack": 0.26119917750731203
+        },
+        "step_best": 0.26206147694539184,
+        "gradient_best": 0.26119917750731203
+      },
+      "status": "available"
+    },
+    "changed": 3,
+    "min_used_h": 0.009525417775608152,
+    "negative_queries": 0,
+    "step_violations": 0
+  },
+  {
+    "case": "burger_A15",
+    "law": "gradient",
+    "live": true,
+    "outcome": "different_problem",
+    "ms": 140,
+    "gap": 0.3689560658598104,
+    "queries": 3,
+    "available": 2,
+    "scans": 2,
+    "solves": 2,
+    "goal_distance": 1.571675751853911,
+    "max_abs": 5.7564619737604517e-11,
+    "width": 1.2682743744107938e-11,
+    "full": 8.555822716971306e-12,
+    "sign": 0,
+    "trace": "f478360129d1d7c074d2bbcdb11b4a6f6094a3fb469f24677a479a0bcd0d0dfd",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 54.49374098679982,
+    "last": {
+      "ms": 140,
+      "state": [
+        -0.8435159157716503,
+        -0.22469120940055207,
+        0.2612402343672411
+      ],
+      "source": "s00",
+      "scan": 1,
+      "age": 0.14475942999706604,
+      "response": 0.004759429983096197,
+      "backlog": 1,
+      "status": "different_problem"
+    },
+    "changed": 0,
+    "first_publication_ms": 57.80553899239749,
+    "max_publication_ms": 57.80553899239749,
+    "max_backlog": 1,
+    "max_used_age_ms": 95.60872599831782,
+    "min_used_h": 2.434092597831154,
+    "negative_queries": 0,
+    "step_violations": 0
+  },
+  {
+    "case": "burger_A15",
+    "law": "step",
+    "live": false,
+    "outcome": "reach",
+    "ms": 14890,
+    "gap": 0.03544662487219319,
+    "queries": 297,
+    "available": 297,
+    "scans": 149,
+    "solves": 64,
+    "goal_distance": 0.0966761484779591,
+    "max_abs": 3.585368443109749e-10,
+    "width": 1.2682743744107938e-11,
+    "full": 9.764633546183177e-12,
+    "sign": 0,
+    "trace": "eb10640e202aadd3c53907ef2d550b8a10058e542767145a1c4ab4e12912e9c5",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 52.937800996005535,
+    "last": {
+      "ms": 14840,
+      "state": [
+        0.5744317261444146,
+        0.16302431013928304,
+        0.2671062202471606
+      ],
+      "source": "s148",
+      "scan": 148,
+      "nominal": [
+        5.329070518200751e-15
+      ],
+      "decision": {
+        "h": 1.1138704251684537,
+        "step": {
+          "command": [
+            5.329070518200751e-15
+          ],
+          "hn": 1.15258011193972,
+          "step_slack": 0.2614837718049571,
+          "gradient_slack": 0.261383695220063
+        },
+        "gradient": {
+          "command": [
+            5.329070518200751e-15
+          ],
+          "hn": 1.15258011193972,
+          "step_slack": 0.2614837718049571,
+          "gradient_slack": 0.261383695220063
+        },
+        "step_best": 0.2622480729312481,
+        "gradient_best": 0.261383695220063
+      },
+      "status": "available"
+    },
+    "changed": 2,
+    "min_used_h": 0.008829045159035777,
+    "negative_queries": 0,
+    "step_violations": 0
+  },
+  {
+    "case": "burger_A15",
+    "law": "step",
+    "live": true,
+    "outcome": "different_problem",
+    "ms": 140,
+    "gap": 0.3689560658598104,
+    "queries": 3,
+    "available": 2,
+    "scans": 2,
+    "solves": 2,
+    "goal_distance": 1.571675751853911,
+    "max_abs": 5.7564619737604517e-11,
+    "width": 1.2682743744107938e-11,
+    "full": 8.555822716971306e-12,
+    "sign": 0,
+    "trace": "536273eecb056ddf9df3d2803d88299208e4ec9f3d6c7752d911eb398ba0ba48",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 54.3226029840298,
+    "last": {
+      "ms": 140,
+      "state": [
+        -0.8435159157716503,
+        -0.22469120940055207,
+        0.2612402343672411
+      ],
+      "source": "s00",
+      "scan": 1,
+      "age": 0.1450811170216184,
+      "response": 0.005081117007648572,
+      "backlog": 1,
+      "status": "different_problem"
+    },
+    "changed": 0,
+    "first_publication_ms": 61.044827016303316,
+    "max_publication_ms": 61.044827016303316,
+    "max_backlog": 1,
+    "max_used_age_ms": 93.45524801756255,
+    "min_used_h": 2.434092597831154,
+    "negative_queries": 0,
+    "step_violations": 0
+  },
+  {
+    "case": "qbot_forward_A04",
+    "law": "gradient",
+    "live": false,
+    "outcome": "infeasible",
+    "ms": 10040,
+    "gap": 0.03389416802588696,
+    "queries": 201,
+    "available": 200,
+    "scans": 101,
+    "solves": 17,
+    "goal_distance": 3.0064383563540793,
+    "max_abs": 9.978242121455594e-10,
+    "width": 2.239083918276208e-10,
+    "full": 9.898359909499277e-12,
+    "sign": 0,
+    "trace": "df6719e162ffc37051d44e9a761ddb2377d3afceb012aabc2bf5fb038fea65e7",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 554.4042940018699,
+    "last": {
+      "ms": 10040,
+      "state": [
+        -0.8783336435437482,
+        0.6118584107067193,
+        2.9553285949298527,
+        0.1
+      ],
+      "source": "s100",
+      "scan": 100,
+      "nominal": [
+        -0.2,
+        0.5
+      ],
+      "decision": {
+        "h": -0.00011958891639523951,
+        "step": {
+          "command": [
+            -0.2,
+            -0.5
+          ],
+          "hn": -8.686041580502216e-05,
+          "step_slack": 8.810717311169452e-06,
+          "gradient_slack": -3.7965724847564783e-06
+        },
+        "gradient": null,
+        "step_best": 8.810717311169452e-06,
+        "gradient_best": -3.7965724847564783e-06
+      },
+      "status": "infeasible"
+    },
+    "changed": 40,
+    "min_used_h": -0.0006507483951510038,
+    "negative_queries": 10,
+    "step_violations": 21,
+    "first_negative": [
+      {
+        "ms": 5040,
+        "state": [
+          -0.3966960445552072,
+          0.576610955730244,
+          -2.5153567122497353,
+          0.10023410940381276
+        ],
+        "source": "s50",
+        "scan": 50,
+        "nominal": [
+          -0.038439620198457286,
+          0.5
+        ],
+        "decision": {
+          "h": 0.0007814904331360959,
+          "step": {
+            "command": [
+              -0.038439620198457286,
+              -0.5
+            ],
+            "hn": 0.0011070397859045237,
+            "step_slack": 0.0004818474393956469,
+            "gradient_slack": 0.0005425195917183265
+          },
+          "gradient": {
+            "command": [
+              -0.5,
+              -0.125
+            ],
+            "hn": -0.0006507483951509094,
+            "step_slack": -0.0012759407416597862,
+            "gradient_slack": 0.00020592352831894548
+          },
+          "step_best": 0.0004821134340163107,
+          "gradient_best": 0.0019226570964283036
+        },
+        "status": "available"
+      },
+      {
+        "ms": 5090,
+        "state": [
+          -0.40075641712888094,
+          0.5736931069928268,
+          -2.5216067122497354,
+          0.1
+        ],
+        "source": "s50",
+        "scan": 50,
+        "nominal": [
+          -0.05085053502105866,
+          0.5
+        ],
+        "decision": {
+          "h": -0.0006507483951510038,
+          "step": {
+            "command": [
+              -0.05085053502105866,
+              -0.5
+            ],
+            "hn": -0.00033089662030397465,
+            "step_slack": 0.00018970209581682836,
+            "gradient_slack": 0.0001564673007850951
+          },
+          "gradient": {
+            "command": [
+              -0.05085053502105866,
+              -0.5
+            ],
+            "hn": -0.00033089662030397465,
+            "step_slack": 0.00018970209581682836,
+            "gradient_slack": 0.0001564673007850951
+          },
+          "step_best": 0.00018970209581682836,
+          "gradient_best": 0.0001564673007850951
+        },
+        "status": "available"
+      }
+    ]
+  },
+  {
+    "case": "qbot_forward_A04",
+    "law": "gradient",
+    "live": true,
+    "outcome": "different_problem",
+    "ms": 140,
+    "gap": 0.7415878781504699,
+    "queries": 3,
+    "available": 2,
+    "scans": 2,
+    "solves": 2,
+    "goal_distance": 3.633439632380442,
+    "max_abs": 5.661947577451087e-10,
+    "width": 8.246658911303939e-11,
+    "full": 9.741096818061123e-12,
+    "sign": 0,
+    "trace": "8824b92689e02d0c50166e82f2aa22b2dc8adc27d7ef3133d5994c13e8c1d72b",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 550.6533759762533,
+    "last": {
+      "ms": 140,
+      "state": [
+        -0.8459616285202854,
+        1.3858100677947425,
+        -0.4449446375025574,
+        0.6643041321405393
+      ],
+      "source": "s00",
+      "scan": 1,
+      "age": 0.14919423300307244,
+      "response": 0.009194232989102602,
+      "backlog": 1,
+      "status": "different_problem"
+    },
+    "changed": 0,
+    "first_publication_ms": 383.5114329995122,
+    "max_publication_ms": 383.5114329995122,
+    "max_backlog": 1,
+    "max_used_age_ms": 96.80452800239436,
+    "min_used_h": 0.16958925475426065,
+    "negative_queries": 0,
+    "step_violations": 0
+  },
+  {
+    "case": "qbot_forward_A04",
+    "law": "step",
+    "live": false,
+    "outcome": "reach",
+    "ms": 19340,
+    "gap": 0.028195677329595936,
+    "queries": 386,
+    "available": 386,
+    "scans": 194,
+    "solves": 88,
+    "goal_distance": 0.18169539595415113,
+    "max_abs": 1.8495045495114937e-09,
+    "width": 2.146210986708752e-10,
+    "full": 9.932277222901575e-12,
+    "sign": 0,
+    "trace": "6e270ce35129674746408c756ea1975af08714794ba8fdc45b9dfbead0f7c12c",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 554.7542199783493,
+    "last": {
+      "ms": 19290,
+      "state": [
+        0.7696419101579679,
+        -1.6742911871751145,
+        -0.4654170473773096,
+        0.6149442303005724
+      ],
+      "source": "s192",
+      "scan": 192,
+      "nominal": [
+        -0.5,
+        0.025136100240121806
+      ],
+      "decision": {
+        "h": 0.5719754847653266,
+        "step": {
+          "command": [
+            -0.5,
+            0.025136100240121806
+          ],
+          "hn": 0.5677353664077636,
+          "step_slack": 0.11015497859550227,
+          "gradient_slack": 0.10998545071300543
+        },
+        "gradient": {
+          "command": [
+            -0.5,
+            0.025136100240121806
+          ],
+          "hn": 0.5677353664077636,
+          "step_slack": 0.11015497859550227,
+          "gradient_slack": 0.10998545071300543
+        },
+        "step_best": 0.11535659362044748,
+        "gradient_best": 0.11528556057371343
+      },
+      "status": "available"
+    },
+    "changed": 74,
+    "min_used_h": 3.8811749614923355e-05,
+    "negative_queries": 0,
+    "step_violations": 0
+  },
+  {
+    "case": "qbot_forward_A04",
+    "law": "step",
+    "live": true,
+    "outcome": "different_problem",
+    "ms": 140,
+    "gap": 0.7415878781504699,
+    "queries": 3,
+    "available": 2,
+    "scans": 2,
+    "solves": 2,
+    "goal_distance": 3.633439632380442,
+    "max_abs": 5.661947577451087e-10,
+    "width": 8.246658911303939e-11,
+    "full": 9.741096818061123e-12,
+    "sign": 0,
+    "trace": "9a815cc52efa200cd63944abef34f961e1ce748c2858c5ec68ca2198b3c41124",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 555.4570270178374,
+    "last": {
+      "ms": 140,
+      "state": [
+        -0.8459616285202854,
+        1.3858100677947425,
+        -0.4449446375025574,
+        0.6643041321405393
+      ],
+      "source": "s00",
+      "scan": 1,
+      "age": 0.15098502099863254,
+      "response": 0.010985020984662697,
+      "backlog": 1,
+      "status": "different_problem"
+    },
+    "changed": 0,
+    "first_publication_ms": 412.9640699829906,
+    "max_publication_ms": 412.9640699829906,
+    "max_backlog": 1,
+    "max_used_age_ms": 96.34942898992449,
+    "min_used_h": 0.16958925475426065,
+    "negative_queries": 0,
+    "step_violations": 0
+  },
+  {
+    "case": "qbot_forward_A15",
+    "law": "gradient",
+    "live": false,
+    "outcome": "infeasible",
+    "ms": 1040,
+    "gap": 0.37910028136937574,
+    "queries": 21,
+    "available": 20,
+    "scans": 11,
+    "solves": 11,
+    "goal_distance": 3.093884456173584,
+    "max_abs": 4.894810112787695e-10,
+    "width": 8.288936204081665e-11,
+    "full": 9.691646790654929e-12,
+    "sign": 0,
+    "trace": "e989c7ec95e6ff1b918b05207a1c63f11346b9bd828083bb97bfcbc3278a70df",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 625.7786610221956,
+    "last": {
+      "ms": 1040,
+      "state": [
+        1.3889655281799436,
+        -0.3759264128498291,
+        2.796643688064444,
+        0.4767720739686725
+      ],
+      "source": "s10",
+      "scan": 10,
+      "nominal": [
+        0.5,
+        0.123952060023381
+      ],
+      "decision": {
+        "h": 0.009866251571721623,
+        "step": null,
+        "gradient": null,
+        "step_best": -0.00046093616904708656,
+        "gradient_best": -8.619050424907683e-05
+      },
+      "status": "infeasible"
+    },
+    "changed": 5,
+    "min_used_h": 0.010936365828010173,
+    "negative_queries": 0,
+    "step_violations": 2
+  },
+  {
+    "case": "qbot_forward_A15",
+    "law": "gradient",
+    "live": true,
+    "outcome": "different_problem",
+    "ms": 140,
+    "gap": 0.7322218763930393,
+    "queries": 3,
+    "available": 2,
+    "scans": 2,
+    "solves": 2,
+    "goal_distance": 3.6489129976862595,
+    "max_abs": 3.7262282148731174e-10,
+    "width": 8.288936204081665e-11,
+    "full": 9.619209942468565e-12,
+    "sign": 0,
+    "trace": "b4f646b2758f06257c1894a11c199f9ebb1a5467ce3d9e49cabb4f5ef040e517",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 621.9819829857443,
+    "last": {
+      "ms": 140,
+      "state": [
+        1.910289742789494,
+        -0.5700756909719475,
+        2.7520128823828696,
+        0.5930234512086968
+      ],
+      "source": "s00",
+      "scan": 1,
+      "age": 0.1491938819817733,
+      "response": 0.009193881967803463,
+      "backlog": 1,
+      "status": "different_problem"
+    },
+    "changed": 0,
+    "first_publication_ms": 516.0831589892041,
+    "max_publication_ms": 516.0831589892041,
+    "max_backlog": 1,
+    "max_used_age_ms": 96.50641898042522,
+    "min_used_h": 0.2680891544030591,
+    "negative_queries": 0,
+    "step_violations": 0
+  },
+  {
+    "case": "qbot_forward_A15",
+    "law": "step",
+    "live": false,
+    "outcome": "infeasible",
+    "ms": 1190,
+    "gap": 0.32676253159667784,
+    "queries": 24,
+    "available": 23,
+    "scans": 12,
+    "solves": 12,
+    "goal_distance": 3.032912023352466,
+    "max_abs": 4.895038818730768e-10,
+    "width": 8.288936204081665e-11,
+    "full": 9.683920332292928e-12,
+    "sign": 0,
+    "trace": "4b90384c295b0219ed764aba97ffd569041a8924df6153d2d75617b2d288be0b",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 626.5931370144244,
+    "last": {
+      "ms": 1190,
+      "state": [
+        1.3289590654972598,
+        -0.3639035396275461,
+        2.7948314351221946,
+        0.38927207396867236
+      ],
+      "source": "s11",
+      "scan": 11,
+      "nominal": [
+        0.5,
+        0.12414106701470029
+      ],
+      "decision": {
+        "h": 0.0056612171528302516,
+        "step": null,
+        "gradient": null,
+        "step_best": -0.0005335192226536339,
+        "gradient_best": -0.000292007514848019
+      },
+      "status": "infeasible"
+    },
+    "changed": 7,
+    "min_used_h": 0.00695452059045999,
+    "negative_queries": 0,
+    "step_violations": 0
+  },
+  {
+    "case": "qbot_forward_A15",
+    "law": "step",
+    "live": true,
+    "outcome": "different_problem",
+    "ms": 140,
+    "gap": 0.7322218763930393,
+    "queries": 3,
+    "available": 2,
+    "scans": 2,
+    "solves": 2,
+    "goal_distance": 3.6489129976862595,
+    "max_abs": 3.7262282148731174e-10,
+    "width": 8.288936204081665e-11,
+    "full": 9.619209942468565e-12,
+    "sign": 0,
+    "trace": "17fe61257b6e79700191e97b7a2cf6d20f9d9f114530d5a5ccfe871cdd6f1bc3",
+    "solver": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+    "source": "e33cb04c05d0f3a09373271b40c29922a6a5f26bca19ea430b26e10a0f95e7f2",
+    "bootstrap_ms": 622.8346369753126,
+    "last": {
+      "ms": 140,
+      "state": [
+        1.910289742789494,
+        -0.5700756909719475,
+        2.7520128823828696,
+        0.5930234512086968
+      ],
+      "source": "s00",
+      "scan": 1,
+      "age": 0.14702411598409526,
+      "response": 0.007024115970125422,
+      "backlog": 1,
+      "status": "different_problem"
+    },
+    "changed": 0,
+    "first_publication_ms": 506.92303699906915,
+    "max_publication_ms": 506.92303699906915,
+    "max_backlog": 1,
+    "max_used_age_ms": 97.8731419891119,
+    "min_used_h": 0.2680891544030591,
+    "negative_queries": 0,
+    "step_violations": 0
+  }
+]

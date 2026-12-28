@@ -1,0 +1,111 @@
+{
+  "analytic_probe": -0.08903719488864803,
+  "sha256": "aa634c3c7175134e67b22f41e5f75e6a0410ec8bf4aa10cb231bbcc92b197c39",
+  "analysis_sha256": "5c6be88416cdcadd529013854cb1cddbcf858f5a4254886326753bb4c62d4f0d",
+  "nodes": 144060,
+  "outside": 137760,
+  "unsafe": 6744,
+  "safe": 130004,
+  "unresolved": 1012,
+  "guard": 1e-06,
+  "analytic_zero": 0.9778288026594281,
+  "rows": [
+    {
+      "key": "low_base",
+      "steps": 124,
+      "shape": [
+        241,
+        241,
+        60
+      ],
+      "query_error": 5.10702591327572e-15,
+      "zero": 0.8466238695262843,
+      "probe": 0.08448714017868042,
+      "false_safe": 708,
+      "false_unsafe": 0,
+      "near_zero": 0,
+      "shift_max": 6.198883056640625e-06,
+      "shift_sign": 0,
+      "direct_probe": 0.08448692411184311,
+      "different_bits": 0
+    },
+    {
+      "key": "medium_base",
+      "steps": 124,
+      "shape": [
+        241,
+        241,
+        60
+      ],
+      "query_error": 5.995204332975845e-15,
+      "zero": 0.9363407995793699,
+      "probe": -0.04762357473373413,
+      "false_safe": 288,
+      "false_unsafe": 20,
+      "near_zero": 0,
+      "shift_max": 0.004810333251953125,
+      "shift_sign": 0,
+      "direct_probe": -0.04762224853038788
+    },
+    {
+      "key": "low_theta",
+      "steps": 148,
+      "shape": [
+        241,
+        241,
+        120
+      ],
+      "query_error": 5.551115123125783e-15,
+      "zero": 0.8690451541478765,
+      "probe": 0.046498000621795654,
+      "false_safe": 578,
+      "false_unsafe": 0,
+      "near_zero": 0
+    },
+    {
+      "key": "medium_theta",
+      "steps": 148,
+      "shape": [
+        241,
+        241,
+        120
+      ],
+      "query_error": 6.439293542825908e-15,
+      "zero": 0.9454979075623849,
+      "probe": -0.05623525381088257,
+      "false_safe": 288,
+      "false_unsafe": 0,
+      "near_zero": 0
+    },
+    {
+      "key": "low_xy",
+      "steps": 224,
+      "shape": [
+        481,
+        481,
+        60
+      ],
+      "query_error": 5.329070518200751e-15,
+      "zero": 0.8739610931402233,
+      "probe": 0.04066288471221924,
+      "false_safe": 352,
+      "false_unsafe": 24,
+      "near_zero": 0
+    },
+    {
+      "key": "medium_xy",
+      "steps": 224,
+      "shape": [
+        481,
+        481,
+        60
+      ],
+      "query_error": 6.217248937900877e-15,
+      "zero": 0.9502869066030829,
+      "probe": -0.0637134313583374,
+      "false_safe": 166,
+      "false_unsafe": 40,
+      "near_zero": 0
+    }
+  ]
+}

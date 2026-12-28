@@ -197,6 +197,74 @@ python -m pytest -q -p no:cacheprovider tests/test_a12_motion.py tests/test_a12_
 
 计时范围与停止原因见 [08 §2.10](08_roadmap.md#a12-motion)。报告检查源码和结果哈希。若 A09 反馈出现不可行决策，报告对首次失败的时刻做密集控制采样复核。计时与停止时刻可能变化。数值验收文件只表示完成相应审计，控制可用性另行统计。
 
+<a id="odp13"></a>
+### 1.1e mars-13 个人 ODP 环境与单面验证
+
+ODP 在个人输出目录的独立 Python 3.8.18 环境中使用 CPU 求解，保留共享 Python 3.10 环境。新 shell 中执行以下命令。第一条实验命令重算 6 个表和 2 个直接矩形对照。只需要复核时跳过第一条。完整输出约 220 MB，脚本拒绝覆盖已有目录。
+
+```bash
+(
+  source ~/projects/Robot-Simulation-Platforms/nav_core/outputs/odp13-lI8lkMCC/activate.bash
+  cd "$LEGOBRT_ROOT/nav_core" || exit 1
+  run=$(mktemp -d "$PWD/outputs/odp-check-XXXXXXXX") || exit 1
+  taskset -c 6-9 python -m benchmarks.primitive_odp_native --out "$run/full"
+  # Recheck the original tables without solving again
+  python -m benchmarks.primitive_odp_native --inputs "$ODP13/initial" --out "$run/audit"
+)
+```
+
+[记录](01_primitive.md#odp13-native)使用 optimized_dp 的 9bf3238b2cc2eee5af93762770f560471b60cbab、NumPy 1.24.4、conda 包 HeteroCL 0.3 和 LLVM 6.0.0。个人目录中的 explicit.txt 固定 conda 包，另用 pip 安装 pandas 2.0.3、future 1.0.0、decorator 5.1.1，并以 editable 模式安装 ODP。旧包的 pip metadata 仍报告未安装 sodac 和 hlib 的 Keras、TensorFlow、TVM，已验证的 ODP 路径未使用这些模块。与历史 mars-14 A1 记录相比，[源码哈希](../nav_core/benchmarks/results/experiment_a/primitive_odp_native/provenance.json)有四项差异，涉及 trajectory 与 dynamics 文件。本次 Burger 使用项目 HJ_local_update 中的 3D dynamics。Grid、solver、3D graph 和导数源码哈希一致。未替换发布表。
+
+<a id="burger-pair"></a>
+### 1.1f Burger 解析参考与两种矩形的配对实验
+
+复用 §1.1e 的原始 linear 表和 audit 数组。CUDA 版本限于这里的 Burger 配置与 RTX 3080 编译参数。先核对六张 medium 表，再运行大网格。最后两条命令在 ODP 子 shell 外用个人 Python 3.10 环境运行。[结果与适用范围](01_primitive.md#burger-arcs)。
+
+```bash
+source /srv/legobrt/setup.bash personal
+cd "$LEGOBRT_ROOT/nav_core" || exit 1
+b="$PWD/benchmarks"
+study=$(mktemp -d "$PWD/outputs/primitive-pair-XXXXXXXX") || exit 1
+(
+  set -e
+  source "$LEGOBRT_ROOT/nav_core/outputs/odp13-lI8lkMCC/activate.bash"
+  cd "$study"
+  taskset -c 6-9 python "$b/primitive_pair.py" quadratic
+  python "$b/primitive_pair.py" probe
+  /usr/local/cuda/bin/nvcc -arch=sm_86 -O3 --fmad=false --ftz=false -shared -Xcompiler=-fPIC "$b/primitive_medium.cu" -o medium.so
+  python "$b/primitive_pair.py" gpu --previous "$ODP13"
+  python "$b/primitive_encoding.py" --previous "$ODP13" --work . --out audit
+)
+PYTHONPATH="$LEGOBRT_ROOT/fast-brt:$PWD" python "$b/primitive_stencil.py" "$study/stencil.json"
+python -m pytest -q tests/test_burger_analytic.py
+```
+
+<a id="m0m4-run"></a>
+### 1.1g M0–M4 固定网格求解和控制消融
+
+在 mars-13 使用 §1.1a 的 native 数据与两种机器人 V0。留出约 12 GB，原始数组放在新目录。本次运行在 CPU 10 上逐份审计已完成的场，CPU 6 同时调度其余 GPU 求解。下面按顺序重跑，计时可能变化。[结果及计时范围](08_roadmap.md#m0m4)。
+
+```bash
+source /srv/legobrt/setup.bash personal
+cd "$LEGOBRT_ROOT/nav_core" || exit 1
+export PYTHONPATH="$PWD:$LEGOBRT_ROOT/fast-brt" NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+study=$(mktemp -d "$PWD/outputs/a12-m0m4-XXXXXXXX") || exit 1
+export NUMBA_CACHE_DIR="$study/jit" MPLCONFIGDIR="$study/mpl" MPLBACKEND=Agg
+native="$PWD/outputs/a12-mars13-mHxQmlVe/native"
+python ../fast-brt/benchmarks/a12_full.py --out "$study/gpu" || exit 1
+for part in replay frozen; do
+  stage=A12
+  if [ "$part" = frozen ]; then stage=frozen; fi
+  taskset -c 6 python -u -m benchmarks.a12_methods --stage "$stage" --native "$native" \
+    --library "$study/gpu/full.so" --repeats 3 --out "$study/$part" || exit 1
+  taskset -c 10 python -u -m benchmarks.a12_methods_audit --native "$native" \
+    --inputs "$study/$part" --out "$study/check_$part" || exit 1
+done
+python -m benchmarks.a12_methods_report --run "$study" --out "$study/report" || exit 1
+python -m benchmarks.a12_methods_plot "$study/report"
+M04_CUDA="$study/gpu/full.so" python -m pytest -q tests/test_a12_methods.py
+```
+
 <a id="forward-v0"></a>
 A1.2 的 exact geometry reuse、full warm/cold 与 sparse 对照命令见 [08 §2.5](08_roadmap.md#a12-step2)。当前所有这些步骤仍是 **blocking replay，尚未实现 online real-time**；0.1 s 为模拟 scan 间隔。
 
@@ -252,7 +320,7 @@ Installer 检查 checksum、metadata、grid/dynamics 和有限数值，不覆盖
 <a id="odp-physical-reference"></a>
 ### 1.3 Burger A01/A09：mars-14 上的 independent ODP physical-reference jobs
 
-这是独立 reference-accuracy 对照，**不重算 primitive、不替换当前 local-update operator、不把 ODP 输出直接称为 ground truth**。本机无 ODP/HeteroCL；已验证 target geometry/units、Python 3.8 syntax、旧/新 Grid API adapter、export/resume/checksum 逻辑，真实 HeteroCL execution 仍需在 mars-14 preflight。
+这是独立 reference-accuracy 对照，**不重算 primitive、不替换当前 local-update operator、不把 ODP 输出直接称为 ground truth**。历史 Mac 环境无 ODP/HeteroCL。已验证 target geometry/units、Python 3.8 syntax、旧/新 Grid API adapter、export/resume/checksum 逻辑，真实 HeteroCL execution 仍需在 mars-14 preflight。
 
 Frozen [job manifest](../nav_core/benchmarks/odp_reference_job.json) 包含完整 physical boxes（含 room walls）、robot radius、dynamics、safe-circle witnesses 和每个 job 的设置。主 target 为 `(min_box SDF - robot_radius) / length_unit`，不经过 detection 或 primitive。另保留同一 detected rectangles 的 linear-target control。
 

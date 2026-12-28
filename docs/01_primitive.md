@@ -1,6 +1,6 @@
 # 01 Primitive: reuse one offline V₀ at different face lengths and poses
 
-Updated: 2026-12-25.
+Updated: 2026-12-26.
 
 **The primitive is the actual offline canonical value function `V₀`.** Online reuse applies a length-dependent value shift and transforms the robot state into the placed face frame before querying that same table. “2D” describes the obstacle's spatial geometry; the value table also contains heading and, for QBot, speed.
 
@@ -144,6 +144,51 @@ The historical Burger 241-grid setting gives about 0.45 model units, or 4.5 cm. 
 `primitive_extension` handles the primitive's reliable query edge; `window_extension` handles a local-update window's query edge. They reduce query-switch discontinuities but do not solve the PDE outside the grid or establish full-domain equivalence. The speed-boundary stencil is a separate numerical choice, not an interpolation option.
 
 <a id="evidence"></a>
+<a id="odp13-native"></a>
+### 4.4 Single-face ODP check on mars-13
+
+Burger uses $v=1$, $|\omega|\le1$, $T=2$, $\ell(x,y)=\max(|x|,\sqrt{20}|y|)-0.5$ in model units. The rectangle is centered at the origin. At $(0,0.9,-\pi/2)$ every control satisfies $|x(1)|\le1-\cos(1)$ and $-0.1\le y(1)\le0.9-\sin(1)$, strictly inside this rectangle. Hence the continuous value is negative. This state is a native node in all six experiments.
+
+For a head-on start at distance $d$, the full-rate turn gives $x=1-\cos t$ and $y=d-\sin t$. At $d=0.9$ the first intersection of $1-\cos t=\sqrt{20}(d-\sin t)$ gives the exact value $-0.0890372$. At that time all controls obey $|x|\le1-\cos t$ and $d-t\le y\le d-\sin t$ with $|d-t|\le d-\sin t$. This upper bound is attained by turning at full rate until parallel to the face, then continuing straight. The critical start grazes the corner at $t=\pi/3$, so $d^*=\sqrt3/2+1/(2\sqrt{20})=0.977829$. The same displacement bounds at $\pi/3$ rule out a better turn near that threshold.
+
+[ODP results](../nav_core/benchmarks/results/experiment_a/primitive_odp_native/summary.json) use 144,060 common native states in $[-1.2,1.2]^2$ and all 60 original headings. Among 137,760 states initially outside the rectangle, 6,744 have an all-control unsafe bound, 130,004 have a safe witness, and 1,012 remain unresolved. At each sampled time up to 1.57 s, enclose forward and lateral displacement in $[\sin t,t]$ and $\pm(1-\cos t)$, then project to XY. For the safe test use constant rates $-1,0,1$ and subtract $\sqrt{20}\Delta t/2$ from the smallest sampled level over 2 s with $\Delta t=0.005$. The $10^{-6}$ sign guard applies only to diagnostic counts. These are sufficient tests with floating-point evaluation, not a full classification.
+
+| Accuracy | XY | Heading | $V(d=0.9)$ | Zero crossing | False safe | False unsafe |
+|---|---:|---:|---:|---:|---:|---:|
+| low | 241² | 60 | +0.084487 | 0.846624 | 708 | 0 |
+| medium | 241² | 60 | -0.047624 | 0.936341 | 288 | 20 |
+| low | 241² | 120 | +0.046498 | 0.869045 | 578 | 0 |
+| medium | 241² | 120 | -0.056235 | 0.945498 | 288 | 0 |
+| low | 481² | 60 | +0.040663 | 0.873961 | 352 | 24 |
+| medium | 481² | 60 | -0.063713 | 0.950287 | 166 | 40 |
+
+The released low table was reproduced bit for bit. On the original grid, directly solving the shifted rectangle and subtracting 0.5 after solving produced zero sign disagreements for each accuracy, with maximum absolute differences $6.20\times10^{-6}$ and $0.00481$ respectively. The low direct solve still gives $+0.084487$ at the unsafe probe. This isolates a discrepancy already present before placement or joint propagation. Medium changes both spatial derivatives and time integration. It improves the head-on crossing but leaves incorrect signs. These experiments do not establish monotonicity of medium, [discrete initializer ordering](03_local_update.md#primitive-union-order) or online safety. [Commands and environment](07_reproduction_and_deployment.md#odp13).
+
+<a id="burger-arcs"></a>
+### 4.5 A single convex primitive from two circular arcs
+
+For fixed-speed Burger in the free plane with no disturbance, $v>0$, symmetric turn bound $\Omega>0$, and a continuous position cost with convex sublevel sets, put $R=v/\Omega$, $\tau=\min(\Omega T,\pi/2)$, $e=(\cos\theta,\sin\theta)$ and $n=(-\sin\theta,\cos\theta)$. In the local frame take $\rho=\max(|x|,\sqrt{20}|y|)$. The unshifted linear value is
+
+$$
+M=\sup_u\inf_{0\le t\le T}\rho(p^u(t))
+=\max_{\sigma=\pm1}\min_{0\le a\le\tau}\rho\big(p+R(e\sin a+\sigma n(1-\cos a))\big).
+$$
+
+In heading coordinates scaled by $R$, every path crosses $0\le X\le\sin\tau$ as a graph between $\pm(1-\sqrt{1-X^2})$. Indeed, at normalized time $s=\Omega t\le\tau$, the heading deviation is at most $s$, so $X\ge\sin s$ and $|Y|\le1-\cos s$. At the larger of the two arc minima, the convex sublevel contains a segment joining both arcs. Every such graph crosses it. This bounds the value above. A maximizing arc attains the bound up to a quarter turn. For longer horizons extend each quarter turn straight along its tangent. If both extended paths dropped strictly below the bound, the strict sublevel would contain a segment intersecting both original arcs, a contradiction. At least one extension works.
+
+The [analytic evaluator](../nav_core/benchmarks/burger_analytic.py) tests endpoints, coordinate extrema and $x=\pm\sqrt{20}y$ on each arc. The continuous linear and quadratic values for one face are $M-L/2$ and $M^2-L^2/4$ respectively. The quadratic matches Eq. (4) of the AnyBRT draft. Nonlinear squaring need not commute with discrete averaging. The arc proof does not cover general nonconvex unions, variable speed, gradient-based control or the fixed-grid boundary problem. See [the full proofs and figures in Chinese](../nav_core/benchmarks/results/experiment_a/primitive_encoding/primitive_theory.pdf).
+
+[Paired data](../nav_core/benchmarks/results/experiment_a/primitive_encoding/summary.json) use the same states as §4.4. The formula agrees with both previous witness sets and resolves 1,012 more states. Of 137,760 initially outside, 7,368 are negative and 130,392 positive. Counts below use all of them, so they differ from §4.4. The $10^{-6}$ sign guard excludes none. MAE uses all 144,060 states on the linear scale. For quadratic use $\sqrt{\max(0,V_0^{\rm quad})}-0.5$. The first two medium quadratic grids each had four negative raw samples. FS means negative reference and positive estimate, FU the reverse.
+
+| medium | linear MAE | quadratic MAE | linear FS / FU | quadratic FS / FU |
+|---|---:|---:|---:|---:|
+| 241² × 60 | 0.012051 | 0.012983 | 628 / 80 | 832 / 40 |
+| 241² × 120 | 0.007517 | 0.008698 | 588 / 4 | 716 / 4 |
+| 481² × 60 | 0.009515 | 0.009668 | 442 / 120 | 584 / 64 |
+| 961² × 120 | 0.003458 | 0.003653 | 202 / 72 | 238 / 16 |
+
+The largest grid uses a CUDA replica of medium. The other grids use native ODP. [Six full-array checks](../nav_core/benchmarks/results/experiment_a/primitive_encoding/gpu.json) matched bit for bit before the larger run. The largest grid lacks a native cross-check. Linear had fewer FS in these pairs, quadratic fewer total sign errors on the largest grid. These are finite comparisons with a floating-point evaluation of the formula. See [discrete compatibility](03_local_update.md#primitive-union-order) and [reproduction](07_reproduction_and_deployment.md#burger-pair).
+
 ## 5. Reading next
 
 [02](02_online_detection.md) explains LiDAR-to-boundary and `ell` construction; [03](03_local_update.md) explains initialization and updates; [A1.0](04.0_experiment_a1.0.md) contains the fixed-geometry experiment, figures and reproduction commands. Experimental results belong in their experiment chapters.

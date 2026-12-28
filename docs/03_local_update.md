@@ -212,6 +212,33 @@ Thus $J_h\leq W^k\leq Z^k\to J_h$. The max certificate supplies the prerequisite
 
 A useful diagnostic construction uses $V_i=F_i^{N_i}(\ell_i)$ under the same propagation and common boundary, where $F_i(W)=\min(\ell_i,S_h(W))$. Induction gives $J_h\leq V_i\leq\ell_i$, hence $J_h\leq\min_iV_i\leq\ell$. This explains earlier direct single-face controls. They are **not** the cached initializer used by the current method; arbitrary resampling of actual $V_0$ does not inherit their proof.
 
+<a id="primitive-union-order"></a>
+### 4.2a When does the primitive union inherit the ordering?
+
+**Proposition (exact arithmetic).** Use one finite grid, the same dynamics, time step, CFL, and order-preserving propagation $S_h$ for every face and the joint problem. Fold fixed boundary data into the arrays. Write $F_i(W)=\min\{\ell_i,S_h(W)\}$ and $F(W)=\min\{\ell,S_h(W)\}$ on interior nodes, with their respective fixed XY values on the boundary. Assume $\ell=\min_i\ell_i$ pointwise and $b=\min_i b_i$ on the boundary. A common prescribed boundary also satisfies this rule. Assume the terminal-start sequences have finite limits.
+
+Let $V_i^0=\ell_i$, $V_i^{n+1}=F_i(V_i^n)$, $Z^0=\ell$, $Z^{n+1}=F(Z^n)$, $J_h=\lim_n Z^n$. For any per-face budgets $N_i\in\{0,1,\ldots,\infty\}$, set $V_i=V_i^{N_i}$, with infinity denoting the terminal-start limit. Then
+
+$$
+\boxed{J_h\le U:=\min_i V_i\le\ell,\qquad F(U)\le U.}
+$$
+
+**Proof.** Both sequences decrease from their respective terminal fields by the cap and monotonicity. For each $i$, $Z^0\le V_i^0$. If $Z^n\le V_i^n$, then
+$$
+Z^{n+1}=F(Z^n)\le F(V_i^n)\le F_i(V_i^n)=V_i^{n+1}.
+$$
+The second inequality uses $\ell\le\ell_i$ and $b\le b_i$. Hence $J_h\le Z^{N_i}\le V_i^{N_i}\le\ell_i$ for each finite budget, and taking limits covers infinite budgets. Taking the pointwise minimum proves the ordering. Also $F_i(V_i)\le V_i$ by descent (by continuity at the limit). Since $U\le V_i$,
+$$
+F(U)\le F(V_i)\le F_i(V_i)\le V_i\quad\text{for every } i.
+$$
+Taking the minimum again gives $F(U)\le U$. This last argument also works for arbitrary capped single-face supersolutions. In that extension use the comparison principle in §4.1 to infer $J_h\le U$.
+
+**Interpretation.** For a single face at the stationary limit, $U=J_h$. With several faces, $J_h<U$ can occur because one control must avoid every face. This gap can include $J_h\le0<U$ even with perfect primitives. It calls for descending joint propagation. The ordering above needs no upward initialization in exact arithmetic. A floating-point implementation still needs an enclosure or an audit appropriate to its operator.
+
+A continuous single-face solution, a transferred table from a different grid, or a higher-order ODP solve does not automatically have this property for the target $F$. With occupied cells plus footprint defining $\ell$, first verify the terminal relation. If only $\ell\le\min_i\ell_i$ holds and $b\le\min_i b_i$, the lower-bound argument survives. Clip by $\ell$ and impose $b$ to recover the upper cap and boundary. No such inference is available for unordered targets. [Single-face ODP controls](01_primitive.md#odp13-native) test this distinction.
+
+**Exact continuous values can fail this discrete test.** The [arc construction](01_primitive.md#burger-arcs) gives an example at $(0,0.9,-\pi/2)$ on the $241^2\times60$ Burger grid. For $M=B+0.5$, the center has $M_0<0.411$, the forward neighbor $M_y>0.361$, and a heading neighbor $M_{\theta+}>0.530$. Hence $(S_h(B)-B)/\Delta\tau>-1+0.119(30/\pi)>0$, and $\ell>B$ there. [Page 9](../nav_core/benchmarks/results/experiment_a/primitive_encoding/primitive_theory.pdf) derives the bounds in real arithmetic. A positive residual alone cannot establish $J_h>B$. A [separate fixed-boundary full solve](../nav_core/benchmarks/results/experiment_a/primitive_encoding/stencil.json) gave $+0.084486$ at that node versus continuous $-0.089037$. The [native ODP one-step test](../nav_core/benchmarks/results/experiment_a/primitive_encoding/probe.json) also shows that medium can reverse input ordering. Keep the comparison proof specific to its stencil.
+
 ### 4.3 What does the floating-point check enclose?
 
 `F_up` rounds stencil subtractions, nonnegative products and additions upward, disables fast-math and requires a strict CFL margin. Min/max preserve the enclosure. It concerns the operator defined by **stored coefficients and sampled ell**, not trig sampling, cache accuracy or physical geometry. Different stencils/boundaries require their own comparison argument.

@@ -1,0 +1,1131 @@
+{
+  "inputs": {
+    "/local-scratch/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a12_split_review.py": "d97297d39886ac38dc2fe1cc6c6060297567041f59368fd4ad715bca5eb8de3d",
+    "outputs/a12-resident-GC7qx4nj/paired/acceptance.json": "72f6ad31803976ed11fe80d373203333ae24bcd3c6a41eacab03d5b50a5ecef5",
+    "/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/outputs/a12-m0m4-HdLoF4vc/replay/complete.json": "a91dfcadd80d65140689fa933999528b6f52742634bfe2470dba97b0602aec8a",
+    "/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/outputs/a12-m0m4-HdLoF4vc/check_replay/manifest.json": "f32028dd0fd91fb8773428ff408948bb2d9184e6585e9f878dbfeb2e65650b40",
+    "/local-scratch/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a12_methods_audit.py": "13969e0ddc57b100d007bcbc985254daec8ff4d8c480ce7fc3c476e88394df61"
+  },
+  "rows": {
+    "A12_burger_A09_e00": {
+      "ordering": {
+        "n": 237630,
+        "below": 30333,
+        "above": 105644,
+        "below_floor": 7548,
+        "low": {
+          "index": [
+            32,
+            64,
+            0,
+            2
+          ],
+          "seed": -1.9992029480231226,
+          "bound": -1.2976792775996577
+        },
+        "high": {
+          "index": [
+            69,
+            82,
+            0,
+            4
+          ],
+          "seed": 3.686983150016807,
+          "bound": 3.644228334989593
+        }
+      },
+      "action": "conversion",
+      "field": "a7699a96aa0ff8017759b08d1f702478e4152632a68066f9af013e07389c7780",
+      "check": {
+        "n": 237630,
+        "negative": 99527,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 6.408651387346254e-12,
+        "full": 6.408651387346254e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 3.383249236321717e-11,
+        "mae": 5.56832712925339e-14,
+        "high": 3.383249236321717e-11,
+        "low": 0.0
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 6.401990049198503e-12
+      },
+      "probes": {
+        "event": 3,
+        "stress": 64
+      },
+      "changed": {}
+    },
+    "A12_burger_A09_e03": {
+      "ordering": {
+        "n": 237630,
+        "below": 30332,
+        "above": 105680,
+        "below_floor": 7548,
+        "low": {
+          "index": [
+            32,
+            64,
+            0,
+            2
+          ],
+          "seed": -1.9992029480231226,
+          "bound": -1.2976792775996577
+        },
+        "high": {
+          "index": [
+            69,
+            82,
+            0,
+            4
+          ],
+          "seed": 3.686983150016807,
+          "bound": 3.644228334989593
+        }
+      },
+      "action": "inherit",
+      "field": "2304d02e570da7c2f842b24f554aba637baf985f0ce43b76f61186f9d6d7e4f8",
+      "check": {
+        "n": 237630,
+        "negative": 99638,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 6.473488411984363e-12,
+        "full": 6.473488411984363e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 4.13071798988085e-11,
+        "mae": 8.522457984696805e-14,
+        "high": 4.13071798988085e-11,
+        "low": -4.46753745109163e-13
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 6.468603430676012e-12
+      },
+      "probes": {
+        "event": 1,
+        "stress": 64
+      },
+      "changed": {},
+      "sweeps": {
+        "nearest": 213,
+        "repair": 107,
+        "down": 1
+      },
+      "candidate": {
+        "certified": false,
+        "violating_nodes": 115805,
+        "positive_residual": 9.769962616701378e-15,
+        "negative_residual": 7.571498983338643e-12,
+        "residual_F": 7.576161920042068e-12,
+        "increase": false
+      },
+      "seconds": {
+        "previous": 0.07194113900004595,
+        "gather10": 0.019385757999771158,
+        "compact10": 0.019232330001614173,
+        "compact50": 0.016069859000708675,
+        "split50": 0.01917847000004258
+      }
+    },
+    "A12_burger_A09_e04": {
+      "ordering": {
+        "n": 237630,
+        "below": 29203,
+        "above": 106317,
+        "below_floor": 7031,
+        "low": {
+          "index": [
+            71,
+            41,
+            0,
+            22
+          ],
+          "seed": -1.9996038349265666,
+          "bound": -1.2976792775996577
+        },
+        "high": {
+          "index": [
+            62,
+            69,
+            0,
+            4
+          ],
+          "seed": 2.387963424189069,
+          "bound": 2.3447418633917523
+        }
+      },
+      "action": "inherit",
+      "field": "36645c1297a8724aea81031cd33b43f3cd0ca3886f914af045517df23d6e84d2",
+      "check": {
+        "n": 237630,
+        "negative": 99767,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 6.31183993959894e-12,
+        "full": 6.31183993959894e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 3.523181746345472e-11,
+        "mae": 5.457841069111729e-14,
+        "high": 3.523181746345472e-11,
+        "low": -8.499867476530198e-13
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 6.305178601451189e-12
+      },
+      "probes": {
+        "event": 1,
+        "stress": 64
+      },
+      "changed": {},
+      "sweeps": {
+        "nearest": 237,
+        "repair": 117,
+        "down": 1
+      },
+      "candidate": {
+        "certified": false,
+        "violating_nodes": 117617,
+        "positive_residual": 9.769962616701378e-15,
+        "negative_residual": 7.497558129898607e-12,
+        "residual_F": 7.503775378836508e-12,
+        "increase": false
+      },
+      "seconds": {
+        "previous": 0.07421310400059156,
+        "gather10": 0.02180036299978383,
+        "compact10": 0.02200321100099245,
+        "compact50": 0.01942582800074888,
+        "split50": 0.020659559999330668
+      }
+    },
+    "A12_burger_A09_e05": {
+      "ordering": {
+        "n": 237630,
+        "below": 29203,
+        "above": 106351,
+        "below_floor": 7031,
+        "low": {
+          "index": [
+            71,
+            41,
+            0,
+            22
+          ],
+          "seed": -1.9996038349265666,
+          "bound": -1.2976792775996577
+        },
+        "high": {
+          "index": [
+            62,
+            69,
+            0,
+            4
+          ],
+          "seed": 2.387963424189069,
+          "bound": 2.3447418633917523
+        }
+      },
+      "action": "inherit",
+      "field": "cfddbbd76e155c08c5b11533e2005312a08e51b9edf54abd0bf83d9ffd3865ee",
+      "check": {
+        "n": 237630,
+        "negative": 99882,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 6.8187677726427864e-12,
+        "full": 6.8187677726427864e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 4.4729109305308157e-11,
+        "mae": 9.033834470453324e-14,
+        "high": 4.4729109305308157e-11,
+        "low": -2.8821389719269064e-13
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 6.814104835939361e-12
+      },
+      "probes": {
+        "event": 2,
+        "stress": 64
+      },
+      "changed": {},
+      "sweeps": {
+        "nearest": 201,
+        "repair": 111,
+        "down": 1
+      },
+      "candidate": {
+        "certified": false,
+        "violating_nodes": 115466,
+        "positive_residual": 9.769962616701378e-15,
+        "negative_residual": 7.940093027514195e-12,
+        "residual_F": 7.944978008822545e-12,
+        "increase": false
+      },
+      "seconds": {
+        "previous": 0.07082064499991247,
+        "gather10": 0.018633342999237357,
+        "compact10": 0.01876034199995047,
+        "compact50": 0.0161568889998307,
+        "split50": 0.018923411998912343
+      }
+    },
+    "A12_burger_A15_e00": {
+      "ordering": {
+        "n": 918750,
+        "below": 552856,
+        "above": 200753,
+        "below_floor": 12142,
+        "low": {
+          "index": [
+            56,
+            72,
+            0,
+            9
+          ],
+          "seed": -1.9990747211484061,
+          "bound": -1.339999999999998
+        },
+        "high": {
+          "index": [
+            53,
+            59,
+            0,
+            19
+          ],
+          "seed": -1.1400000000000026,
+          "bound": -1.1856038904011148
+        }
+      },
+      "action": "conversion",
+      "field": "fd8a4b4d384e5ef380603668f23b75699fba35c3f3711206ba98d7af39bfd939",
+      "check": {
+        "n": 918750,
+        "negative": 92897,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 6.959322007560331e-12,
+        "full": 6.959322007560331e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 4.7122306057190144e-11,
+        "mae": 1.267102110646613e-13,
+        "high": 4.7122306057190144e-11,
+        "low": -2.886579864025407e-14
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 6.95266066941258e-12
+      },
+      "probes": {
+        "event": 2,
+        "stress": 64
+      },
+      "changed": {}
+    },
+    "A12_burger_A15_e02": {
+      "ordering": {
+        "n": 918750,
+        "below": 555237,
+        "above": 197758,
+        "below_floor": 19299,
+        "low": {
+          "index": [
+            30,
+            95,
+            0,
+            5
+          ],
+          "seed": -1.9996542134017905,
+          "bound": -1.339999999999998
+        },
+        "high": {
+          "index": [
+            43,
+            97,
+            0,
+            19
+          ],
+          "seed": -1.1400000000000015,
+          "bound": -1.185603890401114
+        }
+      },
+      "action": "inherit",
+      "field": "9a2e2977b37114c88b45f2cb78d4428204022861834fde4b0fe04b09272d7726",
+      "check": {
+        "n": 918750,
+        "negative": 94655,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 7.086775610787299e-12,
+        "full": 7.086775610787299e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 4.7120973789560594e-11,
+        "mae": 1.0705912377750907e-13,
+        "high": 4.7120973789560594e-11,
+        "low": -2.3496760093166813e-12
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 7.078782005009998e-12
+      },
+      "probes": {
+        "event": 1,
+        "stress": 64
+      },
+      "changed": {},
+      "sweeps": {
+        "nearest": 275,
+        "repair": 148,
+        "down": 1
+      },
+      "candidate": {
+        "certified": false,
+        "violating_nodes": 465837,
+        "positive_residual": 1.9539925233402755e-14,
+        "negative_residual": 8.272493801086966e-12,
+        "residual_F": 8.280043317654417e-12,
+        "increase": false
+      },
+      "seconds": {
+        "previous": 0.29130258100121864,
+        "gather10": 0.08938938900064386,
+        "compact10": 0.09278837799865869,
+        "compact50": 0.06630926400066528,
+        "split50": 0.06463912500112201
+      }
+    },
+    "A12_burger_A15_e03": {
+      "ordering": {
+        "n": 918750,
+        "below": 554032,
+        "above": 201173,
+        "below_floor": 20860,
+        "low": {
+          "index": [
+            23,
+            100,
+            0,
+            5
+          ],
+          "seed": -1.9996542134017903,
+          "bound": -1.339999999999998
+        },
+        "high": {
+          "index": [
+            43,
+            97,
+            0,
+            19
+          ],
+          "seed": -1.1400000000000015,
+          "bound": -1.185603890401114
+        }
+      },
+      "action": "inherit",
+      "field": "64f3ac1b5c1413331fc0574ecdcf2032bb6c0d17339d66fdc59910a439f48355",
+      "check": {
+        "n": 918750,
+        "negative": 98610,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 6.926459406031427e-12,
+        "full": 6.926459406031427e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 4.986366874959458e-11,
+        "mae": 1.0906311276215663e-13,
+        "high": 4.986366874959458e-11,
+        "low": -3.3999469906120794e-12
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 6.919798067883676e-12
+      },
+      "probes": {
+        "event": 1,
+        "stress": 64
+      },
+      "changed": {},
+      "sweeps": {
+        "nearest": 277,
+        "repair": 161,
+        "down": 1
+      },
+      "candidate": {
+        "certified": false,
+        "violating_nodes": 468681,
+        "positive_residual": 1.9539925233402755e-14,
+        "negative_residual": 7.980283101005625e-12,
+        "residual_F": 7.987388528363226e-12,
+        "increase": false
+      },
+      "seconds": {
+        "previous": 0.2959257720012829,
+        "gather10": 0.09432631799973024,
+        "compact10": 0.0993917159994453,
+        "compact50": 0.09229164099997433,
+        "split50": 0.07003772000098252
+      }
+    },
+    "A12_burger_A15_e04": {
+      "ordering": {
+        "n": 918750,
+        "below": 553487,
+        "above": 201852,
+        "below_floor": 20949,
+        "low": {
+          "index": [
+            23,
+            100,
+            0,
+            5
+          ],
+          "seed": -1.9996542134017903,
+          "bound": -1.339999999999998
+        },
+        "high": {
+          "index": [
+            43,
+            97,
+            0,
+            19
+          ],
+          "seed": -1.1400000000000015,
+          "bound": -1.185603890401114
+        }
+      },
+      "action": "inherit",
+      "field": "dc61b202e55819630998f6ac620f2cf1fd60757a86325b7439ef5cd141b51d09",
+      "check": {
+        "n": 918750,
+        "negative": 99014,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 6.4219740636417555e-12,
+        "full": 6.4219740636417555e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 4.108624551690809e-11,
+        "mae": 1.011094274805998e-13,
+        "high": 4.108624551690809e-11,
+        "low": -3.398170633772679e-12
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 6.4153127254940046e-12
+      },
+      "probes": {
+        "event": 1,
+        "stress": 64
+      },
+      "changed": {},
+      "sweeps": {
+        "nearest": 276,
+        "repair": 150,
+        "down": 1
+      },
+      "candidate": {
+        "certified": false,
+        "violating_nodes": 468115,
+        "positive_residual": 1.9539925233402755e-14,
+        "negative_residual": 7.560174708487466e-12,
+        "residual_F": 7.567280135845067e-12,
+        "increase": false
+      },
+      "seconds": {
+        "previous": 0.26378925399876607,
+        "gather10": 0.061928482000439544,
+        "compact10": 0.05900745000144525,
+        "compact50": 0.05449453799883486,
+        "split50": 0.0632206230002339
+      }
+    },
+    "A12_burger_A15_e05": {
+      "ordering": {
+        "n": 918750,
+        "below": 561705,
+        "above": 194946,
+        "below_floor": 12455,
+        "low": {
+          "index": [
+            45,
+            50,
+            0,
+            7
+          ],
+          "seed": -1.9987840866100908,
+          "bound": -1.339999999999998
+        },
+        "high": {
+          "index": [
+            43,
+            97,
+            0,
+            19
+          ],
+          "seed": -1.1400000000000015,
+          "bound": -1.185603890401114
+        }
+      },
+      "action": "inherit",
+      "field": "ef8d28a2c264e86e0f933cd88308f9953aca25bf8c2fe2c7c6e634a879bdf6db",
+      "check": {
+        "n": 918750,
+        "negative": 102874,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 6.6275873678023345e-12,
+        "full": 6.6275873678023345e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 4.699973743527153e-11,
+        "mae": 1.2825315928247027e-13,
+        "high": 4.699973743527153e-11,
+        "low": -3.3999469906120794e-12
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 6.6204819404447335e-12
+      },
+      "probes": {
+        "event": 2,
+        "stress": 64
+      },
+      "changed": {},
+      "sweeps": {
+        "nearest": 273,
+        "repair": 144,
+        "down": 1
+      },
+      "candidate": {
+        "certified": false,
+        "violating_nodes": 459679,
+        "positive_residual": 1.9539925233402755e-14,
+        "negative_residual": 7.66497976201208e-12,
+        "residual_F": 7.673417456999232e-12,
+        "increase": false
+      },
+      "seconds": {
+        "previous": 0.29841643600047973,
+        "gather10": 0.09648752500106639,
+        "compact10": 0.10241734699957306,
+        "compact50": 0.09398632100055693,
+        "split50": 0.06995364000067639
+      }
+    },
+    "A12_qbot_forward_A04_e00": {
+      "ordering": {
+        "n": 3104970,
+        "below": 693764,
+        "above": 1211260,
+        "below_floor": 79306,
+        "low": {
+          "index": [
+            43,
+            82,
+            10,
+            7
+          ],
+          "seed": -0.8760941430119712,
+          "bound": -0.1834630957029847
+        },
+        "high": {
+          "index": [
+            49,
+            49,
+            10,
+            11
+          ],
+          "seed": -0.022248029471037493,
+          "bound": -0.04020779952288287
+        }
+      },
+      "action": "conversion",
+      "field": "a5af2b09b1f2ea2a28a80c1ff8fc3872622fe43307eea9ac28e368aaf32d8976",
+      "check": {
+        "n": 3104970,
+        "negative": 218340,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 9.336642570190179e-12,
+        "full": 9.336642570190179e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 3.6555825033701694e-10,
+        "mae": 4.020362837933229e-13,
+        "high": 3.6555825033701694e-10,
+        "low": 0.0
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 9.334089057233541e-12
+      },
+      "probes": {
+        "event": 2,
+        "stress": 64
+      },
+      "changed": {}
+    },
+    "A12_qbot_forward_A04_e02": {
+      "ordering": {
+        "n": 3104970,
+        "below": 693757,
+        "above": 1211111,
+        "below_floor": 79311,
+        "low": {
+          "index": [
+            43,
+            82,
+            10,
+            7
+          ],
+          "seed": -0.8760941430119712,
+          "bound": -0.1834630957029847
+        },
+        "high": {
+          "index": [
+            49,
+            49,
+            10,
+            11
+          ],
+          "seed": -0.022248029471037493,
+          "bound": -0.04020779952288287
+        }
+      },
+      "action": "inherit",
+      "field": "d0b3c56594fd47cceba1cf07bcd3c33cd83935313afc39b47126a0d6367b18fa",
+      "check": {
+        "n": 3104970,
+        "negative": 218651,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 9.59088364282934e-12,
+        "full": 9.59088364282934e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 5.55768209231644e-10,
+        "mae": 5.456807697223205e-13,
+        "high": 5.55768209231644e-10,
+        "low": -1.638467139741806e-12
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 9.588552174477627e-12
+      },
+      "probes": {
+        "event": 1,
+        "stress": 64
+      },
+      "changed": {},
+      "sweeps": {
+        "nearest": 884,
+        "repair": 349,
+        "down": 1
+      },
+      "candidate": {
+        "certified": false,
+        "violating_nodes": 1524546,
+        "positive_residual": 5.773159728050814e-15,
+        "negative_residual": 9.729217431697634e-12,
+        "residual_F": 9.73121583314196e-12,
+        "increase": false
+      },
+      "seconds": {
+        "previous": 1.3369373259993154,
+        "gather10": 0.4015407589995448,
+        "compact10": 0.3132543629999418,
+        "compact50": 0.3135168620010518,
+        "split50": 0.4154756810003164
+      }
+    },
+    "A12_qbot_forward_A04_e03": {
+      "ordering": {
+        "n": 3104970,
+        "below": 696960,
+        "above": 1209211,
+        "below_floor": 81718,
+        "low": {
+          "index": [
+            43,
+            82,
+            10,
+            8
+          ],
+          "seed": -0.8781574517863159,
+          "bound": -0.1834630957029847
+        },
+        "high": {
+          "index": [
+            49,
+            49,
+            10,
+            11
+          ],
+          "seed": -0.022248029471037493,
+          "bound": -0.04020779952288287
+        }
+      },
+      "action": "inherit",
+      "field": "6321c70efd858eefadb63312aac43641056ec528bb42581a7ce1b1b833ac1f95",
+      "check": {
+        "n": 3104970,
+        "negative": 220698,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 9.500289444019927e-12,
+        "full": 9.500289444019927e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 4.955708066134434e-10,
+        "mae": 5.01958006718234e-13,
+        "high": 4.955708066134434e-10,
+        "low": -5.655476087440547e-13
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 9.497957975668214e-12
+      },
+      "probes": {
+        "event": 2,
+        "stress": 64
+      },
+      "changed": {},
+      "sweeps": {
+        "nearest": 1059,
+        "repair": 332,
+        "down": 1
+      },
+      "candidate": {
+        "certified": false,
+        "violating_nodes": 1522838,
+        "positive_residual": 5.773159728050814e-15,
+        "negative_residual": 9.663048139429975e-12,
+        "residual_F": 9.665268585479225e-12,
+        "increase": false
+      },
+      "seconds": {
+        "previous": 1.9092537729993637,
+        "gather10": 0.9735213780004415,
+        "compact10": 0.9189871099988522,
+        "compact50": 0.7687263339994388,
+        "split50": 0.4886210929998924
+      }
+    },
+    "A12_qbot_forward_A15_e00": {
+      "ordering": {
+        "n": 3104970,
+        "below": 917300,
+        "above": 1113157,
+        "below_floor": 157296,
+        "low": {
+          "index": [
+            88,
+            43,
+            10,
+            0
+          ],
+          "seed": -1.1581372389519762,
+          "bound": -0.18437499999999984
+        },
+        "high": {
+          "index": [
+            61,
+            14,
+            10,
+            19
+          ],
+          "seed": 1.158410867457361,
+          "bound": 1.1398872288505775
+        }
+      },
+      "action": "conversion",
+      "field": "87b0b3cd0f21a7098c56681f09e46438f888579b260ce247981ed0ca8d9f6583",
+      "check": {
+        "n": 3104970,
+        "negative": 272826,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 9.398704037266725e-12,
+        "full": 9.398704037266725e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 3.6298053451844225e-10,
+        "mae": 4.211681090448414e-13,
+        "high": 3.6298053451844225e-10,
+        "low": 0.0
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 9.396483591217475e-12
+      },
+      "probes": {
+        "event": 2,
+        "stress": 64
+      },
+      "changed": {}
+    },
+    "A12_qbot_forward_A15_e02": {
+      "ordering": {
+        "n": 3104970,
+        "below": 921922,
+        "above": 1110310,
+        "below_floor": 172072,
+        "low": {
+          "index": [
+            88,
+            43,
+            10,
+            0
+          ],
+          "seed": -1.1581372389519762,
+          "bound": -0.18437500000000018
+        },
+        "high": {
+          "index": [
+            67,
+            23,
+            10,
+            19
+          ],
+          "seed": 0.7750358599811471,
+          "bound": 0.7575467582243314
+        }
+      },
+      "action": "inherit",
+      "field": "114f3edaaaa22e89bf047942331878b206932d0349c53bbec4c51969fbb86dd5",
+      "check": {
+        "n": 3104970,
+        "negative": 280204,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 9.267435777116084e-12,
+        "full": 9.267435777116084e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 3.371847575456277e-10,
+        "mae": 1.9453254321049783e-13,
+        "high": 3.371847575456277e-10,
+        "low": -3.857847374888479e-11
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 9.266365452731407e-12
+      },
+      "probes": {
+        "event": 1,
+        "stress": 64
+      },
+      "changed": {},
+      "sweeps": {
+        "nearest": 1175,
+        "repair": 567,
+        "down": 1
+      },
+      "candidate": {
+        "certified": false,
+        "violating_nodes": 1539834,
+        "positive_residual": 7.105427357601002e-15,
+        "negative_residual": 9.525605998428333e-12,
+        "residual_F": 9.52667632281301e-12,
+        "increase": false
+      },
+      "seconds": {
+        "previous": 2.0843628339989664,
+        "gather10": 1.1796510240001226,
+        "compact10": 1.158073439000873,
+        "compact50": 1.0778809530002036,
+        "split50": 0.5881388770012563
+      }
+    },
+    "A12_qbot_forward_A15_e03": {
+      "ordering": {
+        "n": 3104970,
+        "below": 842274,
+        "above": 1144047,
+        "below_floor": 173316,
+        "low": {
+          "index": [
+            88,
+            43,
+            10,
+            0
+          ],
+          "seed": -1.1581372389519762,
+          "bound": -0.18437500000000018
+        },
+        "high": {
+          "index": [
+            67,
+            23,
+            10,
+            19
+          ],
+          "seed": 0.7750358599811471,
+          "bound": 0.7575467582243314
+        }
+      },
+      "action": "inherit",
+      "field": "ed04c9815313c0ede93e12186ecb5cd9a9a75a2eee4d337ea47e3549dab13ffe",
+      "check": {
+        "n": 3104970,
+        "negative": 287334,
+        "miss": 0,
+        "extra": 0,
+        "miss_closed": 0,
+        "extra_closed": 0,
+        "worst_miss": 0.0,
+        "worst_extra": 0.0,
+        "positive": 0.0,
+        "negative_residual": 9.381294352461822e-12,
+        "full": 9.381294352461822e-12,
+        "boundary": 0.0,
+        "cap": 0.0,
+        "max_abs": 3.6833779429312763e-10,
+        "mae": 2.071370480927462e-13,
+        "high": 3.6833779429312763e-10,
+        "low": -3.9977687826819874e-11
+      },
+      "certificate": {
+        "certified": true,
+        "positive_residual": 0.0,
+        "violating_nodes": 0,
+        "negative_residual": 9.380163312755485e-12
+      },
+      "probes": {
+        "event": 2,
+        "stress": 64
+      },
+      "changed": {},
+      "sweeps": {
+        "nearest": 1018,
+        "repair": 681,
+        "down": 1
+      },
+      "candidate": {
+        "certified": false,
+        "violating_nodes": 1553741,
+        "positive_residual": 6.217248937900877e-15,
+        "negative_residual": 9.619596785803708e-12,
+        "residual_F": 9.620776397767372e-12,
+        "increase": false
+      },
+      "seconds": {
+        "previous": 1.9197862269993493,
+        "gather10": 1.0339417089999188,
+        "compact10": 1.0006219380011316,
+        "compact50": 0.8316177390006487,
+        "split50": 0.527205939999476
+      }
+    }
+  }
+}

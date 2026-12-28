@@ -1,8 +1,10 @@
 # 08 Roadmap：A1.2 的结论、复现与实施顺序
 
-更新：2026-12-26。
+更新：2026-12-27。
 
-> A1.2 暂停推进。[阶段归档](#a12-pause) 区分数值验收与闭环可用性，下一步回到单个 primitive 的复用。
+> [04.2 实验报告](04.2_experimenta_1.2.md) 统一说明 A1.0–A1.2 和 M0–M5，包含[初值的双向反例](04.2_experimenta_1.2.md#ordering)、[M5（Split）复核](04.2_experimenta_1.2.md#split)和 [16 次闭环仿真](04.2_experimenta_1.2.md#nav)。固定时钟下 8 次均提前中止。
+
+> [§2.12](#m0m4) 比较 M0–M4 的固定网格求解与单步控制。保留[上次阶段归档](#a12-pause)，尚未验收实时闭环。
 
 > **mars-13 上的 A1.2。** [§2.7](#a12-mars13) 记录 native CPU 求解、CUDA 验收与 bounded asynchronous replay。§2.1–2.6 保留原 blocking replay。[§2.10](#a12-motion) 给出首帧与后续更新的消融，以及 ROS-free 闭环仿真遇到的版本不匹配和控制不可行问题。实时性尚未通过验收。
 
@@ -439,6 +441,34 @@ Burger A15 有两次发布超时，此前 §2.8 的冻结 Split 试验每次都�
 **结果归档。** [Native CPU 与 CUDA](../nav_core/benchmarks/results/experiment_a/a12_mars13/mars/summary.json) · [常驻 GPU](../nav_core/benchmarks/results/experiment_a/a12_mars13/resident/summary.json) · [Open loop](../nav_core/benchmarks/results/experiment_a/a12_mars13/open/summary.json) · [消融与反馈](../nav_core/benchmarks/results/experiment_a/a12_mars13/motion/summary.json) · [消融图](../nav_core/benchmarks/results/experiment_a/a12_mars13/motion/ablation.png)。这些精简报告来自 §2.7–2.10 的四个个人实验目录。用原始输出重新生成后，四份 JSON 和三张图均与存档逐字节一致。原始数组、动态库和失败试验留在本机原目录。重新运行请使用父仓库固定的 fast-brt 版本，见 [07 §1.1a–d](07_reproduction_and_deployment.md#a12-native)。
 
 **从一个直线 face 重新开始。** [SceneFilter](../nav_core/nav_core/safety/scene.py) 在少于两个 faces 时跳过 corner windows。[A13 验证程序](../nav_core/benchmarks/a_initializer_certificate.py) 则专门把放置后的场放到另一张 world grid 上做 stationary 验证。查询有限时域 primitive 和认证目标网格上的 supersolution 是两个问题。先复核[分轴细化](../nav_core/benchmarks/results/experiment_a/primitive_axis_refinement/summary.json)与[网格兼容性](../nav_core/benchmarks/results/experiment_a/grid_compatibility/)对照，再分析多面 interaction。固定目标网格，单独改变源表分辨率。分别报告零附近的 value 和符号误差，以及单侧 ordering deficit。比较 transfer accuracy 时保持相同 dynamics、horizon 和 boundary。
+
+<a id="m0m4"></a>
+## 2.12 mars-13 上的 M0–M4 固定网格 local update 消融
+
+这些编号仅用于这组 solver 消融，与 navigation study 的方法编号分开。每份独立几何重新求解。A1.0 有 32 份理想场景，A1.1 有 32 份冻结观测，A1.2 有 24 个事件（16 个 scan），其中 15 份场需求解。各方法在同一阶段同一场景内配对，部分初始快照跨阶段重叠。
+
+**设置。** 每份快照保持相同 binary64 网格、global CFL、dynamics、固定 XY boundary 和 terminal。M0 从 $\ell$ 做 dense $F$，步间变化阈值 $10^{-12}$，另从下界启动一份对照。M1 在 world grid 上采样未经裁剪的 primitive union，不传播。M2–M4 共用 $B^0=\min(U_{\rm raw},\ell)$，边界重设为 $\ell$。M2 先做原始 outward max 至无增加，再普通 min。M3 只做 min。M4 直接做 $W^{k+1}=F(W^k)$，允许双向变化。E 从 $\ell$ 启动与 M4 相同的 full $F$。M2 的下降阶段、M3、M4、E 都用 $10^{-11}$ 步间变化阈值，按相同 reverse dependencies 调度，上一轮变化比例低于 50% 时切到 sparse。M2 的 max 也用此调度。没有读入上一帧场或其他方法的输出作为初值。
+
+**数值结果。** M2、M4、E 均在 79 份问题上与 M0 一致，最大绝对误差不超过 $1.54\times10^{-9}$，full residual 小于 $10^{-11}$，内部节点零错号。上下参考场的最大差为 $3.40\times10^{-10}$。M2 的 max 后初值全部通过原 CPU strict check。M4 没有对应的 initializer certificate。A1.2 的 15 组 M0、下界解和 M2 均逐位复现 native CPU 归档。冻结场景按 Linux native 重建。A1.1 的 32 个 occupancy 和 terminal 哈希均与历史一致，A1.0 的 terminal 哈希有 18/32 一致。两阶段矩形参数最大差为 $1.78\times10^{-15}$。[历史核验](../nav_core/benchmarks/results/experiment_a/a12_m0m4/history.json) 也列出可对照的 raw 或裁剪后哈希。
+
+累计 131,846,730 个内部状态样本，按 $V\le0$ 为危险，M1 漏掉 2,638,201 个 M0 危险节点，额外标记 986,409 个。M3 漏掉 0 个，额外标记 1,426,599 个。另保留历史 $V<0$ 口径（M3 多标 1,426,605 个）。M3 仅有两份场满足联合数值标准，其向下残差均低于 $10^{-11}$，但 full residual 最大为 4.2233。精确算术下 $G(W)=\min(W,F(W))$，归纳得 $G^k(B^0)\le F^k(\ell)$，取极限才得 $W^\infty\le J_h$。CBF 比较两个状态的值，两处值都下降也未必保持原控制不等式。
+
+**计时。** 每份几何各跑三次取中位数，再按 case 对各几何取中位数，单位 ms。GPU 调用含分配及传输。末列先按几何加上单独实测的单线程 CPU 网格采样与裁剪中位数，是估算值。未计入 sensing、face detection、生成 terminal、独立审计、发布及控制。M1 无 PDE 求解，另有直接查 primitive 的对照，无需先铺 world grid。
+
+| A1.2 | M0 | M2 | M3 | M4 | E | M4 + CPU |
+|---|---:|---:|---:|---:|---:|---:|
+| Burger A09 | 12.4 | 27.6 | 17.0 | 13.4 | 11.9 | 16.0 |
+| Burger A15 | 54.3 | 132.3 | 70.7 | 60.4 | 53.0 | 73.5 |
+| Forward-only QBot A04 | 586.3 | 877.9 | 543.1 | 490.0 | 547.3 | 722.4 |
+| Forward-only QBot A15 | 654.5 | 985.2 | 610.2 | 621.3 | 610.8 | 875.5 |
+
+M4 纯求解在 76/79 份场上快于 M2，配对加速比中位数为 2.12 倍。M4 共计算 1081.3 亿个节点，M2 为 679.4 亿。E 在相同精度和调度下隔离初值的贡献。只计求解，M4 在 35/79 份场上快于 E，计入 CPU 准备成本的估算后为 0/79。该结果限于当前实现。
+
+**单步控制。** 沿用离散 HJ-CBF 的 50 ms 预测、$\gamma=0.2$、零 margin、9 个转向值，4D 加上 5 个加速度值，包含 nominal。不可行时记为失败，无 fallback。事件和压力测试用零 nominal，冻结 reference path 使用存档动作。状态或候选集越界时排除该查询（冻结起点 20/64，路径 544/1,482）。A1.2 的 24 个事件均覆盖。每份场选择至多 64 个满足 $\ell>0$ 且 $|M0|\le0.1$ 的内部节点，各坐标随机偏移至多 0.45 格。两份场没有符合条件的压力样本。
+
+M2、M4 和 E 完整复现 M0 决策，包括不可行判定。M3 在 A1.2 的 4/24 个事件（3/16 个 scan）、66/938 个有效路径查询、1,139/4,928 个压力测试点上与 M0 不同。压力测试中 733 个失去可行性，13 个获得可行性，393 个改变了可行动作。在双方当前余量均非负且 M3 可行的 2,098 个压力点中，有 13 个 M3 动作不满足 M0 下降率，但下一步 M0 余量仍非负。以上仅在相同状态做单步对照，未执行反馈或碰撞试验，不提供安全保证。
+
+[统计](../nav_core/benchmarks/results/experiment_a/a12_m0m4/summary.json) · [逐场数值与工作量](../nav_core/benchmarks/results/experiment_a/a12_m0m4/metrics.csv) · [计时图](../nav_core/benchmarks/results/experiment_a/a12_m0m4/timing.png) · [事件决策](../nav_core/benchmarks/results/experiment_a/a12_m0m4/events.json) · [原始计时](../nav_core/benchmarks/results/experiment_a/a12_m0m4/details.json) · [协议](../nav_core/benchmarks/results/experiment_a/a12_m0m4/protocol.json) · [复现](07_reproduction_and_deployment.md#m0m4-run)
 
 ## 3. A1.2 的验收分层
 

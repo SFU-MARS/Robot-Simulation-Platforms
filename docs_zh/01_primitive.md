@@ -1,6 +1,6 @@
 # 01 Primitive：从一个 offline V₀ 到不同长度、位置和方向的障碍面
 
-更新：2026-12-25。
+更新：2026-12-26。
 
 **我们的 primitive 就是 offline 计算并保存的 `V₀`。** Online 时，先根据 detected boundary 的长度做 value shift，再把 robot state 转到这个 boundary 对应的局部坐标系，查询同一个 `V₀`。不同长度、位置和方向的 face 可以复用这张表，不需要每次重新计算 single-face BRT。
 
@@ -170,6 +170,51 @@ $$
 它们用于减轻查询切换时的突变，不是在边界外重新求解 PDE，也不自动保证等价于完整-domain BRT。Speed-boundary stencil 是另一层问题，不等于 interpolation 选项。
 
 <a id="evidence"></a>
+<a id="odp13-native"></a>
+### 4.4 mars-13 上的单面 ODP 验证
+
+采用 Burger，$v=1$，$|\omega|\le1$，$T=2$，$\ell(x,y)=\max(|x|,\sqrt{20}|y|)-0.5$，均为 model units。矩形中心在原点。从 $(0,0.9,-\pi/2)$ 出发，任何控制都满足 $|x(1)|\le1-\cos(1)$ 和 $-0.1\le y(1)\le0.9-\sin(1)$，位置严格落在矩形内。因此连续问题的 value 为负。该状态在六组实验中都是原生节点。
+
+正对矩形、初始距离为 $d$ 时，最大转向轨迹满足 $x=1-\cos t$ 和 $y=d-\sin t$。取 $d=0.9$，由 $1-\cos t=\sqrt{20}(d-\sin t)$ 的第一个交点可得准确 value 为 $-0.0890372$。在交点时刻，任何控制都满足 $|x|\le1-\cos t$ 和 $d-t\le y\le d-\sin t$，且 $|d-t|\le d-\sin t$。最大转向至与 face 平行再直行即可达到这个上界。临界轨迹在 $t=\pi/3$ 掠过角点，故 $d^*=\sqrt3/2+1/(2\sqrt{20})=0.977829$。在该阈值附近，用 $\pi/3$ 时刻的相同位移界可排除更优的转向。
+
+[ODP 结果](../nav_core/benchmarks/results/experiment_a/primitive_odp_native/summary.json) 比较 $[-1.2,1.2]^2$ 内全部 60 个原始 heading 的 144,060 个共同原生状态。初始位于矩形外的 137,760 个状态中，6,744 个有全控制不可避界，130,004 个有安全轨迹，1,012 个未判定。不可避检查在 1.57 s 以内各采样时刻，用 $[\sin t,t]$ 和 $\pm(1-\cos t)$ 包围纵向与横向位移并投影到 XY。安全检查对恒定转向 $-1,0,1$ 的 2 s 轨迹采样，$\Delta t=0.005$，从最小采样 level 中扣除 $\sqrt{20}\Delta t/2$。$10^{-6}$ 的符号保护量仅用于诊断计数。这些充分条件由浮点运算求值，不能覆盖全部状态。
+
+| Accuracy | XY | Heading | $V(d=0.9)$ | 零点 | 错误正号 | 错误负号 |
+|---|---:|---:|---:|---:|---:|---:|
+| low | 241² | 60 | +0.084487 | 0.846624 | 708 | 0 |
+| medium | 241² | 60 | -0.047624 | 0.936341 | 288 | 20 |
+| low | 241² | 120 | +0.046498 | 0.869045 | 578 | 0 |
+| medium | 241² | 120 | -0.056235 | 0.945498 | 288 | 0 |
+| low | 481² | 60 | +0.040663 | 0.873961 | 352 | 24 |
+| medium | 481² | 60 | -0.063713 | 0.950287 | 166 | 40 |
+
+发布的 low 表逐位复现。原网格上，直接求解矩形与先解零长度表再减 0.5，在两种 accuracy 下的符号差异均为零，最大绝对差分别为 $6.20\times10^{-6}$ 和 $0.00481$。low 直接求解在不可避测试点仍给出 $+0.084487$。这表明放置和联合传播之前已经存在偏差。medium 同时改变空间导数与时间积分，正面接近的零点更准确，仍有符号错误。实验没有证明 medium 的保序性、[离散初值 ordering](03_local_update.md#primitive-union-order) 或在线安全。[环境和命令](07_reproduction_and_deployment.md#odp13)。
+
+<a id="burger-arcs"></a>
+### 4.5 用两条圆弧求单个凸 primitive
+
+考虑自由平面上的 Burger，固定速度 $v>0$，角速度界为 $\pm\Omega$，$\Omega>0$，无扰动。要求目标只依赖位置，连续且下水平集凸。令 $R=v/\Omega$，$\tau=\min(\Omega T,\pi/2)$，$e=(\cos\theta,\sin\theta)$，$n=(-\sin\theta,\cos\theta)$。在矩形局部坐标中取 $\rho=\max(|x|,\sqrt{20}|y|)$。未平移的 linear value 为
+
+$$
+M=\sup_u\inf_{0\le t\le T}\rho(p^u(t))
+=\max_{\sigma=\pm1}\min_{0\le a\le\tau}\rho\big(p+R(e\sin a+\sigma n(1-\cos a))\big).
+$$
+
+在初始朝向坐标中用 $R$ 归一化位移。每条轨迹都以连续图像穿过 $0\le X\le\sin\tau$，位于 $\pm(1-\sqrt{1-X^2})$ 之间。因为在归一化时间 $s=\Omega t\le\tau$ 内，转角偏差至多为 $s$，所以 $X\ge\sin s$，$|Y|\le1-\cos s$。取两条极限弧最低值中较大者，该水平的凸下水平集包含一条连接两弧的线段。所有轨迹必与线段相交，由此得到上界。四分之一圈以内可选一条极限弧达到上界。时域更长时，两条弧分别沿切线直行。若两条延伸路径都达到严格更小的值，严格下水平集会包含一条同时截住两条原始弧的线段，导致矛盾。因此至少一条延伸路径可达到上界。
+
+[解析求值器](../nav_core/benchmarks/burger_analytic.py) 检查每条弧的端点、坐标驻点及 $x=\pm\sqrt{20}y$ 的交点。单面连续 linear 和 quadratic 的值分别为 $M-L/2$ 和 $M^2-L^2/4$，后者对应 AnyBRT 草稿式 (4)。平方与离散加权平均通常不可交换。该证明不覆盖一般非凸 union、变速模型、梯度控制或固定网格边界问题。详见[完整证明与图表](../nav_core/benchmarks/results/experiment_a/primitive_encoding/primitive_theory.pdf)。
+
+[配对实验](../nav_core/benchmarks/results/experiment_a/primitive_encoding/summary.json) 沿用 §4.4 的共同节点。公式与上次两组充分界一致，并额外判定了 1,012 点。初始位于矩形外的 137,760 点中，7,368 点为负、130,392 点为正。本节用全部外部点计数，故与 §4.4 不同。$10^{-6}$ 诊断保护带没有排除任何外部点。MAE 在全部 144,060 点上按 linear 尺度计算，quadratic 用 $\sqrt{\max(0,V_0^{\rm quad})}-0.5$。前两组 medium quadratic 各有 4 个原始负值。FS 表示解析负而数值正，FU 反之。
+
+| medium | linear MAE | quadratic MAE | linear FS / FU | quadratic FS / FU |
+|---|---:|---:|---:|---:|
+| 241² × 60 | 0.012051 | 0.012983 | 628 / 80 | 832 / 40 |
+| 241² × 120 | 0.007517 | 0.008698 | 588 / 4 | 716 / 4 |
+| 481² × 60 | 0.009515 | 0.009668 | 442 / 120 | 584 / 64 |
+| 961² × 120 | 0.003458 | 0.003653 | 202 / 72 | 238 / 16 |
+
+最大网格采用 CUDA 复现 medium，其他组采用原生 ODP。大网格计算前，[六张对照表](../nav_core/benchmarks/results/experiment_a/primitive_encoding/gpu.json) 与原生 ODP 逐位一致。最大网格没有同尺寸原生对照。配对实验中 linear 的 FS 更少，最细网格上 quadratic 总错号数更少。这是与解析式浮点求值的有限比较。另见[离散兼容性](03_local_update.md#primitive-union-order)和[复现方法](07_reproduction_and_deployment.md#burger-pair)。
+
 ## 5. 接下来读什么？
 
 [02](02_online_detection.md) 说明如何从 LiDAR 得到 boundary 与 `ell`；[03](03_local_update.md) 说明如何从 cached union 得到合格初值并更新；[A1.0](04.0_experiment_a1.0.md) 保存固定 geometry 下的验证、全部图和重算命令。本章负责说明 primitive 本身，具体实验结果放在对应实验中。

@@ -197,6 +197,74 @@ python -m pytest -q -p no:cacheprovider tests/test_a12_motion.py tests/test_a12_
 
 [08 §2.10](08_roadmap.md#a12-motion) gives timing scopes and stop reasons. The report checks source and result digests. It repeats the first infeasible A09 feedback decision on a dense control grid if encountered. Timings and the point of termination may vary. A numerical acceptance file records completion of the audits, without certifying control availability.
 
+<a id="odp13"></a>
+### 1.1e Private ODP environment and single-face checks on mars-13
+
+The CPU solver runs in a private Python 3.8.18 environment under personal outputs. Shared Python 3.10 remains unchanged. Run in a fresh shell. The first experiment computes six tables and two direct rectangle controls. Skip it for a recheck only. A full run takes about 220 MB. Existing output directories are rejected.
+
+```bash
+(
+  source ~/projects/Robot-Simulation-Platforms/nav_core/outputs/odp13-lI8lkMCC/activate.bash
+  cd "$LEGOBRT_ROOT/nav_core" || exit 1
+  run=$(mktemp -d "$PWD/outputs/odp-check-XXXXXXXX") || exit 1
+  taskset -c 6-9 python -m benchmarks.primitive_odp_native --out "$run/full"
+  # Recheck the original tables without solving again
+  python -m benchmarks.primitive_odp_native --inputs "$ODP13/initial" --out "$run/audit"
+)
+```
+
+[Results](01_primitive.md#odp13-native) use optimized_dp at 9bf3238b2cc2eee5af93762770f560471b60cbab, NumPy 1.24.4, conda HeteroCL 0.3 and LLVM 6.0.0. The local explicit.txt pins conda packages. Separate pip installs include pandas 2.0.3, future 1.0.0, decorator 5.1.1 and editable ODP. Legacy pip metadata still flags missing sodac and hlib dependencies Keras, TensorFlow and TVM. The tested ODP path does not use those modules. Four trajectory and dynamics entries differ from the historical mars-14 A1 [source hashes](../nav_core/benchmarks/results/experiment_a/primitive_odp_native/provenance.json). Burger uses the 3D dynamics in the project HJ_local_update checkout. Grid, solver, 3D graph and derivative sources match. The release table remains unchanged.
+
+<a id="burger-pair"></a>
+### 1.1f Analytic Burger reference and paired encodings
+
+Reuse §1.1e's original linear tables and audit arrays. The CUDA port is specific to the Burger configuration and RTX 3080 build below. It checks all six medium controls before running the larger grid. The last two commands use the personal Python 3.10 environment outside the ODP subshell. [Results and scope](01_primitive.md#burger-arcs).
+
+```bash
+source /srv/legobrt/setup.bash personal
+cd "$LEGOBRT_ROOT/nav_core" || exit 1
+b="$PWD/benchmarks"
+study=$(mktemp -d "$PWD/outputs/primitive-pair-XXXXXXXX") || exit 1
+(
+  set -e
+  source "$LEGOBRT_ROOT/nav_core/outputs/odp13-lI8lkMCC/activate.bash"
+  cd "$study"
+  taskset -c 6-9 python "$b/primitive_pair.py" quadratic
+  python "$b/primitive_pair.py" probe
+  /usr/local/cuda/bin/nvcc -arch=sm_86 -O3 --fmad=false --ftz=false -shared -Xcompiler=-fPIC "$b/primitive_medium.cu" -o medium.so
+  python "$b/primitive_pair.py" gpu --previous "$ODP13"
+  python "$b/primitive_encoding.py" --previous "$ODP13" --work . --out audit
+)
+PYTHONPATH="$LEGOBRT_ROOT/fast-brt:$PWD" python "$b/primitive_stencil.py" "$study/stencil.json"
+python -m pytest -q tests/test_burger_analytic.py
+```
+
+<a id="m0m4-run"></a>
+### 1.1g M0–M4 fixed-grid solve and action ablation
+
+Use the native data from §1.1a and both robot V0 assets on mars-13. Allow about 12 GB for new arrays. This run audited completed fields on CPU 10 while CPU 6 scheduled the remaining GPU solves. The commands below run the stages sequentially. Timings can vary. [Results and timing scope](08_roadmap.md#m0m4).
+
+```bash
+source /srv/legobrt/setup.bash personal
+cd "$LEGOBRT_ROOT/nav_core" || exit 1
+export PYTHONPATH="$PWD:$LEGOBRT_ROOT/fast-brt" NUMBA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+study=$(mktemp -d "$PWD/outputs/a12-m0m4-XXXXXXXX") || exit 1
+export NUMBA_CACHE_DIR="$study/jit" MPLCONFIGDIR="$study/mpl" MPLBACKEND=Agg
+native="$PWD/outputs/a12-mars13-mHxQmlVe/native"
+python ../fast-brt/benchmarks/a12_full.py --out "$study/gpu" || exit 1
+for part in replay frozen; do
+  stage=A12
+  if [ "$part" = frozen ]; then stage=frozen; fi
+  taskset -c 6 python -u -m benchmarks.a12_methods --stage "$stage" --native "$native" \
+    --library "$study/gpu/full.so" --repeats 3 --out "$study/$part" || exit 1
+  taskset -c 10 python -u -m benchmarks.a12_methods_audit --native "$native" \
+    --inputs "$study/$part" --out "$study/check_$part" || exit 1
+done
+python -m benchmarks.a12_methods_report --run "$study" --out "$study/report" || exit 1
+python -m benchmarks.a12_methods_plot "$study/report"
+M04_CUDA="$study/gpu/full.so" python -m pytest -q tests/test_a12_methods.py
+```
+
 <a id="forward-v0"></a>
 Commands for A1.2 exact geometry reuse, full warm/cold and sparse comparisons are in [08 §2.5](08_roadmap.md#a12-step2). All these steps remain **blocking replay, not online real-time**; 0.1 s is simulated scan spacing.
 
@@ -252,7 +320,7 @@ The installer checks checksum, metadata, grid/dynamics and finite values, and do
 <a id="odp-physical-reference"></a>
 ### 1.3 Burger A01/A09: independent ODP physical-reference jobs on mars-14
 
-This is a reference-accuracy control, **not a primitive recomputation or local-operator replacement, and ODP output is not automatically ground truth**. The local machine lacks ODP/HeteroCL. Geometry/units, Python 3.8 syntax, old/new Grid adapters and export/resume/checksum logic were tested; actual HeteroCL execution still requires remote preflight.
+This is a reference-accuracy control, **not a primitive recomputation or local-operator replacement, and ODP output is not automatically ground truth**. The historical Mac environment lacked ODP/HeteroCL. Geometry/units, Python 3.8 syntax, old/new Grid adapters and export/resume/checksum logic were tested; actual HeteroCL execution still requires remote preflight.
 
 The frozen [job manifest](../nav_core/benchmarks/odp_reference_job.json) contains full physical boxes including room walls, robot radius, dynamics, safe-circle witnesses and every job setting. The primary target is `(min_box SDF - robot_radius) / length_unit`, without detection or primitives. A separate linear-target control uses frozen detected rectangles.
 

@@ -1,0 +1,114 @@
+{
+  "sources": {
+    "/local-scratch/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a12_methods_report.py": "ad845db197e99ba24a49fd9bcb199d4c4e7904d30cc1ab0088ad20f1cfb507f6",
+    "/local-scratch/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a12_methods_audit.py": "13969e0ddc57b100d007bcbc985254daec8ff4d8c480ce7fc3c476e88394df61",
+    "benchmarks/a12_methods.py": "22a768f55f17664c05e98669de68117956d0e48c4d22af78f315f179873211ea",
+    "benchmarks/a12_frozen.py": "ff4b7627900bfb6fe627b090e9968dadf1927b38c9aab854cd6e5adeffe35ce3",
+    "/local-scratch/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a12_motion.py": "2f8c2205dae93a695a929f2cb53352f9e870edccb9fdb53e93f56b9bc4dc6c64",
+    "nav_core/safety/cbf_filter.py": "48d7fc54a4430eaa259f6d5497f07ef5320bd5f04dd121f9d34281aaa4c905ba",
+    "../fast-brt/fast_brt/query.py": "541c697d440a7be03e58fc4f7abb1b3fbfa00e215ae34b368f36ce9ccd1f8b40",
+    "../fast-brt/fast_brt/corner_numba.py": "c56a4b3755efc2c6bc927befb179d06046a50a18e3f315091a52ac35a7789fd6",
+    "../fast-brt/fast_brt/corner.py": "5defae82ae3bbfdd82598f79667b0b82e9c8e9f63517cd09b98de4fcce32f9e7",
+    "../fast-brt/fast_brt/initializer_certificate.py": "9a0be688a6d17fabdc06ce41ccbb5a4d8021cf4e3b29ca1c428bd616c53d332f"
+  },
+  "solvers": {
+    "replay": {
+      "inputs": {
+        "/local-scratch/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a12_methods.py": "22a768f55f17664c05e98669de68117956d0e48c4d22af78f315f179873211ea",
+        "/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/outputs/a12-m0m4-HdLoF4vc/gpu/full.so": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+        "/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/outputs/a12-m0m4-HdLoF4vc/gpu/full.cu": "7eec2110cd836b3c2ed8f695a7ef09e6c33e2f6131fa35bef5b15498edda832a",
+        "../fast-brt/benchmarks/a12_full.py": "8988e5f805df3f7008c7cf6b921b42bad54fad01e43614c8f6a98b988740f9d1",
+        "../fast-brt/fast_brt/a12_cuda.cu": "7b3f58063a3626510ba43b299a1d8ea941d6b9ecedf7c4f7093d009330d0b897",
+        "/local-scratch/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a12_native.py": "6b2244d6829db3458e80ba0058646d509239008a9fff0aef462937b9154dc4e7",
+        "/local-scratch/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a12_acceleration.py": "b5fbee7671d2938f8b6b37ad96f07213d6b82e8b557ef903cdbdb1495e09c3c1",
+        "/local-scratch/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a12_observation.py": "9594b214e4ca3c494165d767d2b4df1400ea4cbc50c2aa7199a7bb1e02a7f801",
+        "../fast-brt/fast_brt/theory_reference.py": "91bee53597fbba0185f6df8fc76ab77393436dbdacac38751c568d2ce4e8c582",
+        "/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/outputs/a12-mars13-mHxQmlVe/native/acceptance.json": "3e41281af37529c6feaa2ab8a5bbd86a1e542fb41f202b6b53bedaf52ca4ef49"
+      },
+      "repeats": 3,
+      "settings": {
+        "method_tolerance": 1e-11,
+        "reference_tolerance": 1e-12,
+        "max_sweeps": 30000,
+        "max_abs": 1e-08,
+        "bracket": 1e-08,
+        "residual": 1e-10,
+        "query_margin_cells": 2
+      },
+      "fraction": 0.5,
+      "environment": {
+        "system": "Linux-5.15.0-208-generic-x86_64-with-glibc2.35",
+        "cpu": "x86_64",
+        "python": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]",
+        "numpy": "1.21.5",
+        "numba": "0.56.4",
+        "llvm": "0.39.1"
+      },
+      "affinity": [
+        6
+      ],
+      "gpu": "NVIDIA GeForce RTX 3080, 565.57.01"
+    },
+    "frozen": {
+      "inputs": {
+        "/local-scratch/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a12_methods.py": "22a768f55f17664c05e98669de68117956d0e48c4d22af78f315f179873211ea",
+        "/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/outputs/a12-m0m4-HdLoF4vc/gpu/full.so": "3a4c771063984e0431084181cde334169aaadd139f57be73fcfce8321b5a2729",
+        "/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/outputs/a12-m0m4-HdLoF4vc/gpu/full.cu": "7eec2110cd836b3c2ed8f695a7ef09e6c33e2f6131fa35bef5b15498edda832a",
+        "../fast-brt/benchmarks/a12_full.py": "8988e5f805df3f7008c7cf6b921b42bad54fad01e43614c8f6a98b988740f9d1",
+        "../fast-brt/fast_brt/a12_cuda.cu": "7b3f58063a3626510ba43b299a1d8ea941d6b9ecedf7c4f7093d009330d0b897",
+        "/local-scratch/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a12_native.py": "6b2244d6829db3458e80ba0058646d509239008a9fff0aef462937b9154dc4e7",
+        "/local-scratch/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a12_acceleration.py": "b5fbee7671d2938f8b6b37ad96f07213d6b82e8b557ef903cdbdb1495e09c3c1",
+        "/local-scratch/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/benchmarks/a12_observation.py": "9594b214e4ca3c494165d767d2b4df1400ea4cbc50c2aa7199a7bb1e02a7f801",
+        "../fast-brt/fast_brt/theory_reference.py": "91bee53597fbba0185f6df8fc76ab77393436dbdacac38751c568d2ce4e8c582",
+        "/localhome/hha160/projects/Robot-Simulation-Platforms/nav_core/outputs/a12-mars13-mHxQmlVe/native/acceptance.json": "3e41281af37529c6feaa2ab8a5bbd86a1e542fb41f202b6b53bedaf52ca4ef49",
+        "benchmarks/a12_frozen.py": "ff4b7627900bfb6fe627b090e9968dadf1927b38c9aab854cd6e5adeffe35ce3"
+      },
+      "repeats": 3,
+      "settings": {
+        "method_tolerance": 1e-11,
+        "reference_tolerance": 1e-12,
+        "max_sweeps": 30000,
+        "max_abs": 1e-08,
+        "bracket": 1e-08,
+        "residual": 1e-10,
+        "query_margin_cells": 2
+      },
+      "fraction": 0.5,
+      "environment": {
+        "system": "Linux-5.15.0-208-generic-x86_64-with-glibc2.35",
+        "cpu": "x86_64",
+        "python": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]",
+        "numpy": "1.21.5",
+        "numba": "0.56.4",
+        "llvm": "0.39.1"
+      },
+      "affinity": [
+        6
+      ],
+      "gpu": "NVIDIA GeForce RTX 3080, 565.57.01"
+    }
+  },
+  "runs": {
+    "replay": "a91dfcadd80d65140689fa933999528b6f52742634bfe2470dba97b0602aec8a",
+    "frozen": "904465c1ab7456bf431c2bed8c41f3d45ea9c2a8d2c6805b81e27354aa05fed2"
+  },
+  "checks": {
+    "check_replay": "f32028dd0fd91fb8773428ff408948bb2d9184e6585e9f878dbfeb2e65650b40",
+    "check_frozen": "5d90672b207b5a2ac8a242752fd997462796bdb444bfb17bda760cb2709f7153"
+  },
+  "cbf": {
+    "gamma": 0.2,
+    "dt_s": 0.05,
+    "n_w": 9,
+    "n_a": 5,
+    "margin": 0.0,
+    "stress_limit": 64
+  },
+  "outputs": {
+    "details.json": "be9ff50aa87a01cd1b997168f9955b503718613540dd55bf280083dc1c2ef1d1",
+    "summary.json": "0c4ee84ab7ff9251376112645c4d4a9fbf2dcdddab86e1f680c3c20eebcbb0cb",
+    "history.json": "a9d06158e23e0a4037893919c51c85f58630482227bc6bc73b43c15732fbfbf8",
+    "events.json": "007e0978eb8df73f5b06038c71a36dfbac5fc52719fe1502f128da74352ffff8",
+    "metrics.csv": "db53fb2a406fd2e57ff1af8efe447809f02331f50e778cebbc14765d5ded2a4f"
+  }
+}

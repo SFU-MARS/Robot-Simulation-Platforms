@@ -220,6 +220,33 @@ $$
 
 一个有用的 diagnostic construction 是同一 propagation、共同 boundary 下的 $V_i=F_i^{N_i}(\ell_i)$，其中 $F_i(W)=\min(\ell_i,S_h(W))$。归纳可得 $J_h\leq V_i\leq\ell_i$，进而 $J_h\leq\min_iV_i\leq\ell$。这解释了早期直接求解 single-face controls 的作用；**当前方法的 initializer 仍是 cached $V_0$**，任意 resampling 并不自动继承这个构造的证明。
 
+<a id="primitive-union-order"></a>
+### 4.2a 什么条件下 primitive union 能继承 ordering？
+
+**命题（精确算术）。** 所有单面问题和联合问题使用同一张有限网格、相同的 dynamics、时间步、CFL 和保序传播算子 $S_h$。把固定边界值写入数组。内部节点使用 $F_i(W)=\min\{\ell_i,S_h(W)\}$ 和 $F(W)=\min\{\ell,S_h(W)\}$，边界节点分别固定为 $b_i$ 和 $b$。要求逐点满足 $\ell=\min_i\ell_i$ 和 $b=\min_i b_i$。共同指定同一边界也满足该关系。假设从各自 terminal 出发的序列有有限极限。
+
+令 $V_i^0=\ell_i$，$V_i^{n+1}=F_i(V_i^n)$，$Z^0=\ell$，$Z^{n+1}=F(Z^n)$，$J_h=\lim_n Z^n$。各面可用不同的迭代次数 $N_i\in\{0,1,\ldots,\infty\}$。记 $V_i=V_i^{N_i}$，无穷表示从 terminal 出发的极限。则
+
+$$
+\boxed{J_h\le U:=\min_i V_i\le\ell,\qquad F(U)\le U.}
+$$
+
+**证明。** 由 terminal cap 和保序性，两类序列均从各自的 terminal 单调下降。对任意 $i$，初始有 $Z^0\le V_i^0$。若 $Z^n\le V_i^n$，则
+$$
+Z^{n+1}=F(Z^n)\le F(V_i^n)\le F_i(V_i^n)=V_i^{n+1}.
+$$
+第二个不等式用到了 $\ell\le\ell_i$ 和 $b\le b_i$。故每个有限的 $N_i$ 都满足 $J_h\le Z^{N_i}\le V_i^{N_i}\le\ell_i$，取极限即可覆盖无穷步。对各面逐点取最小值得到 ordering。又由下降性有 $F_i(V_i)\le V_i$（极限情形用连续性）。因为 $U\le V_i$，
+$$
+F(U)\le F(V_i)\le F_i(V_i)\le V_i\quad\text{对每个 } i\text{ 成立。}
+$$
+再次取最小值得 $F(U)\le U$。最后这段推导也适用于满足 terminal cap 的任意单面 supersolution。此时可用 §4.1 的 comparison principle 推出 $J_h\le U$。
+
+**解释。** 单面达到 stationary 极限时 $U=J_h$。多面需要同一个控制同时避开所有面，因此可能有 $J_h<U$。即使各 primitive 完全准确，也可能出现 $J_h\le0<U$。这种差距需要联合下降传播。上述精确算术构造无需先向上修复初值，浮点实现仍需适用于对应算子的包络或检查。
+
+连续单面解、跨网格迁移的查表结果或更高阶的 ODP 解，都不会自动对目标 $F$ 满足该性质。若 $\ell$ 由 occupied cells 加 footprint 定义，需先检查 terminal 关系。若只有 $\ell\le\min_i\ell_i$ 且 $b\le\min_i b_i$，下界推导仍成立，再用 $\ell$ 裁剪并设置 $b$ 即可恢复上界及边界。若两套目标没有偏序，不能直接套用。[单面 ODP 对照](01_primitive.md#odp13-native) 用于区分这两个问题。
+
+**精确连续值也可能不通过离散检查。** 在 $241^2\times60$ Burger 网格取 $(0,0.9,-\pi/2)$。用[圆弧公式](01_primitive.md#burger-arcs)，令 $M=B+0.5$，中心 $M_0<0.411$，前向邻点 $M_y>0.361$，角度邻点 $M_{\theta+}>0.530$。故 $(S_h(B)-B)/\Delta\tau>-1+0.119(30/\pi)>0$，且该点 $\ell>B$。[第 9 页](../nav_core/benchmarks/results/experiment_a/primitive_encoding/primitive_theory.pdf) 给出实数推导。单凭正残差不能推出 $J_h>B$。[独立固定边界 full solve](../nav_core/benchmarks/results/experiment_a/primitive_encoding/stencil.json) 在该点给出 $+0.084486$，连续值为 $-0.089037$。[原生 ODP 单步测试](../nav_core/benchmarks/results/experiment_a/primitive_encoding/probe.json) 还说明 medium 可以反转输入排序。比较证明只适用于满足相应条件的 stencil。
+
 ### 4.3 Floating-point 检查覆盖什么？
 
 `F_up` 对每次 stencil subtraction、非负 multiplication 和 addition 向上舍入，关闭 fast-math，并要求严格 CFL margin；min/max 保持这个上界。这个 enclosure 针对 **stored coefficients 和 sampled ell 所定义的 operator**，不同时认证 trig sampling、primitive accuracy 或 physical geometry。更换 stencil 或 boundary 需要重新建立 comparison 论证。
