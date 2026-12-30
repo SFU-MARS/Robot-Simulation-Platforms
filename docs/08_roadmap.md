@@ -1,5 +1,7 @@
 # 08 Roadmap: A1.2 conclusions, commands and implementation order
 
+> [A1.4 online navigation](04.4_experiment_a1.4.md) covers GPU sweeps, CPU query bounds, primitive reuse and fixed-clock and Gazebo Classic trials. [The latest braking experiment](04.4_experiment_a1.4.md#braking) improves offline intervention certificates. Reliable fixed-clock arrival remains open.
+
 Updated: 2026-12-27.
 
 > [Experiment 04.2](04.2_experimenta_1.2.md) defines A1.0–A1.2 and M0–M5, with [ordering counterexamples](04.2_experimenta_1.2.md#ordering), [M5 (Split) checks](04.2_experimenta_1.2.md#split) and [16 feedback simulations](04.2_experimenta_1.2.md#nav). All eight fixed-clock runs stopped early.
@@ -484,6 +486,7 @@ M2, M4 and E reproduced every M0 decision including failures. M3 differed on 4/2
 | Dynamics | Burger / forward-only QBot; normal-QBot zero-speed nodes are outside the current certificate proof |
 | Navigation comparison | M0/M4/M5 with the same shifted MPPI/settings and an external HJ-CBF |
 | Production defaults | `run_sim.py` still defaults to `hj_backup`, speed boundary to `legacy`; select research settings explicitly |
-| Next study | Single-primitive transfer and grid compatibility. Resume A1.2 before A2. |
+| Current focus | [P2.5–P2.6](04.3_experiment_a1.3.md#p25) complete locked-input and blocking feedback comparisons. Keep AdaptiveOrdered as a matching reference and Cap50 as the bounded alternative. P3 still needs fixed-clock version and end-to-end latency checks. |
+| TODO | [Evaluate detection independently](04.3_experiment_a1.3.md#detection-todo) on identical observations. This is separate from the critical path. |
 
 Physical conservatism and primitive acceleration benefits require separate evaluation. Retain `epsilon=adaptive`, Local CFL and deadline-aware scheduling as research ideas, not replacements for correctness conditions. Triangle/joint investigations, reference accuracy and previous navigation outcomes remain in [A1.1](04.1_experiment_a1.1.md) and [06 navigation](06_navigation_experiments.md); do not mix configurations.

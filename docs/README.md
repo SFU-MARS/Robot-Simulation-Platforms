@@ -17,6 +17,12 @@ Start with the unnumbered [Project Progress Report](../docs_zh/project_progress_
 | 03 | [Local update](03_local_update.md) | PDE operator, max certificate, min convergence and online conditions |
 | 04.0 | [Experiment A1.0](04.0_experiment_a1.0.md) | Known-geometry settings, acceptance, all 32 case figures and reproduction |
 | 04.1 | [Detection / geometry coverage](04.1_experiment_a1.1.md) | A1.1, four-panel gallery, physical coverage gaps and diagnostics |
+| 04.2 | [A1.2](04.2_experimenta_1.2.md) | Successive observations, M0–M5 and references |
+| 04.3 | [A1.3](04.3_experiment_a1.3.md) | M6–M9, GPU and early decisions |
+| 04.4 | [A1.4 online navigation](04.4_experiment_a1.4.md) | GPU sweeps, CPU queries, primitives and fixed-clock and Gazebo trials |
+| 04.4a | [Sudden discovery](04.4a_sudden_length.md) | Offline comparison of primitive lengths |
+| 04.4b | [Single-face primitive guide](04.4b_primitive_guide.md) | Geometry, table lookup and interactive probe |
+| 04.4c | [Query-oriented HJ computation](04.4c_query_oriented_hj.md) | Discrete dependencies, decision tests, related work and research scope |
 | 06 | [Navigation experiments](06_navigation_experiments.md) | A2/B design, historical outcomes, paired settings and commands |
 | 07 | [Reproduction & deployment](07_reproduction_and_deployment.md) | Local environment, assets, mars-14, smoke runs and ROS2/Gazebo |
 | 08 | [Roadmap](08_roadmap.md) | Current decisions, completed work and next steps |

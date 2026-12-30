@@ -1,5 +1,7 @@
 # 08 Roadmap：A1.2 的结论、复现与实施顺序
 
+> [A1.4 在线导航](04.4_experiment_a1.4.md) 记录 GPU 迭代、CPU 查询上下界、primitive 复用、固定时钟和 Gazebo Classic 试验。[最新制动实验](04.4_experiment_a1.4.md#braking) 提高了离线干预动作认证率。固定时钟下稳定到达仍待验证。
+
 更新：2026-12-27。
 
 > [04.2 实验报告](04.2_experimenta_1.2.md) 统一说明 A1.0–A1.2 和 M0–M5，包含[初值的双向反例](04.2_experimenta_1.2.md#ordering)、[M5（Split）复核](04.2_experimenta_1.2.md#split)和 [16 次闭环仿真](04.2_experimenta_1.2.md#nav)。固定时钟下 8 次均提前中止。
@@ -486,6 +488,7 @@ M2、M4 和 E 完整复现 M0 决策，包括不可行判定。M3 在 A1.2 的 4
 | Dynamics | Burger / forward-only QBot；normal-QBot 的 zero-speed nodes 不属于当前 certificate 证明范围 |
 | Navigation comparison | 相同 shifted MPPI/settings 下的 M0/M4/M5；外置 HJ-CBF |
 | Production defaults | `run_sim.py` 仍默认 `hj_backup`，speed boundary 仍为 `legacy`；研究比较需显式配置 |
-| 下一个研究问题 | 单个 primitive 的迁移和网格兼容性。进入 A2 前需恢复并完成 A1.2。 |
+| 当前主线 | [P2.5–P2.6](04.3_experiment_a1.3.md#p25) 完成锁定输入和 blocking 闭环对照。保留 AdaptiveOrdered 作为同动作参考，Cap50 作为偏差受限对照。P3 仍须验证固定时钟下的版本和端到端延迟。 |
+| TODO | [独立测试 detection 算法](04.3_experiment_a1.3.md#detection-todo)，用相同观测比较候选方案。该项不阻塞当前主线。 |
 
 Physical conservatism 与 primitive 加速收益仍需独立评估；保留 `epsilon=adaptive`、Local CFL、deadline-aware scheduling 的想法，不替代正确性条件。Triangle/joint、reference accuracy 和此前 navigation 成绩都保留在 [A1.1 调查记录](04.1_experiment_a1.1.md) 与 [06 navigation](06_navigation_experiments.md)，不与当前配置混算。
