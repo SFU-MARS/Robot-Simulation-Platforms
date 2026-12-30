@@ -106,6 +106,8 @@ class FixedLevel:
         self.old = self.mask = self.xy = self.spec = None
         self.revision = 0
 
+    extend = staticmethod(_extend)
+
     def update(self, grid, xy, radius):
         if xy.ndim!=3 or xy.shape[-1]!=2 or not np.isfinite(xy).all() or not 0<=radius<np.inf:
             raise ValueError('invalid XY plane or radius')
@@ -119,7 +121,7 @@ class FixedLevel:
         if len(cells) or rebuild:
             level = np.full(xy.shape[:2],np.inf) if rebuild else self.old.copy()
             centers = grid.origin+(cells[:,::-1]+.5)*grid.res
-            _extend(level,xy,np.ascontiguousarray(centers),.5*grid.res,radius)
+            self.extend(level,xy,np.ascontiguousarray(centers),.5*grid.res,radius)
             level.flags.writeable = False
         else:
             level = self.old

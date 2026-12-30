@@ -26,10 +26,11 @@ def propagate(p,world,x,u,ms):
     return points[-1],gap,flag
 
 
-def drive(gpu,case,g,c,p,cfg,gate,law,live,*,phase_ms=40,solver=None,audit_cache=None):
+def drive(gpu,case,g,c,p,cfg,gate,law,live,*,phase_ms=40,solver=None,audit_cache=None,
+          sensor_type=motion.Motion,prepare_motion=False,precompute_hold=False):
     contract=obs.signature(dict(grid=obs.contract(g,c.op,p.units.length),
         coefficients={k:digest_array(v) for k,v in native.coefficients(c).items()}))
-    sensor=motion.Motion(g,p,case,contract)
+    sensor=sensor_type(g,p,case,contract)
     world=obs.scene(case)['w']
     planner=make_nominal(p,'pursuit')
     goal=np.array(case['goal'])
@@ -66,11 +67,27 @@ def drive(gpu,case,g,c,p,cfg,gate,law,live,*,phase_ms=40,solver=None,audit_cache
     reason='timeout'
     try:
         with ThreadPoolExecutor(max_workers=1) as pool:
-            for ms,query,i in ticks:
+            held = None
+            for tick_idx,(ms,query,i) in enumerate(ticks):
                 target=t0+ms/1000
-                if live:
+                # For the pipeline ablation compute deterministic motion under the
+                # held command before sleeping. No scan or decision runs early.
+                if live and not prepare_motion:
                     sleep(max(0.,target-perf_counter()))
-                x,d,flag=propagate(p,world,x,cmd,ms-last)
+                if held is None:
+                    x,d,flag=propagate(p,world,x,cmd,ms-last)
+                else:
+                    assert query and held[0]==ms
+                    x,d,flag=held[1]
+                    held=None
+                if live and prepare_motion and precompute_hold and not query and ms<end:
+                    # The next event after a scan is a control tick. Its incoming
+                    # trajectory has a known held input. Do not expose it to sensing.
+                    t_next,is_control,_=ticks[tick_idx+1]
+                    assert is_control
+                    held=(t_next,propagate(p,world,x,cmd,t_next-ms))
+                if live and prepare_motion:
+                    sleep(max(0.,target-perf_counter()))
                 last=ms
                 gap=min(gap,d)
                 if flag or np.linalg.norm(x[:2]-goal)<=radius:

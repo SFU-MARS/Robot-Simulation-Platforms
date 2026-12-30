@@ -1,0 +1,603 @@
+{
+  "hashes": {
+    "replay": "2b633e647d09147dfa0125ff3095170ee35235a68de4f487e576c97b916a11a4",
+    "stress": "f1d31ba69a36bc03644632deedef6f319278becfd57963ce59fd75e4ab6e277c",
+    "block": "778031f56fb16e537b0897d2879b20c5119661fa426454af3de9c14dd0084d62"
+  },
+  "all": {
+    "LocalOrdered": {
+      "n": 757,
+      "median": 0.6916270067449659,
+      "p95": 43.088808789616444,
+      "maximum": 364.215895999223,
+      "over50": 22,
+      "over100": 12,
+      "changed": 0,
+      "max_deviation": 0.0,
+      "expanded": 57
+    },
+    "LocalGuard": {
+      "n": 757,
+      "median": 0.696185976266861,
+      "p95": 37.294573802500764,
+      "maximum": 290.6242090102751,
+      "over50": 11,
+      "over100": 4,
+      "changed": 155,
+      "max_deviation": 2.0,
+      "expanded": 46
+    },
+    "GlobalOrdered": {
+      "n": 757,
+      "median": 0.6918259896337986,
+      "p95": 42.661606619367376,
+      "maximum": 382.6814410276711,
+      "over50": 34,
+      "over100": 24,
+      "changed": 0,
+      "max_deviation": 0.0,
+      "expanded": 215
+    },
+    "AdaptiveOrdered": {
+      "n": 757,
+      "median": 0.6925670022610575,
+      "p95": 37.00082341092636,
+      "maximum": 358.5451090184506,
+      "over50": 17,
+      "over100": 10,
+      "changed": 0,
+      "max_deviation": 0.0,
+      "expanded": 65
+    },
+    "Cap25": {
+      "n": 757,
+      "median": 0.692716013872996,
+      "p95": 37.04347661114295,
+      "maximum": 358.6516289797146,
+      "over50": 15,
+      "over100": 9,
+      "changed": 18,
+      "max_deviation": 0.25,
+      "expanded": 65
+    },
+    "Cap50": {
+      "n": 757,
+      "median": 0.6932060059625655,
+      "p95": 36.61526578944175,
+      "maximum": 321.1554670124315,
+      "over50": 12,
+      "over100": 9,
+      "changed": 69,
+      "max_deviation": 0.5,
+      "expanded": 64
+    },
+    "Cap100": {
+      "n": 757,
+      "median": 0.6986260123085231,
+      "p95": 35.98415979067794,
+      "maximum": 308.4881840040907,
+      "over50": 11,
+      "over100": 8,
+      "changed": 124,
+      "max_deviation": 1.0,
+      "expanded": 64
+    },
+    "AdaptiveGuard": {
+      "n": 757,
+      "median": 0.690135988406837,
+      "p95": 32.890249800402415,
+      "maximum": 281.40718600479886,
+      "over50": 10,
+      "over100": 5,
+      "changed": 140,
+      "max_deviation": 1.5,
+      "expanded": 64
+    }
+  },
+  "hard": {
+    "LocalOrdered": {
+      "n": 42,
+      "median": 16.265299011138268,
+      "p95": 184.79621823498746,
+      "maximum": 364.215895999223,
+      "over50": 15,
+      "over100": 8,
+      "changed": 0,
+      "max_deviation": 0.0,
+      "expanded": 16
+    },
+    "LocalGuard": {
+      "n": 42,
+      "median": 11.425658492953517,
+      "p95": 95.87995859910734,
+      "maximum": 290.6242090102751,
+      "over50": 6,
+      "over100": 2,
+      "changed": 35,
+      "max_deviation": 1.75,
+      "expanded": 7
+    },
+    "GlobalOrdered": {
+      "n": 42,
+      "median": 76.55266350775491,
+      "p95": 225.86898507870495,
+      "maximum": 382.6814410276711,
+      "over50": 22,
+      "over100": 20,
+      "changed": 0,
+      "max_deviation": 0.0,
+      "expanded": 42
+    },
+    "AdaptiveOrdered": {
+      "n": 42,
+      "median": 8.125706488499418,
+      "p95": 160.1682598949991,
+      "maximum": 358.5451090184506,
+      "over50": 12,
+      "over100": 7,
+      "changed": 0,
+      "max_deviation": 0.0,
+      "expanded": 3
+    },
+    "Cap25": {
+      "n": 42,
+      "median": 11.955751513596624,
+      "p95": 149.18406921497072,
+      "maximum": 358.6516289797146,
+      "over50": 11,
+      "over100": 7,
+      "changed": 8,
+      "max_deviation": 0.25,
+      "expanded": 3
+    },
+    "Cap50": {
+      "n": 42,
+      "median": 9.941537500708364,
+      "p95": 149.23950197407967,
+      "maximum": 321.1554670124315,
+      "over50": 8,
+      "over100": 7,
+      "changed": 14,
+      "max_deviation": 0.5,
+      "expanded": 3
+    },
+    "Cap100": {
+      "n": 42,
+      "median": 8.192756999051198,
+      "p95": 112.5776833418058,
+      "maximum": 308.4881840040907,
+      "over50": 7,
+      "over100": 6,
+      "changed": 26,
+      "max_deviation": 1.0,
+      "expanded": 3
+    },
+    "AdaptiveGuard": {
+      "n": 42,
+      "median": 5.661755494656973,
+      "p95": 110.65102316206314,
+      "maximum": 281.40718600479886,
+      "over50": 6,
+      "over100": 3,
+      "changed": 32,
+      "max_deviation": 1.5,
+      "expanded": 3
+    }
+  },
+  "modified": {
+    "AdaptiveGuard": {
+      "n": 254,
+      "median": 0.6962910119909793,
+      "p95": 19.101376147591466,
+      "maximum": 281.40718600479886,
+      "over50": 6,
+      "over100": 3,
+      "changed": 140,
+      "max_deviation": 1.5,
+      "expanded": 3
+    },
+    "LocalOrdered": {
+      "n": 254,
+      "median": 0.6956710130907595,
+      "p95": 78.50368824438188,
+      "maximum": 364.215895999223,
+      "over50": 17,
+      "over100": 10,
+      "changed": 0,
+      "max_deviation": 0.0,
+      "expanded": 18
+    },
+    "LocalGuard": {
+      "n": 254,
+      "median": 0.6982760096434504,
+      "p95": 17.25150398997357,
+      "maximum": 290.6242090102751,
+      "over50": 6,
+      "over100": 2,
+      "changed": 155,
+      "max_deviation": 2.0,
+      "expanded": 7
+    },
+    "GlobalOrdered": {
+      "n": 254,
+      "median": 0.69570099003613,
+      "p95": 138.24925194639943,
+      "maximum": 382.6814410276711,
+      "over50": 28,
+      "over100": 21,
+      "changed": 0,
+      "max_deviation": 0.0,
+      "expanded": 66
+    },
+    "AdaptiveOrdered": {
+      "n": 254,
+      "median": 0.6983565108384937,
+      "p95": 42.49554328562218,
+      "maximum": 358.5451090184506,
+      "over50": 13,
+      "over100": 8,
+      "changed": 0,
+      "max_deviation": 0.0,
+      "expanded": 4
+    },
+    "Cap25": {
+      "n": 254,
+      "median": 0.6990315014263615,
+      "p95": 34.410513043985624,
+      "maximum": 358.6516289797146,
+      "over50": 11,
+      "over100": 7,
+      "changed": 18,
+      "max_deviation": 0.25,
+      "expanded": 4
+    },
+    "Cap50": {
+      "n": 254,
+      "median": 0.7066764810588211,
+      "p95": 31.812839454505557,
+      "maximum": 321.1554670124315,
+      "over50": 8,
+      "over100": 7,
+      "changed": 69,
+      "max_deviation": 0.5,
+      "expanded": 3
+    },
+    "Cap100": {
+      "n": 254,
+      "median": 0.7197070081019774,
+      "p95": 19.13613079814236,
+      "maximum": 308.4881840040907,
+      "over50": 7,
+      "over100": 6,
+      "changed": 124,
+      "max_deviation": 1.0,
+      "expanded": 3
+    }
+  },
+  "stress": {
+    "burger": {
+      "LocalOrdered": {
+        "n": 127,
+        "median": 10.861374001251534,
+        "p95": 63.52652331115678,
+        "maximum": 71.22228198568337,
+        "over50": 23,
+        "over100": 0,
+        "changed": 0,
+        "max_deviation": 0.0,
+        "expanded": 81
+      },
+      "LocalGuard": {
+        "n": 127,
+        "median": 9.391512023285031,
+        "p95": 62.16511498787438,
+        "maximum": 71.06360502075404,
+        "over50": 21,
+        "over100": 0,
+        "changed": 22,
+        "max_deviation": 0.5,
+        "expanded": 74
+      },
+      "GlobalOrdered": {
+        "n": 127,
+        "median": 10.16401601373218,
+        "p95": 43.87379388790577,
+        "maximum": 49.5395959878806,
+        "over50": 0,
+        "over100": 0,
+        "changed": 0,
+        "max_deviation": 0.0,
+        "expanded": 127
+      },
+      "AdaptiveOrdered": {
+        "n": 127,
+        "median": 14.450064016273245,
+        "p95": 44.13935160264372,
+        "maximum": 51.095950009766966,
+        "over50": 1,
+        "over100": 0,
+        "changed": 0,
+        "max_deviation": 0.0,
+        "expanded": 122
+      },
+      "Cap25": {
+        "n": 127,
+        "median": 11.928257998079062,
+        "p95": 42.17726849310565,
+        "maximum": 48.93371101934463,
+        "over50": 0,
+        "over100": 0,
+        "changed": 13,
+        "max_deviation": 0.25,
+        "expanded": 120
+      },
+      "Cap50": {
+        "n": 127,
+        "median": 10.974371019983664,
+        "p95": 42.01484510558656,
+        "maximum": 49.556167010450736,
+        "over50": 0,
+        "over100": 0,
+        "changed": 21,
+        "max_deviation": 0.5,
+        "expanded": 118
+      },
+      "Cap100": {
+        "n": 127,
+        "median": 10.916152008576319,
+        "p95": 42.167953200987526,
+        "maximum": 49.671016982756555,
+        "over50": 0,
+        "over100": 0,
+        "changed": 25,
+        "max_deviation": 0.5,
+        "expanded": 118
+      },
+      "AdaptiveGuard": {
+        "n": 127,
+        "median": 10.856181994313374,
+        "p95": 41.70468330557923,
+        "maximum": 49.582917999941856,
+        "over50": 0,
+        "over100": 0,
+        "changed": 25,
+        "max_deviation": 0.5,
+        "expanded": 118
+      }
+    },
+    "qbot": {
+      "LocalOrdered": {
+        "n": 30,
+        "median": 15.87526549701579,
+        "p95": 39.93417942983797,
+        "maximum": 41.535020020091906,
+        "over50": 0,
+        "over100": 0,
+        "changed": 0,
+        "max_deviation": 0.0,
+        "expanded": 1
+      },
+      "LocalGuard": {
+        "n": 30,
+        "median": 8.219941504648887,
+        "p95": 33.18883851316055,
+        "maximum": 41.895998001564294,
+        "over50": 0,
+        "over100": 0,
+        "changed": 18,
+        "max_deviation": 1.0,
+        "expanded": 0
+      },
+      "GlobalOrdered": {
+        "n": 30,
+        "median": 86.71407548536081,
+        "p95": 131.41275609232247,
+        "maximum": 140.57558501372114,
+        "over50": 29,
+        "over100": 8,
+        "changed": 0,
+        "max_deviation": 0.0,
+        "expanded": 30
+      },
+      "AdaptiveOrdered": {
+        "n": 30,
+        "median": 12.222240504343063,
+        "p95": 33.00019004818749,
+        "maximum": 46.07675599982031,
+        "over50": 0,
+        "over100": 0,
+        "changed": 0,
+        "max_deviation": 0.0,
+        "expanded": 0
+      },
+      "Cap25": {
+        "n": 30,
+        "median": 11.270215502008796,
+        "p95": 29.56477359111883,
+        "maximum": 46.07022600248456,
+        "over50": 0,
+        "over100": 0,
+        "changed": 5,
+        "max_deviation": 0.25,
+        "expanded": 0
+      },
+      "Cap50": {
+        "n": 30,
+        "median": 9.268470501410775,
+        "p95": 29.11425219645021,
+        "maximum": 45.6172370177228,
+        "over50": 0,
+        "over100": 0,
+        "changed": 14,
+        "max_deviation": 0.5,
+        "expanded": 0
+      },
+      "Cap100": {
+        "n": 30,
+        "median": 8.588604512624443,
+        "p95": 20.621700152696572,
+        "maximum": 44.5696740061976,
+        "over50": 0,
+        "over100": 0,
+        "changed": 18,
+        "max_deviation": 0.75,
+        "expanded": 0
+      },
+      "AdaptiveGuard": {
+        "n": 30,
+        "median": 8.114096999634057,
+        "p95": 19.2371527038631,
+        "maximum": 46.057834988459945,
+        "over50": 0,
+        "over100": 0,
+        "changed": 22,
+        "max_deviation": 0.75,
+        "expanded": 0
+      }
+    }
+  },
+  "feedback": {
+    "qbot_forward_A15": {
+      "AdaptiveOrdered": {
+        "outcome": "infeasible",
+        "ms": 1190,
+        "queries": 24,
+        "scans": 12,
+        "gap": 0.32676253159667784,
+        "goal_distance": 3.032912023352466,
+        "interventions": 16,
+        "archived_queries": 24,
+        "changed_actions": 0
+      },
+      "Cap50": {
+        "outcome": "infeasible",
+        "ms": 1190,
+        "queries": 24,
+        "scans": 12,
+        "gap": 0.33189518606148866,
+        "goal_distance": 3.033354071228371,
+        "interventions": 16,
+        "archived_queries": 9,
+        "changed_actions": 9
+      },
+      "AdaptiveGuard": {
+        "outcome": "infeasible",
+        "ms": 2190,
+        "queries": 44,
+        "scans": 22,
+        "gap": 0.2346894470791026,
+        "goal_distance": 2.9039594830793956,
+        "interventions": 36,
+        "archived_queries": 9,
+        "changed_actions": 33
+      }
+    },
+    "qbot_forward_A04": {
+      "AdaptiveOrdered": {
+        "outcome": "reach",
+        "ms": 19340,
+        "queries": 386,
+        "scans": 194,
+        "gap": 0.028195677329595936,
+        "goal_distance": 0.18169539595415113,
+        "interventions": 235,
+        "archived_queries": 386,
+        "changed_actions": 0
+      },
+      "Cap50": {
+        "outcome": "reach",
+        "ms": 19340,
+        "queries": 386,
+        "scans": 194,
+        "gap": 0.028251015613976138,
+        "goal_distance": 0.19478205809975396,
+        "interventions": 237,
+        "archived_queries": 5,
+        "changed_actions": 35
+      },
+      "AdaptiveGuard": {
+        "outcome": "reach",
+        "ms": 20240,
+        "queries": 404,
+        "scans": 203,
+        "gap": 0.028365725461059366,
+        "goal_distance": 0.17951303657064008,
+        "interventions": 245,
+        "archived_queries": 5,
+        "changed_actions": 157
+      }
+    },
+    "burger_A15": {
+      "AdaptiveOrdered": {
+        "outcome": "reach",
+        "ms": 14890,
+        "queries": 297,
+        "scans": 149,
+        "gap": 0.03544662487219319,
+        "goal_distance": 0.0966761484779591,
+        "interventions": 0,
+        "archived_queries": 297,
+        "changed_actions": 0
+      },
+      "Cap50": {
+        "outcome": "reach",
+        "ms": 14890,
+        "queries": 297,
+        "scans": 149,
+        "gap": 0.03544662487219319,
+        "goal_distance": 0.0966761484779591,
+        "interventions": 0,
+        "archived_queries": 297,
+        "changed_actions": 0
+      },
+      "AdaptiveGuard": {
+        "outcome": "reach",
+        "ms": 14890,
+        "queries": 297,
+        "scans": 149,
+        "gap": 0.03544662487219319,
+        "goal_distance": 0.0966761484779591,
+        "interventions": 0,
+        "archived_queries": 297,
+        "changed_actions": 0
+      }
+    },
+    "burger_A09": {
+      "AdaptiveOrdered": {
+        "outcome": "infeasible",
+        "ms": 2490,
+        "queries": 50,
+        "scans": 25,
+        "gap": 0.1633528192886355,
+        "goal_distance": 1.0624192754104875,
+        "interventions": 3,
+        "archived_queries": 50,
+        "changed_actions": 0
+      },
+      "Cap50": {
+        "outcome": "infeasible",
+        "ms": 2490,
+        "queries": 50,
+        "scans": 25,
+        "gap": 0.1633528192886355,
+        "goal_distance": 1.0624192754104875,
+        "interventions": 3,
+        "archived_queries": 50,
+        "changed_actions": 0
+      },
+      "AdaptiveGuard": {
+        "outcome": "infeasible",
+        "ms": 2490,
+        "queries": 50,
+        "scans": 25,
+        "gap": 0.1633528192886355,
+        "goal_distance": 1.0624192754104875,
+        "interventions": 3,
+        "archived_queries": 50,
+        "changed_actions": 0
+      }
+    }
+  },
+  "cold_checks": 190,
+  "residual": 9.904965736495797e-12
+}
