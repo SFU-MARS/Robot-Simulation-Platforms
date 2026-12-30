@@ -5,12 +5,13 @@ both, since odometry starts at the spawn pose.  ``gazebo``: "classic" (Gazebo
 Classic, ROS 2 Humble / Ubuntu 22.04: turtlebot3_controls/hj_launch_world_classic
 .launch.py) or "gz" (the new Gazebo, ROS 2 Jazzy: hj_launch_world.launch.py);
 default: classic on Humble, gz otherwise.  ``robot``: "burger" (TurtleBot3,
-needs TURTLEBOT3_MODEL=burger) or "qbot" (Gazebo Classic only:
+needs TURTLEBOT3_MODEL=burger) or "qbot" / "qbot_forward" (Gazebo Classic only:
 qbot_launch_world_classic.launch.py with this package's QBot model).  World,
 spawn pose, goal and goal radius left empty take the robot's defaults (ROBOT_DEFAULTS).
 
     ros2 launch fastbrt_nav fastbrt_nav.launch.py                       # Burger in hj_reach_target
     ros2 launch fastbrt_nav fastbrt_nav.launch.py robot:=qbot           # QBot in qbot_arena
+    ros2 launch fastbrt_nav fastbrt_nav.launch.py robot:=qbot_forward nominal:=pursuit filter:=hj_cbf gui:=false
     ros2 launch fastbrt_nav fastbrt_nav.launch.py filter:=hj log_path:=/tmp/hj.csv   # hj, corners on (thread)
     ros2 launch fastbrt_nav fastbrt_nav.launch.py world:=<share>/worlds/occluded_4x4.world \
         x_pose:=-0.9 y_pose:=-1.4 yaw_pose:=0.0 goal:="[0.9, -0.3]" \
@@ -37,6 +38,9 @@ ROBOT_DEFAULTS = {
              "goal": "[1.2, -1.2]", "goal_radius": "0.2"},
 }
 
+# Shared chassis, separate controller dynamics and offline table.
+ROBOT_DEFAULTS["qbot_forward"] = ROBOT_DEFAULTS["qbot"].copy()
+
 
 def setting(context, name):
     """The launch argument, or the robot's default when it is left empty."""
@@ -58,18 +62,21 @@ def floats(text):
 
 def nav_node(context):
     a = lambda name: LaunchConfiguration(name).perform(context)
+    kind = a("filter")
+    if kind == "auto":
+        kind = "hj_cbf" if a("robot") == "qbot_forward" else "hj_backup"
     retries = a("initial_witness_retries")
     if retries == "auto":
         # Only the Classic Burger starts in a static, noisy scene with these retries.
-        retries = 7 if (a("gazebo").lower(), a("robot"), a("filter")) == ("classic", "burger", "hj_backup") else 0
+        retries = 7 if (a("gazebo").lower(), a("robot"), kind) == ("classic", "burger", "hj_backup") else 0
     params = {
-        "classic_feedback": a("gazebo").lower() == "classic" and a("filter") == "hj_backup",
+        "classic_feedback": a("gazebo").lower() == "classic" and kind == "hj_backup",
         "robot": a("robot"),
         "goal": floats(setting(context, "goal")),
         "goal_radius": float(setting(context, "goal_radius")),
         "spawn": [float(setting(context, k)) for k in ("x_pose", "y_pose", "yaw_pose")],
         "nominal": a("nominal"),
-        "filter": a("filter"),
+        "filter": kind,
         "unknown": a("unknown"),
         "primitives": a("primitives"),
         "v0": a("v0"),
@@ -106,16 +113,16 @@ def world_launch(context):
     return [IncludeLaunchDescription(
         PythonLaunchDescriptionSource(path),
         launch_arguments={**{k: setting(context, k) for k in ("world", "x_pose", "y_pose", "yaw_pose")},
-                          "use_sim_time": a("use_sim_time")}.items())]
+                          "use_sim_time": a("use_sim_time"), "gui": a("gui")}.items())]
 
 
 def generate_launch_description():
     args = [
         ("gazebo", "classic" if os.environ.get("ROS_DISTRO", "") == "humble" else "gz"),
-        ("robot", "burger"),
+        ("robot", "burger"), ("gui", "true"),
         ("world", ""), ("x_pose", ""), ("y_pose", ""), ("yaw_pose", ""),   # "": the robot's defaults
         ("goal", ""), ("goal_radius", ""),
-        ("nominal", "mppi"), ("filter", "hj_backup"), ("unknown", "free"), ("primitives", "faces"), ("v0", ""),
+        ("nominal", "mppi"), ("filter", "auto"), ("unknown", "free"), ("primitives", "faces"), ("v0", ""),
         ("face_tol_cells", "0.0"), ("short_face_support", "false"),
         ("corners", "auto"), ("corner_mode", "thread"), ("corner_queue", "fifo"),
         ("corner_grouping", "cover"), ("cbf_monitor", "false"), ("margin", "-1.0"),

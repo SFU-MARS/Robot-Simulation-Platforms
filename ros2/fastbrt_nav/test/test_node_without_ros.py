@@ -45,7 +45,7 @@ class StubNode:
     preset = {}
 
     def __init__(self, name):
-        self._params = dict()
+        self._params = {"use_sim_time": self.preset.get("use_sim_time", False)}
         self.published = {}
         self.sim_t = 0.0
 
@@ -433,3 +433,22 @@ def test_classic_qbot_braking_and_stale_state(node_class, monkeypatch):
     node.odom_stamp = 0.
     node.on_control()
     assert node.state == "stopped" and not node.queue
+
+
+def test_forward_classic_profile(node_class, monkeypatch):
+    # Only test command conversion. No simulated navigation is run here.
+    preset = dict(robot="qbot_forward", filter="none", nominal="pursuit", use_sim_time=True)
+    monkeypatch.setattr(StubNode, "preset", preset)
+    node = node_class()
+    assert node.profile.ctrl_dt == .05
+    assert "4d_forward" in str(node.profile.base_value)
+    for speed,accel,limit in [(0.1,-0.5,0.1),(.8,.5,.8)]:
+        cmd,turn,end = node.commands(np.array([[accel,1.]]),np.array([0.,0.,0.,speed]))[0]
+        assert (cmd,turn,end)==pytest.approx((limit,.5,limit))
+    for kind in ("backup","hj_backup"):
+        preset["filter"] = kind
+        with pytest.raises(ValueError,match="braking"):
+            node_class()
+    preset.update(filter="none",use_sim_time=False)
+    with pytest.raises(ValueError,match="simulation time"):
+        node_class()

@@ -2,9 +2,9 @@
 
 A1.0 and A1.1 each passed 32/32 strict checks. See [08 §2](08_roadmap.md#a12-step1) for historical A1.2 blocking replay and [the commands below](#a12-native) for mars-13 native, CUDA and asynchronous replay. Real-time closed-loop acceptance remains open.
 
-Updated: 2026-12-26.
+Updated: 2026-12-29.
 
-This chapter connects the current local environment, static A1, navigation benchmarks and the desktop adapter. It does not report a new Gazebo run. The [archived desktop guide](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/14_ros2_desktop_test.md) retains the earlier T1–T7/Q1–Q5 checklists, installation notes and emulation outcomes; those numbers are historical expectations, not current desktop measurements.
+This chapter connects the current local environment, static A1, navigation benchmarks and the desktop adapter. The forward-only Classic interface check below was run on 2026-12-29. The [archived desktop guide](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs/14_ros2_desktop_test.md) retains the earlier T1–T7/Q1–Q5 checklists, installation notes and emulation outcomes; those numbers are historical expectations, not current desktop measurements.
 
 ## 1. Local environment and assets
 
@@ -447,7 +447,22 @@ ros2 launch fastbrt_nav fastbrt_nav.launch.py gazebo:=classic robot:=burger \
 
 These are interface pilots with an explicit local-update toggle, not the paper's frozen study configuration. The launch file does not expose every experimental extension/certificate option. No pilot above implements the new complete max/min pipeline. Keep sensing, fitting, controller and initial/goal settings fixed before comparing outcomes.
 
-The current launch supports `robot:=burger` and `robot:=qbot` (normal-QBot, simplified Classic model). It does **not** provide a forward-only QBot Gazebo profile: the ready ROS-free `qbot_forward` profile and cached asset do not establish a matching Gazebo plant/adapter. That integration remains separate work; do not substitute `robot:=qbot` and report it as forward-only QBot.
+<a id="classic-forward"></a>
+
+**Forward-only QBot in Gazebo Classic.** Select `robot:=qbot_forward`. It shares the simplified chassis and LiDAR with `qbot`. The controller uses the distinct forward-only V₀, a 0.1 m/s speed floor and a 50 ms control period. The historical YAML retains 100 ms. Launch option `filter:=auto` chooses `hj_cbf` for this profile and keeps `hj_backup` for Burger and reversible QBot. The forward-only profile requires simulation time and rejects backup modes that brake to zero.
+
+Select a free local ROS domain in the personal mars-13 overlay. The script creates a dedicated Gazebo master, observes true poses externally and terminates its own launch on exit.
+
+```bash
+source /srv/legobrt/setup.bash personal
+cd "$LEGOBRT_ROOT" || exit 1
+H=$(mktemp -d "$PWD/nav_core/outputs/a14-classic-XXXXXXXX") || exit 1
+export TMPDIR="$H" MPLCONFIGDIR="$H/mpl" NUMBA_CACHE_DIR="$H/jit"
+export ROS_LOCALHOST_ONLY=1 LIBGL_ALWAYS_SOFTWARE=1 GAZEBO_MODEL_DATABASE_URI=""
+xvfb-run -a python ros2/fastbrt_nav/scripts/check_classic.py qbot_forward --domain 181 --output "$H"
+```
+
+On 2026-12-29 one short check from (−1.2, 0) toward (−0.7, 0) with goal radius 0.2 m logged 27 control periods. Minimum sampled clearance was 0.315 m and final goal error was 0.155 m. Pursuit and the existing CPU primitive HJ-CBF ran without corner correction or interventions. Zero speed is allowed before and after driving. The test checks commanded speeds while moving. Clipping odometry at the controller input does not establish that the chassis always respects the speed floor. This interface check has yet to incorporate the [fixed-clock GPU worker](04.4_experiment_a1.4.md#policy).
 
 ### Classic model and startup checks
 

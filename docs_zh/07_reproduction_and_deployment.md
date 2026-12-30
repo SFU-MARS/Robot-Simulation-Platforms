@@ -2,9 +2,9 @@
 
 A1.0 和 A1.1 各 32/32 strict PASS。A1.2 的历史 blocking replay 见 [08 §2](08_roadmap.md#a12-step1)，mars-13 的 native、CUDA 和 asynchronous replay 见[下方命令](#a12-native)。Production 实时闭环仍未验收。
 
-更新：2026-12-26。
+更新：2026-12-29。
 
-本章串起当前本地环境、static A1、navigation benchmark 和 desktop adapter；这轮没有新增 Gazebo 实测。[旧 desktop guide](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/14_ros2_desktop_test.md) 保留原 T1–T7/Q1–Q5 checklist、安装说明和 emulation 结果；其中数值是历史预期，不是当前 desktop measurement。
+本章串起当前本地环境、static A1、navigation benchmark 和 desktop adapter；下文包含 2026-12-29 的 forward-only QBot 短程接口测试。[旧 desktop guide](https://github.com/SFU-MARS/Robot-Simulation-Platforms/blob/1834a2e67b4738dda8c6d7b3d7caffbcafbaada3/docs_zh/14_ros2_desktop_test.md) 保留原 T1–T7/Q1–Q5 checklist、安装说明和 emulation 结果；其中数值是历史预期，不是当前 desktop measurement。
 
 ## 1. 本地环境与 assets
 
@@ -447,7 +447,22 @@ ros2 launch fastbrt_nav fastbrt_nav.launch.py gazebo:=classic robot:=burger \
 
 这是显式切换 local update 的 interface pilots，不是 paper 的 frozen study settings。Launch 没有暴露全部 experimental extension/certificate options，以上也没有接入新的 complete max/min pipeline。比较前需固定 sensing、fitting、controller 和 initial/goal settings。
 
-当前 launch 支持 `robot:=burger` 和 `robot:=qbot`（normal-QBot，简化的 Classic model），**没有 forward-only QBot Gazebo profile**。ROS-free `qbot_forward` 与 asset 已 ready，不代表 Gazebo plant/adapter 已匹配；这一项仍需单独集成，不能用 `robot:=qbot` 的结果代称 forward-only QBot。
+<a id="classic-forward"></a>
+
+**Gazebo Classic 的 forward-only QBot 接口。** 使用 `robot:=qbot_forward`，与普通 `qbot` 共用简化车体和雷达模型，控制器使用独立的 forward-only V₀、正速度下限 0.1 m/s 和 50 ms 控制周期。历史 YAML 的 100 ms 保持不变。launch 的 `filter:=auto` 在此 profile 下选择 `hj_cbf`，Burger 和普通 QBot 保持 `hj_backup`。这个模拟专用 profile 必须使用模拟时钟，禁用依赖刹停至零的 backup 模式。
+
+在 mars-13 已加载的个人 overlay 中选一个空闲的本机 ROS domain。脚本会创建独立的 Gazebo master，使用真值做外部观测并在退出时停止自己的 launch。
+
+```bash
+source /srv/legobrt/setup.bash personal
+cd "$LEGOBRT_ROOT" || exit 1
+H=$(mktemp -d "$PWD/nav_core/outputs/a14-classic-XXXXXXXX") || exit 1
+export TMPDIR="$H" MPLCONFIGDIR="$H/mpl" NUMBA_CACHE_DIR="$H/jit"
+export ROS_LOCALHOST_ONLY=1 LIBGL_ALWAYS_SOFTWARE=1 GAZEBO_MODEL_DATABASE_URI=""
+xvfb-run -a python ros2/fastbrt_nav/scripts/check_classic.py qbot_forward --domain 181 --output "$H"
+```
+
+2026-12-29 一次短程检查从 (−1.2, 0) 驶向 (−0.7, 0)，目标半径 0.2 m。27 个控制周期，最小采样净距 0.315 m，最终目标误差 0.155 m。使用 pursuit、已有 CPU primitive HJ-CBF、关闭 corner correction，未发生干预。启动和结束时允许零速，行驶中验证发布的速度范围。模型里程计在输入端按速度域截断，并不证明底盘动力学始终满足正速度下限。本次只验证接口，尚未接入 [固定时钟 GPU worker](04.4_experiment_a1.4.md#policy)。
 
 ### Classic 模型与启动检查
 

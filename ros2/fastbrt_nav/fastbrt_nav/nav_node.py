@@ -48,6 +48,7 @@ usable part of every corrected corner window (green squares).
 from __future__ import annotations
 
 import csv
+from dataclasses import replace
 import json
 import time
 
@@ -107,6 +108,13 @@ class FastBrtNav(Node):
         if self.profile.dynamics not in ("dubins3d", "dubins4d"):
             raise ValueError(f"fastbrt_nav drives Dubins 3D and 4D robots; {self.profile.name} is "
                              f"{self.profile.dynamics}")
+        if self.profile.name == "qbot_forward":
+            if g("filter") in ("hj_backup", "backup"):
+                raise ValueError("qbot_forward cannot certify braking to zero. Select hj_cbf for simulation.")
+            if not g("use_sim_time"):
+                raise ValueError("qbot_forward is restricted to simulation time")
+            # Match the A1.4 command period without changing the historical profile.
+            self.profile = replace(self.profile, ctrl_dt=.05)
         self.four = self.profile.dynamics == "dubins4d"
         self.feedback = bool(g("classic_feedback"))
         self.startup_scans = []

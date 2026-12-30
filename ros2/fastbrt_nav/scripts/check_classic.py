@@ -38,6 +38,9 @@ def run(robot, domain, folder):
     profile = load_profile(robot)
     launch = Path(__file__).resolve().parents[1] / "launch/fastbrt_nav.launch.py"
     defaults = runpy.run_path(str(launch))["ROBOT_DEFAULTS"][robot]
+    forward = robot == "qbot_forward"
+    entity = "qbot" if forward else robot
+    goal = [-.7, 0.] if forward else json.loads(defaults["goal"])
     source = ROBOTS_DIR.parent / profile.world
     world = World.from_sdf(source, profile.sensor.height)
     probe = folder / "probe.world"
@@ -45,13 +48,17 @@ def run(robot, domain, folder):
     probe.write_text(source.read_text().replace("</world>", observer + "</world>"))
     log = folder / "launch.log"
     args = ["ros2", "launch", "fastbrt_nav", launch.name, "robot:=" + robot, "gazebo:=classic",
-            "gui:=false", "nominal:=mppi", "filter:=hj_backup", "unknown:=free",
+            "gui:=false", "nominal:=" + ("pursuit" if forward else "mppi"),
+            "filter:=" + ("hj_cbf" if forward else "hj_backup"), "unknown:=free",
+            "goal:=" + json.dumps(goal),
             "log_path:=" + str(folder / "nav.csv"), "world:=" + str(probe)]
+    if forward:
+        args.append("corners:=false")
     samples = {name: [] for name in ("scan", "odom", "cmd_vel", "truth")}
 
     def record(msg):
-        if robot in msg.name:
-            position = msg.pose[msg.name.index(robot)].position
+        if entity in msg.name:
+            position = msg.pose[msg.name.index(entity)].position
             samples["truth"].append((time.monotonic(), position.x, position.y))
 
     def odom(msg):
@@ -111,9 +118,17 @@ def run(robot, domain, folder):
     # segment of length L between two observed endpoints.
     lengths = np.linalg.norm(np.diff(xy, axis=0), axis=1)
     bound = np.min((d[:-1] + d[1:] - lengths) / 2)
-    error = np.linalg.norm(xy[-1] - json.loads(defaults["goal"]))
+    error = np.linalg.norm(xy[-1] - goal)
     spread = np.ptp(xy[-20:], axis=0).max()
     print(f"min clearance {min(d):.5f} m, chord bound {bound:.5f} m, goal error {error:.5f} m, spread {spread:.6f} m")
+    if forward:
+        commands = np.asarray(samples["cmd_vel"])[:, 1:]
+        moving = commands[commands[:, 0] != 0]
+        if (not len(moving) or not np.isfinite(commands).all() or
+                np.any(moving[:, 0] < profile.phys["v_min"] - 1e-8) or
+                np.any(moving[:, 0] > profile.phys["v_max"] + 1e-8) or
+                np.any(abs(commands[:, 1]) > profile.phys["w_max"] + 1e-8)):
+            raise RuntimeError("invalid forward-only command")
     return (bound > 0 and error <= float(defaults["goal_radius"]) and spread <= .003
             and truth[-1, 0] - truth[-20, 0] <= .8 and "goal reached at" in log.read_text(errors="replace")
             and (folder / "nav.csv").is_file() and np.allclose(samples["cmd_vel"][-1][1:], 0.))
@@ -121,7 +136,7 @@ def run(robot, domain, folder):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("robot", choices=["burger", "qbot"])
+    parser.add_argument("robot", choices=["burger", "qbot", "qbot_forward"])
     parser.add_argument("--domain", required=True, type=int)
     parser.add_argument("--output", type=Path, default=Path.home() / "legobrt_logs")
     options = parser.parse_args()
