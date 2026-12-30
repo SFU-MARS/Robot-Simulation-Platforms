@@ -1,0 +1,85 @@
+{
+  "target": "cold ell FP32 256 steps, first nonnominal margin choices",
+  "arms": {
+    "base": [
+      [
+        2,
+        1,
+        0
+      ],
+      [
+        2,
+        1,
+        0
+      ]
+    ],
+    "angle_speed": [
+      [
+        2,
+        2,
+        1
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "xy_angle_speed": [
+      [
+        5,
+        2,
+        1
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "threads": 8,
+  "inputs_sha256": {
+    "benchmarks/a14_any.py": "2a5c3f791dab70b8adbbca4c7fefb39279ad05bdcb20a3460222c0f77e97f77d",
+    "benchmarks/a14_any_reference.py": "a7584a4c70b4cb926937cfc886f4b5dd7901e00c757aa2d450a9b6e4d476fa00",
+    "benchmarks/a14_any_summary.py": "2f496872778c644343610c29be18f9ab6e7d7f8e18f4f2a833cafb70305deb72",
+    "benchmarks/a14_query_classes.py": "dffa14de67a7847ea895a7acccfa2bd303932c0173a2d98c15d783aa9f995375",
+    "benchmarks/a14_p0_local.py": "edd4ab2608ac7e58690cc8f73b4fdce557f34daa044c8773ce84ac54f0c73658",
+    "benchmarks/a14_query_simd.py": "dc7e15c073addce86c9d9937d44047012afcf0a7b0513f88e53aa3c72beff1a1",
+    "benchmarks/a14_refine.py": "f7ffe57bb6a43dc2f89fdea9633d6e7fa42670c81db5e942e9f7f560cd71889d",
+    "benchmarks/a14_shift_audit.py": "fbe04861e6b8fb98da165856cd21c5bae2e7016bb72ff4907a66923a2e7c2ae1",
+    "benchmarks/results/experiment_a/a14_query_audit/manifest.json": "05e60ffb389e0087ab0f72af37f374f19df19e0a6d8d8288ec65dcaae8e74518",
+    "benchmarks/results/experiment_a/a14_query_audit/paired.csv": "66acc4cd7140bc93aaaa6841e83ec639d79de661d4967db98647fe93fd50e71e",
+    "benchmarks/a14_cpu.cpp": "cd1ed28a8dd2493d017554728de795495c7457509b3b8613a81df39082923bb7"
+  },
+  "run_sha256": {
+    "decisions.csv": "6bff596f40abdb6db4ba795d2d119897f1a8268ec1b2f906acb834c0d8ec56c5",
+    "hi.cpp": "0ef9adc3932132b60633b24ffb649872328d748acddc89ebea9cb854e1f39c46",
+    "hi.so": "001dec25859df7130f8b1baa64a86b5341ba80c9c7447832b2e0c59d3a7d285c",
+    "lo.cpp": "93df9e748b450be15c06f13e42cad65c345831bf40fe17c394cc7f2871dc308f",
+    "lo.so": "b707f8ec3b9d6daa8cc0a08fbe26c322cd27d58a3aa3761672e9723698baf9f3"
+  },
+  "references": {
+    "qbot_forward_C2027_02.npz": "5f29c856e0c5297857a72bdc7557f496ba9b255b4db8a1ae0ef4a16c7813192f",
+    "qbot_forward_C2027_03.npz": "088e9e796d7d119b894d620ef010b6b7b65c56dd0767b868fd2ae373b630b243",
+    "qbot_forward_C2027_06.npz": "b11502d18f1e6ee3cb82d5b3684e213b8340d75a8894c50e92a78695361a610c",
+    "qbot_forward_C2027_09.npz": "eddae402a3435bcdd67216e5fb7109427ea396dcfe48a970a89130a4cf18f166",
+    "qbot_forward_C2027_12.npz": "a7269ee3eb7616bc8c90c3e9bd2de77e759ea62d4e5453466cb220cc4a23afe3",
+    "qbot_forward_C2027_15.npz": "01f56714af00b3ea6f887e4625632eb91e28087ca44001fbae4d2d84534ef521",
+    "qbot_forward_S2027_02.npz": "07b74549f0cd3798f4d3b59932c1a952e37e0561f81172eb61b87bc9e106f068",
+    "qbot_forward_S2027_04.npz": "7d464b0be59bb2f00ed241f7253832c7051aafc9777d501b1998909bcf2b1de4",
+    "qbot_forward_S2027_05.npz": "aed23047321c46a32a2273e82c3cc9309ac084d60b62b7fab2167a5bd14ca6e9",
+    "qbot_forward_S2027_08.npz": "953bec305cadcf661eb1b79c0358624e83b733664aaaf47bb9ab98e40f3b3bb5",
+    "qbot_forward_S2027_11.npz": "133f80ecdd9317f2d889325ba0e815b2667e47763cd1c01c53b547566486eb95",
+    "qbot_forward_S2027_14.npz": "aabc64e378a984d7ff73914ee70e9a6d6bf871126da0d4d77e9213c854180213",
+    "qbot_forward_S2027_15.npz": "5829e69d0118c12a6fa48f5f32bda4b862940dd98dd61c2a4866786871cf24e0",
+    "qbot_forward_S2027_16.npz": "cd299941b7a4f3607c24f9b40ca0fa35fdc27374e1697154404266795b9f16b1",
+    "qbot_forward_S2028_01.npz": "15b7459867bcfe0f4eea46aeec7f49c9f94e133d438772f656aed01c5b5a7e2b",
+    "qbot_forward_S2028_04.npz": "57240d87b32a1b96af3656c726aeb228799be26af454b3c15bef16c8bbd6bf40",
+    "qbot_forward_S2028_07.npz": "9346ec8134548383317b216a2b75390a7d79969e043bc6b4b7390cb7e6f805d0",
+    "qbot_forward_S2028_10.npz": "18de0f3bd16fcc45abcc4a5058798e39cba9d90b0e3068e84a58e90b3e6afea1",
+    "qbot_forward_S2028_13.npz": "4d8d5fdcc594120785830bf80790f336e7ca3802ec010632503a7012ef9ade8a",
+    "qbot_forward_S2028_15.npz": "29df28ee9229335066d778b030350ef1e246aa66a9490346f729ecb39ded4501",
+    "qbot_forward_S2028_16.npz": "bae48cbc678383d37d53c43e7adfec75ac6e473be7ae0053199c3416c5b956a6"
+  }
+}

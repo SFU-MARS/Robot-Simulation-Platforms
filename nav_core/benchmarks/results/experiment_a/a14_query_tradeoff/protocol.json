@@ -1,0 +1,101 @@
+{
+  "arms": {
+    "cap": "prev plus Slide3 on four true sides of one box. No capsule-only arm.",
+    "ell": "terminal",
+    "prev": "min(terminal, old 40 s full field)"
+  },
+  "budgets": "Largest measured K per method and margin with empirical solver P99 at or below budget on BOTH groups. No accuracy tuning. Retrospective, excludes end-to-end costs, no deadline guarantee.",
+  "design": "Exact geometry. Single decisions. 4 cm CPU windows. Scoring worlds are precomputed. No closed loop.",
+  "margins": "Extra XY cells and heading slices. K is the number of sweeps.",
+  "paired": "L_only and R_only count discordant samples for each indicator. Positive R_minus_L means R took longer.",
+  "references": {
+    "fine": "2 cm, 12 s (archive defaults)",
+    "grid4": "4 cm, 40 s"
+  },
+  "samples": {
+    "path": {
+      "fine_ineligible": [],
+      "n": 283,
+      "reclassified_to_nominal": 76
+    },
+    "sudden": {
+      "fine_ineligible": [
+        [
+          "qbot_forward_S2028_01",
+          20
+        ]
+      ],
+      "n": 576,
+      "reclassified_to_nominal": 36
+    }
+  },
+  "sampling": "Sudden states are sampled toward a new box. Path states are selected from MPPI trajectories and scored using pursuit with the nearest box treated as new. State counts are correlated within maps.",
+  "scoring": "Counts. Critical means reference changes nominal to another valid candidate. Fail uses archive margin/fallback rule, including abstentions. Extra counts unnecessary nonnominal actions. Blocked counts all abstentions. Fine eligibility requires positive current and best successor values. fine_archive retains legacy ref != 0 denominator including abstentions.",
+  "sha256": {
+    "a14-bracket/path/qbot_forward_C2027_02.json": "d3c91945ffcd5c327caeb85b7a1c3882ed3d0ba29d2e11765b6df24d06c8ed3d",
+    "a14-bracket/path/qbot_forward_C2027_03.json": "bb9b8f22a5a79754a6d207a5db2e010e410d176c04ea29452b2c397b75e83bab",
+    "a14-bracket/path/qbot_forward_C2027_04.json": "ccc3532c6c1f5a2080ff4d0e5e61244e98822bad2a5cb8a2226a58f9cf68873c",
+    "a14-bracket/path/qbot_forward_C2027_05.json": "4f0ae3847b49b69994fc8a2d0d24823f543b076439c9e233015c93a739647626",
+    "a14-bracket/path/qbot_forward_C2027_06.json": "16ac26010c09b4e354d35ebbef81a64050534fb44cf6d8afdc9c783e7ba2de2b",
+    "a14-bracket/path/qbot_forward_C2027_08.json": "8e5152fae59d7b05bd63b04107f74827b330104deeaf32913edab96b8319cb49",
+    "a14-bracket/path/qbot_forward_C2027_09.json": "c9fba0d51f12ef6d9b7d72fa5160a230f4ad2d1bfcef6bffbac140997f18d734",
+    "a14-bracket/path/qbot_forward_C2027_10.json": "7d037c5af07af7371b2b516f88fef0402d04ad51717e3ad3f7768b69fbb66740",
+    "a14-bracket/path/qbot_forward_C2027_12.json": "e0d332f69325e4bb5cbb39c387ccf03195919c984b5a564bfad273477f09450e",
+    "a14-bracket/path/qbot_forward_C2027_15.json": "181ffd7f463f0ea2155ee1ecbee0a119a15caae3e02378f931f73605ba3de4dd",
+    "a14-bracket/path/qbot_forward_C2027_16.json": "aacaf4499035d38be64058f06bcae17246f2cdb881394d653c34e93acb416f37",
+    "a14-bracket/path/qbot_forward_S2027_04.json": "69f496ca6b48d0fd637a974c951f6ac1c8b6afa8b6c6667e5c626264adec882c",
+    "a14-bracket/path/qbot_forward_S2027_15.json": "e27e003cffc003c8658be83e1b960416ad78a10a39df709f06349d12006a05a6",
+    "a14-bracket/path/qbot_forward_S2027_16.json": "0a8b51ab87951a682cef1afa064e1b1b1f7c3e1d45fc2faaddfb95d11900ce13",
+    "a14-bracket/path/qbot_forward_S2028_15.json": "a39a7d3ee13384bfb207e8d705bd650633c2d3a2de5561a80d9def82c665c5cd",
+    "a14-bracket/path/qbot_forward_S2028_16.json": "922f99fb3a4006ea6596b2e3c02db1d43746cfca8fd10e9112baadec49a8ae6f",
+    "a14-bracket/sudden/qbot_forward_C2027_03.json": "551c6cca6682df9d99967ad139d53a249793f3f3934f345e577271067ebefade",
+    "a14-bracket/sudden/qbot_forward_C2027_06.json": "6946e4974c1e28dcb81a9b91ed18ff297eb3a3e3fcae9915932e7ae7a9f194e5",
+    "a14-bracket/sudden/qbot_forward_C2027_09.json": "a0aa4d4aa0ed9e912d6874a473c5a027bbc578bc98994f6833e4743015230101",
+    "a14-bracket/sudden/qbot_forward_C2027_12.json": "468a973028a474bcabeac49ac46c5eb9f42a3053eb7c74dbded2d42e62963491",
+    "a14-bracket/sudden/qbot_forward_C2027_15.json": "9b5911f6f03bf22774cfd9111eb4db698456b8b45380b84dbf87b66d4e07c376",
+    "a14-bracket/sudden/qbot_forward_S2027_02.json": "48cce5ff86d449c77aa3d91cd9648b3dfc1b255c6583671bbfaee72ffce6d88c",
+    "a14-bracket/sudden/qbot_forward_S2027_05.json": "73340164b999627bb631986e52084d632c9ad6b6a8f7e6fa47f905eb22025fd9",
+    "a14-bracket/sudden/qbot_forward_S2027_08.json": "722288e4127b9734fe8b0e9b4a79af533de9201aa4d9374edd404783c0bf7312",
+    "a14-bracket/sudden/qbot_forward_S2027_11.json": "e7d6540255a968b220ae74fff1f3da5a22047b86b1be7d47e2d0a8e24957e007",
+    "a14-bracket/sudden/qbot_forward_S2027_14.json": "34d48497adc43a735cf44229ec7948287c0a6ce8a3b2bdd0be4644ae96748634",
+    "a14-bracket/sudden/qbot_forward_S2028_01.json": "0d2bf10fbcb76fd64102c5463729b954833ecbdd765921dc5f3c59f4bd0432cb",
+    "a14-bracket/sudden/qbot_forward_S2028_04.json": "3404031c24bbbdcfef45f062a51a03c2f792f82443a47e5df4d0db53df8cee23",
+    "a14-bracket/sudden/qbot_forward_S2028_07.json": "71d530f7ca3d28f6dbbb86a7144a0bcc8bea2342b7ed4afd0921e35028806508",
+    "a14-bracket/sudden/qbot_forward_S2028_10.json": "62ff3561ba1fb70a52520a01987f41c0980a3cbcfe96b2c9d6418aa7d06206ca",
+    "a14-bracket/sudden/qbot_forward_S2028_13.json": "f1be87998e5e4bcf91b24b36c604c5f75cb4be8b36f8e80d2500e1397f3b178a",
+    "a14-bracket/sudden/qbot_forward_S2028_16.json": "a9a77acf49d0f4873ee9692f6cfa199ecbe48812e36f8801c77e7c554ab61040",
+    "a14-window/path/qbot_forward_C2027_02.json": "2a0e9f441b26a954531b85f3101fb5ae3ecd2f944f5ca42f063fa08a26534de0",
+    "a14-window/path/qbot_forward_C2027_03.json": "72b662057a1b52ff1baa5742547b511ac54253e62f68c33f270bd1d6c9e7ce1c",
+    "a14-window/path/qbot_forward_C2027_04.json": "b709468bdd051817b90d50cdc960bc55a916643cc9d41bd3f7b137006cf8ae5f",
+    "a14-window/path/qbot_forward_C2027_05.json": "b5d9ecb3094d26ab2b9192184f2e6cbc3bba77f3491d96d296507dba0c92d7ff",
+    "a14-window/path/qbot_forward_C2027_06.json": "ceb5123ee6535123e63b5dcc6261201d12bbf15187008fbed75f8277e69891c5",
+    "a14-window/path/qbot_forward_C2027_08.json": "1dd532551b5c5cbec8e9734f816a793556793aab3dbffd92046b4f4551d70252",
+    "a14-window/path/qbot_forward_C2027_09.json": "2fe029f36874d001f2610412a45a507d08a10f2976104a0e6d87bc89b910424e",
+    "a14-window/path/qbot_forward_C2027_10.json": "769ec976ce5ded3f85e0b46a50d98a9c82d8b297e22a308c4d74833d3df97dcf",
+    "a14-window/path/qbot_forward_C2027_12.json": "9d145d19be828a75e3d8c73064f11c08da10466c4e112689c312811d3e6c9aa1",
+    "a14-window/path/qbot_forward_C2027_15.json": "8ee01a03cb1ecc184fcb77cdada7092b17ed3ab4bd3014ea47f0cbd87a8903c2",
+    "a14-window/path/qbot_forward_C2027_16.json": "63f50f00aab0f5d9a8e0f2c63c70457ef14c1521f1939f91ec259a33db4d05b0",
+    "a14-window/path/qbot_forward_S2027_04.json": "bc584c0b36df55dac42bb8bdbe56a4ac5802aef32328fff28f327938dd11fb46",
+    "a14-window/path/qbot_forward_S2027_15.json": "32de7765e6b79f9bcdd5661de1134eeffbca2907fd271128c7296c3aaa365af0",
+    "a14-window/path/qbot_forward_S2027_16.json": "989e1c5d33d92ea3fc04d19a47b2a1841132c6e505913d9c3b50d1622fa28d4e",
+    "a14-window/path/qbot_forward_S2028_15.json": "60f0b27b21de31a35b91f416fae58a7d7ec61c06449ed4f9997bb3988323c2a9",
+    "a14-window/path/qbot_forward_S2028_16.json": "223d19d07fe251543fcd7c293f03fa1807511841c09405d8611e39b559ef26d0",
+    "a14-window/sudden/qbot_forward_C2027_03.json": "b38914bf0deb0fc47aa96f5dc456fd59f27c55a223892f95b0fbfdbc3acff3e8",
+    "a14-window/sudden/qbot_forward_C2027_06.json": "a769eb505ee0beaa27c141be48d29ae5e7ba3e5c9b71e08f8965d95081151ce8",
+    "a14-window/sudden/qbot_forward_C2027_09.json": "44bfadf67e395a5f14e2ed36dd27c8d488dadc9897039361c8304981640c204b",
+    "a14-window/sudden/qbot_forward_C2027_12.json": "47b259fb5bef7ca089a85b5b4a6758ed502dfdc13c7f0b477ee3c10641bd9bae",
+    "a14-window/sudden/qbot_forward_C2027_15.json": "b7069c21cc2c0e6a518ccc3794244134f531b968e29e26232de2192a39fba7ea",
+    "a14-window/sudden/qbot_forward_S2027_02.json": "53d68b06085624a2e06618b27d8f814000f8e14aa46c97782317495503a0ffb9",
+    "a14-window/sudden/qbot_forward_S2027_05.json": "4f9c8bc89204ac888ea9fe92e473cba4449616f66bfbefd43954d1f5a9b6ec67",
+    "a14-window/sudden/qbot_forward_S2027_08.json": "5aeb747169310ee59f9424464de3bdd50b74b900adb0fa36325f66c7a428e0a2",
+    "a14-window/sudden/qbot_forward_S2027_11.json": "8ddb31109c17522ee92e427da5d2f81d755a109a02ad96c86e759b40bdf3e1f5",
+    "a14-window/sudden/qbot_forward_S2027_14.json": "be8f7c903e472f76150b91ddd3e3bb3e7174ba6ae3871027a2ac4cbc32427d72",
+    "a14-window/sudden/qbot_forward_S2028_01.json": "230e8a7b6c9746ea2b9beafbf18673ca5a82f73df0fcbf75d9ffe9a4e700b28a",
+    "a14-window/sudden/qbot_forward_S2028_04.json": "c88b03e4df399a78bfd2af9601db4768d124b67855cbe95a3649eaddf250ca2d",
+    "a14-window/sudden/qbot_forward_S2028_07.json": "5b2431a9984607aa39e2e8b3f41a2f72bfed918954b8670641270736a18288c3",
+    "a14-window/sudden/qbot_forward_S2028_10.json": "3b263d67b0c0781cbe5ce8e6dca81853f4b0faff2b18ed40d09bee77019c363a",
+    "a14-window/sudden/qbot_forward_S2028_13.json": "d555db6ecc2d7d7472a04681f9bf440e841846c5b1aa1920a0d4dc4a04be3d71",
+    "a14-window/sudden/qbot_forward_S2028_16.json": "43e1cad72c28b1f5c80b663e6b52a3f640b35cd5a26f804f3527bf32d6055794"
+  },
+  "timing": "Recorded CPU initialize, place and copy, sweep. Stage medians do not add. No allocation, window planning, old-field generation, sensing, geometry, query preparation, gather, decisions or publication."
+}

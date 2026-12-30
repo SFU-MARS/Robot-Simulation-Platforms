@@ -1,0 +1,38 @@
+{
+  "target": "cold ell FP32 256-step full grid",
+  "threads": 8,
+  "margin": [
+    2,
+    1
+  ],
+  "compiler": "g++ (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0",
+  "flags": [
+    "-O3",
+    "-mavx2",
+    "-ffp-contract=off",
+    "-fno-math-errno",
+    "-fno-trapping-math",
+    "-fopenmp",
+    "-shared",
+    "-fPIC"
+  ],
+  "python": "3.10.12",
+  "numpy": "1.21.5",
+  "inputs_sha256": {
+    "benchmarks/a14_p0_local.py": "edd4ab2608ac7e58690cc8f73b4fdce557f34daa044c8773ce84ac54f0c73658",
+    "benchmarks/a14_p0_summary.py": "316fec47b59518dc5b5c2c00180e944f75db56285a9b7e16e74278050db1dba8",
+    "benchmarks/a14_shift_audit.py": "fbe04861e6b8fb98da165856cd21c5bae2e7016bb72ff4907a66923a2e7c2ae1",
+    "benchmarks/a14_window.py": "1f4ef1e171f6fac96adcb4185dc48aabdc8be10304aa01344cf6154047483b8a",
+    "benchmarks/results/experiment_a/a14_shift_audit/decisions.csv": "4f92aeb63b31287998df0bad8567feb7b2ed9414a0a25f4ea994861fb66cddb0",
+    "benchmarks/results/experiment_a/a14_query_audit/manifest.json": "05e60ffb389e0087ab0f72af37f374f19df19e0a6d8d8288ec65dcaae8e74518",
+    "benchmarks/results/experiment_a/a14_query_audit/paired.csv": "66acc4cd7140bc93aaaa6841e83ec639d79de661d4967db98647fe93fd50e71e",
+    "benchmarks/a14_cpu.cpp": "cd1ed28a8dd2493d017554728de795495c7457509b3b8613a81df39082923bb7"
+  },
+  "run_sha256": {
+    "decisions.csv": "d600137f94a4a2410f459a177b534ab7069682bf52b26fd3d3c47594ca38e4b7",
+    "hi.cpp": "0ef9adc3932132b60633b24ffb649872328d748acddc89ebea9cb854e1f39c46",
+    "hi.so": "001dec25859df7130f8b1baa64a86b5341ba80c9c7447832b2e0c59d3a7d285c",
+    "lo.cpp": "93df9e748b450be15c06f13e42cad65c345831bf40fe17c394cc7f2871dc308f",
+    "lo.so": "b707f8ec3b9d6daa8cc0a08fbe26c322cd27d58a3aa3761672e9723698baf9f3"
+  }
+}

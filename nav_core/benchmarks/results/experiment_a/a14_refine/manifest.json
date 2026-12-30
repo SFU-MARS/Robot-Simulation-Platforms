@@ -1,0 +1,34 @@
+{
+  "target": "cold ell FP32 256-step full grid",
+  "threads": 8,
+  "base": [
+    2,
+    1
+  ],
+  "uniform": [
+    7,
+    2
+  ],
+  "added_speed_layers": 1,
+  "maximum_shift": 4,
+  "inputs_sha256": {
+    "benchmarks/a14_refine.py": "f7ffe57bb6a43dc2f89fdea9633d6e7fa42670c81db5e942e9f7f560cd71889d",
+    "benchmarks/a14_refine_summary.py": "2839feff808a4715d9a67d6f873c84fa7acd002d05457966045a1fef8616d07c",
+    "benchmarks/a14_p0_local.py": "edd4ab2608ac7e58690cc8f73b4fdce557f34daa044c8773ce84ac54f0c73658",
+    "benchmarks/a14_shift_audit.py": "fbe04861e6b8fb98da165856cd21c5bae2e7016bb72ff4907a66923a2e7c2ae1",
+    "benchmarks/a14_window.py": "1f4ef1e171f6fac96adcb4185dc48aabdc8be10304aa01344cf6154047483b8a",
+    "benchmarks/a14_query_simd.py": "dc7e15c073addce86c9d9937d44047012afcf0a7b0513f88e53aa3c72beff1a1",
+    "benchmarks/a14_query_classes.py": "dffa14de67a7847ea895a7acccfa2bd303932c0173a2d98c15d783aa9f995375",
+    "benchmarks/results/experiment_a/a14_query_simd/decisions.csv": "d600137f94a4a2410f459a177b534ab7069682bf52b26fd3d3c47594ca38e4b7",
+    "benchmarks/results/experiment_a/a14_query_audit/manifest.json": "05e60ffb389e0087ab0f72af37f374f19df19e0a6d8d8288ec65dcaae8e74518",
+    "benchmarks/results/experiment_a/a14_query_audit/paired.csv": "66acc4cd7140bc93aaaa6841e83ec639d79de661d4967db98647fe93fd50e71e",
+    "benchmarks/a14_cpu.cpp": "cd1ed28a8dd2493d017554728de795495c7457509b3b8613a81df39082923bb7"
+  },
+  "run_sha256": {
+    "decisions.csv": "89dd5a3af4f4b5deab01c786115a6a6785d269969ec4108b2609c98c4cf6467e",
+    "hi.cpp": "0ef9adc3932132b60633b24ffb649872328d748acddc89ebea9cb854e1f39c46",
+    "hi.so": "001dec25859df7130f8b1baa64a86b5341ba80c9c7447832b2e0c59d3a7d285c",
+    "lo.cpp": "93df9e748b450be15c06f13e42cad65c345831bf40fe17c394cc7f2871dc308f",
+    "lo.so": "b707f8ec3b9d6daa8cc0a08fbe26c322cd27d58a3aa3761672e9723698baf9f3"
+  }
+}
