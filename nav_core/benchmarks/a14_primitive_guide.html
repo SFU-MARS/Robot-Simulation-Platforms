@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LEGO-BRT · QBot primitive explorer</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f5f7f6;color:#132e41;font:16px/1.65 system-ui,"Noto Sans CJK SC",sans-serif}
+main{max-width:1140px;margin:auto;padding:32px 22px} h1{font-size:clamp(25px,3vw,36px);margin:4px 0}
+header{letter-spacing:2px;font-weight:750;font-size:13px;color:#00796f}p{margin:8px 0 16px}
+nav,section,article{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{padding:16px 0;border-block:1px solid #c6d5d8;margin-bottom:15px}
+select,button{font:inherit;border:1px solid #a8c1c5;background:white;color:inherit;padding:3px 9px;border-radius:6px}
+button{cursor:pointer}button:hover{background:#e5efed}
+section{align-items:stretch}section>div{flex:1;min-width:260px;padding:12px;background:white;border-radius:8px}
+canvas{width:100%;display:block;cursor:crosshair;touch-action:none;margin:8px 0}
+strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}small{color:#496173}
+article{margin-top:16px;background:#112e42;color:#fff;padding:15px;border-radius:9px;justify-content:space-around}
+article>div{padding:0 12px} article strong{color:#9feade}
+aside{display:flex;align-items:center;gap:12px;font-size:14px;flex-wrap:wrap;margin-top:8px}
+i{width:130px;background:linear-gradient(90deg,#a92b37,#f3ad91 20%,#fff9e8 30%,#b4e4db 54%,#278890);height:10px}
+</style><main><header>LEGO-BRT　 /　 A1.4　 /　 FORWARD QBOT</header>
+<h1>同一面墙，不同速度下需要多早避让？</h1>
+<p>在任意图上点击或拖动探针，三幅图会同步。先保持位置不动，把速度从 0.45 切换到 0.80 m/s，再把朝向改成背离墙面。</p>
+<nav>
+<label>物理长度 <select id="len"><option>0.65</option><option selected>1.05</option><option>1.45</option></select> m</label>
+<label>速度 <select id="v"><option>0.10</option><option selected>0.45</option><option>0.80</option></select> m/s</label>
+<label>朝向 <select id="ang"><option>朝向墙面 ↓</option><option>平行墙面 →</option><option>背离墙面 ↑</option></select></label>
+<button id="corner">端点 A</button><button id="reset">恢复示例 P</button></nav>
+<p id="probe"></p>
+<section>
+<div>几何净空 · Lℓ<canvas></canvas><strong></strong><small>圆盘与物理线段之间的净空，单位 m</small></div>
+<div>旧表 · Outer<canvas></canvas><strong style="color:#ac530e"></strong><small>单个外扩面上的矩形 HJ 分数</small></div>
+<div>新表 · Capsule<canvas></canvas><strong style="color:#00796f"></strong><small>两张相邻长度表插值后的 HJ 分数</small></div>
+</section>
+<aside>−0.30 <i></i> +0.70　黑线为零水平集，底部粗线为物理面。横轴 x ∈ [−1.28, 1.28] m，纵轴 y ∈ [0, 1.32] m。</aside>
+<article><div>初值示例 · 假设旧场足够大<br>只考虑这个面，比较 min(Lℓ, LV)</div><div>使用旧表<strong id="old"></strong></div><div>使用新表<strong id="new"></strong></div></article>
+<p id="explain"></p>
+<small>数据来自本地 QBot 表，r = 0.285 m，L = 1.6 m。新表 XY 间距 4 cm，30 个角度，40 s HJ 时域。旧版使用 inward placement，36 个角度，3.2 s 时域。这里只显示面向自由空间的半平面。探针吸附到 4 cm 节点。HJ 分数乘 L 便于与同一初值内的几何项比较，不能当成实际净空。图中没有运行多面联合更新或控制器。</small></main>
+<script>
+const bank=DATA;
+const el=id=>document.getElementById(id), plots=[...document.querySelectorAll('canvas')];
+let px=32, py=21;
+const fmt=x=>(x>=0?'+':'')+x.toFixed(3);
+const stops=[[0,169,43,55],[.2,243,173,145],[.3,255,249,232],[.54,180,228,219],[1,39,136,144]];
+function color(a){
+ const t=Math.max(0,Math.min(1,a+.3)), j=stops.findIndex((s,i)=>i&&s[0]>=t);
+ const l=stops[j-1],h=stops[j],r=(t-l[0])/(h[0]-l[0]);
+ return 'rgb('+l.slice(1).map((n,i)=>Math.round(n+(h[i+1]-n)*r)).join(',')+')';
+}
+function draw(c,field,d,angle){
+ c.width=768;c.height=396;const ctx=c.getContext('2d'), w=12;
+ for(let j=0;j<34;j++)for(let i=0;i<65;i++){
+   ctx.fillStyle=color(field[65*j+i]);ctx.fillRect(w*i-6,w*(33-j)-6,w,w)
+ }
+ ctx.strokeStyle='#102c42';ctx.lineWidth=3;ctx.beginPath();
+ for(let y=0;y<33;y++)for(let x=0;x<64;x++){
+  const k=65*y+x, v=[field[k],field[k+1],field[k+66],field[k+65]], a=[[0,0],[1,0],[1,1],[0,1]];
+  let start=true;
+  for(let i=0;i<4;i++){
+   const j=(i+1)%4;if((v[i]<0)===(v[j]<0)) continue;
+   const t=v[i]/(v[i]-v[j]);
+   ctx[start?'moveTo':'lineTo'](w*(x+(1-t)*a[i][0]+t*a[j][0]),w*(33-y-(1-t)*a[i][1]-t*a[j][1]));start=!start;
+  }
+ }
+ ctx.stroke();ctx.fillStyle='#102c42';ctx.fillRect(384-150*d,386,300*d,10);
+ ctx.translate(w*px,w*(33-py));ctx.rotate(angle);
+ ctx.strokeStyle='white';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(36,0);ctx.lineTo(-15,-15);ctx.lineTo(-8,0);ctx.lineTo(-15,15);ctx.closePath();ctx.fill();ctx.stroke()
+}
+function render(){
+ const d=+el('len').value,i=el('ang').selectedIndex,theta=[Math.PI/2,0,-Math.PI/2][i];
+ const f=bank[el('len').selectedIndex*9+el('v').selectedIndex*3+i], p=65*py+px;
+ const fields=[Array.from({length:2210},(_,k)=>Math.hypot(Math.max(0,Math.abs(k%65-32)*.04-d/2),Math.floor(k/65)*.04)-.285),...f];
+ plots.forEach((c,j)=>{draw(c,fields[j],d,theta);c.nextElementSibling.textContent=fmt(fields[j][p])+(j?'':' m')});
+ el('probe').textContent='探针中心　x = '+((px-32)*.04).toFixed(2)+' m　 y = '+(py*.04).toFixed(2)+' m　　 新表长度　'+(d-.05).toFixed(2)+' m × 50%  +  '+(d+.05).toFixed(2)+' m × 50%';
+ const [a,b,c]=fields.map(q=>q[p]);
+ el('old').textContent=fmt(Math.min(a,b));el('new').textContent=fmt(Math.min(a,c));
+ el('explain').textContent=(a<=0?'当前位置发生几何接触或重叠。':c<=0?'圆盘当前有净空，但新表在该状态给出非正分数。':'新表在该状态给出正分数。')+
+ (a<=b&&c<a?' 旧表在取最小值时被几何项截掉，新表可以提前降低初值。':'')+' 这是离散单面查询，不能据此推断闭环安全。'
+}
+for(const c of plots){
+ function locate(e){const r=c.getBoundingClientRect();px=Math.max(0,Math.min(64,Math.round(64*(e.clientX-r.left)/r.width)));py=Math.max(0,Math.min(33,Math.round(33*(r.bottom-e.clientY)/r.height)));render()}
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);locate(e)}; c.onpointermove=e=>{if(e.buttons)locate(e)}
+}
+document.querySelectorAll('select').forEach(s=>s.onchange=render);
+el('reset').onclick=()=>{px=32;py=21;el('len').selectedIndex=el('v').selectedIndex=1;el('ang').selectedIndex=0;render()};
+el('corner').onclick=()=>{el('len').selectedIndex=1;px=51;py=5;render()};
+render();
+</script></html>
